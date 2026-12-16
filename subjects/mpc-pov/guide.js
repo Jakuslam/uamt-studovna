@@ -689,35 +689,41 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
 if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut'),SR=3,SC=7;
  /* top view of a road: the verge with a tree at the bottom, the car drives left → right in the right-hand (lower) lane */
  const BG=IMG.make(W,H,(x,y)=>{const yy=H-1-y;let v=yy<18?.75:.38;if(yy>=18&&Math.abs(yy-39)<1&&(x%16)<9)v=.9;if((x-20)**2+(yy-8)**2<36)v=.3;return v});
- const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (paměť N snímků)'],['stat','rozdíl s modelem – statický (1 snímek)'],['dyn','rozdíl s modelem – dynamický (celý snímek)'],['seg','rozdíl s modelem – dynamický po segmentech (3 × 7)']]},
-  {id:'n',label:'Paměť N (snímků)',min:2,max:60,step:1,value:30,digits:2,when:v=>v.m==='cum'},{id:'e',label:'Práh ε',min:.02,max:.3,step:.01,value:.08,digits:2},{id:'a',label:'α (zapomínání)',min:.005,max:.3,step:.005,value:.1,digits:3,when:v=>v.m==='dyn'||v.m==='seg'},{id:'v',label:'Rychlost auta',min:0,max:4,step:.5,value:2,unit:'px/snímek',digits:2}],()=>render());
- let t=0,x=-40,carStop=false,light=1,lightT=1,F=[],b=null,bs=null,b0=null,timer=null,lastStatic=false,upd=false,segSt=[];
+ const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (paměť N snímků)'],['stat','rozdíl s modelem – statický (1 snímek)'],['dyn','rozdíl s modelem – dynamický']]},
+  {id:'r',label:'Model se aktualizuje',value:'full',when:v=>v.m==='dyn',options:[['full','celý snímek najednou'],['seg','po segmentech 3 × 7']]},
+  {id:'u',label:'Aktualizovat, když je oblast',value:'noobj',when:v=>v.m==='dyn',options:[['still','v klidu'],['noobj','v klidu a nestojí v ní objekt']]},
+  {id:'n',label:'Paměť N (snímků)',min:2,max:60,step:1,value:30,digits:2,when:v=>v.m==='cum'},{id:'e',label:'Práh ε',min:.02,max:.3,step:.01,value:.08,digits:2},{id:'a',label:'α (zapomínání)',min:.005,max:.3,step:.005,value:.1,digits:3,when:v=>v.m==='dyn'},{id:'v',label:'Rychlost auta',min:0,max:4,step:.5,value:2,unit:'px/snímek',digits:2}],()=>render());
+ let t=0,x=-40,carStop=false,light=1,lightT=1,F=[],b0=null,timer=null,lastStatic=false;const MD={},ST={};
  const frame=()=>{const r=rng(1000+t),g=gn(r);return IMG.make(W,H,(px,py)=>{let v=BG.a[py*W+px];const cx=px-x,yy=H-1-py;if(cx>=0&&cx<36&&yy>=26&&yy<38){v=.62;if(yy<30&&cx>8&&cx<26)v=.85}return Math.max(0,Math.min(1,v*light+.015*g()))})};
  /* segment r,c covers rows/columns [y0,y1)×[x0,x1) */
  const seg=(r,c)=>[Math.round(c*W/SC),Math.round((c+1)*W/SC),Math.round(r*H/SR),Math.round((r+1)*H/SR)];
  function step(){t++;light+=(lightT-light)*.4;if(Math.abs(lightT-light)<.01)light=lightT;if(!carStop)x+=V.v;if(x>W+20)x=-40;
-  const f=frame();F.push(f);if(F.length>61)F.shift();if(!b){b=new Float32Array(f.a);bs=new Float32Array(f.a);b0=new Float32Array(f.a)}
-  upd=false;segSt=[];if(F.length>1){const p=F[F.length-2],mv=f.a.map((v,i)=>Math.abs(v-p.a[i])>=V.e?1:0);let n1=0;for(const m of mv)n1+=m;lastStatic=n1<20;
-   /* dynamic model, whole frame (rule from the lab): update only when the whole scene is still; differences spread over the frame (light) are absorbed, a small compact blob (a stopped object) is not */
-   if(lastStatic){let loc=0,x0=W,x1=-1,y0=H,y1=-1;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-b[i])>=V.e){loc++;const xx=i%W,yy=(i-xx)/W;x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy)}
-    if(loc<20||(x1-x0+1)*(y1-y0+1)>W*H*.5){for(let i=0;i<f.a.length;i++)b[i]=V.a*f.a[i]+(1-V.a)*b[i];upd=true}}
-   /* dynamic model per segment: every still segment updates on its own, even while the car drives elsewhere */
-   for(let r=0;r<SR;r++)for(let c=0;c<SC;c++){const[xa,xb,ya,yb]=seg(r,c);let k=0;for(let yy=ya;yy<yb;yy++)for(let xx=xa;xx<xb;xx++)k+=mv[yy*W+xx];const still=k<3;segSt.push(still);
-    if(still)for(let yy=ya;yy<yb;yy++)for(let xx=xa;xx<xb;xx++){const i=yy*W+xx;bs[i]=V.a*f.a[i]+(1-V.a)*bs[i]}}}
+  const f=frame();F.push(f);if(F.length>61)F.shift();if(!b0){b0=new Float32Array(f.a);for(const k of ['fullstill','fullnoobj','segstill','segnoobj'])MD[k]=new Float32Array(f.a)}
+  if(F.length>1){const p=F[F.length-2],mv=f.a.map((v,i)=>Math.abs(v-p.a[i])>=V.e?1:0);let n1=0;for(const m of mv)n1+=m;lastStatic=n1<20;
+   /* four dynamic models: the area that decides (whole frame / each of 3 × 7 segments) × the rule.
+      Step 1: the area is still (few pixels changed between the last two frames). Step 2 (only „noobj“): the frame against the model –
+      a compact blob of differences = an object standing there → do not update; differences spread over the area (light) → update. */
+   const areas={full:{R:[[0,W,0,H]],n:20,spread:.5},seg:{R:[],n:3,spread:.8}};for(let r=0;r<SR;r++)for(let c=0;c<SC;c++)areas.seg.R.push(seg(r,c));
+   for(const A of ['full','seg'])for(const U of ['still','noobj']){const b=MD[A+U],ar=areas[A];ST[A+U]=ar.R.map(([xa,xb,ya,yb])=>{
+     let k=0;for(let yy=ya;yy<yb;yy++)for(let xx=xa;xx<xb;xx++)k+=mv[yy*W+xx];if(k>=ar.n)return 'move';
+     if(U==='noobj'){let loc=0,x0=xb,x1=xa-1,y0=yb,y1=ya-1;for(let yy=ya;yy<yb;yy++)for(let xx=xa;xx<xb;xx++)if(Math.abs(f.a[yy*W+xx]-b[yy*W+xx])>=V.e){loc++;x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy)}
+      if(loc>=ar.n&&(x1-x0+1)*(y1-y0+1)<=ar.spread*(xb-xa)*(yb-ya))return 'obj'}
+     for(let yy=ya;yy<yb;yy++)for(let xx=xa;xx<xb;xx++){const i=yy*W+xx;b[i]=V.a*f.a[i]+(1-V.a)*b[i]}return 'upd'})}}
   render()}
  const col=s=>s?'var(--ok)':'var(--no)',colJ=s=>{co.style.color=col(s);return getComputedStyle(co).color};/* the token resolved for the current theme (canvas does not understand var()/light-dark()) */
  function render(){if(!F.length)return;const f=F[F.length-1],p=F.length>1?F[F.length-2]:f;let o;
   switch(V.m){case'two':o=IMG.map(f,(v,i)=>Math.abs(v-p.a[i])>=V.e?1:0);break;case'one':o=IMG.map(f,(v,i)=>v-p.a[i]>=V.e?1:0);break;
    case'cum':{/* last N differences, newer ones weigh more → a fading trail that outlives the car leaving the frame */const n=Math.min(V.n,F.length-1),k0=F.length-1-n;o=IMG.map(f,(_,i)=>{let s=0;for(let k=1;k<=n;k++)if(Math.abs(F[k0+k].a[i]-F[k0+k-1].a[i])>=V.e)s+=k/n;return Math.min(1,s)});break}
-   case'stat':o=IMG.map(f,(v,i)=>Math.abs(v-b0[i])>=V.e?1:0);break;case'seg':o=IMG.map(f,(v,i)=>Math.abs(v-bs[i])>=V.e?1:0);break;default:o=IMG.map(f,(v,i)=>Math.abs(v-b[i])>=V.e?1:0)}
+   case'stat':o=IMG.map(f,(v,i)=>Math.abs(v-b0[i])>=V.e?1:0);break;default:{const b=MD[V.r+V.u];o=IMG.map(f,(v,i)=>Math.abs(v-b[i])>=V.e?1:0)}}
   IMG.draw(ci,f);IMG.draw(co,o);const n=o.a.reduce((a,c)=>a+(c>.5),0);
   /* frame around the result: green = still scene, red = motion */
   co.style.boxShadow=`0 0 0 3px ${col(lastStatic)}`;
   let extra='';
-  if(V.m==='seg'&&segSt.length){const g=co.getContext('2d'),sx=co.width/W,sy=co.height/H;let k=0;g.lineWidth=1.5;
-   for(let r=0;r<SR;r++)for(let c=0;c<SC;c++){const[xa,xb,ya,yb]=seg(r,c),s=segSt[k++];g.strokeStyle=colJ(s);g.globalAlpha=.85;g.strokeRect(xa*sx+1,ya*sy+1,(xb-xa)*sx-2,(yb-ya)*sy-2)}g.globalAlpha=1;
-   extra=` · aktualizováno segmentů ${nv(segSt.filter(Boolean).length,0,{w:2})} z ${SR*SC}`}
-  else if(V.m==='dyn')extra=` · model ${upd?'aktualizován':lastStatic?'beze změny (v záběru stojí objekt)':'beze změny'}`;
+  const St=ST[V.r+V.u]||[];
+  if(V.m==='dyn'&&V.r==='seg'&&St.length){/* segment outlines: green = updated, red = motion, amber = an object stands there */const g=co.getContext('2d'),sx=co.width/W,sy=co.height/H;let k=0;g.lineWidth=1.5;
+   for(let r=0;r<SR;r++)for(let c=0;c<SC;c++){const[xa,xb,ya,yb]=seg(r,c),s0=St[k++];g.strokeStyle=s0==='upd'?colJ(1):s0==='move'?colJ(0):'#e0a020';g.globalAlpha=.85;g.strokeRect(xa*sx+1,ya*sy+1,(xb-xa)*sx-2,(yb-ya)*sy-2)}g.globalAlpha=1;
+   extra=` · aktualizováno segmentů ${nv(St.filter(x=>x==='upd').length,0,{w:2})} z ${SR*SC}`+(V.u==='noobj'?` · s objektem ${nv(St.filter(x=>x==='obj').length,0,{w:2})}`:'')}
+  else if(V.m==='dyn'&&St.length)extra=` · model ${St[0]==='upd'?'aktualizován':St[0]==='obj'?'beze změny (v záběru stojí objekt)':'beze změny'}`;
   $('#mvOut2').innerHTML=`snímek ${nv(t,0,{w:3})} · pixelů s pohybem ${nv(n,0,{w:5})} · <b style="color:${col(lastStatic)}">scéna ${lastStatic?'statická':'dynamická'}</b>`+extra;
   $('#mvShot').hidden=V.m!=='stat'}
  const play=()=>{if(timer){clearInterval(timer);timer=null;$('#mvPlay').textContent='▶ Přehrát'}else{timer=setInterval(step,90);$('#mvPlay').textContent='❚❚ Pozastavit'}};
