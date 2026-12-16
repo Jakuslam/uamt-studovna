@@ -26,7 +26,14 @@ main.band{padding-bottom:10px}
 .ibtn:hover{border-color:var(--acc2)}
 .ibtn svg{width:18px;height:18px}
 /* a subject opens over the hub in the same page, so full screen stays on when going back */
-#app{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--bg)}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--bg);transition:opacity .15s}
+/* a subject that is still loading stays invisible over the hub (no half-drawn frame), then fades in */
+#app.loading{opacity:0;pointer-events:none}
+/* the clicked „Otevřít studovnu“ shows a spinner while the subject loads */
+.open a.main span{position:relative}
+.open a.main.busy span::before{content:'';position:absolute;right:calc(100% + 10px);top:calc(50% - 8px);width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.open a.main.busy span::before{animation-duration:2s}}body.opening,body.opening *{cursor:progress!important}
 body.app{overflow:hidden}
 /* brand mark in the spirit of the UAMT logo: red block, blue bar, outlined bars */
 .lock{display:flex;gap:10px;align-items:stretch;margin:8px 0 22px}
@@ -108,7 +115,7 @@ function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};con
 function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
  const id=encodeURIComponent(m.id);
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
-<div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}">Otevřít studovnu</a></div>
+<div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}"><span>Otevřít studovnu</span></a></div>
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.GROUPS[m.group]||'',...S.studyChips(m).map(c=>c.t),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
@@ -116,10 +123,13 @@ function draw(){const q=$('#q').value.trim().toLowerCase();
 $('#q').addEventListener('input',draw);
 S.openSearch=()=>{if(app){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
-let app=null;const HUB_TITLE=document.title;
-function openApp(id){if(!ids.includes(id))return;if(!app){app=document.createElement('iframe');app.id='app';app.title='Předmět';app.addEventListener('load',()=>{try{app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');app.contentWindow.focus()}catch(e){}});document.body.appendChild(app)}
- if(app.dataset.p!==id){app.dataset.p=id;app.src='subject.html?p='+encodeURIComponent(id)}document.body.classList.add('app');try{app.contentWindow.focus()}catch(e){}}
-function closeApp(){if(!app)return;app.remove();app=null;document.body.classList.remove('app');document.title=HUB_TITLE;draw()}
+let app=null,openT=0;const HUB_TITLE=document.title;
+/* the subject page has loaded (its guide and drill frames included) – or it takes too long: show it */
+const busy=id=>document.querySelectorAll('a.main[data-p]').forEach(a=>{const on=a.dataset.p===id;a.classList.toggle('busy',on);if(on)a.setAttribute('aria-busy','true');else a.removeAttribute('aria-busy')});
+const shown=()=>{clearTimeout(openT);document.body.classList.remove('opening');busy(null);if(!app)return;document.body.classList.add('app');requestAnimationFrame(()=>app&&app.classList.remove('loading'))};
+function openApp(id){if(!ids.includes(id))return;if(!app){app=document.createElement('iframe');app.id='app';app.title='Předmět';app.addEventListener('load',()=>{try{if(app.contentWindow.location.href==='about:blank')return}catch(e){}shown();try{app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');app.contentWindow.focus()}catch(e){}});document.body.appendChild(app)}
+ if(app.dataset.p!==id){app.dataset.p=id;app.classList.add('loading');document.body.classList.add('opening');busy(id);clearTimeout(openT);openT=setTimeout(shown,3000);app.src='subject.html?p='+encodeURIComponent(id)}else shown();try{app.contentWindow.focus()}catch(e){}}
+function closeApp(){if(!app)return;clearTimeout(openT);app.remove();app=null;document.body.classList.remove('app','opening');busy(null);document.title=HUB_TITLE;draw()}
 const route=()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&ids.includes(id))openApp(id);else closeApp()};
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.main[data-p]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();location.hash=a.dataset.p});
