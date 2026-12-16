@@ -21,7 +21,7 @@ add('uvod',0,1,'retezec',()=>{const w=pick([320,512,640,1024,1280]),h=w*3/4|0,c=
 /* ---------- LIGHT ---------- */
 add('svetlo',1,2,'fwhm',()=>{const c=400+R(300),a=5+R(25),b=5+R(25),as=(a-b)/Math.min(a,b);const k=pick(['fw','as','dom']);
  if(k==='fw')return NU(`Pík spektra má maximum v ${c} nm. V polovině výšky je levý okraj ${c-a} nm a pravý ${c+b} nm. Jaká je pološířka (FWHM)?`,a+b,.5,'nm',`FWHM = ${c+b} − ${c-a} = ${a+b} nm.`);
- if(k==='as')return NU(`Pík spektra má maximum v ${c} nm, v polovině výšky okraje ${c-a} nm a ${c+b} nm. Spočítej relativní asymetrii (a − b)/min(a, b).`,+as.toFixed(3),.01,'',`a = ${a}, b = ${b} → (${a} − ${b})/${Math.min(a,b)} = ${fmt(as,3)}.`);
+ if(k==='as')return NU(`Pík spektra má maximum v ${c} nm, v polovině výšky okraje ${c-a} nm a ${c+b} nm. Jaká je relativní asymetrie píku?`,+as.toFixed(3),.01,'',`Levá a pravá polovina šířky a = ${a}, b = ${b} nm; asymetrie (a − b)/min(a, b) = (${a} − ${b})/${Math.min(a,b)} = ${fmt(as,3)}.`);
  return S('Co je dominantní vlnová délka zdroje?','vlnová délka, kde má emisní spektrum maximum',['střed intervalu FWHM','průměrná vlnová délka spektra','vlnová délka, kde je spektrum nejširší','vlnová délka, na kterou je nejcitlivější oko'],'Dominantní λ = poloha globálního (lokálního) maxima spektra.')});
 add('svetlo',1,1,'svetlo',()=>S('Jaký je přibližný rozsah viditelného spektra?','380–780 nm',['10–1000 nm','200–1100 nm','555–900 nm','780–1400 nm'],'VIS ≈ 380–780 nm; 10–1000 nm je rozsah optické spektroskopie, 200–1100 nm rozsah spektrometru USB4000.'));
 add('svetlo',1,2,'filtry',()=>pick([
@@ -31,7 +31,7 @@ add('svetlo',1,2,'filtry',()=>pick([
  ()=>M('Které tvrzení o filtrech platí?',['Výsledná propustnost dvou filtrů za sebou je součin propustností.','IR-cut filtr se používá u barevných kamer, protože křemík je citlivý v IR.','Polarizační filtr může potlačit odlesky.'],['Šedý filtr změní tvar spektra.','Zachycené světlo se ve filtru mění na jinou vlnovou délku.'],'Absorbované světlo se ve filtru mění v teplo.')])());
 add('svetlo',1,1,'detektory',()=>MT('Přiřaď detektoru maximum spektrální citlivosti.',[['lidské oko ve dne','~555 nm'],['lidské oko v noci (tyčinky)','~507 nm'],['křemíkový snímač (CCD/CMOS)','~900 nm']],'Křemík je citlivý v blízkém IR, proto IR-cut filtr; oko má fotopickou a skotopickou křivku.'));
 add('svetlo',0,1,'zdroje',()=>{const T=pick([300,310,1000,3200,5800]),l=2.898e-3/T;return NU(`Wienův zákon: kde má maximum vyzařování černé těleso o teplotě ${T} K? (b = 2,898·10⁻³ m·K, výsledek v µm)`,+(l*1e6).toFixed(3),.02*l*1e6,'µm',`λmax = b/T = ${fmt(l*1e6,3)} µm.`)});
-add('svetlo',0,1,'zdroje',()=>{const I=pick([10,33,50,100]),b=pick([20,40,60,90]),sr=2*Math.PI*(1-Math.cos(b*Math.PI/360));return NU(`Zdroj má svítivost ${I} cd do kužele s vrcholovým úhlem ${b}°. Jaký je světelný tok? (Φ = I·2π(1 − cos β/2))`,+(I*sr).toFixed(2),Math.max(.05,I*sr*.02),'lm',`${I} · ${fmt(sr,3)} sr = ${fmt(I*sr,2)} lm.`)});
+add('svetlo',0,1,'zdroje',()=>{const I=pick([10,33,50,100]),b=pick([20,40,60,90]),sr=2*Math.PI*(1-Math.cos(b*Math.PI/360));return NU(`Zdroj má svítivost ${I} cd do kužele s vrcholovým úhlem ${b}°. Jaký je světelný tok?`,+(I*sr).toFixed(2),Math.max(.05,I*sr*.02),'lm',`Φ = I·Ω, prostorový úhel kužele Ω = 2π(1 − cos β/2) = ${fmt(sr,3)} sr → Φ = ${I} · ${fmt(sr,3)} = ${fmt(I*sr,2)} lm.`)});
 add('svetlo',0,1,'zdroje',()=>cls([['Sodíková výbojka','0 % – vše oranžové'],['Klasická žárovka','~95 %'],['Zářivka, horší LED','~80 %']],['0 % – vše oranžové','~95 %','~80 %'],x=>`Jaké má podání barev (CRI) zdroj: <i>${x}</i>?`,p=>`${p[0]} → ${p[1]}`));
 
 /* ---------- THERMAL ---------- */
@@ -47,8 +47,8 @@ add('ir',1,2,'kuze',()=>pick([
 /* ---------- OPTICS ---------- */
 add('optika',1,3,'cocka',()=>{const k=pick(['v','f','Z']);const f=pick([8,12,16,25,35,50]),u=f*(1.5+R(30)/4);const v=1/(1/f-1/u);
  if(k==='v')return NU(`Objektiv s ohniskem f = ${f} mm, objekt ve vzdálenosti u = ${fmt(u,1)} mm. Kde vznikne obraz (v)?`,+v.toFixed(2),Math.max(.05,v*.01),'mm',`1/v = 1/f − 1/u → v = ${fmt(v,2)} mm.`);
- if(k==='Z')return NU(`f = ${f} mm, u = ${fmt(u,1)} mm. Jaké je příčné zvětšení Z = v/u?`,+(v/u).toFixed(3),Math.max(.002,v/u*.02),'',`v = ${fmt(v,2)} mm, Z = ${fmt(v/u,3)}.`);
- const U=pick([200,300,500,1000]),Zt=pick([.02,.05,.1,.2]);const fr=U*Zt/(Zt+1);return NU(`Objekt je ${U} mm od objektivu a potřebuješ zvětšení Z = ${String(Zt).replace('.',',')}. Jaké ohnisko? (f = uZ/(Z+1))`,+fr.toFixed(2),Math.max(.05,fr*.01),'mm',`f = ${U}·${String(Zt).replace('.',',')}/${String(Zt+1).replace('.',',')} = ${fmt(fr,2)} mm.`)});
+ if(k==='Z')return NU(`f = ${f} mm, u = ${fmt(u,1)} mm. Jaké je příčné zvětšení?`,+(v/u).toFixed(3),Math.max(.002,v/u*.02),'',`1/v = 1/f − 1/u → v = ${fmt(v,2)} mm; Z = v/u = ${fmt(v/u,3)}.`);
+ const U=pick([200,300,500,1000]),Zt=pick([.02,.05,.1,.2]);const fr=U*Zt/(Zt+1);return NU(`Objekt je ${U} mm od objektivu a potřebuješ zvětšení Z = ${String(Zt).replace('.',',')}. Jaké ohnisko?`,+fr.toFixed(2),Math.max(.05,fr*.01),'mm',`Z = v/u → v = Z·u; dosazením do 1/f = 1/u + 1/v vyjde f = uZ/(Z + 1) = ${U}·${String(Zt).replace('.',',')}/${String(Zt+1).replace('.',',')} = ${fmt(fr,2)} mm.`)});
 add('optika',1,2,'clona',()=>pick([
  ()=>{const st=[1,1.4,2,2.8,4,5.6,8,11,16,22],i=R(6),n=1+R(3);return NU(`Kolikrát méně světla projde při cloně ${String(st[i+n]).replace('.',',')} než při cloně ${String(st[i]).replace('.',',')}?`,2**n,.01,'×',`${n} kroky řady → 2^${n} = ${2**n}×.`)},
  ()=>{const f=pick([25,35,50,85]),d=pick([12.5,17.9,25]);return NU(`Objektiv f = ${f} mm má vstupní otvor d = ${String(d).replace('.',',')} mm. Jaké je clonové číslo?`,+(f/d).toFixed(2),.05,'',`z = f/d = ${fmt(f/d,2)}.`)},
@@ -107,7 +107,7 @@ add('segm',0,2,'prahovani',()=>pick([
  ()=>S('Jaký práh vybere Otsuova metoda?','ten, který maximalizuje rozptyl mezi třídami',['minimum histogramu','průměrný jas','ten, při kterém je objekt 50 % plochy','maximum histogramu'],'Ekvivalentně minimalizuje vnitřní rozptyl tříd.'),
  ()=>S('Obraz je nerovnoměrně osvětlený (zleva tmavý, vpravo světlý). Která metoda prahování pomůže?','adaptivní (lokální) prahování',['Otsu','procentní prahování','prahování s více prahy','prahování v RGB'],'Globální práh selže; práh musí být funkcí polohy.'),
  ()=>{const p=pick([10,20,25,30]);return S(`Víš, že text pokrývá ${p} % stránky. Jaká metoda určí práh?`,'procentní prahování (z kumulativního histogramu)',['Otsu','hystereze','Hough','K-means'],'')},
- ()=>{const n0=.4+R(30)/100,m0=40+R(40),m1=150+R(60);const sb=n0*(1-n0)*(m0-m1)**2;return NU(`Pro práh T je podíl pozadí n₀ = ${fmt(n0,2)}, průměr pozadí μ₀ = ${m0}, průměr objektu μ₁ = ${m1}. Spočítej σb² = n₀·n₁·(μ₀ − μ₁)².`,+sb.toFixed(1),Math.max(.5,sb*.01),'',`n₁ = ${fmt(1-n0,2)}; σb² = ${fmt(sb,1)}.`)}])());
+ ()=>{const n0=.4+R(30)/100,m0=40+R(40),m1=150+R(60);const sb=n0*(1-n0)*(m0-m1)**2;return NU(`Pro práh T je podíl pozadí n₀ = ${fmt(n0,2)}, průměr pozadí μ₀ = ${m0}, průměr objektu μ₁ = ${m1}. Spočítej mezitřídní rozptyl σb² (Otsu).`,+sb.toFixed(1),Math.max(.5,sb*.01),'',`σb² = n₀·n₁·(μ₀ − μ₁)², n₁ = 1 − n₀ = ${fmt(1-n0,2)} → σb² = ${fmt(sb,1)}.`)}])());
 add('segm',0,1,'hranice',()=>pick([
  ()=>S('Jak funguje prahování s hysterezí v Cannyho detektoru?','nad TH hrana hned, pod TL nikdy, mezi nimi jen pokud sousedí s uznanou hranou',['dva prahy dají tři třídy objektů','práh se mění podle polohy','vezme se průměr TH a TL','každý pixel se prahuje dvakrát a výsledky se sečtou'],''),
  ()=>MT('Přiřaď metodu segmentace z hran.',[['kontura se iterativně deformuje k minimu energie','aktivní kontury'],['kontura je nulová hladina vícerozměrné funkce','level-set'],['body hlasují v prostoru parametrů','Houghova transformace']],'')])());
@@ -136,7 +136,7 @@ add('mereni',1,1,'meritko',()=>tfPool([
  ['Měřítko v ose x a y je vždy stejné.',false,'Pixel nemusí být čtvercový nebo digitalizace nemusí odpovídat pixelům čipu.'],
  ['Když měřicí rovina není kolmá k ose kamery, mění se měřítko po ploše snímku.',true,'Perspektiva.']]));
 add('mereni',1,3,'hough-primka',()=>pick([
- ()=>{const x=R(100),y=R(100),t=pick([0,30,45,60,90,120,135]),r=x*Math.cos(t*Math.PI/180)+y*Math.sin(t*Math.PI/180);return NU(`Bod (${x}, ${y}) hlasuje v Houghově prostoru. Jaké r odpovídá úhlu θ = ${t}°? (r = x·cosθ + y·sinθ)`,+r.toFixed(2),.05,'px',`r = ${x}·cos ${t}° + ${y}·sin ${t}° = ${fmt(r,2)}.`)},
+ ()=>{const x=R(100),y=R(100),t=pick([0,30,45,60,90,120,135]),r=x*Math.cos(t*Math.PI/180)+y*Math.sin(t*Math.PI/180);return NU(`Bod (${x}, ${y}) hlasuje v Houghově prostoru. Jaké r odpovídá úhlu θ = ${t}° (normálový tvar přímky)?`,+r.toFixed(2),.05,'px',`r = ${x}·cos ${t}° + ${y}·sin ${t}° = ${fmt(r,2)}.`)},
  ()=>S('Na co se v Houghově prostoru (θ, r) zobrazí jeden bod obrazu?','na sinusoidu',['na bod','na přímku','na kružnici','na elipsu'],'Přímka obrazu se naopak zobrazí na bod – průsečík sinusoid.'),
  ()=>S('Proč se pro Houghovu transformaci přímek nepoužívá tvar y = kx + q?','směrnice k je neomezená (svislá přímka má k = ∞)',['je to nelineární rovnice','neumí popsat vodorovnou přímku','vede na 3D akumulátor','je výpočetně náročnější'],''),
  ()=>M('Které nevýhody má Houghova transformace?',['dává přímky, ne úsečky','blízké rovnoběžky mohou splynout v jedno maximum','tlustá hrana dá více přímek'],['je citlivá na přerušenou hranici','nefunguje při částečném zakrytí'],'Přerušení a zakrytí naopak dobře snáší.'),
@@ -146,14 +146,14 @@ add('mereni',0,2,'zkresleni',()=>pick([
  ()=>S('Proč se zkreslení objektivu koriguje jako první?','je nelineární; až po korekci lze použít lineární (projektivní) transformace',['zabírá nejvíc výpočetního času','jinak nejde prahovat','kvůli Bayerově masce','aby se zvýšil kontrast'],''),
  ()=>NU('Kolik odpovídajících si bodů je minimálně potřeba pro projektivní transformaci rovina–rovina (homografii)?',4,.1,'','8 neznámých, každý bod dá 2 rovnice.')])());
 add('mereni',0,1,'subpixel',()=>pick([
- ()=>{const a=+(R(80)/10+1).toFixed(1),b=+(a+3+R(40)/10).toFixed(1),c=+(R(80)/10+1).toFixed(1),d=a-2*b+c,p=.5*(a-c)/d;return NU(`Derivace jasu v pixelech 9, 10, 11 je ${String(a).replace('.',',')}, ${String(b).replace('.',',')}, ${String(c).replace('.',',')}. Kde je hrana podle paraboly třemi body? (posun δ = ½(a − c)/(a − 2b + c) od pixelu 10)`,+(10+p).toFixed(3),.01,'px',`δ = ${fmt(p,3)} → ${fmt(10+p,3)} px.`)},
+ ()=>{const a=+(R(80)/10+1).toFixed(1),b=+(a+3+R(40)/10).toFixed(1),c=+(R(80)/10+1).toFixed(1),d=a-2*b+c,p=.5*(a-c)/d;return NU(`Derivace jasu v pixelech 9, 10, 11 je ${String(a).replace('.',',')}, ${String(b).replace('.',',')}, ${String(c).replace('.',',')}. Kde je hrana s podpixelovou přesností (parabola proložená třemi body)?`,+(10+p).toFixed(3),.01,'px',`Vrchol paraboly: posun od prostředního pixelu δ = ½(a − c)/(a − 2b + c) = ${fmt(p,3)} → ${fmt(10+p,3)} px.`)},
  ()=>TF('Průměrování více snímků statické scény zlepšuje subpixelovou přesnost.',true,'Snižuje šum a zvyšuje efektivní bitovou hloubku.')])());
 
 /* ---------- TRIANGULATION & STEREO ---------- */
 add('tri',1,3,'tri-geometrie',()=>pick([
  ()=>M('Co zlepší přesnost aktivní triangulace?',['větší báze','vyšší rozlišení kamery (pxl)','delší ohnisko'],['větší čip při stejném počtu pixelů','větší měřená vzdálenost'],'Větší čip = větší pixely, větší vzdálenost = menší úhlová změna.'),
- ()=>{const c=pick([14.3,28.7]),p=pick([1024,2048]),k=R(p);return NU(`Řádková kamera má ${p} pixelů a čip ${String(c).replace('.',',')} mm. Světlý bod je na pixelu ${k}. Jaká je projekce a = c·k/pxl?`,+(c*k/p).toFixed(3),.01,'mm',`a = ${String(c).replace('.',',')}·${k}/${p} = ${fmt(c*k/p,3)} mm.`)},
- ()=>{const b=pick([100,150,200]),al=pick([60,70]),be=pick([95,100,105]),l=b*Math.sin(al*Math.PI/180)*Math.sin(be*Math.PI/180)/Math.sin((180-al-be)*Math.PI/180);return NU(`Báze b = ${b} mm, α = ${al}°, β = ${be}°. Jaká je vzdálenost l = b·sinα·sinβ/sin(180° − α − β)?`,+l.toFixed(1),Math.max(.5,l*.01),'mm',`l = ${fmt(l,1)} mm.`)},
+ ()=>{const c=pick([14.3,28.7]),p=pick([1024,2048]),k=R(p);return NU(`Řádková kamera má ${p} pixelů a čip ${String(c).replace('.',',')} mm. Světlý bod je na pixelu ${k}. Kde na čipu (v mm od kraje) bod dopadl?`,+(c*k/p).toFixed(3),.01,'mm',`a = ${String(c).replace('.',',')}·${k}/${p} = ${fmt(c*k/p,3)} mm.`)},
+ ()=>{const b=pick([100,150,200]),al=pick([60,70]),be=pick([95,100,105]),l=b*Math.sin(al*Math.PI/180)*Math.sin(be*Math.PI/180)/Math.sin((180-al-be)*Math.PI/180);return NU(`Báze b = ${b} mm, α = ${al}°, β = ${be}°. Jaká je kolmá vzdálenost bodu od báze (triangulace ze dvou úhlů)?`,+l.toFixed(1),Math.max(.5,l*.01),'mm',`Sinová věta v trojúhelníku nad bází: l = b·sinα·sinβ/sin(180° − α − β) = ${fmt(l,1)} mm.`)},
  ()=>S('Co znamená „aktivní“ u aktivní triangulace?','scénu osvětlujeme vlastním zdrojem (laser) se známou geometrií',['kamera se pohybuje','měří se doba letu','používá se aktivní pixelový snímač','objekt se otáčí'],'Pasivní triangulace (stereo) vlastní zdroj nepotřebuje.')])());
 add('tri',1,2,'kalibrace-mnc',()=>pick([
  ()=>NU('Kolik kalibračních bodů je minimálně potřeba pro model l = (k·t₁ + t₂)/(k·t₃ + 1)?',3,.1,'','Tři neznámé t₁, t₂, t₃.'),
@@ -162,9 +162,9 @@ add('tri',1,2,'kalibrace-mnc',()=>pick([
  ()=>S('Jaký je vzorec pro řešení přeurčené soustavy Bt = L nejmenšími čtverci?','t = (BᵀB)⁻¹BᵀL',['t = B⁻¹L','t = BᵀL','t = L/B','t = (BBᵀ)⁻¹L'],'Pseudoinverze B⁺.')])());
 add('tri',1,3,'stereo-vzorce',()=>pick([
  ()=>{const f=pick([1200,2580,3000]),b=pick([100,200,300]),p=+(20+R(200)).toFixed(0);return NU(`Stereo s rovnoběžnými osami: f = ${f} px, báze ${b} mm, paralaxa ${p} px. Jaká je hloubka Z?`,+(f*b/p).toFixed(1),Math.max(1,f*b/p*.005),'mm',`Z = f·b/p = ${fmt(f*b/p,1)} mm.`)},
- ()=>{const x1=40+R(200),x2=x1-(20+R(60)),b=pick([100,200]);return NU(`Bod má v levém snímku x′ = ${x1} px, v pravém x″ = ${x2} px, báze ${b} mm. Jaká je souřadnice X = x′·b/p?`,+(x1*b/(x1-x2)).toFixed(1),.5,'mm',`p = ${x1-x2} px; X = ${fmt(x1*b/(x1-x2),1)} mm.`)},
+ ()=>{const x1=40+R(200),x2=x1-(20+R(60)),b=pick([100,200]);return NU(`Bod má v levém snímku x′ = ${x1} px, v pravém x″ = ${x2} px, báze ${b} mm. Jaká je souřadnice X bodu?`,+(x1*b/(x1-x2)).toFixed(1),.5,'mm',`Paralaxa p = x′ − x″ = ${x1-x2} px; X = x′·b/p = ${fmt(x1*b/(x1-x2),1)} mm.`)},
  ()=>S('Co se stane, když u sterea zvětšíš bázi?','zpřesní se hloubka, ale zmenší se společně viditelný prostor',['zhorší se přesnost','zvětší se společné zorné pole','nezmění se nic, jen měřítko','zmenší se paralaxa'],''),
- ()=>{const Z=pick([1000,2000,3000]),f=2580,b=pick([100,300]);return NU(`Stereo: f = ${f} px, báze ${b} mm, vzdálenost ${Z} mm. O kolik mm se změní hloubka při chybě paralaxy 1 px? (ΔZ ≈ Z²/(f·b))`,+(Z*Z/(f*b)).toFixed(2),Math.max(.05,Z*Z/(f*b)*.02),'mm',`${Z}²/(${f}·${b}) = ${fmt(Z*Z/(f*b),2)} mm.`)}])());
+ ()=>{const Z=pick([1000,2000,3000]),f=2580,b=pick([100,300]);return NU(`Stereo: f = ${f} px, báze ${b} mm, vzdálenost ${Z} mm. O kolik mm se změní hloubka při chybě paralaxy 1 px?`,+(Z*Z/(f*b)).toFixed(2),Math.max(.05,Z*Z/(f*b)*.02),'mm',`Z = f·b/p → ΔZ ≈ Z²/(f·b)·Δp = ${Z}²/(${f}·${b}) = ${fmt(Z*Z/(f*b),2)} mm.`)}])());
 add('tri',0,2,'metody3d',()=>pick([
  ()=>MT('Přiřaď metodu 3D měření k principu.',[['dálkoměr měřící dobu letu pulzu','dToF'],['fázový posun modulovaného světla','iToF'],['série snímků při změně zaostření','shape-from-focus'],['interference předmětové a referenční vlny','interferometrie']],''),
  ()=>S('Co popisuje fundamentální matice?','epipolární geometrii dvou kamer (x_Rᵀ F x_L = 0)',['zkreslení objektivu','vnitřní parametry jedné kamery','transformaci barev','Houghův prostor'],''),
@@ -202,7 +202,7 @@ add('klas',0,2,'bayes',()=>pick([
  ()=>{const b=pick(['P','W']),k=pick(['C','D']);const N={P:[4,2],W:[3,1],C:[4,1],D:[3,2]},Ti=[7,3];const pc=i=>Ti[i]/10,pcv=(i,v)=>N[v][i]/(N[v][0]+N[v][1]);const p=pc(0)*pcv(0,b)/pc(0)*pcv(0,k)/pc(0);
   return NU(`Bayes – příklad z přednášky (startování auta). Četnosti: baterie P: 4+/2−, W: 3+/1−; kontakty C: 4+/1−, D: 3+/2−; celkem 7+/3−. Jaká je P(+ | ${b}, ${k}) v %?`,+(100*p).toFixed(1),.2,'%',`P(+) = 0,7; P(+|${b}) = ${fmt(pcv(0,b),3)}; P(+|${k}) = ${fmt(pcv(0,k),3)}; 0,7·(${fmt(pcv(0,b),3)}/0,7)·(${fmt(pcv(0,k),3)}/0,7) = ${fmt(100*p,1)} %.`)},
  ()=>S('Jaký předpoklad má naivní Bayesův klasifikátor?','statistickou nezávislost příznaků',['lineární separabilitu','normální rozdělení všech tříd','stejný počet vzorů v každé třídě','binární příznaky'],''),
- ()=>{const e=pick([.1,.2,.3,.4]),a=.5*Math.log((1-e)/e);return NU(`AdaBoost: slabý klasifikátor má váženou chybu ε = ${String(e).replace('.',',')}. Jakou dostane váhu α = ½·ln((1 − ε)/ε)?`,+a.toFixed(3),.005,'',`α = ${fmt(a,3)}.`)},
+ ()=>{const e=pick([.1,.2,.3,.4]),a=.5*Math.log((1-e)/e);return NU(`AdaBoost: slabý klasifikátor má váženou chybu ε = ${String(e).replace('.',',')}. Jakou váhu α dostane?`,+a.toFixed(3),.005,'',`α = ½·ln((1 − ε)/ε) = ${fmt(a,3)}.`)},
  ()=>S('Čím se liší LDA od PCA?','LDA využívá informaci o třídách a maximalizuje jejich oddělitelnost',['LDA je nelineární','PCA využívá třídy','LDA zvětšuje dimenzi','není rozdíl'],'PCA zachová největší rozptyl bez ohledu na třídy.'),
  ()=>{const A={D:{D:.4,Z:.3,S:.3},Z:{D:.2,Z:.6,S:.2},S:{D:.1,Z:.1,S:.8}},s=[...'S'+[...Array(3)].map(()=>pick(['D','Z','S'])).join('')];let p=1;for(let i=1;i<s.length;i++)p*=A[s[i-1]][s[i]];
   return NU(`Markovův model počasí (D → D 0,4, D → Z 0,3, D → S 0,3; Z → D 0,2, Z → Z 0,6, Z → S 0,2; S → D 0,1, S → Z 0,1, S → S 0,8). Dnes je S. Jaká je pravděpodobnost posloupnosti ${s.join(' → ')}?`,+p.toFixed(4),.0005,'',`Součin přechodů = ${fmt(p,4)}.`)}])());
@@ -223,7 +223,7 @@ add('pohyb',1,2,'useky',()=>{const d=pick([.5,.8,1,1.2]),t=+(.4+R(200)/100).toFi
 
 /* ---------- OCR & TRAFFIC ---------- */
 add('ocr',0,2,'carove',()=>{const d=[...Array(12)].map(()=>R(10));const ev=d.filter((_,i)=>i%2===1).reduce((a,b)=>a+b,0),od=d.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0),K=(10-(3*ev+od)%10)%10;
- return NU(`Jaká je kontrolní číslice EAN-13 pro ${d.join('')}? (sudé pozice × 3 + liché, doplněk do násobku 10)`,K,.1,'',`3·${ev} + ${od} = ${3*ev+od} → K = ${K}.`)});
+ return NU(`Jaká je kontrolní číslice EAN-13 pro ${d.join('')}?`,K,.1,'',`3·${ev} + ${od} = ${3*ev+od} → K = ${K}.`)});
 add('ocr',0,2,'ocr-postup',()=>pick([
  ()=>OR('Seřaď kroky OCR tištěného dokumentu.',['označení bloků textu a tok textu','geometrická a jasová korekce bloku','rozpoznání řádků a slov','segmentace znaků','rozpoznání znaků','slovník pro sporné případy'],''),
  ()=>S('Jaká je hlavní nevýhoda rozpoznávání znaků srovnáním se vzorem?','silná závislost na geometrickém a jasovém zkreslení',['výpočetní náročnost','potřeba neuronové sítě','nutnost trénovat na tisících vzorů','neumí číslice'],''),
@@ -234,12 +234,12 @@ add('ocr',0,2,'usekove',()=>pick([
  ()=>S('Proč delší úsek zpřesňuje úsekové měření rychlosti?','chyby polohy a okamžiku detekce se dělí delší dobou průjezdu',['vozidlo jede rovnoměrněji','kamery mají víc času na OCR','oscilátor je přesnější','na krátkém úseku nejde přečíst RZ'],'Δv = Δs/t + s/t²·Δt.'),
  ()=>TF('Překročení limitu průměrné rychlosti v úseku znamená, že vozidlo aspoň chvíli překročilo i okamžitou rychlost.',true,'Z věty o střední hodnotě.'),
  ()=>MT('Přiřaď technologii elektronického mýtného.',[['mikrovlnná / IR komunikace brány s OBU','DSRC'],['satelitní navigace + mobilní síť','GNSS/CN'],['DSRC + GNSS + digitální tachograf','LSVA']],''),
- ()=>{const s=pick([200,500,1000,2000]),v=pick([50,80,90,130])/3.6,dt=.04,ds=1,t=s/v,dv=(ds/t+s/(t*t)*dt)*3.6;return NU(`Úsek ${s} m, vozidlo jede ${fmt(v*3.6,0)} km/h, nejistota polohy 1 m a času 0,04 s. Jaká je maximální nejistota rychlosti v km/h? (Δv = Δs/t + s/t²·Δt)`,+dv.toFixed(2),Math.max(.02,dv*.02),'km/h',`t = ${fmt(t,2)} s; Δv = ${fmt(dv,2)} km/h.`)}])());
+ ()=>{const s=pick([200,500,1000,2000]),v=pick([50,80,90,130])/3.6,dt=.04,ds=1,t=s/v,dv=(ds/t+s/(t*t)*dt)*3.6;return NU(`Úsek ${s} m, vozidlo jede ${fmt(v*3.6,0)} km/h, nejistota polohy 1 m a času 0,04 s. Jaká je maximální nejistota rychlosti v km/h?`,+dv.toFixed(2),Math.max(.02,dv*.02),'km/h',`v = s/t → Δv = Δs/t + s/t²·Δt; t = ${fmt(t,2)} s → Δv = ${fmt(dv,2)} km/h.`)}])());
 
 /* ---------- ADDED FROM THE QUESTION DECK ---------- */
 add('uvod',0,1,'pojmy',()=>cls([['filtrace a komprese – vstup i výstup je obraz','zpracování obrazu'],['porozumění obrazu: popis, 3D struktura, třída objektu','počítačové vidění'],['inspekce kvality na lince v reálném čase','strojové vidění'],['navádění robota v průmyslu s důrazem na osvětlení a HW','strojové vidění'],['potlačení šumu a ekvalizace histogramu','zpracování obrazu']],['zpracování obrazu','počítačové vidění','strojové vidění'],x=>`Kam patří: <i>${x}</i>?`,p=>`${p[0]} → ${p[1]}`,{keep:true}));
 add('optika',0,1,'cocky',()=>cls([['bikonvexní','spojka'],['plankonvexní','spojka'],['dutovypuklá (meniskus tlustší uprostřed)','spojka'],['bikonkávní','rozptylka'],['plankonkávní','rozptylka'],['vypuklodutá (meniskus tenčí uprostřed)','rozptylka']],['spojka','rozptylka'],x=>`Je čočka <i>${x}</i> spojka, nebo rozptylka?`,p=>`${p[0]} → ${p[1]}`));
-add('optika',0,1,'cocky',()=>{const f=pick([10,25,50]),z=pick([5,10,20,40]);return NU(`Newtonův tvar z·z′ = f². Ohnisko ${f} mm, předmět je ${z} mm před předmětovým ohniskem. Jak daleko za obrazovým ohniskem vznikne obraz (z′)?`,+(f*f/z).toFixed(2),.05,'mm',`z′ = f²/z = ${f*f}/${z} = ${fmt(f*f/z,2)} mm.`)});
+add('optika',0,1,'cocky',()=>{const f=pick([10,25,50]),z=pick([5,10,20,40]);return NU(`Newtonův tvar zobrazovací rovnice: ohnisko ${f} mm, předmět je ${z} mm před předmětovým ohniskem. Jak daleko za obrazovým ohniskem vznikne obraz (z′)?`,+(f*f/z).toFixed(2),.05,'mm',`z′ = f²/z = ${f*f}/${z} = ${fmt(f*f/z,2)} mm.`)});
 add('snimace',0,2,'aliasing',()=>{const fs=pick([1,2,10,25]),m=pick([.6,.7,.8,.9,1.2,1.3,1.4]),f=+(m*fs).toFixed(2),k=Math.round(f/fs),fa=Math.abs(f-k*fs);
  return NU(`Signál o frekvenci ${fmt(f,2)} se vzorkuje frekvencí ${fs}. Jakou frekvenci budou vzorky ukazovat (alias)?`,+fa.toFixed(3),.01,'',`f > fs/2 = ${fmt(fs/2,2)} → f_alias = |f − k·fs| = |${fmt(f,2)} − ${k}·${fs}| = ${fmt(fa,3)}.`)});
 add('snimace',0,1,'transformace',()=>pick([
@@ -254,7 +254,7 @@ add('predzpr',0,1,'konvoluce-rucne',()=>pick([
  ()=>TF('Konvoluce se symetrickou maskou (Gauss, průměr) dává stejný výsledek jako korelace.',true,'Otočení o 180° symetrickou masku nezmění.')])());
 add('predzpr',0,2,'harris',()=>pick([
  ()=>cls([['λ₁ i λ₂ malá','plocha'],['λ₁ velké, λ₂ malé','hrana'],['λ₁ i λ₂ velká','roh'],['R záporné','hrana'],['R ≫ 0','roh']],['plocha','hrana','roh'],x=>`Harrisův detektor: <i>${x}</i> → co to je?`,p=>`${p[0]} → ${p[1]}`,{keep:true}),
- ()=>{const l1=pick([1,2,5,10]),l2=pick([.1,1,4,9]),k=.05,r=l1*l2-k*(l1+l2)**2;return NU(`Vlastní čísla strukturního tenzoru jsou λ₁ = ${fmt(l1,1)}, λ₂ = ${fmt(l2,1)}. Spočítej R = λ₁λ₂ − 0,05·(λ₁ + λ₂)².`,+r.toFixed(3),.01,'',`R = ${fmt(l1*l2,2)} − 0,05·${fmt((l1+l2)**2,2)} = ${fmt(r,3)} → ${r<0?'hrana':l1>2&&l2>2?'roh':'slabá odezva'}.`)},
+ ()=>{const l1=pick([1,2,5,10]),l2=pick([.1,1,4,9]),k=.05,r=l1*l2-k*(l1+l2)**2;return NU(`Vlastní čísla strukturního tenzoru jsou λ₁ = ${fmt(l1,1)}, λ₂ = ${fmt(l2,1)}. Spočítej Harrisovu odezvu R (k = 0,05).`,+r.toFixed(3),.01,'',`R = λ₁λ₂ − k(λ₁ + λ₂)² = ${fmt(l1*l2,2)} − 0,05·${fmt((l1+l2)**2,2)} = ${fmt(r,3)} → ${r<0?'hrana':l1>2&&l2>2?'roh':'slabá odezva'}.`)},
  ()=>S('Vůči čemu NENÍ Harrisův detektor invariantní?','změně měřítka',['otočení','posunu jasu','posunu obrazu','přidání konstanty k jasu'],'Invariance na měřítko řeší SIFT nebo SURF.')])());
 add('predzpr',0,1,'morfologie',()=>pick([
  ()=>MT('Přiřaď morfologickou operaci.',[['(A ⊖ B1) ∩ (Aᶜ ⊖ B2)','tref či miň'],['A \\ (A ⊛ B)','ztenčování'],['A ∪ (A ⊛ B)','zesilování']],''),
@@ -262,14 +262,14 @@ add('predzpr',0,1,'morfologie',()=>pick([
 add('segm',0,1,'hranice',()=>tfPool([['Aktivní kontura (snake) se umí sama rozdělit na dvě kontury.',false,'To umí level-set, snakes topologii nemění.'],['Level-set reprezentuje konturu jako nulovou hladinu funkce, a proto zvládne slučování i dělení objektů.',true,''],['Ztenčení v Cannyho detektoru se jmenuje potlačení nemaxim (NMS).',true,'']]));
 add('popis',0,2,'histogram-deskriptory',()=>{const h=pick([[0,0,8,0],[4,4,4,4],[2,6,6,2],[0,4,4,0],[8,8,0,0]]),N=h.reduce((a,b)=>a+b,0),p=h.map(v=>v/N),k=pick(['en','et']);
  const en=p.reduce((a,v)=>a+v*v,0),et=-p.reduce((a,v)=>a+(v>0?v*Math.log2(v):0),0);
- return k==='en'?NU(`Histogram objektu má četnosti ${h.join(', ')} (úrovně 0–3). Spočítej energii Σ p(q)².`,+en.toFixed(3),.005,'',`p = ${p.map(v=>fmt(v,3)).join(', ')}; Σ p² = ${fmt(en,3)}.`)
-  :NU(`Histogram objektu má četnosti ${h.join(', ')} (úrovně 0–3). Spočítej entropii −Σ p·log₂ p.`,+et.toFixed(3),.01,'bit',`p = ${p.map(v=>fmt(v,3)).join(', ')}; entropie = ${fmt(et,3)} bit.`)});
+ return k==='en'?NU(`Histogram objektu má četnosti ${h.join(', ')} (úrovně 0–3). Spočítej energii histogramu.`,+en.toFixed(3),.005,'',`p = ${p.map(v=>fmt(v,3)).join(', ')}; energie Σ p² = ${fmt(en,3)}.`)
+  :NU(`Histogram objektu má četnosti ${h.join(', ')} (úrovně 0–3). Spočítej entropii histogramu.`,+et.toFixed(3),.01,'bit',`p = ${p.map(v=>fmt(v,3)).join(', ')}; entropie −Σ p·log₂ p = ${fmt(et,3)} bit.`)});
 add('klas',0,2,'metriky',()=>pick([
  ()=>{const dx=pick([1,2,3,4]),dy=pick([.05,.1,.2]),sx=pick([2,4,5]),sy=pick([.05,.1]);const d=Math.sqrt((dx/sx)**2+(dy/sy)**2);return NU(`Příznaky jsou nekorelované se směrodatnými odchylkami σ₁ = ${sx}, σ₂ = ${fmt(sy,2)}. Vzor se od etalonu liší o Δ = (${dx}; ${fmt(dy,2)}). Jaká je Mahalanobisova vzdálenost?`,+d.toFixed(3),.01,'',`√((${dx}/${sx})² + (${fmt(dy,2)}/${fmt(sy,2)})²) = ${fmt(d,3)}. Eukleidovsky by vyšlo ${fmt(Math.hypot(dx,dy),3)} – rozhodla by jen první složka.`)},
  ()=>MT('Přiřaď metriku.',[['√Σ(xᵢ − vᵢ)²','Eukleidovská'],['Σ|xᵢ − vᵢ|','Manhattan'],['max|xᵢ − vᵢ|','Čebyševova'],['√((X − V)ᵀ Σ⁻¹ (X − V))','Mahalanobisova']],'')])());
 add('klas',0,1,'boosting',()=>S('Který Markovův model se typicky používá pro rozpoznávání řeči?','levo-pravý (jen přechody vpřed)',['ergodický (každý s každým)','model bez smyček','model s jedním stavem','plně skrytý bez přechodů'],'a_ij = 0 pro j < i.'));
 add('ocr',0,1,'carove',()=>S('Jaké osvětlení zvolíš pro strojové čtení Braillova písma?','šikmé směrové (body vrhají stín)',['difúzní kopule','zadní (transmisní)','koaxiální bílé','UV pro fluorescenci'],'Body i papír mají stejnou barvu – rozliší je jen světlo a stín.'));
 add('tri',0,1,'metody3d',()=>pick([
- ()=>{const t=pick([2,6.67,10,66.7,200]);return NU(`Pulz ToF se vrátil za ${fmt(t,2)} ns. Jak daleko je objekt? (c = 3·10⁸ m/s, d = c·t/2)`,+(0.15*t).toFixed(3),.01,'m',`d = 3·10⁸ · ${fmt(t,2)}·10⁻⁹ / 2 = ${fmt(.15*t,3)} m.`)},
- ()=>{const l=pick([532,633,850]),n=pick([2,3,5,8]);return NU(`Interferometr s laserem ${l} nm ukáže změnu o ${n} interferenčních řádů. Jaká je deformace? (d = λ/2 · ΔS)`,+(l/2*n/1000).toFixed(4),.0005,'µm',`${l}/2 · ${n} = ${l/2*n} nm = ${fmt(l/2*n/1000,3)} µm.`)}])());
+ ()=>{const t=pick([2,6.67,10,66.7,200]);return NU(`Pulz ToF se vrátil za ${fmt(t,2)} ns. Jak daleko je objekt? (c = 3·10⁸ m/s)`,+(0.15*t).toFixed(3),.01,'m',`Světlo letí tam i zpět: d = c·t/2 = 3·10⁸ · ${fmt(t,2)}·10⁻⁹ / 2 = ${fmt(.15*t,3)} m.`)},
+ ()=>{const l=pick([532,633,850]),n=pick([2,3,5,8]);return NU(`Interferometr s laserem ${l} nm ukáže změnu o ${n} interferenčních řádů. Jaká je deformace?`,+(l/2*n/1000).toFixed(4),.0005,'µm',`Jeden řád = posun o λ/2: d = λ/2 · ΔS = ${l}/2 · ${n} = ${l/2*n} nm = ${fmt(l/2*n/1000,3)} µm.`)}])());
 }
