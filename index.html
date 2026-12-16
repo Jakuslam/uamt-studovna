@@ -19,9 +19,21 @@ h1,h2{margin:0}
 a{color:var(--acc2)}
 .band{padding-block:clamp(24px,4vw,52px);padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
 header.band{border-bottom:1px solid var(--line);position:relative}
-.corner{position:absolute;top:14px;right:max(4vw,16px);display:flex;gap:8px}
+/* buttons bottom left, the same place and look as the foot of the subject sidebar (subject.html); sticky inside main, so at the very bottom they stay above the footer line */
+main.band{padding-bottom:10px}
+.dock{position:sticky;bottom:10px;z-index:5;display:flex;gap:8px;width:max-content;margin:clamp(24px,4vw,44px) 0 0 calc(12px - max(4vw,16px))}
+.ibtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
+.ibtn:hover{border-color:var(--acc2)}
+.ibtn svg{width:18px;height:18px}
 /* a subject opens over the hub in the same page, so full screen stays on when going back */
-#app{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--bg)}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--bg);transition:opacity .15s}
+/* a subject that is still loading stays invisible over the hub (no half-drawn frame), then fades in */
+#app.loading{opacity:0;pointer-events:none}
+/* the clicked „Otevřít studovnu“ shows a spinner while the subject loads */
+.open a.main span{position:relative}
+.open a.main.busy span::before{content:'';position:absolute;right:calc(100% + 10px);top:calc(50% - 8px);width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.open a.main.busy span::before{animation-duration:2s}}body.opening,body.opening *{cursor:progress!important}
 body.app{overflow:hidden}
 /* brand mark in the spirit of the UAMT logo: red block, blue bar, outlined bars */
 .lock{display:flex;gap:10px;align-items:stretch;margin:8px 0 22px}
@@ -70,7 +82,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px
 </head>
 <body>
 <header class="band">
-<div class="corner"><a class="theme-btn" data-issue-link></a><a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
+
 <div class="in">
 <div class="lock"><i aria-hidden="true"><svg viewBox="0 0 88 70"><path d="M28 34 L28 52 Q44 60 60 52 L60 34" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 34 L44 22 L74 34 L44 46 Z"/><path d="M70 35 L70 50" stroke="#fff" stroke-width="3"/></svg><svg viewBox="0 88 88 58"><rect x="14" y="96" width="24" height="10"/><rect x="14" y="112" width="44" height="10"/><rect x="14" y="128" width="64" height="10"/></svg></i><div><h1>UAMT studovna</h1><div class="sub"><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div></div>
 <p>U každého předmětu je přehled, co se ke zkoušce chce – povinné penzum, přibližné okruhy, nebo souhrn látky. K tomu interaktivní příručka a drill s otázkami. Mezi příručkou a drillem se dá plynule přepínat a všechno pokračuje tam, kde to naposledy zůstalo.</p>
@@ -81,6 +93,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px
 <div class="in">
 <div class="grid" id="grid" aria-live="polite"><p class="empty">Načítám předměty…</p></div>
 </div>
+<div class="dock"><a class="ibtn" data-issue-link></a><a class="ibtn" data-repo-link></a><button type="button" class="ibtn" data-theme-toggle></button><button type="button" class="ibtn" data-fs-toggle></button></div>
 </main>
 <footer class="band"><div class="in">
 <p>Studentský projekt, nejde o oficiální stránky ústavu. Chceš přidat předmět? Postup je v souboru <code>CONTRIBUTING.md</code> v <a href="https://github.com/uamt-studenti/uamt-studovna">repozitáři</a>, jednotný vzhled vzorců, grafů, kódu a simulací ukazuje stránka <a href="engine/components.html">konvence a komponenty</a>. Pokrok (statistika drillu, odškrtané penzum, pozice v příručce) se ukládá jen v tomto prohlížeči.</p>
@@ -102,7 +115,7 @@ function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};con
 function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
  const id=encodeURIComponent(m.id);
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
-<div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}">Otevřít studovnu</a></div>
+<div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}"><span>Otevřít studovnu</span></a></div>
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.GROUPS[m.group]||'',...S.studyChips(m).map(c=>c.t),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
@@ -110,10 +123,13 @@ function draw(){const q=$('#q').value.trim().toLowerCase();
 $('#q').addEventListener('input',draw);
 S.openSearch=()=>{if(app){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
-let app=null;const HUB_TITLE=document.title;
-function openApp(id){if(!ids.includes(id))return;if(!app){app=document.createElement('iframe');app.id='app';app.title='Předmět';app.addEventListener('load',()=>{try{app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');app.contentWindow.focus()}catch(e){}});document.body.appendChild(app)}
- if(app.dataset.p!==id){app.dataset.p=id;app.src='subject.html?p='+encodeURIComponent(id)}document.body.classList.add('app');try{app.contentWindow.focus()}catch(e){}}
-function closeApp(){if(!app)return;app.remove();app=null;document.body.classList.remove('app');document.title=HUB_TITLE;draw()}
+let app=null,openT=0;const HUB_TITLE=document.title;
+/* the subject page has loaded (its guide and drill frames included) – or it takes too long: show it */
+const busy=id=>document.querySelectorAll('a.main[data-p]').forEach(a=>{const on=a.dataset.p===id;a.classList.toggle('busy',on);if(on)a.setAttribute('aria-busy','true');else a.removeAttribute('aria-busy')});
+const shown=()=>{clearTimeout(openT);document.body.classList.remove('opening');busy(null);if(!app)return;document.body.classList.add('app');requestAnimationFrame(()=>app&&app.classList.remove('loading'))};
+function openApp(id){if(!ids.includes(id))return;if(!app){app=document.createElement('iframe');app.id='app';app.title='Předmět';app.addEventListener('load',()=>{try{if(app.contentWindow.location.href==='about:blank')return}catch(e){}shown();try{app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');app.contentWindow.focus()}catch(e){}});document.body.appendChild(app)}
+ if(app.dataset.p!==id){app.dataset.p=id;app.classList.add('loading');document.body.classList.add('opening');busy(id);clearTimeout(openT);openT=setTimeout(shown,3000);app.src='subject.html?p='+encodeURIComponent(id)}else shown();try{app.contentWindow.focus()}catch(e){}}
+function closeApp(){if(!app)return;clearTimeout(openT);app.remove();app=null;document.body.classList.remove('app','opening');busy(null);document.title=HUB_TITLE;draw()}
 const route=()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&ids.includes(id))openApp(id);else closeApp()};
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.main[data-p]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();location.hash=a.dataset.p});
