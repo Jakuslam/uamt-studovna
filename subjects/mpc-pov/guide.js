@@ -691,11 +691,11 @@ if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut'),SR=3,SC=7;
  const BG=IMG.make(W,H,(x,y)=>{const yy=H-1-y;let v=yy<18?.75:.38;if(yy>=18&&Math.abs(yy-39)<1&&(x%16)<9)v=.9;if((x-20)**2+(yy-8)**2<36)v=.3;return v});
  const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (paměť N snímků)'],['stat','rozdíl s modelem – statický (1 snímek)'],['dyn','rozdíl s modelem – dynamický (celý snímek)'],['seg','rozdíl s modelem – dynamický po segmentech (3 × 7)']]},
   {id:'n',label:'Paměť N (snímků)',min:2,max:60,step:1,value:30,digits:2,when:v=>v.m==='cum'},{id:'e',label:'Práh ε',min:.02,max:.3,step:.01,value:.08,digits:2},{id:'a',label:'α (zapomínání)',min:.005,max:.3,step:.005,value:.1,digits:3,when:v=>v.m==='dyn'||v.m==='seg'},{id:'v',label:'Rychlost auta',min:0,max:4,step:.5,value:2,unit:'px/snímek',digits:2}],()=>render());
- let t=0,x=-40,light=1,lightT=1,F=[],b=null,bs=null,b0=null,timer=null,lastStatic=false,upd=false,segSt=[];
+ let t=0,x=-40,carStop=false,light=1,lightT=1,F=[],b=null,bs=null,b0=null,timer=null,lastStatic=false,upd=false,segSt=[];
  const frame=()=>{const r=rng(1000+t),g=gn(r);return IMG.make(W,H,(px,py)=>{let v=BG.a[py*W+px];const cx=px-x,yy=H-1-py;if(cx>=0&&cx<36&&yy>=26&&yy<38){v=.62;if(yy<30&&cx>8&&cx<26)v=.85}return Math.max(0,Math.min(1,v*light+.015*g()))})};
  /* segment r,c covers rows/columns [y0,y1)×[x0,x1) */
  const seg=(r,c)=>[Math.round(c*W/SC),Math.round((c+1)*W/SC),Math.round(r*H/SR),Math.round((r+1)*H/SR)];
- function step(){t++;light+=(lightT-light)*.4;if(Math.abs(lightT-light)<.01)light=lightT;x+=V.v;if(x>W+20)x=-40;
+ function step(){t++;light+=(lightT-light)*.4;if(Math.abs(lightT-light)<.01)light=lightT;if(!carStop)x+=V.v;if(x>W+20)x=-40;
   const f=frame();F.push(f);if(F.length>61)F.shift();if(!b){b=new Float32Array(f.a);bs=new Float32Array(f.a);b0=new Float32Array(f.a)}
   upd=false;segSt=[];if(F.length>1){const p=F[F.length-2],mv=f.a.map((v,i)=>Math.abs(v-p.a[i])>=V.e?1:0);let n1=0;for(const m of mv)n1+=m;lastStatic=n1<20;
    /* dynamic model, whole frame (rule from the lab): update only when the whole scene is still; differences spread over the frame (light) are absorbed, a small compact blob (a stopped object) is not */
@@ -717,11 +717,13 @@ if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut'),SR=3,SC=7;
   if(V.m==='seg'&&segSt.length){const g=co.getContext('2d'),sx=co.width/W,sy=co.height/H;let k=0;g.lineWidth=1.5;
    for(let r=0;r<SR;r++)for(let c=0;c<SC;c++){const[xa,xb,ya,yb]=seg(r,c),s=segSt[k++];g.strokeStyle=colJ(s);g.globalAlpha=.85;g.strokeRect(xa*sx+1,ya*sy+1,(xb-xa)*sx-2,(yb-ya)*sy-2)}g.globalAlpha=1;
    extra=` · aktualizováno segmentů ${nv(segSt.filter(Boolean).length,0,{w:2})} z ${SR*SC}`}
-  else if(V.m==='dyn')extra=` · model ${upd?'aktualizován':'beze změny'}`;
+  else if(V.m==='dyn')extra=` · model ${upd?'aktualizován':lastStatic?'beze změny (v záběru stojí objekt)':'beze změny'}`;
   $('#mvOut2').innerHTML=`snímek ${nv(t,0,{w:3})} · pixelů s pohybem ${nv(n,0,{w:5})} · <b style="color:${col(lastStatic)}">scéna ${lastStatic?'statická':'dynamická'}</b>`+extra;
   $('#mvShot').hidden=V.m!=='stat'}
  const play=()=>{if(timer){clearInterval(timer);timer=null;$('#mvPlay').textContent='▶ Přehrát'}else{timer=setInterval(step,90);$('#mvPlay').textContent='❚❚ Pozastavit'}};
- $('#mvPlay').addEventListener('click',play);$('#mvStep').addEventListener('click',()=>{if(timer)play();step()});
+ $('#mvPlay').addEventListener('click',play);
+ /* the car stops (e.g. at a crossing) while the video and the models keep running */
+ $('#mvCar').addEventListener('click',e=>{carStop=!carStop;e.currentTarget.textContent=carStop?'Rozjet auto':'Zastavit auto';if(!timer)step()});
  /* dim to 40 % (fades in ~4 frames while playing; when paused it switches at once so one click is visible) */
  $('#mvLight').addEventListener('click',e=>{lightT=lightT===1?.4:1;e.currentTarget.textContent=lightT===1?'Zhasnout scénu':'Rozsvítit scénu';if(!timer){light=lightT;step()}});
  /* static model = the frame taken now (with the car in it, the car stays in the model as a "ghost") */
