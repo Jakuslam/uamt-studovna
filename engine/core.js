@@ -23,7 +23,7 @@ if(location.protocol!=='file:')addEventListener('error',e=>{if(!(e instanceof Er
  Promise.all(u.map(x=>fetch(x,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())});
 S.post=(type,data)=>{if(S.inFrame)parent.postMessage(Object.assign({studovna:type},data||{}),'*')};
 const H={};S.onMessage=(type,fn)=>{(H[type]=H[type]||[]).push(fn)};
-addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;if(S.inFrame&&e.source!==parent)return;(H[d.studovna]||[]).forEach(f=>f(d,e))});
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;if(S.inFrame&&e.source!==parent&&!(d.studovna==='issueCtx'&&[...document.querySelectorAll('iframe')].some(f=>f.contentWindow===e.source)))return;(H[d.studovna]||[]).forEach(f=>f(d,e))});
 /* ---------- light / dark mode ---------- */
 const TK='studovna:theme',root=document.documentElement;
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
@@ -89,7 +89,8 @@ S.repoLinks=(r=document)=>{r.querySelectorAll('[data-repo-link]').forEach(a=>{a.
    <a data-issue-link></a> becomes a round button that opens a new GitHub issue pre-filled with the page, the section the reader is looking at
    (in the subject shell: the visible guide/drill frame) and a short template – the reader only describes the problem. */
 const ISS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.75 1h10.5C14.22 1 15 1.78 15 2.75v7.5c0 .97-.78 1.75-1.75 1.75H8.06l-2.57 2.57A1.46 1.46 0 0 1 3 13.54V12h-.25A1.75 1.75 0 0 1 1 10.25v-7.5C1 1.78 1.78 1 2.75 1Zm0 1.5a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h1c.41 0 .75.34.75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h5.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/><path d="M8 3.6c.41 0 .75.34.75.75v2.6a.75.75 0 0 1-1.5 0v-2.6c0-.41.34-.75.75-.75Z"/><circle cx="8" cy="8.9" r=".9"/></svg>';
-S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpanel]:not([aria-hidden=true])');try{if(f&&f.contentDocument&&f.contentWindow.location.href!=='about:blank')w=f.contentWindow}catch(e){}
+/* what the reader is looking at in window w (a page, or the guide/drill frame): title and the „Kde“ field */
+S.issueCtx=(w=window)=>{
  const d=w.document,L=w.location,cl=t=>(t||'').replace(/\s+/g,' ').trim(),cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t,pg=d.documentElement.dataset.page||'',m=L.pathname.match(/(?:^|\/)((?:subjects|engine)\/.*|[\w-]+\.html)$/);
  const WS=w.Studovna||S,meta=WS.meta||(WS.subjects||{})[WS.subject]||null;let id=meta&&meta.id||(L.pathname.match(/\/subjects\/([^/]+)\//)||[])[1];if(!id)try{id=new URLSearchParams(location.search).get('p')}catch(e){}
  const code=meta&&meta.code||(id?id.toUpperCase():''),subj=code?code+(meta&&meta.name?' – '+meta.name:''):'';
@@ -116,11 +117,21 @@ S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpane
  const last=where.split(' › ').filter(x=>x!=='úvod').pop().replace(/ › úvod$/,''),title=(code?'['+code+'] ':'')+cut(last,70)+': ';
  /* the form .github/ISSUE_TEMPLATE/report.yml: fields are prefilled by their id; the type stays empty on purpose (required, the reporter picks it) */
  const ctx=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}`;
- return S.repo+'/issues/new?'+new URLSearchParams({template:'report.yml',title,where:ctx})};
+ return {title,where:ctx}};
+/* in the subject shell the visible frame is read directly; where the browser forbids that (pages opened from disk, file://)
+   the frame describes itself by a message – asked for when the pointer reaches the button, answered within milliseconds */
+const visFrame=()=>document.querySelector('iframe[role=tabpanel]:not([aria-hidden=true])');let frameCtx=null;
+S.issueUrl=()=>{const f=visFrame();let c=null;
+ if(f){try{if(f.contentDocument&&f.contentWindow.location.href!=='about:blank')c=S.issueCtx(f.contentWindow)}catch(e){}if(!c&&frameCtx&&frameCtx.src===f.contentWindow)c=frameCtx.c}
+ c=c||S.issueCtx(window);return S.repo+'/issues/new?'+new URLSearchParams({template:'report.yml',...c})};
+S.onMessage('issueCtx?',(d,e)=>{try{e.source.postMessage({studovna:'issueCtx',c:S.issueCtx(window)},'*')}catch(x){}});
+S.onMessage('issueCtx',(d,e)=>{if(!d.c||typeof d.c.title!=='string')return;frameCtx={src:e.source,c:{title:d.c.title,where:String(d.c.where||'')}};
+ document.querySelectorAll('[data-issue-link]').forEach(a=>{try{a.href=S.issueUrl()}catch(x){}})});
+const askFrame=()=>{const f=visFrame();if(f)try{f.contentWindow.postMessage({studovna:'issueCtx?'},'*')}catch(e){}};
 S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new?template=report.yml';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
  a.setAttribute('aria-label','Nahlásit chybu nebo nápad (GitHub issue)');a.title='Nahlásit chybu nebo nápad (GitHub issue)';
  /* filled in at the last moment, so it describes what is on screen now (also for middle click and the context menu) */
- const up=()=>{try{a.href=S.issueUrl()}catch(e){}};['pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});
+ const up=()=>{askFrame();try{a.href=S.issueUrl()}catch(e){}};['pointerenter','pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});
 const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
   w.innerHTML='<a class="theme-btn" data-issue-link></a><a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
