@@ -169,9 +169,9 @@ Stavebnice (`engine/drill-api.js`):
 
 | Funkce | Typ otázky |
 |---|---|
-| `S(otázka, správně, [špatné…], vysvětlení)` | vyber jednu, vylosuje 3 špatné |
+| `S(otázka, správně, [špatné…], vysvětlení)` | vyber jednu, vylosuje 3 špatné; `správně` může být i seznam rovnocenných odpovědí (ukáže se jedna) |
 | `SA(otázka, správně, [všechny možnosti], vysvětlení, {keep:true})` | vyber jednu ze všech možností (`keep` = neměnit pořadí) |
-| `M(otázka, [správné], [špatné], vysvětlení)` | vyber více |
+| `M(otázka, [správné], [špatné], vysvětlení, {n:5, must:[…]})` | vyber více; s `n` ukáže jen n možností z poolů (některé správné může vynechat, `must` = vždy ukázat) |
 | `TF(tvrzení, true/false, vysvětlení)`, `tfPool([[tvrzení, 1/0, vysvětlení], …])` | pravda / nepravda |
 | `MT(otázka, [[levá, pravá], …], vysvětlení, [navíc])` | přiřaď |
 | `OR(otázka, [položky ve správném pořadí], vysvětlení)` | seřaď |
@@ -183,6 +183,7 @@ Pomocné funkce: `R(n)` náhodné celé 0…n-1, `pick`, `shuf`, `sample(pole, n
 Zásady dobrých otázek:
 
 - **Variabilita**: jeden typ otázky by měl umět desítky různých zadání. Pool položek, náhodná čísla, náhodný výběr špatných odpovědí.
+- **Přebytek možností**: u výběrových otázek dej správných i špatných možností víc, než se zobrazí. Opakovaná otázka (i ta, která se po chybě vrací – generuje se znovu) pak vypadá pokaždé trochu jinak a nutí přemýšlet, ne si pamatovat. Klidně ať se občas nějaká správná neukáže, pokud není to hlavní, na co se otázka ptá.
 - **Vysvětlení** u každé otázky – drill je k učení, ne k testování.
 - Špatné odpovědi mají být věrohodné (stejný druh jako správná).
 - U výpočtů rozumná tolerance a v postupu celý výpočet.
