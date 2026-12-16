@@ -12,9 +12,15 @@ const texn=(x,d=2)=>String(+(+x).toFixed(d)).replace('.','{,}');
 const plotFig=(kind,num,den,attrs='')=>`<div class="ctrl" data-plot="${kind}" data-num="${num}" data-den="${den}" ${attrs}></div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* question builders */
-const S=(q,ans,wrong,expl,o={})=>({type:'single',q,ans,opts:shuf([ans,...sample(uniq(wrong).filter(w=>w!==ans),o.n??3)]),expl,...o});
+/* single: ans may be a list of equally correct answers – one of them is shown each time; o.n = number of wrong ones shown (3) */
+const S=(q,ans,wrong,expl,o={})=>{const a=Array.isArray(ans)?pick(ans):ans,al=Array.isArray(ans)?ans:[ans];return {type:'single',q,ans:a,opts:shuf([a,...sample(uniq(wrong).filter(w=>!al.includes(w)),o.n??3)]),expl,...o}};
 const SA=(q,ans,all,expl,o={})=>({type:'single',q,ans,opts:o.keep?[...all]:shuf(all),expl,...o});/* show all options */
-const M=(q,good,bad,expl,o={})=>({type:'multi',q,ans:[...good],opts:shuf([...good,...bad]),expl,...o});
+/* multi: with o.n only n options are shown, drawn from the pools – some correct ones may be left out, so a repeated question
+   looks different; o.must = correct options that are always shown, o.minGood = at least this many correct (1), at least one wrong is shown */
+const M=(q,good,bad,expl,o={})=>{if(!o.n)return {type:'multi',q,ans:[...good],opts:shuf([...good,...bad]),expl,...o};
+ const must=(o.must||[]).filter(x=>good.includes(x)),rest=shuf(good.filter(x=>!must.includes(x))),n=Math.min(o.n,good.length+bad.length);
+ const lo=Math.min(good.length,Math.max(must.length,o.minGood??1)),hi=Math.max(lo,Math.min(good.length,n-Math.min(1,bad.length))),k=lo+R(hi-lo+1);
+ const g=[...must,...rest.slice(0,k-must.length)],b=sample(bad,n-g.length);return {type:'multi',q,ans:g,opts:shuf([...g,...b]),expl,...o}};
 const TF=(st,v,expl,o={})=>({type:'single',q:'Pravda, nebo nepravda?',stmt:st,ans:v?'Pravda':'Nepravda',opts:['Pravda','Nepravda'],keep:true,expl,...o});
 const MT=(q,pairs,expl,extra=[],o={})=>({type:'match',q,pairs,rights:shuf(uniq([...pairs.map(p=>p[1]),...extra])),expl,...o});
 const OR=(q,items,expl,o={})=>{let st;do{st=shuf(items)}while(items.length>1&&st.every((x,i)=>x===items[i]));return {type:'order',q,items,start:st,expl,...o}};

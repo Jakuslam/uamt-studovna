@@ -22,7 +22,10 @@ if(Studovna.req().none)reqOnly=false;
 function eligible(){return G.filter(g=>topics.has(g.t)&&(!reqOnly||g.req))}
 function reshuf(q){q=JSON.parse(JSON.stringify(q));if((q.type==='single'&&!q.keep)||q.type==='multi')q.opts=shuf(q.opts);if(q.type==='match')q.rights=shuf(q.rights);if(q.type==='order'){let s;do{s=shuf(q.items)}while(s.every((x,i)=>x===q.items[i]));q.start=s}return q}
 function nextQ(){queue.forEach(x=>x.due--);const qi=queue.findIndex(x=>x.due<=0&&topics.has(x.q.t)&&(!reqOnly||x.q.req));
- if(qi>=0){const it=queue.splice(qi,1)[0];const q={...reshuf(it.q),rep:1};hist.push({gi:q.gi,t:q.t,ty:q.type});if(hist.length>10)hist.shift();render(q);return}
+ if(qi>=0){const it=queue.splice(qi,1)[0];
+  /* a repeated question is generated again: same generator, newly drawn options and numbers – to think it through, not to remember the answer */
+  let q0=it.q;const g0=G[it.q.gi];if(g0)try{const n=g0.f();n.t=g0.t;n.req=g0.req;n.gi=it.q.gi;q0=n}catch(e){}
+  const q={...reshuf(q0),rep:1};hist.push({gi:q.gi,t:q.t,ty:q.type});if(hist.length>10)hist.shift();render(q);return}
  const el=eligible();if(!el.length){topics=new Set(Object.keys(TOP));reqOnly=false;chips();return nextQ()}
  /* weights from recent history: the same question type or topic right after each other is less likely */
  const multi=new Set(el.map(g=>g.t)).size>1;
