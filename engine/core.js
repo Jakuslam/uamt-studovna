@@ -140,7 +140,7 @@ S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a
  /* filled in at the last moment, so it describes what is on screen now (also for middle click and the context menu) */
  const up=()=>{askFrame();try{a.href=S.issueUrl()}catch(e){}};['pointerenter','pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});
 const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
-  w.innerHTML='<a class="theme-btn" data-issue-link></a><a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
+  w.innerHTML='<a class="theme-btn" data-repo-link></a><a class="theme-btn" data-issue-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);
