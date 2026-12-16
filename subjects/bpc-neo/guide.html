@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="cs" data-subject="bpc-neo" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPC-NEO příprava ke zkoušce</title>
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>BPC-NEO · Návrh elektronických obvodů</span>
+<h1>Elektronický obvod se navrhuje od součástek: kdo rozumí jejich modelům, spočítá i celé zapojení</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Jak stránku používat: každá kapitola začíná <b>hlavní myšlenkou</b> (k čemu, proč, jak to funguje), detaily jsou v rozbalovacích blocích <b>+</b>. Tečka u kapitoly v menu (v barvě předmětu) = kapitola pokrývá téma ze <b>zkouškových okruhů</b> (oficiální seznam teoretických otázek).</p>
+<div class="warn"><b>Zkouška:</b> písemná, 70 b, 120 min – <b>3 početní příklady</b> (15 + 15 + 10 b) a <b>teorie</b>: 6 ze 7 otázek po 5 b. Minimum ze zkoušky není stanovené. <b>Zápočet:</b> aspoň 15 z 30 b z testů ve cvičeních. Smí se používat oficiální výpočetní pomůcky VP-diody, VP-BJT a VP-FET – výpočty v příručce i v drillu se drží jejich vzorců a konvencí (\( U_{BE} = 0{,}7\unit{V} \), \( U_T = 26\unit{mV} \), výsledky na 3–4 platná místa).</div>
+<p class="src">Zdroje: přednášky BPC-NEO 1–13 a cvičení 1–6, 9–11 (doc. M. Steinbauer, UTEE FEKT VUT), oficiální výpočetní pomůcky VP-diody, VP-BJT, VP-FET, seznam teoretických otázek ke zkoušce (verze 2024). Příklady a čísla v příručce jsou vlastní. Příručka se doplňuje po kapitolách – zatím jsou zpracované kapitoly 1–2.</p>
+</div>
+<div>
+<div class="card"><h4>Cesta předmětem</h4><ol>
+<li>opakování analýzy obvodů, pasivní součástky, chlazení</li>
+<li>polovodiče, diody a diodové obvody (usměrňovače, stabilizátor se ZD)</li>
+<li>tranzistory BJT a FET, zesilovače a spínače</li>
+<li>zpětná vazba a operační zesilovače – lineární i nelineární zapojení</li>
+<li>napájecí zdroje a stabilizátory, oscilátory, klopné obvody, filtry</li>
+<li>optoelektronika, speciální součástky, konstrukce desek</li>
+</ol></div>
+</div>
+</div>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#okruhy" class="reql">Okruhy</a><a href="#otazky">Otázky</a><a href="#zaklady">Opakování obvodů</a><a href="#pasivni" class="reql">Pasivní součástky</a><a href="#kviz">Kartičky</a>
+</nav>
+
+<!-- EXAM TOPICS (highlighted set „Zkouškové okruhy“): rendered from guide.js (Studovna.guide.required) -->
+<section id="okruhy" class="band">
+<div class="in">
+<h2>Zkouškové okruhy: co musíš umět vysvětlit</h2>
+<p>Teoretická část zkoušky vybírá 6 ze 7 otázek z oficiálního seznamu okruhů. Níže je po kapitolách, co z nich plyne – vlastními slovy, s odkazem na výklad. Odškrtávej, co umíš vysvětlit nahlas a nakreslit bez taháku (stav se pamatuje jen v tomto prohlížeči). Seznam roste s každou zpracovanou kapitolou.</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
+
+<!-- EXAM QUESTIONS: rendered from guide.js (Studovna.guide.exam) -->
+<section id="otazky" class="band">
+<div class="in">
+<h2>Okruhy teoretických otázek a kde najdeš odpověď</h2>
+<p>Témata podle oficiálního seznamu teoretických otázek, přeformulovaná vlastními slovy – číslo v závorce odpovídá pořadí v seznamu. Početní příklady (40 ze 70 bodů) procvičuje drill.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<!-- ===================== 1. ZÁKLADY ===================== -->
+<section id="zaklady" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: cvičení 1 (rezistorové a nelineární obvody, dvojbrany, časově proměnné veličiny), cvičení 2 (integrační a derivační článek). Příklady vlastní.</span></div>
+<h2>Každý obvod jde zjednodušit na zdroj, dělič a linearizovaný prvek</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Skoro každý příklad v předmětu začíná stejně: složitou část obvodu nahradíš <b>náhradním zdrojem</b> (napětí naprázdno a vnitřní odpor), nelineární součástku (diodu, tranzistor) nahradíš v okolí pracovního bodu <b>přímkou</b> – tedy zdrojem a odporem – a zbytek dopočítáš jako <b>dělič</b>. Tranzistory a operační zesilovače se pak modelují <b>řízenými zdroji</b>. Kdo tyhle čtyři nástroje ovládá, spočítá stabilizátor, zesilovač i spínač.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se skládá</h4><ol><li>dělič napětí a proudu</li><li>náhradní zdroj (Thévenin, Norton)</li><li>nelineární prvky – zatěžovací přímka a linearizace</li><li>dvojbrany a řízené zdroje</li><li>střední a efektivní hodnota průběhů</li><li>článek RC a CR</li></ol></div>
+<div class="card"><h4>Proč</h4><ul><li>výpočetní příklady ve zkoušce stojí právě na těchto krocích</li><li>model tranzistoru (kap. BJT, FET) je dvojbran s řízeným zdrojem</li><li>pracovní bod diody, Zenerovy diody i tranzistoru je průsečík s zatěžovací přímkou</li></ul></div>
+<div class="card"><h4>Na co si dát pozor</h4><ul class="cons"><li>dělič „funguje“ jen bez zátěže – zátěž je paralelně k dolnímu rezistoru</li><li>linearizace platí jen v blízkém okolí pracovního bodu</li><li>střední hodnota sinusu je nula – usměrněné průběhy se popisují střední absolutní hodnotou</li></ul></div>
+</div>
+
+<h3 id="delic">Dělič napětí a proudu: napětí se dělí v poměru odporů, proudy v poměru vodivostí</h3>
+<p>Dvěma rezistory v sérii teče stejný proud \( I = U/(R_1 + R_2) \), takže na každém je napětí úměrné jeho odporu. U paralelního spojení je naopak na obou stejné napětí a proudy se dělí podle <b>vodivostí</b> \( G = 1/R \) – menším odporem teče víc.</p>
+<div class="g2">
+<div>
+<table class="formulas"><tbody>
+<tr><td>dělič napětí</td><td>\( U_2 = U\,\dfrac{R_2}{R_1 + R_2} \qquad \dfrac{U_2}{U_1} = \dfrac{R_2}{R_1} \)</td></tr>
+<tr><td>dělič proudu</td><td>\( I_2 = I\,\dfrac{G_2}{G_1 + G_2} = I\,\dfrac{R_1}{R_1 + R_2} \)</td></tr>
+<tr><td>paralelní spojení</td><td>\( R_1 \parallel R_2 = \dfrac{R_1 R_2}{R_1 + R_2} \)</td></tr>
+</tbody></table>
+</div>
+<div class="box tip" data-t="rychlá kontrola"><p>Výstup děliče napětí leží vždy mezi 0 a \( U \) a je blíž tomu konci, ke kterému vede <b>menší</b> odpor. U děliče proudu teče víc proudu větví s menším odporem. Když výsledek tohle nesplňuje, je ve výpočtu chyba.</p></div>
+</div>
+<details id="delic-mer"><summary>Bočník a předřadník: dělič, který zvětší rozsah měřidla</summary><div>
+<p><b>Předřadník</b> \( R_P \) v sérii s voltmetrem (vnitřní odpor \( R_V \)) vezme na sebe část napětí. Má-li se rozsah zvětšit \( n \)-krát, musí na předřadníku zůstat \( (n-1) \)-násobek napětí měřidla: \( R_P = (n - 1)\,R_V \).</p>
+<p><b>Bočník</b> \( R_B \) paralelně k ampérmetru (vnitřní odpor \( R_A \)) odvede část proudu. Pro \( n \)-násobný rozsah musí bočníkem téct \( (n-1) \)-násobek proudu měřidla: \( R_B = \dfrac{R_A}{n - 1} \).</p>
+<div class="box example" data-t="příklad"><p>Ručkové měřidlo 1 mA má odpor 50 Ω. Pro rozsah 20 V je potřeba celkový odpor \( 20\unit{V}/1\unit{mA} = 20\unit{kΩ} \), tedy předřadník \( 19{,}95\unit{kΩ} \). Pro rozsah 100 mA (\( n = 100 \)) je bočník \( 50/99 \approx 0{,}505\unit{Ω} \).</p></div>
+</div></details>
+
+<h3 id="nahradni">Náhradní zdroj: celý obvod za svorkami je jen zdroj napětí s vnitřním odporem</h3>
+<p><b>Théveninova věta:</b> lineární obvod se při pohledu ze dvou svorek chová jako ideální zdroj napětí \( U_i \) v sérii s odporem \( R_i \). \( U_i \) je napětí <b>naprázdno</b> (svorky rozpojené), \( R_i \) je odpor mezi svorkami, když napěťové zdroje uvnitř nahradíš zkratem a proudové rozpojením. <b>Nortonova věta</b> je totéž jako proudový zdroj \( I_i = U_i/R_i \) (proud nakrátko) s paralelní vodivostí \( G_i = 1/R_i \).</p>
+<div class="dia" style="padding:6px"><svg class="sch" viewBox="0 0 560 220" width="100%" style="display:block;max-width:640px;margin:0 auto;min-width:460px" role="img" aria-label="Zatížený dělič napětí a jeho Théveninův náhradní zdroj">
+ <!-- left: loaded divider -->
+ <path class="sch-w" d="M60 40H180V48M180 88V128M180 168V180H60M60 40V94M60 126V180M180 110H300M180 180H300M260 110V125M260 165V180"/>
+ <circle class="sch-f" cx="60" cy="110" r="16"/><path class="sch-w" d="M60 94V126"/>
+ <text x="38" y="114" text-anchor="end">U<tspan dy="3" font-size="11">N</tspan></text><text x="44" y="88" text-anchor="middle">+</text>
+ <use href="#sch-res" x="180" y="48"/><text class="sch-tag" x="192" y="72">R<tspan dy="3" font-size="11">1</tspan></text>
+ <use href="#sch-res" x="180" y="128"/><text class="sch-tag" x="192" y="152">R<tspan dy="3" font-size="11">2</tspan></text>
+ <use href="#sch-res" x="260" y="125"/><text class="sch-tag" x="272" y="149">R<tspan dy="3" font-size="11">Z</tspan></text>
+ <use href="#sch-term" x="300" y="110"/><use href="#sch-term" x="300" y="180"/>
+ <path class="sch-w" d="M318 118V172"/><path class="sch-n" d="M318 176L314 166H322Z"/><text x="326" y="149">U<tspan dy="3" font-size="11">2</tspan></text>
+ <g class="sch-n"><circle cx="180" cy="110" r="2.6"/><circle cx="180" cy="180" r="2.6"/><circle cx="260" cy="110" r="2.6"/><circle cx="260" cy="180" r="2.6"/></g>
+ <text class="sch-note" x="180" y="208" text-anchor="middle">zatížený dělič</text>
+ <!-- right: Thevenin equivalent -->
+ <path class="sch-w" d="M400 40H424M464 40H510V90M510 130V180H400M400 40V94M400 126V180"/>
+ <circle class="sch-f" cx="400" cy="110" r="16"/><path class="sch-w" d="M400 94V126"/>
+ <text x="378" y="114" text-anchor="end">U<tspan dy="3" font-size="11">i</tspan></text><text x="384" y="88" text-anchor="middle">+</text>
+ <use href="#sch-res" x="424" y="40" transform="rotate(-90 424 40)"/><text class="sch-tag" x="444" y="24" text-anchor="middle">R<tspan dy="3" font-size="11">i</tspan></text>
+ <use href="#sch-res" x="510" y="90"/><text class="sch-tag" x="522" y="114">R<tspan dy="3" font-size="11">Z</tspan></text>
+ <text class="sch-note" x="455" y="208" text-anchor="middle">Théveninův náhradní zdroj</text>
+</svg></div>
+<p>Pro dělič na obrázku je \( U_i = U_N\,\dfrac{R_2}{R_1 + R_2} \) (dělič naprázdno) a \( R_i = R_1 \parallel R_2 \) (zdroj \( U_N \) zkratovaný). Se zátěží pak \( U_2 = U_i\,\dfrac{R_Z}{R_i + R_Z} \) – stejný výsledek, jako kdybys počítal \( R_2 \parallel R_Z \), jen přehledněji a s hned viditelným vlivem zátěže.</p>
+<div class="g2">
+<div class="card"><h4>Interaktivně: zatížený dělič</h4><div id="dvCtl"></div><div id="dvPlot"></div><p class="out" id="dvOut" aria-live="polite"></p><p class="out" id="dvOut2" aria-live="polite"></p></div>
+<div>
+<div class="box theorem" data-t="pravidlo 10× (lépe 100×)"><p>Dělič se chová jako <b>zdroj stálého napětí</b>, když je zátěž aspoň 10× (lépe 100×) větší než jeho vnitřní odpor: \( R_Z \geq 10\,R_i \) → \( U_2 \) klesne nejvýš o 9 %. Ze stejného obvodu dostaneš <b>zdroj stálého proudu</b>, když je naopak zátěž aspoň 10× menší než \( R_i \) – proud \( I_Z = U_i/(R_i + R_Z) \) se pak se zátěží skoro nemění.</p></div>
+<p>V grafu je celá závislost \( U_2(R_Z) \): při \( R_Z = R_i \) je výstup přesně polovina napětí naprázdno (výkonové přizpůsobení – do zátěže jde největší výkon), od \( 10\,R_i \) výš je křivka už skoro vodorovná.</p>
+</div>
+</div>
+<details id="nahradni-postup"><summary>Postup: jak najít U<sub>i</sub> a R<sub>i</sub> v libovolném obvodu</summary><div>
+<ol class="steps">
+<li>Odpoj zátěž (větev, kterou řešíš) a označ svorky a, b.</li>
+<li>Spočítej napětí naprázdno mezi a, b → \( U_i \) (často dělič).</li>
+<li>Ideální napěťové zdroje nahraď zkratem, proudové rozpojením a spočítej odpor mezi a, b → \( R_i \).</li>
+<li>Kontrola: proud nakrátko \( I_k = U_i/R_i \) musí vyjít stejně, i když ho spočítáš přímo ze zkratovaných svorek.</li>
+<li>Připoj zátěž k náhradnímu zdroji a dopočítej \( U_Z \), \( I_Z \).</li>
+</ol>
+<p>Náhradní zdroj se hodí i pro <b>nelineární</b> zátěž (dioda) – lineární zbytek obvodu dá zatěžovací přímku – a pro <b>přechodné děje</b> s jedním kondenzátorem: časová konstanta je \( T = R_i C \).</p>
+</div></details>
+
+<h3 id="nelin">Nelineární prvek: vztah mezi napětím a proudem není přímka</h3>
+<p>Dioda, Zenerova dioda, varistor, žárovka (odpor vlákna roste s teplotou) nebo tranzistor mají <b>voltampérovou (VA) charakteristiku</b> zakřivenou. Stačí jediný takový prvek a celý obvod je nelineární – neplatí princip superpozice a nedá se jednoduše „sečíst“ vliv více zdrojů. Obvod se pak řeší <b>analyticky</b> (jen u jednoduchých charakteristik, např. kvadratická rovnice), <b>graficky</b> (zatěžovací přímka), <b>numericky</b> (iterace, simulátor) nebo se prvek <b>linearizuje</b>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Tvar charakteristiky</th><th>Co to znamená</th><th>Příklady</th></tr></thead><tbody>
+<tr><td>monotónní</td><td>s rostoucím napětím proud vždy roste, každému napětí odpovídá jediný proud</td><td>dioda, Zenerova dioda, varistor, termistor, žárovka</td></tr>
+<tr><td>typ N</td><td>v části charakteristiky proud s rostoucím napětím <b>klesá</b> – záporný dynamický odpor; jednomu proudu odpovídá víc napětí</td><td>tunelová dioda</td></tr>
+<tr><td>typ S</td><td>po překročení určitého napětí prvek „sepne“ a napětí na něm klesne, i když proud roste; jednomu napětí odpovídá víc proudů</td><td>tyristor, diak, elektrický oblouk</td></tr>
+</tbody></table></div>
+
+<h3 id="primka">Zatěžovací přímka: pracovní bod je průsečík charakteristiky prvku a zbytku obvodu</h3>
+<p>Lineární zbytek obvodu (po náhradě Théveninem zdroj \( U \) s odporem \( R \)) dovolí na svorkách prvku jen dvojice \( (U_D, I_D) \), které leží na přímce \( I_D = (U - U_D)/R \). Přímka protíná osy v bodě <b>naprázdno</b> \( (U;\,0) \) a <b>nakrátko</b> \( (0;\,U/R) \). Prvek zase připouští jen body na své VA charakteristice. Obvod se ustálí v jejich průsečíku – <b>pracovním bodě P</b>.</p>
+<div class="g2">
+<div class="card"><h4>Interaktivně: dioda se zdrojem a odporem</h4><div id="llCtl"></div><div id="llPlot"></div><p class="out" id="llOut" aria-live="polite"></p><p class="out" id="llOut2" aria-live="polite"></p></div>
+<div>
+<p>Charakteristika diody je spočítaná ze Shockleyho rovnice \( I = I_0\left(\e^{U/(m U_T)} - 1\right) \) s \( U_T = 26\unit{mV} \) (viz VP-diody). Posouvej napětí a odpor a sleduj:</p>
+<ul>
+<li>změna \( U \) <b>posouvá</b> přímku rovnoběžně, změna \( R \) mění její <b>sklon</b> (otáčí ji kolem bodu naprázdno);</li>
+<li>i velká změna proudu posune napětí na diodě jen o desítky milivoltů – proto se v ručních výpočtech bere \( U_D \approx 0{,}7\unit{V} \) (Si), 0,4 V (Schottky), 0,3 V (Ge);</li>
+<li>model s konstantním \( U_D \) (svislá čárkovaná čára) dává proud s chybou jen pár procent, dokud je \( U \) mnohem větší než \( U_D \). Při napájení blízko prahu už je chyba velká.</li>
+</ul>
+<div class="box tip" data-t="kde se přímka vrátí"><p>Stejným postupem se hledá pracovní bod Zenerovy diody ve stabilizátoru (v závěrném směru, kap. diodové obvody) i tranzistoru – tam se přímka kreslí do výstupních charakteristik.</p></div>
+</div>
+</div>
+<details id="primka-postup"><summary>Postup grafického řešení krok za krokem</summary><div>
+<ol class="steps">
+<li>Nahraď lineární část obvodu náhradním zdrojem \( U \), \( R \).</li>
+<li>Spočítej napětí naprázdno \( U \) a proud nakrátko \( I_k = U/R \) a spoj oba body na osách.</li>
+<li>Do stejného grafu nakresli (nebo převezmi z katalogu) VA charakteristiku prvku.</li>
+<li>Odečti průsečík: \( U_D \), \( I_D \); ztrátový výkon prvku \( P_D = U_D I_D \).</li>
+<li>Změnu napájení nebo odporu vyřešíš novou přímkou – rozdíl dvou pracovních bodů dává např. činitel stabilizace.</li>
+</ol>
+</div></details>
+
+<h3 id="linearizace">Linearizace: v okolí pracovního bodu stačí přímka – tedy zdroj a odpor</h3>
+<p>Zakřivenou charakteristiku nahradíš v pracovním bodě P <b>tečnou</b> (nebo sečnou přes zajímavý úsek). Přímka \( u = U_0 + R_d\,i \) odpovídá zapojení ideálního zdroje napětí \( U_0 \) a <b>dynamického (diferenciálního) odporu</b> \( R_d = \dd u/\dd i \) v sérii. Obvod je pak lineární a řeší se běžnými metodami (dělič, smyčkové proudy, uzlová napětí). Platí to ale jen pro <b>malé změny</b> kolem P – pro „malý signál“.</p>
+<div class="g2">
+<div class="box def" data-t="dynamický odpor diody"><p>Z Shockleyho rovnice: \( r_d = \dfrac{\dd U}{\dd I} = \dfrac{m\,U_T}{I} \). Při 10 mA a \( m = 1 \) je \( r_d = 2{,}6\unit{Ω} \), při 1 mA už 26 Ω – dioda není „odpor“, její sklon se mění s proudem.</p></div>
+<div class="box example" data-t="příklad"><p>Model křemíkové diody: \( U_0 = 0{,}62\unit{V} \), \( R_d = 0{,}5\unit{Ω} \). Zdroj 5 V přes odpor 10 Ω: \( I_D = \dfrac{5 - 0{,}62}{10 + 0{,}5} = 0{,}417\unit{A} \), \( U_D = 0{,}62 + 0{,}5 \cdot 0{,}417 = 0{,}829\unit{V} \).</p></div>
+</div>
+<details id="zjednodus"><summary>Obvod s více diodami: předpokládej stav, spočítej, ověř</summary><div>
+<p>S diodami jako „spínači s úbytkem 0,7 V“ se postupuje takhle:</p>
+<ol class="steps">
+<li>Odhadni, které diody vedou (propustný směr) a které ne (závěrný směr).</li>
+<li>Vedoucí diodu nahraď zdrojem 0,7 V, nevedoucí rozpojením.</li>
+<li>Spočítej proudy. Vedoucí dioda musí mít kladný proud ve směru propustnosti, nevedoucí napětí menší než 0,7 V. Když to nesedí, změň předpoklad a počítej znovu.</li>
+</ol>
+<div class="box example" data-t="příklad"><p>Zdroj 12 V, v sérii odpor \( R_1 = 2{,}2\unit{kΩ} \) a dvě křemíkové diody v propustném směru; paralelně k druhé diodě je odpor \( R_2 = 1\unit{kΩ} \). Napětí na \( R_2 \) drží dioda na 0,7 V, takže \( I_{R2} = 0{,}7\unit{mA} \). Proud zdrojem \( I = (12 - 0{,}7 - 0{,}7)/2200 = 4{,}82\unit{mA} \), druhou diodou teče zbytek \( 4{,}82 - 0{,}70 = 4{,}12\unit{mA} \). Kdyby byla druhá dioda otočená, nevede: proud teče přes \( R_1 \), první diodu a \( R_2 \): \( I = (12 - 0{,}7)/(2200 + 1000) = 3{,}53\unit{mA} \) a na \( R_2 \) je 3,53 V – to je pro otočenou diodu závěrné napětí, takže předpoklad sedí.</p></div>
+</div></details>
+
+<h3 id="dvojbrany">Dvojbrany a řízené zdroje: tranzistor je „krabička“, ve které vstup řídí zdroj na výstupu</h3>
+<p><b>Dvojbran</b> má vstupní a výstupní bránu (dvojici svorek) a popisuje se jen vztahy mezi \( U_1, I_1, U_2, I_2 \) – maticí odporových, vodivostních nebo hybridních (h) parametrů. Pro praxi stačí většinou tři čísla: <b>přenos napětí</b> \( K_U = U_2/U_1 \), <b>vstupní odpor</b> \( R_{vst} = U_1/I_1 \) a <b>výstupní odpor</b>. Index 0 (\( K_{U0} \), \( R_{vst0} \)) znamená naprázdno, bez zátěže na výstupu.</p>
+<div class="g2">
+<div class="dia" style="padding:6px"><svg class="sch" viewBox="0 0 450 170" width="100%" style="display:block;max-width:480px;margin:0 auto" role="img" aria-label="Dvojbran a malosignálový model tranzistoru FET se zdrojem proudu řízeným napětím">
+ <!-- two-port box -->
+ <rect class="sch-f" x="60" y="30" width="90" height="80" rx="4"/><text x="105" y="66" text-anchor="middle">lineární</text><text x="105" y="82" text-anchor="middle">dvojbran</text>
+ <path class="sch-w" d="M20 45H60M20 95H60M150 45H190M150 95H190"/>
+ <use href="#sch-term" x="20" y="45"/><use href="#sch-term" x="20" y="95"/><use href="#sch-term" x="190" y="45"/><use href="#sch-term" x="190" y="95"/>
+ <path class="sch-w" d="M32 32H48"/><path class="sch-n" d="M52 32L43 28V36Z"/><text class="sch-note" x="40" y="24" text-anchor="middle">I₁</text>
+ <path class="sch-w" d="M176 32H160"/><path class="sch-n" d="M156 32L165 28V36Z"/><text class="sch-note" x="168" y="24" text-anchor="middle">I₂</text>
+ <text x="24" y="75">U₁</text><text x="168" y="75">U₂</text>
+ <text class="sch-note" x="105" y="140" text-anchor="middle">vstupní a výstupní brána</text>
+ <!-- FET small-signal model: VCCS -->
+ <path class="sch-w" d="M240 45H262M340 45H380M240 125H340V103M340 45V67"/>
+ <use href="#sch-term" x="240" y="45"/><use href="#sch-term" x="240" y="125"/><use href="#sch-term" x="380" y="45"/>
+ <text class="sch-tag" x="232" y="49" text-anchor="end">G</text><text class="sch-tag" x="232" y="129" text-anchor="end">S</text><text class="sch-tag" x="388" y="49">D</text>
+ <path class="sch-w" d="M252 60V110"/><path class="sch-n" d="M252 114L248 104H256Z"/><text x="258" y="90">u<tspan dy="3" font-size="11">GS</tspan></text>
+ <path class="sch-f" d="M340 67L358 85L340 103L322 85Z"/><path class="sch-w" d="M340 74V92"/><path class="sch-n" d="M340 97L336 88H344Z"/>
+ <text x="362" y="90">g<tspan dy="3" font-size="11">m</tspan><tspan dy="-3">·u</tspan><tspan dy="3" font-size="11">GS</tspan></text>
+ <text class="sch-note" x="310" y="152" text-anchor="middle">FET pro malý signál: ZPŘN</text>
+</svg></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Řízený zdroj</th><th>Převod</th><th>Model čeho</th></tr></thead><tbody>
+<tr><td>ZNŘN – napětí řízené napětím</td><td>\( U_2 = A\,U_1 \), \( A \) [–] napěťové zesílení</td><td>ideální zesilovač napětí, OZ</td></tr>
+<tr><td>ZPŘP – proud řízený proudem</td><td>\( I_2 = B\,I_1 \), \( B \) [–] proudové zesílení</td><td>bipolární tranzistor: \( I_C = \beta I_B \)</td></tr>
+<tr><td>ZPŘN – proud řízený napětím</td><td>\( I_2 = S\,U_1 \), \( S = g_m \) [S] strmost</td><td>FET; BJT v Π-modelu: \( g_m u_{BE} \)</td></tr>
+<tr><td>ZNŘP – napětí řízené proudem</td><td>\( U_2 = W\,I_1 \), \( W \) [Ω] přenosový odpor</td><td>převodník proud → napětí</td></tr>
+</tbody></table></div>
+</div>
+<p>Ideální řízený zdroj neodebírá ze vstupu žádnou energii a jeho výstup nezávisí na zátěži. Energii do zátěže ve skutečnosti dodává <b>napájecí zdroj</b> – řízený zdroj jen říká, kolik. Reálný prvek se modeluje kombinací ideálního řízeného zdroje a odporů (vstupní odpor, výstupní odpor).</p>
+<details id="razitka"><summary>Malosignálové schéma a metoda uzlových napětí s „razítky“</summary><div>
+<p>Pro výpočet zesílení se kreslí <b>náhradní schéma pro malý signál</b>: napájecí zdroj se nahradí zkratem (pro střídavý signál má nulový vnitřní odpor), tranzistor svým lineárním modelem a vazební kondenzátory zkratem. Výsledný obvod je lineární.</p>
+<p>V <b>metodě uzlových napětí</b> se pro každý prvek do matice vodivostí připíše jeho „razítko“: vodivost \( G \) mezi uzly i, j přidá \( +G \) na pozice (i,i) a (j,j) a \( -G \) na (i,j), (j,i). ZPŘN \( g_m \) řízený napětím uzlů k, l a tekoucí z uzlu i do j přidá \( +g_m \) na (i,k), (j,l) a \( -g_m \) na (i,l), (j,k). Matice proto přestane být souměrná.</p>
+<div class="box example" data-t="příklad"><p>Zesilovač s FET (\( g_m = 5\unit{mS} \)), odpor v drainu \( R_D = 4{,}7\unit{kΩ} \), vstup přímo na gate. Výstupní uzel: \( G_D U_2 + g_m U_1 = 0 \) → \( K_{U0} = -g_m R_D = -23{,}5 \). Minus = invertující zesilovač; vstupní odpor je u FET prakticky nekonečný.</p></div>
+<p>Velikost budicího proudu nebo napětí na výsledku zesílení nezáleží (obvod je lineární), proto se volí 1 A nebo 1 V.</p>
+</div></details>
+
+<h3 id="prubehy">Periodický průběh popíšou tři čísla: střední, střední absolutní a efektivní hodnota</h3>
+<p><b>Střední hodnota</b> (AVG, stejnosměrná složka) \( U_s = \frac{1}{T}\int_0^T u\,\dd t \) – ukazuje ji ručkový magnetoelektrický přístroj, u sinusu je nulová. <b>Střední absolutní hodnota</b> (ARV) \( U_{sa} = \frac{1}{T}\int_0^T |u|\,\dd t \) – co „naměří“ usměrňovací přístroj. <b>Efektivní hodnota</b> (RMS) \( U = \sqrt{\frac{1}{T}\int_0^T u^2\,\dd t} \) – stejnosměrné napětí, které by na odporu vytvořilo stejné teplo. Poměry mezi nimi: <b>činitel tvaru</b> \( k_t = U/U_{sa} \) a <b>činitel výkyvu</b> \( k_v = U_m/U \).</p>
+<div class="g2">
+<div class="card"><h4>Interaktivně: hodnoty běžných průběhů</h4><div id="wfCtl"></div><div id="wfPlot"></div><p class="out" id="wfOut" aria-live="polite"></p><p class="out" id="wfOut2" aria-live="polite"></p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Průběh (amplituda \( U_m \))</th><th>AVG</th><th>ARV</th><th>RMS</th><th>\( k_t \)</th><th>\( k_v \)</th></tr></thead><tbody>
+<tr><td>sinus</td><td>0</td><td>\( 2U_m/\pi \)</td><td>\( U_m/\sqrt2 \)</td><td>1,11</td><td>1,41</td></tr>
+<tr><td>dvoucestně usměrněný sinus</td><td>\( 2U_m/\pi \)</td><td>\( 2U_m/\pi \)</td><td>\( U_m/\sqrt2 \)</td><td>1,11</td><td>1,41</td></tr>
+<tr><td>jednocestně usměrněný sinus</td><td>\( U_m/\pi \)</td><td>\( U_m/\pi \)</td><td>\( U_m/2 \)</td><td>1,57</td><td>2</td></tr>
+<tr><td>trojúhelník, pila (souměrné)</td><td>0</td><td>\( U_m/2 \)</td><td>\( U_m/\sqrt3 \)</td><td>1,15</td><td>1,73</td></tr>
+<tr><td>obdélník ±\( U_m \)</td><td>0</td><td>\( U_m \)</td><td>\( U_m \)</td><td>1</td><td>1</td></tr>
+<tr><td>impulzy 0 / \( U_m \), střída \( D = t_1/T \)</td><td>\( D\,U_m \)</td><td>\( D\,U_m \)</td><td>\( \sqrt{D}\,U_m \)</td><td>\( 1/\sqrt{D} \)</td><td>\( 1/\sqrt{D} \)</td></tr>
+</tbody></table></div>
+</div>
+<details id="prubehy-sinus"><summary>Odvození pro sinus</summary><div>
+<ol class="steps">
+<li>Střední absolutní hodnota – stačí půlperioda: \( U_{sa} = \dfrac{2}{T}\displaystyle\int_0^{T/2} U_m \sin\omega t\,\dd t = \dfrac{2U_m}{\omega T}\bigl[-\cos\omega t\bigr]_0^{T/2} = \dfrac{2U_m}{\pi} \) (protože \( \omega T = 2\pi \)).</li>
+<li>Efektivní hodnota – s \( \sin^2 x = \tfrac12(1 - \cos 2x) \): \( U^2 = \dfrac{1}{T}\displaystyle\int_0^T U_m^2 \sin^2\omega t\,\dd t = \dfrac{U_m^2}{2} \), tedy \( U = U_m/\sqrt2 \).</li>
+<li>\( k_t = \dfrac{U_m/\sqrt2}{2U_m/\pi} = \dfrac{\pi}{2\sqrt2} \approx 1{,}11 \), \( k_v = \sqrt2 \approx 1{,}41 \).</li>
+</ol>
+<p>Proto síťové napětí 230 V (efektivní) má amplitudu \( 230\sqrt2 \approx 325\unit{V} \) – na to se dimenzuje kondenzátor za usměrňovačem.</p>
+</div></details>
+<details id="spektrum"><summary>Časový průběh a spektrum: strmé hrany = vysoké kmitočty</summary><div>
+<p>Každý periodický průběh s periodou \( T \) se dá složit ze sinusovek o kmitočtech \( f_1 = 1/T \), \( 2f_1 \), \( 3f_1 \)… (Fourierova řada). Sinus má jen první harmonickou, obdélník liché harmonické s amplitudou klesající jako \( 1/k \). Čím strmější hrany, tím víc vysokých harmonických – a tím víc průběh trpí v obvodech, které vysoké kmitočty potlačí (článek RC, OZ s omezenou šířkou pásma). V časové oblasti se měří osciloskopem, ve kmitočtové spektrálním analyzátorem (nebo funkcí FFT v osciloskopu).</p>
+</div></details>
+
+<h3 id="rc">Článek RC a CR: kondenzátor se nabíjí s časovou konstantou T = RC</h3>
+<p>Kondenzátor nemůže skokem změnit napětí, nabíjí se přes odpor exponenciálně s <b>časovou konstantou</b> \( T = RC \) (za \( T \) na 63 %, za \( 3T \) na 95 %, za \( 5T \) prakticky úplně). Podle toho, odkud se bere výstup, vzniknou dva základní dvojbrany 1. řádu:</p>
+<div class="g2">
+<div class="card"><h4>Integrační článek RC (dolní propust)</h4><p>Výstup na kondenzátoru: \( K_U(\j\omega) = \dfrac{1}{1 + \j\omega RC} \). Nízké kmitočty projdou, nad \( \omega_{mez} = 1/(RC) \) přenos klesá −20 dB/dek a fáze jde k −90°. Pro signál mnohem rychlejší než \( T \) výstup <b>integruje</b> – obdélník se změní v trojúhelník.</p></div>
+<div class="card"><h4>Derivační článek CR (horní propust)</h4><p>Výstup na odporu: \( K_U(\j\omega) = \dfrac{\j\omega RC}{1 + \j\omega RC} \). Stejnosměrnou složku nepropustí (vazební kondenzátor), pod \( \omega_{mez} \) přenos klesá +20 dB/dek. Pro signál mnohem pomalejší než \( T \) výstup <b>derivuje</b> – z hran obdélníku zbydou krátké špičky.</p></div>
+</div>
+<p>Na mezním kmitočtu \( f_{mez} = \dfrac{1}{2\pi RC} \) je u obou článků \( |K_U| = 1/\sqrt2 \approx 0{,}707 \) (−3 dB) a fáze −45° (RC), resp. +45° (CR).</p>
+<div class="g2">
+<div class="card"><h4>Interaktivně: odezva na obdélník 1 kHz</h4><div id="rcCtl"></div><div id="rcPlot"></div><p class="out" id="rcOut" aria-live="polite"></p></div>
+<div>
+<div class="ctrl" data-plot="bode" data-num="1; 1 0" data-den="1 1; 1 1" data-labels="RC – integrační; CR – derivační" data-w="0.01 100" data-title="Bodeho charakteristiky pro T = RC = 1 s"></div>
+<p class="src">Pro jinou časovou konstantu se obě křivky jen posunou po ose ω: zlom je vždy v \( \omega_{mez} = 1/T \).</p>
+</div>
+</div>
+<details id="rc-zatez"><summary>Co udělá zátěž připojená na výstup článku</summary><div>
+<p>Zátěž \( R_Z \) paralelně ke kondenzátoru <b>integračního</b> článku tvoří se vstupním odporem dělič. Podle Théveninovy věty ji „vidí“ kondenzátor jako zdroj \( U_i = U_1 R_Z/(R + R_Z) \) s odporem \( R \parallel R_Z \): časová konstanta klesne na \( T = (R \parallel R_Z)\,C \) a ustálené výstupní napětí na \( U_i \). Pro \( R_Z = R \) je to polovina konstanty i polovina amplitudy.</p>
+<p>U <b>derivačního</b> článku je zátěž paralelně k odporu \( R \): časová konstanta klesne na \( (R \parallel R_Z)\,C \), ale výška špiček zůstane (při zdroji s malým vnitřním odporem) stejná – na začátku skoku je kondenzátor nenabitý a celé napětí je na výstupu.</p>
+</div></details>
+</div>
+</section>
+
+<!-- ===================== 2. PASIVNÍ SOUČÁSTKY ===================== -->
+<section id="pasivni" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Okruhy Q1–Q6</span><span class="src">Zdroje: přednáška 1 (elektronické součástky, rezistory, kondenzátory, cívky), přednáška 10 (pouzdra THT a SMD). Příklady a hodnoty v ukázkách vlastní, typické řády podle přednášky.</span></div>
+<h2>Reálný rezistor, kondenzátor i cívka mají parazitní vlastnosti, které určují, kde je lze použít</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Na schématu je rezistor jen odpor, kondenzátor jen kapacita a cívka jen indukčnost. Skutečná součástka má navíc přívody (indukčnost), ztráty (odpor) a kapacitu mezi vodivými částmi – je to vlastně malý <b>obvod RLC</b>. Proto má každá součástka <b>kmitočtový rozsah</b>, ve kterém se chová podle své značky, a <b>mezní hodnoty</b> (výkon, napětí, proud, teplota), které nesmí překročit. Konstrukce (materiál, uspořádání) rozhoduje o tom, jak široký rozsah je a jak stabilní je hodnota s teplotou a časem.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se skládá</h4><ol><li>řady jmenovitých hodnot a značení</li><li>rezistory – parametry a konstrukce</li><li>kondenzátory – parametry, dielektrika, elektrolyty</li><li>cívky – parametry, jádra, konstrukce</li><li>náhradní modely a kmitočtová závislost impedance</li></ol></div>
+<div class="card"><h4>Proč</h4><ul><li>blokovací kondenzátor, který „nevidí“ vysoké kmitočty, nic neblokuje</li><li>rezistor přetížený výkonem nebo napětím mění hodnotu nebo shoří</li><li>keramika X7R nebo Y5V ztratí při stejnosměrném napětí a teplotě velkou část kapacity</li></ul></div>
+<div class="card"><h4>Výhody a nevýhody pasivních součástek</h4><ul class="pros"><li>jednoduché, levné, spolehlivé</li><li>lineární (rezistor, fóliový C, vzduchová cívka) – nezkreslují</li></ul><ul class="cons"><li>hodnota se mění s teplotou, napětím, časem</li><li>parazitní L a C omezují použitelný kmitočet</li></ul></div>
+</div>
+
+<h3 id="rady">Řady jmenovitých hodnot: hodnoty jsou rozložené rovnoměrně v logaritmu, aby se tolerance dotýkaly</h3>
+<p>Rezistory a kondenzátory se nevyrábějí v libovolných hodnotách, ale v <b>řadách E</b> (IEC). Řada E<i>n</i> má <i>n</i> hodnot na dekádu a každá další je přibližně \( \sqrt[n]{10} \)-násobkem předchozí (E12: krok \( \sqrt[12]{10} \approx 1{,}21 \)). Počet hodnot je svázaný s tolerancí: při ±10 % se intervaly sousedních hodnot E12 zhruba dotýkají, takže libovolný odpor lze pokrýt některou vyráběnou hodnotou.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Řada</th><th>E6</th><th>E12</th><th>E24</th><th>E48</th><th>E96</th><th>E192</th></tr></thead><tbody>
+<tr><td>tolerance</td><td>±20 %</td><td>±10 %</td><td>±5 %</td><td>±2 %</td><td>±1 %</td><td>±0,5 %</td></tr>
+<tr><td>hodnoty v dekádě</td><td>1,0 1,5 2,2 3,3 4,7 6,8</td><td colspan="5">E12 přidává 1,2 1,8 2,7 3,9 5,6 8,2; E24 dál 1,1 1,3 1,6 2,0 2,4 3,0 3,6 4,3 5,1 6,2 7,5 9,1</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><h4>Interaktivně: přečti značení součástky</h4>
+<div class="sim-ctl" id="mkCtl"></div>
+<label style="display:block;margin-top:8px"><span style="font-size:14px">Kód na součástce (např. 4k7, 472, 4702, 01C, 104K, M22)</span><input type="text" id="mkIn" value="4k7" autocomplete="off" spellcheck="false" aria-describedby="mkOut"></label>
+<p class="out" id="mkOut" aria-live="polite"></p><p class="out" id="mkOut2" aria-live="polite"></p>
+<p class="src" id="mkHow" aria-live="polite"></p></div>
+<div>
+<p><b>Jak se značí hodnoty</b> (podrobnosti v rozbalovacím bloku):</p>
+<ul>
+<li><b>alfanumericky</b> – písmeno předpony nahrazuje desetinnou čárku: 4R7 = 4,7 Ω, 1k5 = 1,5 kΩ, M22 = 0,22 MΩ, u kondenzátorů 4n7 = 4,7 nF, p68 = 0,68 pF;</li>
+<li><b>číselně (3 číslice)</b> – dvě platné číslice a exponent: 472 = 47 · 10² = 4,7 kΩ (rezistor) nebo 4,7 nF (kondenzátor, základ pF); 4 číslice u SMD přesných rezistorů: 4702 = 470 · 10² = 47 kΩ;</li>
+<li><b>EIA-96</b> – u malých přesných SMD: dvoumístný index do tabulky E96 a písmeno násobitele (01C = 100 · 100 = 10 kΩ);</li>
+<li><b>barevné proužky</b> – 2 nebo 3 platné číslice, násobitel, tolerance (a u 6 proužků TKR); čte se od proužku blíž okraji.</li>
+</ul>
+<p>U kondenzátorů může za kódem být písmeno tolerance (J ±5 %, K ±10 %, M ±20 %, Z +80/−20 %) a napětí. Značení není vždy jednoznačné (např. „220“ = 220 pF, nebo 22 · 10⁰ pF?) – rozhodne katalog výrobce nebo změření.</p>
+</div>
+</div>
+<details id="rady-znaceni"><summary>Barevný kód, písmena tolerance, pouzdra a teplotní rozsahy</summary><div>
+<div class="scroll"><table class="stack"><thead><tr><th>Barva</th><th>číslice</th><th>násobitel</th><th>tolerance</th></tr></thead><tbody>
+<tr><td>černá</td><td>0</td><td>×1</td><td>–</td></tr><tr><td>hnědá</td><td>1</td><td>×10</td><td>±1 %</td></tr><tr><td>červená</td><td>2</td><td>×100</td><td>±2 %</td></tr>
+<tr><td>oranžová</td><td>3</td><td>×1 k</td><td>–</td></tr><tr><td>žlutá</td><td>4</td><td>×10 k</td><td>–</td></tr><tr><td>zelená</td><td>5</td><td>×100 k</td><td>±0,5 %</td></tr>
+<tr><td>modrá</td><td>6</td><td>×1 M</td><td>±0,25 %</td></tr><tr><td>fialová</td><td>7</td><td>×10 M</td><td>±0,1 %</td></tr><tr><td>šedá</td><td>8</td><td>–</td><td>±0,05 %</td></tr>
+<tr><td>bílá</td><td>9</td><td>–</td><td>–</td></tr><tr><td>zlatá</td><td>–</td><td>×0,1</td><td>±5 %</td></tr><tr><td>stříbrná</td><td>–</td><td>×0,01</td><td>±10 %</td></tr>
+</tbody></table></div>
+<p>Příklad: červená–fialová–černá–zlatá = 27 · 1 Ω ±5 % = 27 Ω; pětiproužkový hnědá–zelená–černá–červená–hnědá = 150 · 100 Ω ±1 % = 15 kΩ. Rezistor s jediným černým proužkem nebo s kódem 0 / 000 je <b>propojka 0 Ω</b>.</p>
+<p><b>Pouzdra.</b> Součástky s drátovými vývody (<b>THT</b>, osazují se do otvorů a pájí z druhé strany desky) a součástky pro povrchovou montáž (<b>SMD</b>, pájí se na plošky; pouzdro musí vydržet pájení nad 260 °C asi 10 s). Pouzdra polovodičů jsou normalizovaná (DO, TO, DIP, SOIC, PLCC, QFP…), u pasivních SMD se velikost značí kódem rozměrů v palcích (0603 = 0,06 × 0,03 in = 1,6 × 0,8 mm). S velikostí roste dovolený výkon: 0402 asi 0,1 W, 0805 0,125 W, 1206 0,25 W, 2512 1 W.</p>
+<p><b>Teplotní rozsahy:</b> spotřební (commercial) 0 až +70 °C, průmyslový a automobilový obvykle −40 až +85 °C (u automotive i výš), vojenský (extended) −55 až +125 °C.</p>
+</div></details>
+
+<h3 id="rezistory">Rezistory: tolerance, výkon a teplotní součinitel rozhodují víc než samotná hodnota</h3>
+<p>Rezistor se vybírá podle <b>jmenovité hodnoty</b> a <b>tolerance</b>, ale v návrhu se nejčastěji kontroluje, jestli vydrží <b>výkon</b> a <b>napětí</b> a jak se hodnota změní s teplotou. Podle funkce jsou <b>pevné</b> (dvojpól), <b>proměnné</b> – potenciometry a trimry s jezdcem (trojpól) – a <b>nelineární</b> (termistor, varistor, fotorezistor; kap. speciální součástky).</p>
+<div class="g2">
+<div id="rezistory-param">
+<table class="formulas"><tbody>
+<tr><td>jmenovité zatížení \( P_n \)</td><td>trvalý výkon při jmenovité okolní teplotě, který rezistor nepřehřeje; nad ní se dovolený výkon snižuje (derating)</td></tr>
+<tr><td>jmenovité (mezní) napětí</td><td>nejvyšší trvalé napětí mezi vývody – u velkých odporů omezí dřív než výkon: \( U_{max} = \min\bigl(\sqrt{P_n R},\ U_n\bigr) \)</td></tr>
+<tr><td>teplotní součinitel TKR (TCR)</td><td>relativní změna odporu na 1 K v ppm/K: \( R(\vartheta) = R_{20}\bigl(1 + \alpha\,\Delta\vartheta\bigr) \)</td></tr>
+<tr><td>rozsah pracovních teplot</td><td>v něm výrobce garantuje parametry</td></tr>
+<tr><td>šum, stabilita, parazitní L a C</td><td>u přesných a vf obvodů často důležitější než tolerance</td></tr>
+</tbody></table>
+</div>
+<div class="box example" data-t="příklad: výkon a napětí"><p>Rezistor 1 MΩ v pouzdře 0207 (0,25 W, mezní napětí 250 V). Z výkonu by vyšlo \( \sqrt{0{,}25 \cdot 10^6} = 500\unit{V} \), ale mezní napětí je jen 250 V – pro dělič na 400 V je potřeba dát dva rezistory do série nebo vysokonapěťový typ. Naopak 10 Ω na 5 V: \( P = 25/10 = 2{,}5\unit{W} \) – potřeba výkonový rezistor (s rezervou aspoň 2×).</p>
+<p>TKR: metalizovaný rezistor 10 kΩ, 50 ppm/K, ohřátý o 60 K: \( \Delta R = 10^4 \cdot 50\cdot10^{-6} \cdot 60 = 30\unit{Ω} \) (0,3 %).</p></div>
+</div>
+<div class="scroll" id="rezistory-druhy"><table class="stack"><thead><tr><th>Konstrukce</th><th>Jak je udělaný</th><th>Vlastnosti</th><th>Použití</th></tr></thead><tbody>
+<tr><td>drátový</td><td>odporový drát (konstantan, manganin, chromnikl) navinutý na keramice</td><td>velký výkon, přesný a stabilní, ale velká indukčnost a mezizávitová kapacita (zmenšuje bifilární nebo Ayrton–Perryho vinutí)</td><td>výkonové a topné rezistory, bočníky, jen nízké kmitočty</td></tr>
+<tr><td>uhlíkový vrstvový</td><td>vrstva uhlíku na keramickém tělísku, hodnota nastavená drážkou (frézování, laser)</td><td>levný, malá indukčnost, ale horší stabilita, vyšší TKR a šum</td><td>dnes hlavně vysoké napětí; jinak zastaralý</td></tr>
+<tr><td>hmotový (objemový)</td><td>keramika s příměsí uhlíku v celém objemu</td><td>vydrží energetické impulzy (proud vede celý objem), ale hodnota se mění s teplotou i časem (až o 15 %)</td><td>ochranné a impulzní obvody</td></tr>
+<tr><td>metalizovaný</td><td>napařená kovová vrstva (Ni-Cr)</td><td>TKR 50–100 ppm/K, stabilní, téměř bezindukční, nízký šum</td><td>běžné i přesné obvody, měřicí bočníky a předřadníky</td></tr>
+<tr><td>metaloxidový (MOX)</td><td>vrstva oxidu kovu (SnO₂…)</td><td>vyšší výkon a provozní teplota (až 450 °C), odolný impulzům, cenou blízko uhlíkovým</td><td>obecné a výkonové aplikace</td></tr>
+<tr><td>SMD tlustovrstvý</td><td>vypálená pasta keramika + kov (cermet)</td><td>nejběžnější a nejlevnější; tolerance 1–5 %, TKR 50–200 ppm/K</td><td>většina dnešních desek</td></tr>
+<tr><td>SMD tenkovrstvý</td><td>napařená kovová vrstva doladěná laserem</td><td>tolerance až 0,05 %, TKR 5–100 ppm/K, nízký šum</td><td>přesné děliče, zpětné vazby OZ</td></tr>
+<tr><td>fóliový</td><td>tenká kovová fólie (několik µm) na substrátu</td><td>nejlepší: tolerance 0,01 %, TKR až 0,05 ppm/K, minimální indukčnost</td><td>reference, měřicí technika, malé odpory (mΩ)</td></tr>
+<tr><td>rezistorová síť</td><td>více rezistorů v jednom pouzdře</td><td>hodnoty dobře sesouhlasené a teplotně svázané</td><td>sběrnice, děliče, sítě R-2R pro převodníky</td></tr>
+</tbody></table></div>
+<details id="rezistory-promenne"><summary>Potenciometry a trimry</summary><div>
+<p>Proměnný rezistor má odporovou dráhu (vrstva, drát, vodivý plast) a <b>jezdec</b>, otočný nebo posuvný. <b>Potenciometr</b> je určen k častému ovládání, <b>trimr</b> k jednorázovému nastavení nástrojem (bývá cermetový, i víceotáčkový pro jemné nastavení). Písmeno za hodnotou udává průběh odporu v závislosti na natočení: <b>B</b> (N) lineární, <b>A</b> (G) logaritmický – pro hlasitost, protože ucho vnímá hlasitost logaritmicky –, <b>C</b> (E) exponenciální. Zapojený jen dvěma vývody (jezdec + jeden konec) jako proměnný odpor se mu říká <b>reostat</b>.</p>
+</div></details>
+
+<h3 id="kondenzatory">Kondenzátory: kapacita nestačí – rozhoduje dielektrikum, napětí a ztráty</h3>
+<p>Kapacita deskového kondenzátoru \( C = \varepsilon_0\varepsilon_r \dfrac{S}{d} \) roste s plochou elektrod a permitivitou dielektrika a klesá s jeho tloušťkou. Velká kapacita v malém objemu tedy chce tenké dielektrikum s vysokou \( \varepsilon_r \) – a to bývá méně stabilní, s menší elektrickou pevností a většími ztrátami. Kondenzátory filtrují, blokují napájení, oddělují stejnosměrnou složku, akumulují náboj, časují a ladí.</p>
+<div class="g2">
+<table class="formulas"><tbody>
+<tr><td>kapacita, tolerance</td><td>µF, nF, pF; elektrolyty mívají toleranci −20 / +100 %</td></tr>
+<tr><td>jmenovité napětí</td><td>nejvyšší trvalé stejnosměrné napětí; střídavá složka a špičky se k němu přičítají</td></tr>
+<tr><td>izolační odpor / zbytkový proud</td><td>konečný odpor dielektrika \( R_p \); u elektrolytů se udává zbytkový proud (µA)</td></tr>
+<tr><td>ztrátový činitel \( \tg\delta \)</td><td>\( \tg\delta = \dfrac{I_R}{I_C} = \dfrac{1}{\omega R_p C} \) (paralelní model) – o kolik se fázový posun liší od ideálních 90°; čím menší, tím lepší</td></tr>
+<tr><td>ESR, ESL</td><td>sériový odpor (ohřev, zvlnění napětí – u spínaných zdrojů důležitější než kapacita) a sériová indukčnost (nad vlastní rezonancí se kondenzátor chová jako cívka)</td></tr>
+<tr><td>TKK (TCC)</td><td>teplotní součinitel kapacity, ppm/K</td></tr>
+</tbody></table>
+<div class="box warning" data-t="na co se zapomíná"><p><b>Elektrolyt je polarizovaný</b> – přepólování ho zničí (i výbuchem; větší pouzdra mají proto drážku pro řízené prasknutí). <b>Keramika třídy II</b> (X7R, Y5V) ztrácí kapacitu se stejnosměrným napětím a teplotou – 10 µF v malém pouzdře může mít při jmenovitém napětí jen zlomek kapacity. <b>Elektrolyt stárne</b> – elektrolyt vysychá, roste ESR; je to nejčastější příčina poruch napájecích zdrojů.</p></div>
+</div>
+<div class="scroll" id="kondenzatory-druhy"><table class="stack"><thead><tr><th>Druh</th><th>Kapacita (typ.)</th><th>Vlastnosti</th><th>Použití</th></tr></thead><tbody>
+<tr><td>svitkový, fóliový (papír, PP, PET, PC)</td><td>10 pF – 10 µF</td><td>stabilní, malé ztráty (\( \tg\delta \approx 10^{-3} \)), napětí až kV; metalizované se po průrazu samy „vyhojí“ vypálením pokovení</td><td>integrační a vazební C, filtry, kompenzace, rozběhové a běhové C motorů</td></tr>
+<tr><td>slídový, teflonový</td><td>0,1 pF – 10 nF</td><td>velmi stabilní s teplotou, časem i kmitočtem, drahý</td><td>rezonanční obvody, vf vazby</td></tr>
+<tr><td>keramický třída I (C0G/NP0)</td><td>do jednotek nF</td><td>lineární, nezávisí na napětí, TKK definovaný (C0G 0 ± 30 ppm/K), malé ztráty</td><td>oscilátory, filtry, vf</td></tr>
+<tr><td>keramický třída II (X7R, X5R, Y5V)</td><td>až desítky µF (MLCC)</td><td>vysoká \( \varepsilon_r \), ale kapacita závisí na teplotě (X7R ±15 %), napětí i stáří; malé ESR a ESL</td><td>blokování napájení, filtrace, vazby</td></tr>
+<tr><td>hliníkový elektrolytický</td><td>1 µF – 1 F</td><td>velká kapacita levně; polarizovaný, velký zbytkový proud, ESR, ESL, omezená životnost (h při 85/105 °C)</td><td>filtrace napájení, zálohování; low-ESR do spínaných zdrojů</td></tr>
+<tr><td>bipolární elektrolyt</td><td>µF – mF</td><td>oxid na obou elektrodách, snese střídavé napětí</td><td>výhybky reprosoustav, rozběh motorů</td></tr>
+<tr><td>polymerový</td><td>100 µF – mF</td><td>tuhý elektrolyt: nízké ESR, dlouhá životnost; citlivý na přepětí</td><td>napájení procesorů</td></tr>
+<tr><td>tantalový, niobový</td><td>0,1 – stovky µF</td><td>menší ESR a ESL než Al, malé SMD; citlivý na přepětí a proudové rázy (může se vznítit)</td><td>blokování a filtrace na deskách</td></tr>
+<tr><td>superkapacitor</td><td>až 10⁴ F</td><td>elektrochemická dvojvrstva, jen 2,5–2,7 V na článek, rychlé nabití a vybití, statisíce cyklů</td><td>krátkodobé zálohování, rekuperace</td></tr>
+<tr><td>bezpečnostní X / Y</td><td>nF</td><td>vydrží napěťové rázy kV; X mezi fáze (porucha nemůže způsobit úraz), Y mezi fázi a ochranný vodič</td><td>odrušení síťových vstupů</td></tr>
+</tbody></table></div>
+<details id="keramika"><summary>Co znamenají kódy keramiky C0G, X7R, Y5V</summary><div>
+<p><b>Třída I</b> (paraelektrická, \( \varepsilon_r \) 6–200): kód popisuje teplotní součinitel. C0G = NP0 („negative-positive-zero“) má TKK 0 ± 30 ppm/K, N220 (EIA R2G) −220 ± 30 ppm/K. Kapacita nezávisí na napětí a ztráty jsou malé.</p>
+<p><b>Třída II</b> (feroelektrická, BaTiO₃, \( \varepsilon_r \) 200–14 000): tři znaky = dolní teplota, horní teplota, dovolená změna kapacity. <b>X7R</b> = −55 °C … +125 °C, ±15 %; <b>X5R</b> = −55 … +85 °C, ±15 %; <b>Y5V</b> = −30 … +85 °C, +22 / −82 %. Kapacita navíc klesá se stejnosměrným napětím (DC bias) a s časem (stárnutí).</p>
+<p><b>Třída III</b> (bariérová vrstva) – ještě horší stabilita a ztráty, dnes zastaralá.</p>
+</div></details>
+
+<h3 id="civky">Cívky: indukčnost s odporem vinutí, ztrátami v jádru a kapacitou mezi závity</h3>
+<p>Cívka (tlumivka – cívka pro akumulaci energie nebo potlačení proudových změn a rušení) se popisuje <b>indukčností</b> (0,1 µH až stovky mH, řady E6–E12, tolerance 5–20 %), <b>dovoleným trvalým proudem</b> (ohřev vinutí a hlavně <b>nasycení jádra</b> – nad ním indukčnost prudce klesne), <b>odporem vinutí</b>, elektrickou pevností a <b>činitelem jakosti</b>:</p>
+\[ Q = \frac{1}{\tg\delta} = \frac{\omega L}{R_s} \]
+<p>\( Q \) říká, kolikrát je jalový výkon cívky větší než činný (ztráty). Pro vf a rezonanční obvody chceme velké \( Q \) (desítky až stovky). Ztráty nejsou jen odpor drátu: přidávají se ztráty v jádru (hystereze, vířivé proudy), v kostře, vyzařováním a na vyšších kmitočtech <b>povrchový jev</b> (skin efekt – proud teče jen tenkou vrstvou u povrchu drátu, proto vf lanko).</p>
+<div class="scroll" id="civky-jadra"><table class="stack"><thead><tr><th>Jádro</th><th>Vlastnosti</th><th>Použití</th></tr></thead><tbody>
+<tr><td>vzduch</td><td>malá indukčnost (desetiny až jednotky µH), lineární, stabilní, bez sycení</td><td>vf obvody, ladění</td></tr>
+<tr><td>křemíková ocel (plechy EI, M, C, toroid)</td><td>\( B_{max} \approx 2\unit{T} \), \( \mu_r \) tisíce až desítky tisíc; křemík a izolované plechy omezují vířivé proudy</td><td>síťové transformátory a tlumivky, nf</td></tr>
+<tr><td>permalloy, amorfní kovová skla</td><td>velká permeabilita, malé ztráty, tenké pásky</td><td>impulzní transformátory, proudové snímače</td></tr>
+<tr><td>prášková jádra</td><td>zrna feromagnetika v nevodivém pojivu – málo vířivých proudů, \( \mu_r \) 100–200, rozložená vzduchová mezera</td><td>tlumivky spínaných zdrojů, vf</td></tr>
+<tr><td>ferit Mn-Zn</td><td>\( \mu_r \) 600–10 000, \( B_{max} \) jen 0,3–0,4 T, citlivý na stejnosměrnou magnetizaci</td><td>transformátory spínaných zdrojů (desítky–stovky kHz), hrníčková jádra</td></tr>
+<tr><td>ferit Ni-Zn</td><td>\( \mu_r \) 10–300, malé ztráty na vysokých kmitočtech</td><td>vf cívky a širokopásmové tlumivky do 1 GHz, feritové perly</td></tr>
+</tbody></table></div>
+<details id="civky-konstrukce"><summary>Konstrukce cívek: solenoid, toroid, feritová perla, hrníčkové jádro</summary><div>
+<ul>
+<li><b>Válcová cívka (solenoid)</b> – vinutí na podlouhlé kostře; jednoduchá, ale pole se uzavírá okolím (rušení, vazby).</li>
+<li><b>Toroid</b> – vinutí na prstencovém jádře, pole zůstává uvnitř jádra; málo ruší, hůř se navíjí.</li>
+<li><b>Hrníčkové jádro</b> – feritové jádro skoro úplně obklopí cívku: malý rozptyl, laděné cívky do jednotek MHz, nastavitelné šroubovým jádrem.</li>
+<li><b>Feritová perla</b> – feritový váleček navlečený na vodič. Pro užitečný (nízký) kmitočet je neviditelná, vf rušení přemění vířivými proudy na teplo.</li>
+<li><b>SMD cívky</b> – drátové, vrstvené (multilayer) nebo stíněné výkonové tlumivky.</li>
+</ul>
+<p>Ferity jsou tvrdé, ale křehké a citlivé na tah – upevňují se dodávanými pružnými armaturami.</p>
+</div></details>
+
+<h3 id="parazity">Náhradní model: každá součástka je obvod RLC a funguje jen pod svou rezonancí</h3>
+<p>Náhradní schémata níže ukazují, co ke „značce“ přidává skutečná konstrukce. Výsledek je vždy stejný: na nízkých kmitočtech se součástka chová podle své značky, nad <b>vlastní rezonancí</b> \( f_r = \dfrac{1}{2\pi\sqrt{LC}} \) převládne parazitní prvek – kondenzátor se chová jako cívka, cívka jako kondenzátor, velký rezistor jako kondenzátor a malý jako cívka.</p>
+<div class="dia" style="padding:6px"><svg class="sch" viewBox="0 0 640 330" width="100%" style="display:block;max-width:720px;margin:0 auto;min-width:520px" role="img" aria-label="Náhradní schémata reálného rezistoru, kondenzátoru a cívky">
+ <!-- resistor: Ls + (R + La) || Ca -->
+ <text class="sch-note" x="20" y="16">rezistor</text>
+ <path class="sch-w" d="M30 60H60M100 60H140V40H160M200 40H220M260 40H280V80H230M190 80H140V60M280 60H320"/>
+ <path class="sch-w" d="M60 60h4a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0h4M220 40h4a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0h4"/>
+ <use href="#sch-res" x="160" y="40" transform="rotate(-90 160 40)"/><use href="#sch-cap" x="190" y="80" transform="rotate(-90 190 80)"/>
+ <use href="#sch-term" x="30" y="60"/><use href="#sch-term" x="320" y="60"/>
+ <text class="sch-tag" x="80" y="46" text-anchor="middle">L<tspan dy="3" font-size="11">s</tspan></text><text class="sch-tag" x="180" y="26" text-anchor="middle">R</text>
+ <text class="sch-tag" x="240" y="26" text-anchor="middle">L<tspan dy="3" font-size="11">a</tspan></text><text class="sch-tag" x="210" y="106" text-anchor="middle">C<tspan dy="3" font-size="11">a</tspan></text>
+ <g class="sch-n"><circle cx="140" cy="60" r="2.6"/><circle cx="280" cy="60" r="2.6"/></g>
+ <text class="sch-note" x="350" y="48">Lₛ přívody, Lₐ a Cₐ odporová dráha</text>
+ <text class="sch-note" x="350" y="68">drátový: velká Lₐ a mezizávitová kapacita</text>
+ <!-- capacitor: ESL + ESR + (C || Rp) -->
+ <text class="sch-note" x="20" y="128">kondenzátor</text>
+ <path class="sch-w" d="M30 175H60M100 175H120M160 175H180V155H200M240 155H260V195H240M200 195H180V175M260 175H300"/>
+ <path class="sch-w" d="M60 175h4a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0h4"/>
+ <use href="#sch-res" x="120" y="175" transform="rotate(-90 120 175)"/><use href="#sch-cap" x="200" y="155" transform="rotate(-90 200 155)"/><use href="#sch-res" x="200" y="195" transform="rotate(-90 200 195)"/>
+ <use href="#sch-term" x="30" y="175"/><use href="#sch-term" x="300" y="175"/>
+ <text class="sch-tag" x="80" y="161" text-anchor="middle">ESL</text><text class="sch-tag" x="140" y="161" text-anchor="middle">ESR</text>
+ <text class="sch-tag" x="220" y="139" text-anchor="middle">C</text><text class="sch-tag" x="220" y="221" text-anchor="middle">R<tspan dy="3" font-size="11">p</tspan></text>
+ <g class="sch-n"><circle cx="180" cy="175" r="2.6"/><circle cx="260" cy="175" r="2.6"/></g>
+ <text class="sch-note" x="350" y="163">ESR ztráty (elektrody, elektrolyt, dielektrikum)</text>
+ <text class="sch-note" x="350" y="183">ESL přívody a elektrody, Rₚ izolační odpor</text>
+ <!-- inductor: (Rs + L) || Cp -->
+ <text class="sch-note" x="20" y="248">cívka</text>
+ <path class="sch-w" d="M30 295H60V270H110M150 270H200V295M60 295H80M120 295H140M180 295H200M200 295H240"/>
+ <path class="sch-w" d="M140 295h4a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0h4"/>
+ <use href="#sch-res" x="80" y="295" transform="rotate(-90 80 295)"/><use href="#sch-cap" x="110" y="270" transform="rotate(-90 110 270)"/>
+ <use href="#sch-term" x="30" y="295"/><use href="#sch-term" x="240" y="295"/>
+ <text class="sch-tag" x="100" y="319" text-anchor="middle">R<tspan dy="3" font-size="11">s</tspan></text><text class="sch-tag" x="160" y="319" text-anchor="middle">L</text>
+ <text class="sch-tag" x="152" y="262" text-anchor="start">C<tspan dy="3" font-size="11">p</tspan></text>
+ <g class="sch-n"><circle cx="60" cy="295" r="2.6"/><circle cx="200" cy="295" r="2.6"/></g>
+ <text class="sch-note" x="350" y="283">Rₛ vinutí + ztráty v jádru a skin efekt</text>
+ <text class="sch-note" x="350" y="303">Cₚ kapacita mezi závity</text>
+</svg></div>
+<div class="g2">
+<div class="card"><h4>Interaktivně: impedance reálné součástky</h4><div id="zCtl"></div><div id="zPlot"></div><p class="out" id="zOut" aria-live="polite"></p><p class="out" id="zOut2" aria-live="polite"></p></div>
+<div>
+<p>Graf ukazuje modul impedance skutečné součástky (plná čára) a ideální součástky se stejnou hodnotou (čárkovaně) v logaritmických osách. Hodnoty parazitních prvků jsou typické řády, ne katalogové údaje konkrétního typu.</p>
+<ul>
+<li><b>Kondenzátor:</b> \( |Z| \) klesá jako \( 1/(\omega C) \) až do rezonance s ESL, tam je rovná ESR a pak roste jako \( \omega\,\mathrm{ESL} \). Elektrolyt 1000 µF je „lepší“ jen do desítek kHz, nad nimi vyhraje malý keramický. Proto se k elektrolytu dává paralelně keramika 100 nF – zapni ji a sleduj, jak se pásmo rozšíří.</li>
+<li><b>Rezistor:</b> malá hodnota se na vysokých kmitočtech projeví indukčností přívodů, velká hodnota kapacitou. Drátový rezistor je indukční už od kHz.</li>
+<li><b>Cívka:</b> roste jako \( \omega L \), nad rezonancí s \( C_p \) se chová jako kondenzátor. Velká tlumivka (mnoho závitů, velká \( C_p \)) proto nepotlačí rušení stovek MHz – na to je feritová perla.</li>
+</ul>
+<p>„Ideální v ±10 %“ = pásmo kmitočtů (zvýrazněné v grafu), ve kterém se \( |Z| \) liší od ideální součástky nejvýš o 10 %; graf začíná na 10 Hz a končí na 10 GHz.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards). -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka vytvořená z podkladů k předmětu BPC-NEO (přednášky a cvičení doc. M. Steinbauera, UTEE FEKT VUT). Výklad a příklady jsou vlastní. Při rozporu mají přednost přednášky a výpočetní pomůcky.</p></div></footer>
+
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>
