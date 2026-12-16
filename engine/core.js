@@ -100,7 +100,14 @@ S.issueCtx=(w=window)=>{
   const c=w.__drill&&w.__drill.cur,mt=[...d.querySelectorAll('#meta span')].map(x=>cl(x.textContent)),q=d.getElementById('q'),ans=d.getElementById('ans'),fb=d.getElementById('fb');
   where='Drill'+(mt[0]?' › '+mt[0]:'');anchor='';
   lines.push(`**Otázka:** ${cut(cl(q&&q.textContent),400)}`);
-  const op=ans?[...ans.querySelectorAll('.opt,.mrow,.orow')].map((o,i)=>{const t=o.classList.contains('opt')?o.lastElementChild:o.querySelector(':scope>div,:scope>span');return `${i+1}) ${cut(cl(t?t.textContent:o.textContent),120)}`}):[];if(op.length)lines.push('**Možnosti:** '+op.join(' · '));
+  /* options as shown; the reader's answer: chosen options marked ✓, each match row with the picked right side, the order as arranged */
+  const O=ans?[...ans.querySelectorAll('.opt')]:[],M=ans?[...ans.querySelectorAll('.mrow')]:[],R=ans?[...ans.querySelectorAll('.orow')]:[];
+  if(O.length){lines.push('**Možnosti:** '+O.map((o,i)=>`${i+1}) ${cut(cl(o.lastElementChild?o.lastElementChild.textContent:o.textContent),120)}`).join(' · '));
+   const ch=O.map((o,i)=>o.classList.contains('sel')?i+1:0).filter(Boolean);if(ch.length)lines.push('**Moje odpověď:** '+ch.join(', '))}
+  if(M.length){const all=M.every(r=>{const x=r.querySelector('select');return !x||!x.value});
+   lines.push((all?'**Přiřaď:**\n':'**Moje přiřazení:**\n')+M.map(r=>{const l=r.querySelector(':scope>div'),x=r.querySelector('select'),v=x&&x.value?cl(x.options[x.selectedIndex].text):'—';return `- ${cut(cl(l&&l.textContent),100)}${all?'':' → '+cut(v,100)}`}).join('\n'));
+   {const x=M[0].querySelector('select');if(x)lines.push('**Nabídka:** '+[...x.options].slice(1).map(o=>cut(cl(o.text),80)).join(' · '))}}
+  if(R.length)lines.push('**Moje pořadí:** '+R.map((o,i)=>`${i+1}. ${cut(cl((o.querySelector('span')||o).textContent),100)}`).join(' · '));
   if(mt[1])lines.push(`**Typ:** ${mt.slice(1).join(', ')}`);
   const ni=d.getElementById('numIn');if(ni&&ni.value)lines.push(`**Moje odpověď:** ${cut(ni.value,40)}`);
   if(fb&&cl(fb.textContent))lines.push(`**Vyhodnocení:** ${cut(cl(fb.innerText),300)}`);
