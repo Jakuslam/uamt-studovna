@@ -107,10 +107,11 @@ S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpane
  else{
   /* the guide or another page: the heading path (h2 › h3 › h4) above the top edge of the view; above the first chapter = the intro */
   const H=[...d.querySelectorAll('h1,h2,h3,h4')].filter(h=>h.offsetParent&&!h.closest('nav,aside,header.band .corner'));let path=[],idh=null;
-  for(const h of H){if(h.getBoundingClientRect().top>120)break;const lv=+h.tagName[1];path=path.filter(x=>x.lv<lv);const sc=h.closest('section[id]');path.push({lv,t:cut(cl(h.textContent),80),id:h.id||(lv===2&&sc?sc.id:'')})}
+  /* the hub: card titles are subjects side by side, not sections – report just the hub */
+  if(pg!=='hub')for(const h of H){if(h.getBoundingClientRect().top>120)break;const lv=+h.tagName[1];path=path.filter(x=>x.lv<lv);const sc=h.closest('section[id]');path.push({lv,t:cut(cl(h.textContent),80),id:h.id||(lv===2&&sc?sc.id:'')})}
   if(path.length&&path[path.length-1].lv>1){path=path.filter(x=>x.lv>1);for(const x of path)if(x.id)idh=x;anchor=idh?'#'+idh.id:''}else{path=[];anchor=''}
   const kind=pg==='hub'?'Rozcestník':/guide\.html$/.test(L.pathname)?'Příručka':pg==='components'?'Komponenty':cl(d.title);
-  where=[kind+(path.length?'':' › úvod'),...path.map(x=>x.t)].join(' › ')}
+  where=[kind+(path.length||pg==='hub'?'':' › úvod'),...path.map(x=>x.t)].join(' › ')}
  const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),link=(web?L.origin+L.pathname:(m?m[1]:L.pathname))+L.search+anchor;
  const last=where.split(' › ').filter(x=>x!=='úvod').pop().replace(/ › úvod$/,''),title=(code?'['+code+'] ':'')+cut(last,70)+': ';
  /* the form .github/ISSUE_TEMPLATE/report.yml: fields are prefilled by their id; the type stays empty on purpose (required, the reporter picks it) */
