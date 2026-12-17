@@ -10,6 +10,14 @@ const fmt=(x,d=1)=>(+x).toFixed(d).replace('.',',');
 const texn=(x,d=2)=>String(+(+x).toFixed(d)).replace('.','{,}');
 /* plot for a question (engine/plot.js): fig: plotFig('pz', '1', '1 2 5') – kinds: bode, nyquist, step, impulse, pz, rlocus */
 const plotFig=(kind,num,den,attrs='')=>`<div class="ctrl" data-plot="${kind}" data-num="${num}" data-den="${den}" ${attrs}></div>`;
+/* matrix for a question (KaTeX): mtx([[1,0],[-2,3]]) – every number is centred in its cell; a minus sign is only added in front and does not
+   move the number: in a column with a negative number each entry gets an equal invisible \phantom{-} on the right (and the
+   non-negative ones also on the left), so the digits stay centred under each other. d = decimals (none = as given).
+   Use it inside math: `\\[ M = ${mtx(m)},\\quad F = ${mtx(f)} \\]`; in options `\\(${mtx(m)}\\)`. Non-numbers (strings) are left as they are. */
+const mtx=(A,d)=>{const str=x=>typeof x!=='number'?null:(d==null?String(+x):(+x).toFixed(d)).replace('.','{,}'),cols=Math.max(...A.map(r=>r.length));
+ const neg=[...Array(cols)].map((_,c)=>A.some(r=>{const t=str(r[c]);return t!==null&&t[0]==='-'}));
+ const cell=(x,c)=>{const t=str(x);if(t===null)return x;if(!neg[c])return t;return (t[0]==='-'?t:'\\phantom{-}'+t)+'\\phantom{-}'};
+ return '\\begin{bmatrix}'+A.map(r=>r.map(cell).join('&')).join('\\\\')+'\\end{bmatrix}'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* question builders */
 /* single: ans may be a list of equally correct answers – one of them is shown each time; o.n = number of wrong ones shown (3) */
@@ -35,6 +43,6 @@ const svg=(inner,vb='0 0 120 80',w=200)=>`<svg viewBox="${vb}" width="${w}" role
 const G=[],TOP={},SEC={};
 /* add(topic, required 0/1, weight, guide anchor, generator) */
 const add=(t,req,w,a,f)=>G.push({t,req,w,a,f});
-Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,plotFig,esc,S,SA,M,TF,MT,OR,NU,cls,tfPool,svg,add,G,TOP,SEC,
+Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,esc,S,SA,M,TF,MT,OR,NU,cls,tfPool,svg,add,G,TOP,SEC,
  topics:o=>Object.assign(TOP,o),sections:o=>Object.assign(SEC,o)};
 })();
