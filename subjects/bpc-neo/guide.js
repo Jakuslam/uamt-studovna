@@ -194,7 +194,6 @@ cards:[
 {
 const S=Studovna,D=document,$=s=>D.querySelector(s),nv=S.nv;
 const kohm=r=>r>=1000?S.fmt(r/1000,3)+' kΩ':S.fmt(r,3)+' Ω';
-const theme=f=>D.addEventListener('studovna:theme',f);
 /* result line: items never break inside, only between them */
 const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).join(' · ');
 
@@ -214,7 +213,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    marks:isFinite(RZ)&&RZ<=1e6?[{x:RZ,y:U2,shape:'o',c:1}]:[]});
   $('#dvOut').innerHTML=row(`U<sub>i</sub> = ${nv(Ui,2,{w:5})} V`,`R<sub>i</sub> = ${nv(Ri/1000,3,{w:6})} kΩ`)+'<br>'+row(`U<sub>2</sub> = ${nv(U2,2,{w:5})} V`,`U<sub>2</sub>/U<sub>i</sub> = ${nv(U2/Ui*100,1,{w:5})} %`);
   $('#dvOut2').innerHTML=row(`I<sub>Z</sub> = ${nv(IZ,3,{w:7})} mA`,`R<sub>Z</sub>/R<sub>i</sub> = ${isFinite(RZ)?nv(RZ/Ri,2,{w:9}):'<b class="nv" style="min-width:9ch">∞</b>'}`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 2. Load line of a diode (Shockley equation, U_T = 26 mV as in VP-diody) ===== */
 {const c=$('#llCtl');if(c){const UT=0.026;
@@ -233,7 +232,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    marks:[{x:Ud,y:Id*1000,shape:'o',c:1,label:'P'}]});
   $('#llOut').innerHTML=row(`U<sub>D</sub> = ${nv(Ud,3)} V`,`I<sub>D</sub> = ${nv(Id*1000,2,{w:6})} mA`,`P<sub>D</sub> = ${nv(Ud*Id*1000,1,{w:5})} mW`);
   $('#llOut2').innerHTML=row(`model s U<sub>D</sub> = ${nv(d.Up,1)} V`,`I<sub>D</sub> = ${nv(Im,2,{w:6})} mA`)+'<br>'+row(`chyba modelu: ${nv((Im-Id*1000)/(Id*1000)*100,1,{sign:true,w:6})} %`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 3. AVG, ARV and RMS of periodic waveforms ===== */
 {const c=$('#wfCtl');if(c){
@@ -253,7 +252,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    series:[{data:pts,c:1,label:'u(t), perioda 20 ms'},hl(avg,2,'AVG'),hl(arv,3,'ARV'),hl(rms,4,'RMS')]});
   $('#wfOut').innerHTML=row(`AVG = ${nv(avg,2,{w:5})} V`,`ARV = ${nv(arv,2,{w:5})} V`,`RMS = ${nv(rms,2,{w:5})} V`);
   $('#wfOut2').innerHTML=row(`k<sub>t</sub> = RMS/ARV = ${nv(rms/arv,3)}`,`k<sub>v</sub> = U<sub>m</sub>/RMS = ${nv(Um/rms,3)}`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 4. RC / CR network driven by a 1 kHz square wave (steady state) ===== */
 {const c=$('#rcCtl');if(c){const Tp=1,U=10;/* period in ms, amplitude 0…10 V */
@@ -273,7 +272,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    series:[{data:inp,c:3,dash:'dash',thin:true,label:'vstup u₁'},{data:pts,c:1,label:cr?'výstup u₂ na R':'výstup u₂ na C'}]});
   const fm=1000/(2*Math.PI*T);
   $('#rcOut').innerHTML=row(`T = ${nv(T,2)} ms`,`f<sub>mez</sub> = ${nv(fm,0,{w:4})} Hz`)+'<br>'+row(`obdélník f = 1 kHz:`,`f/f<sub>mez</sub> = ${nv(1000/fm,2,{w:5})}`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 2a. Marking decoder (alphanumeric, 3/4-digit, EIA-96, capacitor codes) ===== */
 {const c=$('#mkCtl'),inp=$('#mkIn');if(c&&inp){
@@ -337,7 +336,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   const ph=f=>{const z=Z(PI2*f);return Math.atan2(z.im,z.re)*180/Math.PI};
   $('#zOut').innerHTML=row(`ideální v ±10 %: od ${box(lo==null?'–':fq(fs[lo]))}`,`do ${box(hi==null?'–':fq(fs[hi]))}`);
   $('#zOut2').innerHTML=row(`fáze při 1 MHz ${nv(ph(1e6),1,{sign:true,w:6})}°`,`při 100 MHz ${nv(ph(1e8),1,{sign:true,w:6})}°`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 3a. Thermal circuit: temperatures along the heat path (typical package values) ===== */
 {const c=$('#thCtl');if(c){
@@ -362,7 +361,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   $('#thOut').innerHTML=row(`T<sub>j</sub> = ${nv(Tj,1,{w:5})} °C`,`T<sub>c</sub> = ${nv(Tc,1,{w:5})} °C`,`T<sub>h</sub> = ${hs?nv(Th,1,{w:5}):box('–',5)} °C`)+'<br>'+row(`rezerva T<sub>j max</sub> − T<sub>j</sub> = ${nv(Tjm-Tj,1,{sign:true,w:6})} K`,`P<sub>max</sub> = ${nv(Pmax,2,{w:6})} W`);
   $('#thOut2').innerHTML=row(`R<sub>th</sub> celkem ≤ ${nv(Rall,2,{w:6})} K/W`,`R<sub>th ch</sub> + R<sub>th ha</sub> ≤ ${nv(Rall-Rjc,2,{sign:true,w:7})} K/W`);
   $('#thOk').textContent=Tj<=Tjm?'Teplota čipu je pod mezí – takhle součástka vydrží.':(hs?'Teplota čipu překračuje mez – potřebuješ chladič s menším R_th ha, lepší styk nebo menší výkon.':'Teplota čipu překračuje mez – bez chladiče to nejde.')};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 3b. Derating: allowed power vs. case / ambient temperature ===== */
 {const c=$('#drCtl');if(c){
@@ -380,7 +379,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    marks:[{x:T,y:id(T),shape:'o',c:1},{x:T,y:wh(T),shape:'o',c:2},{x:T,y:na(T),shape:'o',c:3}]});
   $('#drOut').innerHTML=row(`R<sub>th jc</sub> = ${nv(Rjc,3,{w:6})} K/W`,`při T = ${nv(T,0,{w:3})} °C`);
   $('#drOut2').innerHTML=row(`ideální chladič ${nv(id(T),2,{w:6})} W`,`s chladičem ${nv(wh(T),2,{w:6})} W`,`bez chladiče ${nv(na(T),2,{w:6})} W`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 4. PN junction: depletion region vs. bias (abrupt Si junction, 300 K, depletion approximation) ===== */
 {const c=$('#pnCtl');if(c){const q=1.602e-19,eps=11.7*8.854e-14,ni=1e10,UT=0.026;/* cm-based units */
@@ -401,7 +400,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    series:[{fn:phi,n:400,c:2,label:'potenciál (rozdíl stran = výška bariéry)'}],lines:[{x:0,c:3}]});
   $('#pnOut').innerHTML=row(`U<sub>D</sub> = ${nv(g.UD,3)} V`,`bariéra U<sub>D</sub> − U = ${nv(Ub,2,{w:5})} V`,`W = ${nv(g.W*um,3,{w:6})} µm`);
   $('#pnOut2').innerHTML=row(`x<sub>p</sub> = ${nv(xp,3,{w:6})} µm`,`x<sub>n</sub> = ${nv(xn,3,{w:6})} µm`,`C<sub>j</sub>/S = ${nv(eps/g.W*1e10,0,{w:5})} pF/mm²`,`E<sub>max</sub> = ${nv(q*NA*g.xp/eps/1000,1,{w:6})} kV/cm`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 5a. VA characteristics of Si, Ge and Schottky diodes (Shockley, typical model parameters) ===== */
 {const c=$('#vaCtl');if(c){
@@ -426,7 +425,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   S.plot($('#vaR'),{h:220,legend:true,x:{label:'závěrné napětí [V]',min:0,max:110},y:{label:'závěrný proud [A]',log:true,min:1e-10,max:1e-2},series:rv});
   $('#vaOut').innerHTML=row(`U<sub>F</sub> při 10 mA = ${nv(UF,3)} V`,`r<sub>d</sub> = ${nv(rd,2,{w:5})} Ω`,`TK U<sub>F</sub> = ${nv((uf(d,T+1,IP)-UF)*1000,2,{sign:true,w:5})} mV/K`);
   $('#vaOut2').innerHTML=row(`I<sub>0</sub> = ${ex(p.I0)} A`,`U<sub>T</sub> = ${nv(p.UT*1000,1)} mV`,`U<sub>P</sub> modelu = ${nv(UP,3)} V`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 5b. Reverse recovery of a diode (charge-control model, own simplification) ===== */
 {const c=$('#trCtl');if(c){const UR=50;
@@ -444,7 +443,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    lines:[{x:0,c:3},{x:ts*k,c:4},{x:trr*k,c:2}]});
   S.plot($('#trU'),{h:170,legend:true,x:xs,y:{label:'napětí na diodě [V]',min:-55,max:10},series:[{data:ti.map(t=>[t*k,ut(t)]),c:2,label:`napětí (zdroj závěrného napětí ${UR} V)`}],lines:[{x:0,c:3}]});
   $('#trOut').innerHTML=row(`t<sub>s</sub> = ${nv(ts*k,2,{w:6})} ${un}`,`t<sub>r</sub> = ${nv(tr*Math.log(4)*k,2,{w:6})} ${un}`,`t<sub>rr</sub> = ${nv(trr*k,2,{w:6})} ${un}`)+'<br>'+row(`náboj zotavení Q<sub>rr</sub> ≈ ${nv(IR*(ts+tr)*k,2,{w:7})} ${us?'µC':'nC'}`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 6a. Rectifier with a reservoir capacitor (time-stepped: diode = 0,7 V + 1 Ω incl. winding) ===== */
 {const c=$('#urCtl');if(c){const f=50,T=1/f,UD=0.7,RF=1,NS=1000;
@@ -474,7 +473,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   S.plot($('#urI'),{h:170,legend:true,x:xs,y:{label:'proud diodou [A]',min:0,max:Math.max(0.5,Imax*1.1)},series:ser});
   $('#urOut').innerHTML=row(`U<sub>2AV</sub> = ${nv(uav,2,{w:5})} V`,`ΔU<sub>2</sub> = ${nv(du,2,{w:5})} V`,`δ = ${nv(du/uav*100,1,{w:4})} %`,`vzorec I/(kfC) = ${nv(uav/RL/(k*f*C),2,{w:5})} V`);
   $('#urOut2').innerHTML=row(`špička i<sub>D</sub> = ${nv(ipk,2,{w:5})} A`,`úhel otevření ${nv(on,0,{w:3})}°`,`závěrné napětí diody ${nv(UR,1,{w:4})} V`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 6b. Cockcroft–Walton multiplier, charging step by step (equal C, diode 0,7 V + 10 Ω) ===== */
 {const c=$('#mnCtl');if(c){const f=50,T=1/f,UD=0.7,RD=10,C=10e-6,NS=2000,HP=60;
@@ -502,7 +501,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   const ideal=2*N*(U0-UD),uo=out[j][N-1];
   $('#mnOut').innerHTML=row(`po ${nv(v.k,0,{w:2})} půlperiodách`,`U<sub>výst</sub> = ${nv(uo,1,{w:5})} V`,`${nv(uo/ideal*100,0,{w:3})} % ideálu`);
   $('#mnOut2').innerHTML=row(`ideál 2N(U<sub>0</sub> − U<sub>D</sub>) = ${nv(ideal,1,{w:5})} V`,`zvlnění ≈ ${nv(N*(N+1)*I/(2*f*C),2,{w:5})} V`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 6c. Diode signal switch: A_u = R/(R + r_d) ===== */
 {const c=$('#dsCtl');if(c){const UD=0.7,UT=0.026;
@@ -515,7 +514,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   S.plot($('#dsPlot'),{h:190,x:{label:'řídicí napětí [V]',min:-5,max:15},y:{label:'přenos [–]',min:0,max:1},series:[{fn:u=>Au(u,r0,r),n:300,c:1}],marks:[{x:v.un,y:Au(v.un,r0,r),shape:'o',c:2}]});
   const dash=w=>`<b class="nv" style="min-width:${w}ch">–</b>`;
   $('#dsOut').innerHTML=row(`I<sub>D</sub> = ${on?nv(id*1e6,1,{w:5}):nv(0,1,{w:5})} µA`,`r<sub>d</sub> = ${on?nv(UT/id,0,{w:6}):dash(6)} Ω`,`A<sub>u</sub> = ${nv(Au(v.un,r0,r),3)}`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 6d. Clippers and a clamper (ideal diode with a 0,7 V threshold, Zener 4,7 V) ===== */
 {const c=$('#tvCtl');if(c){const UD=0.7,UZ=4.7;
@@ -527,7 +526,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   S.plot($('#tvPlot'),{h:200,legend:true,x:{label:'t [ms]',min:0,max:40},y:{label:'napětí [V]',min:-11,max:21},
    series:[{data:d.map(t=>[t,a*Math.sin(2*Math.PI*t/20)]),c:3,dash:'dash',label:'vstup'},{data:d.map((t,i)=>[t,out[i]]),c:1,label:'výstup'}]});
   $('#tvOut').innerHTML=row(`výstup max ${nv(Math.max(...out),2,{sign:true,w:6})} V`,`min ${nv(Math.min(...out),2,{sign:true,w:6})} V`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 6e. Zener stabilizer design (VP-diody: I_Zmin = I_Zmax/10) ===== */
 {const c=$('#zdCtl');if(c){
@@ -544,7 +543,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    lines:[{y:IZM*1000,c:4,dash:'dash'},{y:IZm*1000,c:3,dash:'dash'}]});
   $('#zdOut').innerHTML=row(`I<sub>Z max</sub> = ${nv(IZM*1000,1,{w:5})} mA`,`I<sub>Z min</sub> = ${nv(IZm*1000,1,{w:4})} mA`,`R<sub>0</sub> = ${nv(R,0,{w:5})} Ω`,`naprázdno I<sub>Z</sub> = ${nv(I0*1000,1,{w:5})} mA`);
   $('#zdOut2').innerHTML=row(`P<sub>R</sub> při zkratu = ${nv(U1x*U1x/R,2,{w:5})} W`,`K<sub>u</sub> = ${nv(v.rz/(R+v.rz),3)}`,`S ≈ ${nv(R*UZ/(v.rz*v.u),1,{w:5})}`,`R<sub>i</sub> ≈ ${nv(v.rz,0,{w:2})} Ω`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 7a. BJT output characteristics, load line, operating point and mode (own simple model) ===== */
 {const c=$('#bjCtl');if(c){const US=0.25,IBS=[0,10,20,30,40,50];
@@ -567,7 +566,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   const mode=ib===0?'závěrný':U<0.7?'saturace':'aktivní normální';
   $('#bjOut').innerHTML=row(`I<sub>C</sub> = ${nv(I*1000,2,{w:5})} mA`,`U<sub>CE</sub> = ${nv(U,2,{w:5})} V`,`U<sub>CB</sub> = ${nv(ib===0?U:U-0.7,2,{sign:true,w:6})} V`)+'<br>'+row(`I<sub>C</sub>/I<sub>B</sub> = ${ib?nv(I/(ib*1e-6),0,{w:3}):`<b class="nv" style="min-width:3ch">–</b>`}`,`P<sub>C</sub> = ${nv(U*I*1000,1,{w:5})} mW`);
   $('#bjOut2').innerHTML=`režim: <b class="nv" style="min-width:16ch">${mode}</b>`};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 7b. Early voltage: extrapolated output characteristics meet at −U_A ===== */
 {const c=$('#eaCtl');if(c){
@@ -581,7 +580,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    marks:[{x:-ua,y:0,shape:'o',c:2},{x:v.u,y:2*(1+v.u/ua),shape:'dot',c:2}],lines:[{x:0,c:5}]});
   const i=2*(1+v.u/ua);
   $('#eaOut').innerHTML=row(`I<sub>C</sub> = ${nv(i,2)} mA`,`r<sub>CE</sub> = (U<sub>A</sub> + U<sub>CE</sub>)/I<sub>C</sub> = ${nv((ua+v.u)/i,1,{w:5})} kΩ`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 8. Small-signal model parameters from the operating point (VP-BJT) ===== */
 {const c=$('#bmCtl');if(c){
@@ -601,7 +600,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   $('#bmOut').innerHTML=row(`I<sub>B</sub> = ${val(ib,ic/100,'A')}`,`I<sub>E</sub> = ${val(ie,ic,'A')}`,`g<sub>m</sub> = ${val(gm,gm,'S')}`)+'<br>'+
    row(`r<sub>B</sub> = ${val(rb,100*UT/ic,'Ω')}`,`r<sub>E</sub> = ${val(re,UT/ic,'Ω')}`,`r<sub>CE</sub> = ${val(rce,100/ic,'Ω')}`);
   $('#bmOut2').innerHTML=row(`h<sub>11e</sub> = r<sub>B</sub>`,`h<sub>21e</sub> = g<sub>m</sub>·r<sub>B</sub> = ${nv(gm*rb,0,{w:3})}`,`h<sub>22e</sub> = 1/r<sub>CE</sub> = ${val(1/rce,ic/100,'S')}`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 7c. Safe operating area of a few catalogue transistors (second-breakdown slope is an own estimate) ===== */
 {const c=$('#soCtl');if(c){
@@ -621,7 +620,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    lines:[{x:UM,c:2},{y:IM,c:3}],marks:[{x:U,y:I,shape:'o',c:2}]});
   const ok=U<=UM&&I<=edge(U);
   $('#soOut').innerHTML=row(`U<sub>CE</sub> = ${nv(U,1,{w:5})} V`,`I<sub>C</sub> = ${nv(I,3,{w:6})} A`,`<b class="nv" style="min-width:10ch">${ok?'uvnitř SOA':'mimo SOA'}</b>`)+`<br>`+row(`P = ${nv(P,1,{w:6})} W`,`${nv(P/PM*100,0,{w:4})} % P<sub>C max</sub>`)+`<br>`+row(`meze: U<sub>CE max</sub> ${nv(UM,0,{w:3})} V`,`I<sub>C max</sub> ${nv(IM,2,{w:5})} A`,`P<sub>C max</sub> ${nv(PM,1,{w:4})} W`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 7d. Frequency dependence of beta and alpha (single-pole model) ===== */
 {const c=$('#ftCtl');if(c){
@@ -632,7 +631,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    series:[{fn:f=>b0/Math.sqrt(1+(f/fb)**2),n:300,c:1,label:'|β| (SE)'},{fn:f=>a0/Math.sqrt(1+(f/fa)**2),n:300,c:2,label:'|α| (SB)'}],
    lines:[{x:fb,c:1},{x:fT,c:3},{y:1,c:5}],marks:[{x:fT,y:1,shape:'o',c:3}]});
   $('#ftOut').innerHTML=row(`f<sub>β</sub> = f<sub>T</sub>/β<sub>0</sub> = ${nv(fb/1e6,3,{w:6})} MHz`,`f<sub>α</sub> = (1 + β<sub>0</sub>) f<sub>β</sub> = ${nv(fa/1e6,0,{w:4})} MHz`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 9a. FET transfer and output characteristics (VP-FET quadratic model, no Early effect) ===== */
 {const c=$('#fcCtl');if(c){
@@ -662,7 +661,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   $('#fcOut').innerHTML=row(`I<sub>D</sub> = ${nv(I,2,{w:6})} mA`,`U<sub>DS sat</sub> = ${nv(x,2,{sign:true,w:6})} V`,`K = ${nv(p.K,3,{w:5})} mA/V²`)+'<br>'+
    row(`g<sub>m</sub> = 2K(U<sub>GS</sub> − U<sub>P</sub>) = ${nv(gm,2,{w:6})} mS`,`R<sub>DS</sub> ≈ ${isFinite(rds)?nv(rds,0,{w:6}):'<b class="nv" style="min-width:6ch">∞</b>'} Ω`);
   $('#fcOut2').innerHTML=`režim: <b class="nv" style="min-width:23ch">${mode}</b>`};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 9b. JFET operating point with a source resistor (self-bias), VP-FET ===== */
 {const c=$('#fbCtl');if(c){
@@ -681,7 +680,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   $('#fbOut').innerHTML=row(`U<sub>GS</sub> = ${nv(ugs,3,{sign:true,w:7})} V`,`I<sub>D</sub> = ${nv(ID*1000,3,{w:6})} mA`,`g<sub>m</sub> = ${nv(gm*1000,3,{w:6})} mS`);
   $('#fbOut2').innerHTML=row(`U<sub>S</sub> = ${nv(US,2,{w:5})} V`,`U<sub>DS sat</sub> = ${nv(usat,2,{w:5})} V`,`R<sub>D max</sub> = ${nv(rd/1000,3,{w:7})} kΩ`)+'<br>'+
    row(`druhý kořen U<sub>GS</sub> = ${nv(ugs2,2,{sign:true,w:7})} V (za prahem, neplatí)`)};
- draw();theme(draw)}}
+ draw()}}
 
 /* ===== 9c. SOA of a MOSFET and a BJT of the same rating (100 V, 160 W; second-breakdown edge is an own estimate) ===== */
 {const c=$('#sfCtl');if(c){const UM=100,PM=160;
@@ -697,5 +696,5 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    lines:[{x:UM,c:5}],marks:[{x:v.u,y:v.i,shape:'o',c:4}]});
   const U=v.u,I=v.i,ok=f=>U<=UM&&I<=f(U),tag=b=>`<b class="nv" style="min-width:5ch">${b?'uvnitř':'mimo'}</b>`;
   $('#sfOut').innerHTML=row(`P = ${nv(U*I,0,{w:5})} W`,`MOSFET: ${tag(ok(mos))}`,`BJT: ${tag(ok(bjt))}`)};
- draw();theme(draw)}}
+ draw()}}
 }

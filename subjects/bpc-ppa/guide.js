@@ -256,7 +256,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   S.plot($('#pwmPlot'),spec);
   $('#pwmOut').innerHTML=`U<sub>s</sub> = D · U = ${nv(D,2)} · ${nv(+U,0,{w:2})} V = ${nv(D*U,2,{w:5})} V → otáčky ≈ ${nv(D*U*K,0,{w:5})} ot/min <span class="src">(motor ${K} ot/min na volt)</span>`};
  const v=S.ui.controls(c,[{id:'d',label:'Střída D',min:0,max:100,step:1,value:40,unit:'%'},{id:'u',label:'Napájení U',min:5,max:24,step:1,value:12,unit:'V'}],()=>draw());
- c.addEventListener('change',()=>draw());draw();D.addEventListener('studovna:theme',draw)}}
+ c.addEventListener('change',()=>draw());draw()}}
 
 /* ===== H-bridge ===== */
 {const sv=$('#hbSv');if(sv){const T={1:false,2:false,3:false,4:false};
@@ -313,7 +313,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   else{const r=Mk/Math.max(mz,1e-6),s=mz<1e-6?0:sk*(r-Math.sqrt(r*r-1)),n=ns*(1-s);mark=[{x:n,y:mz,shape:'o',c:1,label:'pracovní bod'}];
    info=`n_s = 60 · ${nv(+f,0,{w:3})} / ${nv(+p,0)} = ${nv(ns,0,{w:5})} ot/min, pracovní bod n ≈ ${nv(n,0,{w:5})} ot/min, skluz s ≈ ${nv(s*100,1,{w:4})} %.`}
   const spec={h:230,x:{label:'n [ot/min]',min:0,max:nmax*1.05},y:{label:'M / M_k [–]',min:0,max:1.3},series:[{data:pts,c:1,label:'moment motoru'},{data:[[0,mz],[nmax,mz]],c:3,dash:'dash',label:'zátěž'}],lines:[{x:ns,c:2,label:'n_s'}],marks:mark,legend:true};
-  P?P.update(spec):(P=S.plot($('#imPlot'),spec));$('#imOut').innerHTML=info};draw();D.addEventListener('studovna:theme',draw)}}
+  P?P.update(spec):(P=S.plot($('#imPlot'),spec));$('#imOut').innerHTML=info};draw()}}
 
 /* ===== pneumatic circuit ===== */
 {const sv=$('#pnSv');if(sv){let mode='a',y1=false,y2=false,latch=false,bis='right',pos=0,vo=0,raf=0,last=0,auto=false;
@@ -457,5 +457,5 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   setCtl({kp,ki,kd});$('#pidOut').innerHTML+=` <br>Inverzní regulátor: K<sub>R</sub> K<sub>S</sub> = 0,2 → uzavřená smyčka 1/(5p + 1)`+(o.d?'; dopravní zpoždění návrh nezná, proto odezva kmitá – zmenši K_R.':'.')});
  const setCtl=o=>{for(const [id,val] of Object.entries(o)){const lab=[...c.querySelectorAll('label')].find(l=>l.querySelector('input[type=range]')&&l.textContent.startsWith(id==='kp'?'KP':id==='ki'?'KI':'KD'));if(!lab)continue;const r=lab.querySelector('input');
    const cl=Math.max(+r.min,Math.min(+r.max,val));r.value=cl;r.dispatchEvent(new Event('input'))}draw()};
- draw();D.addEventListener('studovna:theme',draw)}}
+ draw()}}
 }
