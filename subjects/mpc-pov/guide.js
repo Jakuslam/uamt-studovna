@@ -721,7 +721,7 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
 {const A={D:{D:.4,Z:.3,S:.3},Z:{D:.2,Z:.6,S:.2},S:{D:.1,Z:.1,S:.8}};const f=()=>{const s=$('#mkS').value.toUpperCase().replace(/[^DZS]/g,'');if(s.length<2){$('#mkOut').textContent='Zadej aspoň dva dny.';return}
   let p=1;const parts=[];for(let i=1;i<s.length;i++){const a=A[s[i-1]][s[i]];p*=a;parts.push(String(a).replace('.',','))}$('#mkOut').innerHTML=`P = ${parts.join(' · ')} = <b class="nv">${p.toExponential(3).replace('.',',').replace('-','−')}</b>`};if($('#mkS')){on('mkS',f);f()}}
 /* ---------- Motion detection ---------- */
-if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut'),SR=3,SC=7;
+if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut'),cm=$('#mvModel'),SR=3,SC=7;
  /* top view of a road: the verge with a tree at the bottom, the car drives left → right in the right-hand (lower) lane */
  const BG=IMG.make(W,H,(x,y)=>{const yy=H-1-y;let v=yy<18?.75:.38;if(yy>=18&&Math.abs(yy-39)<1&&(x%16)<9)v=.9;if((x-20)**2+(yy-8)**2<36)v=.3;return v});
  const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (paměť N snímků)'],['stat','rozdíl s modelem – statický (1 snímek)'],['dyn','rozdíl s modelem – dynamický']]},
@@ -752,15 +752,26 @@ if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut'),SR=3,SC=7;
    case'stat':o=IMG.map(f,(v,i)=>Math.abs(v-b0[i])>=V.e?1:0);break;default:{const b=MD[V.r+V.u];o=IMG.map(f,(v,i)=>Math.abs(v-b[i])>=V.e?1:0)}}
   IMG.draw(ci,f);IMG.draw(co,o);const n=o.a.reduce((a,c)=>a+(c>.5),0);
   /* frame around the result: green = still scene, red = motion */
-  co.style.boxShadow=`0 0 0 3px ${col(lastStatic)}`;
+  /* with segments each segment has its own outline – the frame for the whole scene would only add noise */
+  const segMode=V.m==='dyn'&&V.r==='seg';co.style.boxShadow=segMode?'none':`0 0 0 3px ${col(lastStatic)}`;
   let extra='';
   const St=ST[V.r+V.u]||[];
   if(V.m==='dyn'&&V.r==='seg'&&St.length){/* segment outlines: green = updated, red = motion, amber = an object stands there */const g=co.getContext('2d'),sx=co.width/W,sy=co.height/H;let k=0;g.lineWidth=1.5;
    for(let r=0;r<SR;r++)for(let c=0;c<SC;c++){const[xa,xb,ya,yb]=seg(r,c),s0=St[k++];g.strokeStyle=s0==='upd'?colJ(1):s0==='move'?colJ(0):'#e0a020';g.globalAlpha=.85;g.strokeRect(xa*sx+1,ya*sy+1,(xb-xa)*sx-2,(yb-ya)*sy-2)}g.globalAlpha=1;
-   extra=` · aktualizováno segmentů ${nv(St.filter(x=>x==='upd').length,0,{w:2})} z ${SR*SC}`+(V.u==='noobj'?` · s objektem ${nv(St.filter(x=>x==='obj').length,0,{w:2})}`:'')}
+   extra=` · aktualizováno ${nv(St.filter(x=>x==='upd').length,0,{w:2})}/${SR*SC}`+(V.u==='noobj'?` · s objektem ${nv(St.filter(x=>x==='obj').length,0,{w:2})}`:'')}
   else if(V.m==='dyn'&&St.length)extra=` · model ${St[0]==='upd'?'aktualizován':St[0]==='obj'?'beze změny (v záběru stojí objekt)':'beze změny'}`;
-  $('#mvOut2').innerHTML=`snímek ${nv(t,0,{w:3})} · pixelů s pohybem ${nv(n,0,{w:5})} · <b style="color:${col(lastStatic)}">scéna ${lastStatic?'statická':'dynamická'}</b>`+extra;
-  $('#mvShot').hidden=V.m!=='stat'}
+  /* two fixed lines (the text column is half the width): numbers, then the state of the scene and of the model */
+  $('#mvOut2').innerHTML=`snímek ${nv(t,0,{w:3})} · pixelů s pohybem ${nv(n,0,{w:5})}<br><b style="color:${col(lastStatic)}">scéna ${lastStatic?'statická':'dynamická'}</b>`+extra;
+  $('#mvShot').hidden=V.m!=='stat';
+  /* methods with a background model also show the model they compare with */
+  const mdl=V.m==='stat'?b0:V.m==='dyn'?MD[V.r+V.u]:null;$('#mvModelW').hidden=!mdl;
+  if(mdl){IMG.draw(cm,{W,H,a:mdl});$('#mvModelCap').textContent=V.m==='stat'?'model pozadí (pořízený snímek – neaktualizuje se)':'model pozadí (průběžně aktualizovaný)';
+   /* was the model updated in this frame? whole frame: the outline; segments: each segment outlined (green = updated, red = motion, amber = an object stands there) */
+   const amber='#e0a020',sc=x=>x==='upd'?colJ(1):x==='move'?colJ(0):amber;
+   if(V.m==='stat')cm.style.boxShadow='0 0 0 3px var(--line)';
+   else if(V.r==='full'){const x=St[0];cm.style.boxShadow=`0 0 0 3px ${x==='upd'?'var(--ok)':x==='obj'?amber:'var(--no)'}`}
+   else{cm.style.boxShadow='none';const g=cm.getContext('2d'),sx=cm.width/W,sy=cm.height/H;let k=0;g.lineWidth=1.5;g.globalAlpha=.9;
+    for(let r=0;r<SR;r++)for(let c=0;c<SC;c++){const[xa,xb,ya,yb]=seg(r,c);g.strokeStyle=sc(St[k++]);g.strokeRect(xa*sx+1,ya*sy+1,(xb-xa)*sx-2,(yb-ya)*sy-2)}g.globalAlpha=1}}}
  const play=()=>{if(timer){clearInterval(timer);timer=null;$('#mvPlay').textContent='▶ Přehrát'}else{timer=setInterval(step,90);$('#mvPlay').textContent='❚❚ Pozastavit'}};
  $('#mvPlay').addEventListener('click',play);
  /* the car stops (e.g. at a crossing) while the video and the models keep running */
