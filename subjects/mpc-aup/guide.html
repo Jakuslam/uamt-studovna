@@ -24,11 +24,11 @@
 .warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
 .warn b{color:var(--red)}
 svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible polygon,svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
-#pyr g{cursor:pointer}#pyr g:hover polygon,#pyr g.sel polygon{fill:var(--red)}#pyr g:hover text,#pyr g.sel text{fill:#fff}
+#pyr g{cursor:pointer}#pyr g.sel polygon{fill:var(--red)}@media (hover:hover){#pyr g:hover polygon{fill:var(--red)}}#pyr g.sel text{fill:#fff}@media (hover:hover){#pyr g:hover text{fill:#fff}}
 #pyrInfo{min-height:150px}
 nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
 nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
-nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+@media (hover:hover){nav.sec a:hover{background:var(--pan)}}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -56,7 +56,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#penzum" class="reql">Penzum</a><a href="#otazky">Otázky</a><a href="#zaklady" class="reql">Základy</a><a href="#pid" class="reql">P&amp;ID</a><a href="#elektro" class="reql">Elektro</a><a href="#isa88" class="reql">ISA-88</a><a href="#isa95" class="reql">MES · ISA-95</a><a href="#bi">BI · OEE</a><a href="#plm">PLM</a><a href="#db">Databáze</a><a href="#uml">UML · ST</a><a href="#kviz">Kartičky</a>
+<a href="#penzum" class="reql">Penzum</a><a href="#otazky">Okruhy</a><a href="#zaklady" class="reql">Základy</a><a href="#pid" class="reql">P&amp;ID</a><a href="#elektro" class="reql">Elektro</a><a href="#isa88" class="reql">ISA-88</a><a href="#isa95" class="reql">MES · ISA-95</a><a href="#bi">BI · OEE</a><a href="#plm">PLM</a><a href="#db">Databáze</a><a href="#uml">UML · ST</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <style>
@@ -83,8 +83,8 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 </style>
 <section id="otazky" class="band">
 <div class="in">
-<h2>Otázky ke zkoušce 2026 a kde najdeš odpověď</h2>
-<p>Přesné znění okruhů od vyučujících. Každá otázka odkazuje na místo na této stránce.</p>
+<h2>Okruhy ke zkoušce a kde najdeš odpověď</h2>
+<p>Každý okruh odkazuje na místo na této stránce.</p>
 <div class="q" id="qList"></div>
 </div>
 </section>

@@ -24,13 +24,13 @@
 .warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
 .warn b{color:var(--red)}
 svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible polygon,svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
-#pyr g{cursor:pointer}#pyr g:hover polygon,#pyr g.sel polygon{fill:var(--red)}#pyr g:hover text,#pyr g.sel text{fill:var(--bg)}
+#pyr g{cursor:pointer}#pyr g.sel polygon{fill:var(--red)}@media (hover:hover){#pyr g:hover polygon{fill:var(--red)}}#pyr g.sel text{fill:var(--bg)}@media (hover:hover){#pyr g:hover text{fill:var(--bg)}}
 #pyrInfo{min-height:170px}
 .st{--st-ok:var(--c3);--st-err:var(--c2);--st-warn:light-dark(#d9a400,#ffd23f);--st-info:var(--c1)}
 .sw{display:inline-block;width:1.4em;height:.9em;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line)}
 nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
 nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
-nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+@media (hover:hover){nav.sec a:hover{background:var(--pan)}}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 /* shared pieces of this guide */
 .sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
 .lab{border-left:4px solid var(--acc2);background:var(--pan2);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}

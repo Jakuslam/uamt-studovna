@@ -13,7 +13,7 @@ pre,.scroll{overflow-x:auto}pre{background:var(--pan2);border:1px solid var(--li
 .src{color:var(--mut);font-size:14px}
 details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--bg)}details>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;min-height:44px}details>summary::before{content:"+";display:inline-block;width:1.3em;color:var(--red);font-weight:700}details[open]>summary::before{content:"−"}details>div{padding:0 16px 14px}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{background:var(--pan);font-weight:600}
-button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}button:hover{border-color:var(--sl)}button.on{background:var(--sl);color:#fff;border-color:var(--sl)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}@media (hover:hover){button:hover{border-color:var(--sl)}}button.on{background:var(--sl);color:#fff;border-color:var(--sl)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 input,select{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}label{font-size:14px;color:var(--mut);display:block}
 /* pros always green "+", cons always red "−" – fixed colours, independent of the subject accent (--red is the accent!) */
 .pros li::marker{content:"+ ";color:var(--ok);font-weight:700}.cons li::marker{content:"− ";color:var(--no);font-weight:700}
@@ -28,11 +28,11 @@ svg text{font-family:Inter,sans-serif}.dia{background:var(--pan2);border:1px sol
 .warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
 .warn b{color:var(--red)}
 svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible polygon,svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
-#pyr g{cursor:pointer}#pyr g:hover polygon,#pyr g.sel polygon{fill:var(--red)}#pyr g:hover text,#pyr g.sel text{fill:#fff}
+#pyr g{cursor:pointer}#pyr g.sel polygon{fill:var(--red)}@media (hover:hover){#pyr g:hover polygon{fill:var(--red)}}#pyr g.sel text{fill:#fff}@media (hover:hover){#pyr g:hover text{fill:#fff}}
 #pyrInfo{min-height:150px}
 nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
 nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
-nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+@media (hover:hover){nav.sec a:hover{background:var(--pan)}}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 
 #penzum{background:var(--pan)}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
@@ -67,7 +67,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 nav.sec a.on{background:var(--pan);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
 /* --- search (engine/search.js) --- */
 nav.sec .sec-search{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 10px;margin-right:6px;border:1px solid var(--line);border-radius:8px;background:var(--pan2);color:var(--mut);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-nav.sec .sec-search:hover{border-color:var(--acc2);color:var(--ink)}
+@media (hover:hover){nav.sec .sec-search:hover{border-color:var(--acc2);color:var(--ink)}}
 .sec-search svg,.srch-in svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}
 .sec-search kbd,.srch kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--bg);color:var(--mut)}
 @media(max-width:600px){nav.sec .sec-search span,nav.sec .sec-search kbd{display:none}}

@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
 .band{padding:clamp(16px,3vw,36px) max(4vw,16px)}.in{max-width:900px;margin:0 auto}
 button{font:600 15px/1.2 Inter,sans-serif;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--sl)}button:disabled{opacity:.4;cursor:not-allowed}
+@media (hover:hover){button:hover:not(:disabled){border-color:var(--sl)}}button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 input,select{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
 code{font:14px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 5px;border-radius:4px}
@@ -64,12 +64,13 @@ main.band{padding-top:20px}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 @media(max-width:560px){.mrow{grid-template-columns:1fr}}
 .mrow select{width:100%}.mrow.ok{background:var(--okb);border-color:var(--ok)}.mrow.bad{background:var(--bad);border-color:var(--red)}
+.mrow .mpick{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600}
 .mrow small{display:block;color:var(--ok);font-weight:700;margin-top:4px}
 .orow{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
 .orow b{color:var(--mut)}.orow button{min-height:40px;min-width:44px;padding:6px}.orow.ok{background:var(--okb);border-color:var(--ok)}.orow.bad{background:var(--bad);border-color:var(--red)}
 .num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.num input{width:12em}.num.ok input{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}.num.bad input{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-#check{background:var(--sl);color:var(--on-acc2);border-color:var(--sl)}#next{color:var(--mut)}#check:disabled~#next{background:var(--sl);color:var(--on-acc2);border-color:var(--sl)}
+#check{background:var(--sl);color:var(--on-acc2);border-color:var(--sl)}/* enabled buttons always have full-strength text (grey reads as disabled); importance is shown by the fill */#check:disabled~#next{background:var(--sl);color:var(--on-acc2);border-color:var(--sl)}
 #fb{margin-top:16px;border-radius:10px;padding:14px 16px;display:none;font-size:15.5px}
 #fb.ok{display:block;background:var(--okb);border:1px solid var(--ok)}#fb.bad{display:block;background:var(--bad);border:1px solid var(--red)}#fb.sh{display:block;background:var(--pan);border:1px solid var(--line)}
 #fb h3{margin:0 0 6px;font-size:17px}

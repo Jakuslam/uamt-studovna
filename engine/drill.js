@@ -22,7 +22,10 @@ if(Studovna.req().none)reqOnly=false;
 function eligible(){return G.filter(g=>topics.has(g.t)&&(!reqOnly||g.req))}
 function reshuf(q){q=JSON.parse(JSON.stringify(q));if((q.type==='single'&&!q.keep)||q.type==='multi')q.opts=shuf(q.opts);if(q.type==='match')q.rights=shuf(q.rights);if(q.type==='order'){let s;do{s=shuf(q.items)}while(s.every((x,i)=>x===q.items[i]));q.start=s}return q}
 function nextQ(){queue.forEach(x=>x.due--);const qi=queue.findIndex(x=>x.due<=0&&topics.has(x.q.t)&&(!reqOnly||x.q.req));
- if(qi>=0){const it=queue.splice(qi,1)[0];const q={...reshuf(it.q),rep:1};hist.push({gi:q.gi,t:q.t,ty:q.type});if(hist.length>10)hist.shift();render(q);return}
+ if(qi>=0){const it=queue.splice(qi,1)[0];
+  /* a repeated question is generated again: same generator, newly drawn options and numbers – to think it through, not to remember the answer */
+  let q0=it.q;const g0=G[it.q.gi];if(g0)try{const n=g0.f();n.t=g0.t;n.req=g0.req;n.gi=it.q.gi;q0=n}catch(e){}
+  const q={...reshuf(q0),rep:1};hist.push({gi:q.gi,t:q.t,ty:q.type});if(hist.length>10)hist.shift();render(q);return}
  const el=eligible();if(!el.length){topics=new Set(Object.keys(TOP));reqOnly=false;chips();return nextQ()}
  /* weights from recent history: the same question type or topic right after each other is less likely */
  const multi=new Set(el.map(g=>g.t)).size>1;
@@ -49,7 +52,9 @@ function render(q){cur=q;done=false;sel=new Set();Studovna.glossHide&&Studovna.g
  if(q.type==='num')setTimeout(()=>$('#numIn')?.focus({preventScroll:true}),0)}
 function drawOrd(){$('#ans').innerHTML=ord.map((x,i)=>`<div class="orow" data-i="${i}"><b>${i+1}.</b><span>${x}</span><button type="button" data-m="-1" aria-label="Posunout nahoru" ${i===0?'disabled':''}>↑</button><button type="button" data-m="1" aria-label="Posunout dolů" ${i===ord.length-1?'disabled':''}>↓</button></div>`).join('')}
 $('#ans').addEventListener('click',e=>{if(done)return;const b=e.target.closest('button');if(!b)return;
- if(cur.type==='order'){const i=+b.closest('.orow').dataset.i,j=i+ +b.dataset.m;[ord[i],ord[j]]=[ord[j],ord[i]];drawOrd();const nb=$$('#ans .orow')[j]?.querySelector(`button[data-m="${b.dataset.m}"]`);if(nb&&!nb.disabled)nb.focus();return}
+ if(cur.type==='order'){const i=+b.closest('.orow').dataset.i,j=i+ +b.dataset.m,R0=$$('#ans .orow').map(r=>r.getBoundingClientRect().top);[ord[i],ord[j]]=[ord[j],ord[i]];drawOrd();
+  /* the two rows slide into their new places (FLIP, 100 ms, smooth start and stop) so the swap is easy to follow */
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const rs=$$('#ans .orow');[[j,i],[i,j]].forEach(([to,from])=>{const r=rs[to];if(r&&r.animate)r.animate([{transform:`translateY(${R0[from]-r.getBoundingClientRect().top}px)`},{transform:'none'}],{duration:100,easing:'cubic-bezier(.45,0,.2,1)'})})}const nb=$$('#ans .orow')[j]?.querySelector(`button[data-m="${b.dataset.m}"]`);if(nb&&!nb.disabled)nb.focus();return}
  if(!b.classList.contains('opt'))return;toggle(+b.dataset.i)});
 function toggle(i){if(done||i>=cur.opts.length)return;if(cur.type==='single'){sel=new Set([i])}else{sel.has(i)?sel.delete(i):sel.add(i)}$$('#ans .opt').forEach(b=>b.classList.toggle('sel',sel.has(+b.dataset.i)))}
 function record(ok){st.n++;if(ok){st.ok++;st.streak++}else{st.streak=0;queue.push({q:cur,due:3+R(4)})}const p=st.per[cur.t]||(st.per[cur.t]={ok:0,n:0});p.n++;if(ok)p.ok++;save();stats()}
@@ -58,7 +63,8 @@ function solution(){const q=cur;if(q.type==='single')return `Správná odpověď
 function mark(reveal){const q=cur;let ok=true;
  if(q.type==='single'||q.type==='multi'){const good=new Set(q.opts.map((o,i)=>[o,i]).filter(([o])=>q.type==='single'?o===q.ans:q.ans.includes(o)).map(x=>x[1]));
   $$('#ans .opt').forEach(b=>{const i=+b.dataset.i,s=sel.has(i),g=good.has(i);b.classList.remove('sel');if(s&&g)b.classList.add('ok');else if(s&&!g){b.classList.add('bad');ok=false}else if(!s&&g){b.classList.add(reveal?'ok':'miss');ok=false}})}
- if(q.type==='match')q.pairs.forEach((p,i)=>{const s=$('#m'+i),v=s.value===''?null:q.rights[+s.value],g=v===p[1];if(!g)ok=false;const row=s.closest('.mrow');row.classList.add(g?'ok':'bad');if(!g)row.lastElementChild.insertAdjacentHTML('beforeend',`<small>→ ${esc(p[1])}</small>`);s.disabled=true});
+ if(q.type==='match')q.pairs.forEach((p,i)=>{const s=$('#m'+i),v=s.value===''?null:q.rights[+s.value],g=v===p[1];if(!g)ok=false;const row=s.closest('.mrow');row.classList.add(g?'ok':'bad');/* the chosen answer becomes plain text (not a greyed-out disabled select), so abbreviations in it get glossary tooltips */
+  const pk=document.createElement('span');pk.className='mpick';pk.textContent=v===null?'— nevybráno —':v;s.replaceWith(pk);if(!g)row.lastElementChild.insertAdjacentHTML('beforeend',`<small>→ ${esc(p[1])}</small>`)});
  if(q.type==='order'){$$('#ans .orow').forEach((r,i)=>{const g=ord[i]===q.items[i];if(!g)ok=false;r.classList.add(g?'ok':'bad');r.querySelectorAll('button').forEach(b=>b.disabled=true)})}
  if(q.type==='num'){const inp=$('#numIn'),v=parseFloat(inp.value.replace(',','.').replace(/\s/g,''));ok=!isNaN(v)&&Math.abs(v-q.val)<=q.tol+1e-9;inp.closest('.num').classList.add(ok?'ok':'bad');inp.disabled=true}
  return ok}
@@ -104,5 +110,5 @@ Studovna.afterLoad(()=>{TS($('#card'));if(done&&Studovna.gloss)Studovna.gloss($(
 /* a subject without questions yet: say so instead of looping */
 if(!G.length){$('#card').innerHTML='<p style="margin:0;font-size:17px">Otázky do drillu k tomuto předmětu zatím nejsou.</p>';chips();stats()}
 else{chips();if(!restore())nextQ();stats();saveSess()}
-window.__drill={G,TOP,R,get cur(){return cur}};
+window.__drill={G,TOP,R,get cur(){return cur},get sel(){return [...sel].sort((a,b)=>a-b)}};
 }

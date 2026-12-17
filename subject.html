@@ -15,15 +15,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 /* --- side panel --- */
 #side{display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 12px 10px;background:var(--pan2);border-right:1px solid var(--line)}
 .home{align-self:flex-start;font:600 14px/1 Inter,sans-serif;color:var(--acc2);text-decoration:none;padding:6px 4px;border-radius:6px}
-.home:hover{background:var(--pan)}
+@media (hover:hover){.home:hover{background:var(--pan)}}
 #side .brand{font-size:13px;align-self:flex-start}
 #name{font:600 20px/1.2 "Source Serif 4",Georgia,serif;margin:-4px 0 0;overflow-wrap:anywhere}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg button{font:600 15px/1 Inter,sans-serif;min-height:38px;border:0;border-radius:7px;background:transparent;cursor:pointer}
 .seg button[aria-selected=true]{background:var(--acc2);color:var(--on-acc2)}
-.seg button:not([aria-selected=true]):hover{background:var(--pan)}
+@media (hover:hover){.seg button:not([aria-selected=true]):hover{background:var(--pan)}}
 #srchBtn{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
-#srchBtn:hover{border-color:var(--acc2);color:var(--ink)}
+@media (hover:hover){#srchBtn:hover{border-color:var(--acc2);color:var(--ink)}}
 #srchBtn kbd{margin-left:auto;font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
 svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lh{display:flex;align-items:center;gap:8px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:2px 4px -4px}
@@ -31,7 +31,7 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 .lh button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 #list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -4px;padding:0 4px}
 #list a,#list button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;color:var(--ink);font:500 14.5px/1.3 Inter,sans-serif;padding:8px 10px;border:0;border-left:3px solid transparent;border-radius:0 7px 7px 0;background:none;cursor:pointer}
-#list a:hover,#list button:hover{background:var(--pan)}
+@media (hover:hover){#list a:hover,#list button:hover{background:var(--pan)}}
 #list a.on{background:var(--pan);border-left-color:var(--acc);font-weight:700}
 #list .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex:none;margin-left:auto}
 #list button .ck{width:16px;height:16px;border:1.5px solid var(--mut);border-radius:4px;flex:none;display:grid;place-items:center}
@@ -41,7 +41,7 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 #list .all{color:var(--mut);font-weight:600}
 .foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .ibtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:0}
-.ibtn:hover{border-color:var(--acc2)}
+@media (hover:hover){.ibtn:hover{border-color:var(--acc2)}}
 .ibtn svg{width:18px;height:18px}
 /* --- content --- */
 main{position:relative;min-width:0}
@@ -84,8 +84,8 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
 <div class="lh" id="lh"></div>
 <nav id="list" aria-labelledby="lh"></nav>
 <div class="foot">
-<a class="ibtn" data-issue-link></a>
 <a class="ibtn" data-repo-link></a>
+<a class="ibtn" data-issue-link></a>
 <button type="button" class="ibtn" data-theme-toggle></button>
 <button type="button" class="ibtn" data-fs-toggle></button>
 </div>

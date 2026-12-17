@@ -7,8 +7,8 @@ body:
       label: Co hlásíš?
       description: Podle toho se hlášení samo označí štítkem.
       options:
-        - "🐞 Chyba – něco nefunguje (ukázka, drill, stránka)"
-        - "✏️ Oprava obsahu – vzorec, text, odpověď v drillu"
+        - "🐞 Chyba"
+        - "✏️ Oprava obsahu"
         - "💡 Nápad / vylepšení"
         - "💬 Ostatní"
     validations:
