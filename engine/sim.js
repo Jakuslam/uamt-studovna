@@ -82,7 +82,9 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
  tl=D.createElement('span');tl.className='sim-t';bar.appendChild(tl);
  bar.hidden=!anim&&mode!=='3d';
  const api={cv,ctx,get W(){return W},get H(){return H},get dpr(){return dpr},get p(){return p},get st(){return st},get t(){return t},paint:()=>paint(),reset,start,stop,resetView(){}};
- let paint=()=>{};api.setPaint=f=>{paint=()=>{size();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);f()}};
+ /* in a cold guide chapter (content.js) the first paint waits until the chapter is heated */
+ let paint=()=>{},wait=false;api.setPaint=f=>{const real=()=>{size();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);f()};
+  paint=()=>{if(S.cold&&S.cold(cv)){if(!wait){wait=true;S.whenHot(cv,()=>{wait=false;real()})}return}real()}};
  if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round(cv.clientWidth);if(w&&w!==W)paint()}).observe(cv);
  /* theme switch: repaint now only when on or near the screen, otherwise when it scrolls near
     (repainting every canvas of a long guide in the click made the switch lag) */

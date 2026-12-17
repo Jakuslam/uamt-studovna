@@ -295,9 +295,29 @@ S.schematic=()=>{if(D.getElementById('sch-defs'))return;const h=D.createElementN
 S.typesetHooks.push(root=>{if(root.querySelector&&root.querySelector('svg.sch'))S.schematic()});
 
 /* ---------- typeset ---------- */
-S.typeset=root=>{root=root||D.body;if(!root)return;
- wrapMath(root);renderMath(root);code(root);figs(root);
+const core=root=>{wrapMath(root);renderMath(root);code(root);figs(root);
  for(const h of S.typesetHooks)try{h(root)}catch(e){console.warn(e)}};
+/* ---------- lazy chapters (guide pages) ----------
+   A guide is long: typesetting, the glossary, plots and simulations of every chapter at once held the page back
+   for a second or more. On a guide every chapter (body > section.band) starts cold and is skipped here;
+   Studovna.heat(section) brings it to life (typeset, waiting plots and simulations, glossary).
+   engine/guide.js heats the chapter being read first, then the ones near the screen, the rest when the browser is idle. */
+const COLD='section.band:not([data-hot])';
+const LAZY=/\/guide\.html$/.test(location.pathname)&&!!D.body&&D.querySelectorAll('body>section.band[id]').length>1;
+S.lazy=LAZY;
+S.cold=el=>LAZY&&!!(el&&el.closest&&el.closest(COLD));
+const waitQ=new Map();
+/* run f now, or once the chapter holding el is heated */
+S.whenHot=(el,f)=>{const sec=LAZY&&el&&el.closest&&el.closest(COLD);if(!sec)return f();const q=waitQ.get(sec)||[];q.push(f);waitQ.set(sec,q)};
+S.heat=sec=>{if(!LAZY||!sec||sec.dataset.hot)return;sec.dataset.hot='1';core(sec);
+ const q=waitQ.get(sec);if(q){waitQ.delete(sec);for(const f of q)try{f()}catch(e){console.warn(e)}}
+ if(S.gloss)S.gloss(sec)};
+S.heatAll=()=>{if(LAZY)for(const sec of D.querySelectorAll('body>'+COLD))S.heat(sec)};
+S.typeset=root=>{root=root||D.body;if(!root)return;
+ if(LAZY){if(S.cold(root))return;
+  /* a root holding cold chapters (the whole page): only the parts outside them */
+  if(root.querySelector&&root.querySelector(COLD)){for(const ch of [...root.children])S.typeset(ch);return}}
+ core(root)};
 /* declarative, no JS: <div data-blocks='{…JSON…}'></div>, <div data-wave='{…}'></div> */
 S.typesetHooks.push(root=>{for(const [a,f] of [['blocks',S.blocks],['wave',S.wave]])for(const e of root.querySelectorAll(`[data-${a}]:not([data-done])`)){e.dataset.done='1';try{f(e,JSON.parse(e.getAttribute('data-'+a)))}catch(err){console.warn('Chybný data-'+a,err.message);e.textContent='Chyba v data-'+a+': '+err.message}}});
 /* script at the end of <body> → the content above already exists, process it now (before the glossary) */

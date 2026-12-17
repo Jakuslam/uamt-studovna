@@ -65,13 +65,44 @@ $$('#qf button')[0].classList.add('on');cards();
  const toc=()=>{S.post('toc',{items:(INTRO?[{a:'top',t:'Úvod',req:false}]:[]).concat(L.map(([a])=>({a:decodeURIComponent(a.getAttribute('href').slice(1)),t:a.textContent.trim(),req:a.classList.contains('reql')}))),cur:cur?decodeURIComponent(cur.getAttribute('href').slice(1)):(INTRO?'top':'')})};
  S.onMessage('toc',toc);toc()}}
 
+/* ---------- chapters, position line ---------- */
+const R=document.documentElement,SECS=[...document.querySelectorAll('body>section.band[id]')];
+const pad=()=>parseFloat(getComputedStyle(R).scrollPaddingTop)||0;
+const LINE=()=>pad()+16;/* the reading line: a chapter crossing it is the one being read */
+const secAt=y=>{for(const s of SECS)if(s.getBoundingClientRect().bottom>y)return s;return null};
+/* heat a chapter (content.js); one above the reading line changes height and would move the text being read –
+   keep it in place by hand (browser scroll anchoring does not catch every case and Safari has none) */
+const heatKeep=sec=>{if(!S.heat||!sec||sec.dataset.hot)return;
+ if(sec.getBoundingClientRect().top>LINE()){S.heat(sec);return}
+ const a=secAt(LINE()),t0=a?a.getBoundingClientRect().top:0;S.heat(sec);if(!a)return;
+ const fix=()=>{const d=a.getBoundingClientRect().top-t0;if(Math.abs(d)>.5)scrollBy({top:d,behavior:'instant'})};
+ fix();S.need('katex').then(fix,fix);requestAnimationFrame(fix)};
+/* after a smooth jump: chapters heated on the way may have moved the target, so check where it landed and correct
+   (not when the reader has started scrolling meanwhile) */
+let settleT=null;const userMove=()=>{clearInterval(settleT);settleT=null};
+for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,userMove,{passive:true});
+const settle=el=>{clearInterval(settleT);let last=-1,n=0;settleT=setInterval(()=>{const y=scrollY;if(y!==last){last=y;n=0;return}if(++n<2)return;userMove();
+ const off=el.getBoundingClientRect().top-pad(),end=innerHeight+scrollY>=R.scrollHeight-2;if(Math.abs(off)>3&&!(end&&off>0))el.scrollIntoView({block:'start',behavior:'instant'})},80)};
+
+/* animated jump that aims at where the target is NOW in every frame: chapters heated on the way change heights,
+   so a jump to a position computed at the start (native smooth scroll) landed off and then had to correct itself */
+let glideId=0;
+const glide=el=>{const id=++glideId,y0=scrollY,dest=()=>Math.min(el.getBoundingClientRect().top+scrollY-pad(),R.scrollHeight-innerHeight);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo({top:dest(),behavior:'instant'});return}
+ const dur=Math.min(700,300+Math.abs(dest()-y0)/60),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const stop=()=>{glideId++};for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,stop,{passive:true,once:true});
+ const step=now=>{if(id!==glideId)return;const t=Math.min(1,(now-t0)/dur);scrollTo({top:y0+(dest()-y0)*ease(t),behavior:'instant'});
+  if(t<1)requestAnimationFrame(step);else settle(el)};requestAnimationFrame(step)};
+
 /* jump to an anchor: open the details block holding the target and briefly highlight it */
-const go=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;
+const go=instant=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;
  for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ if(S.heat)S.heat(el.closest('section.band'));
  const tg=el.tagName==='SECTION'?(el.querySelector('h2')||el):el.tagName==='DETAILS'?el.querySelector('summary'):el;
  if(S.spyLock)S.spyLock();
- setTimeout(()=>{el.scrollIntoView({block:'start'});tg.classList.remove('hlx');void tg.offsetWidth;tg.classList.add('hlx')},80)};
-addEventListener('hashchange',go);
+ const jump=()=>{instant===true?el.scrollIntoView({block:'start',behavior:'instant'}):glide(el);tg.classList.remove('hlx');void tg.offsetWidth;tg.classList.add('hlx')};
+ instant===true?jump():setTimeout(jump,80)};
+addEventListener('hashchange',()=>go());
 S.goto=a=>{if(!a)return;if(location.hash==='#'+a)go();else location.hash=a};
 S.onMessage('goto',d=>S.goto(d.a));
 /* links to derivations: \odv{id}{symbol} in a formula or <a class="odv" href="#id"> in text.
@@ -93,15 +124,43 @@ S.onMessage('goto',d=>S.goto(d.a));
   back={y:scrollY,el};bk.hidden=false;S.goto(id)});
  bk.addEventListener('click',()=>{if(!back)return;const {y,el}=back;back=null;bk.hidden=true;scrollTo({top:y,behavior:'instant'});const t=el.closest('.katex-display,.katex,p,li')||el;t.classList.remove('hlx');void t.offsetWidth;t.classList.add('hlx')});
  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bk.hidden){bk.hidden=true;back=null}})}
-/* remember the scroll position */
-let syT=null;addEventListener('scroll',()=>{clearTimeout(syT);syT=setTimeout(()=>S.store.set('scroll',Math.round(scrollY)),250)},{passive:true});
-const start=()=>{if(location.hash)go();else{const y=+S.store.get('scroll',0)||0;if(y)setTimeout(()=>scrollTo({top:y,behavior:'instant'}),60)}};
-if(document.readyState==='complete')start();else addEventListener('load',start);
-/* skip off-screen chapters (html.cv, see guide.css) – only after fonts and the first full layout, so every chapter
-   has a remembered real height; a width change re-measures everything once before skipping again */
-{const R=document.documentElement;let rt=null,lw=innerWidth;
+/* remember the reading position as chapter + distance into it (not pixels: chapters above may not be laid out
+   in their final height yet when the page opens) */
+let syT=null;addEventListener('scroll',()=>{clearTimeout(syT);syT=setTimeout(()=>{const y=LINE(),s=secAt(y),r=s&&s.getBoundingClientRect();
+ S.store.set('scroll',r&&r.top<=y?{s:s.id,d:Math.round(y-r.top)}:Math.round(scrollY))},250)},{passive:true});
+/* first screen: heat the chapter being opened (anchor or saved position), put it on screen, heat its neighbours,
+   then tell the subject page it may show the guide; the other chapters follow near the screen or when idle */
+const near=()=>{const vh=innerHeight;for(const s of SECS){const r=s.getBoundingClientRect();if(r.bottom>-vh*.5&&r.top<vh*1.5)heatKeep(s)}};
+/* the position is restored here (chapter + offset); the browser's own restoring of the pixel offset would fight it */
+try{history.scrollRestoration='manual'}catch(e){}
+let touched=false;for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,()=>{touched=true},{passive:true,once:true});
+const start=()=>{const h=decodeURIComponent(location.hash.slice(1)),pos=S.store.get('scroll',0);let place=()=>{};
+ if(h&&document.getElementById(h)){go(true);const el=document.getElementById(h);place=()=>el.scrollIntoView({block:'start',behavior:'instant'})}
+ else if(pos&&typeof pos==='object'&&document.getElementById(pos.s)){const t=document.getElementById(pos.s);if(S.heat)S.heat(t);
+  place=()=>scrollTo({top:t.getBoundingClientRect().top+scrollY-LINE()+(+pos.d||0),behavior:'instant'})}
+ else if(+pos>0)place=()=>scrollTo({top:+pos,behavior:'instant'});
+ place();if(S.lazy)near();
+ /* formulas (KaTeX, async) and web fonts change heights: put the reader back on the same line once they are in,
+    unless they have started scrolling */
+ const again=()=>{if(!touched)place()};
+ const up=()=>{again();requestAnimationFrame(()=>S.post('ready'))};
+ if(document.querySelector('.tex:not([data-done])'))S.need('katex').then(up,up);else up();
+ if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(again))};
+start();
+const idle=f=>'requestIdleCallback' in window?requestIdleCallback(f,{timeout:3000}):setTimeout(f,80);
+let allHot;const hotP=new Promise(r=>allHot=r);
+if(S.lazy){
+ const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);heatKeep(e.target)}},{rootMargin:'100% 0px'}):null;
+ if(io)SECS.forEach(s=>{if(!s.dataset.hot)io.observe(s)});
+ const dist=s=>{const r=s.getBoundingClientRect();return r.top>innerHeight?r.top-innerHeight:r.bottom<0?-r.bottom:0};
+ const pump=()=>{const c=SECS.filter(s=>!s.dataset.hot);if(!c.length){if(io)io.disconnect();allHot();return}c.sort((a,b)=>dist(a)-dist(b));heatKeep(c[0]);idle(pump)};
+ S.afterLoad(()=>setTimeout(()=>idle(pump),150));
+ addEventListener('beforeprint',()=>S.heatAll())}
+else allHot();
+/* skip off-screen chapters (html.cv, see guide.css) – only once every chapter is heated and the fonts are in, so every
+   chapter has a remembered real height; a width change re-measures everything once before skipping again */
+{let rt=null,lw=innerWidth;
  const on=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>R.classList.add('cv')));
- const ready=()=>(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setTimeout(on,300));
- if(document.readyState==='complete')ready();else addEventListener('load',ready);
+ Promise.all([hotP,document.fonts&&document.fonts.ready||0]).then(()=>setTimeout(on,300));
  addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;R.classList.remove('cv');clearTimeout(rt);rt=setTimeout(on,400)})}
 }

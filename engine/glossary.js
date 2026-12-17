@@ -6,7 +6,7 @@
 const S=Studovna,D=S.glossary||{};
 const MODE=(document.currentScript&&document.currentScript.dataset.mode)||'manual';
 const st=document.createElement('div');st.id='glTip';st.setAttribute('role','tooltip');st.setAttribute('aria-hidden','true');document.body.appendChild(st);
-const SKIP='svg,script,style,pre,code,select,option,input,textarea,canvas,.gl,#glTip,[data-no-gloss],.tex,.katex,.code,.dg,.pl,.sim,.lb'+(MODE==='auto'?',nav,button,h1,h2,h3':'');
+const SKIP='svg,script,style,pre,code,select,option,input,textarea,canvas,.gl,#glTip,[data-no-gloss],.tex,.katex,.code,.dg,.pl,.sim,.lb'+(MODE==='auto'?',nav,button,h1,h2,h3':'')+(S.lazy?',section.band:not([data-hot])':'');/* cold chapters: done by Studovna.heat */
 const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
 const escR=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=new RegExp('(?<![\\p{L}\\p{N}_-])('+keys.map(escR).join('|')+')(?![\\p{L}\\p{N}_])','gu');

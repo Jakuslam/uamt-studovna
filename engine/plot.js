@@ -46,7 +46,9 @@ const tkLabel=(v,lg,f)=>{if(f)return f(v);if(lg){const e=Math.round(Math.log10(v
 /* S.plot on a host that already has a plot updates it (no second ResizeObserver and hover handler per redraw).
    Plots are coloured only by CSS classes, so a theme switch needs no redraw. */
 S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
- const P={spec,update(s){if(s)P.spec=s;draw()}};host._pl=P;host.classList.add('pl');const id='pl'+(++uid);let lastW=0;
+ const P={spec,update(s){if(s)P.spec=s;want()}};
+ /* in a cold guide chapter (content.js) the drawing waits until the chapter is heated */
+ function want(){if(S.cold&&S.cold(host)){if(!P.wait){P.wait=true;S.whenHot(host,()=>{P.wait=false;draw()})}return}draw()}host._pl=P;host.classList.add('pl');const id='pl'+(++uid);let lastW=0;
  function draw(){const sp=P.spec,X=sp.x||{},Y=sp.y||{};
   let W=Math.max(300,Math.round(host.clientWidth||640));lastW=W;
   let H=sp.h||Math.round(Math.min(340,Math.max(220,W*.48)));
@@ -129,8 +131,8 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
   if(sp.info){const d=D.createElement('div');d.className='pl-info';d.style.marginLeft=narrow?L+'px':L*100/W+'%';d.innerHTML=sp.info;parts.push(d)}
   host.replaceChildren(...parts);tip=null;
   if((sp.title||sp.info||lg.length)&&S.typeset)S.typeset(host)}
- draw();
- if(window.ResizeObserver){let tm;new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=Math.round(host.clientWidth);if(w&&Math.abs(w-lastW)>24)draw()},120)}).observe(host)}
+ want();
+ if(window.ResizeObserver){let tm;new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{if(P.wait)return;const w=Math.round(host.clientWidth);if(w&&Math.abs(w-lastW)>24)draw()},120)}).observe(host)}
  return P};
 
 /* ================= control theory ================= */
