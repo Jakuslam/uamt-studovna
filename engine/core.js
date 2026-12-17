@@ -124,8 +124,18 @@ S.issueCtx=(w=window)=>{
  const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),link=(web?L.origin+L.pathname:(m?m[1]:L.pathname))+L.search+anchor;
  const last=where.split(' › ').filter(x=>x!=='úvod').pop().replace(/ › úvod$/,''),title=(code?'['+code+'] ':'')+cut(last,70)+': ';
  /* the form .github/ISSUE_TEMPLATE/report.yml: fields are prefilled by their id; the type stays empty on purpose (required, the reporter picks it) */
- const ctx=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}`;
+ const ctx=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}\n**Prostředí:** ${S.envInfo()}`;
  return {title,where:ctx}};
+/* the reader's environment for bug reports – only what can break the page: browser and version, system, phone/tablet/computer,
+   window size and pixel density, theme, opened from disk. Nothing personal; the reader sees it in the form and can delete it. */
+S.envInfo=()=>{const ua=navigator.userAgent||'',m=(re,i=1)=>(ua.match(re)||[])[i];let br='?';
+ if(m(/Edg\/(\d+)/))br='Edge '+m(/Edg\/(\d+)/);else if(m(/OPR\/(\d+)/))br='Opera '+m(/OPR\/(\d+)/);else if(m(/Firefox\/(\d+)/))br='Firefox '+m(/Firefox\/(\d+)/);
+ else if(m(/SamsungBrowser\/(\d+)/))br='Samsung Internet '+m(/SamsungBrowser\/(\d+)/);else if(m(/(?:Chrome|CriOS)\/(\d+)/))br='Chrome '+m(/(?:Chrome|CriOS)\/(\d+)/);
+ else if(m(/Version\/([\d.]+).*Safari/))br='Safari '+m(/Version\/([\d.]+).*Safari/);
+ const os=/Windows NT 10/.test(ua)?'Windows 10/11':/Windows/.test(ua)?'Windows':/Android ([\d.]+)/.test(ua)?'Android '+m(/Android ([\d.]+)/):/iPhone|iPad|iPod/.test(ua)?'iOS '+(m(/OS (\d+)_/)||''):/Mac OS X/.test(ua)?(navigator.maxTouchPoints>1?'iPadOS':'macOS'):/CrOS/.test(ua)?'ChromeOS':/Linux/.test(ua)?'Linux':'?';
+ const touch=matchMedia('(pointer: coarse)').matches,dev=/iPad|Tablet/.test(ua)||(os==='iPadOS')?'tablet':/Mobi|iPhone|Android/.test(ua)?'mobil':touch?'dotykové zařízení':'počítač';
+ const dpr=(window.devicePixelRatio||1),th=root.dataset.theme==='light'?'světlý':'tmavý';
+ return `${br} · ${os} · ${dev} · okno ${innerWidth} × ${innerHeight} px · zvětšení ${String(+dpr.toFixed(2)).replace('.',',')}× · ${th} motiv`+(location.protocol==='file:'?' · otevřeno ze souboru':'')};
 /* in the subject shell the visible frame is read directly; where the browser forbids that (pages opened from disk, file://)
    the frame describes itself by a message – asked for when the pointer reaches the button, answered within milliseconds */
 const visFrame=()=>document.querySelector('iframe[role=tabpanel]:not([aria-hidden=true])');let frameCtx=null;
