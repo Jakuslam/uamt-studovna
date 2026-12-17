@@ -52,7 +52,9 @@ function render(q){cur=q;done=false;sel=new Set();Studovna.glossHide&&Studovna.g
  if(q.type==='num')setTimeout(()=>$('#numIn')?.focus({preventScroll:true}),0)}
 function drawOrd(){$('#ans').innerHTML=ord.map((x,i)=>`<div class="orow" data-i="${i}"><b>${i+1}.</b><span>${x}</span><button type="button" data-m="-1" aria-label="Posunout nahoru" ${i===0?'disabled':''}>↑</button><button type="button" data-m="1" aria-label="Posunout dolů" ${i===ord.length-1?'disabled':''}>↓</button></div>`).join('')}
 $('#ans').addEventListener('click',e=>{if(done)return;const b=e.target.closest('button');if(!b)return;
- if(cur.type==='order'){const i=+b.closest('.orow').dataset.i,j=i+ +b.dataset.m;[ord[i],ord[j]]=[ord[j],ord[i]];drawOrd();const nb=$$('#ans .orow')[j]?.querySelector(`button[data-m="${b.dataset.m}"]`);if(nb&&!nb.disabled)nb.focus();return}
+ if(cur.type==='order'){const i=+b.closest('.orow').dataset.i,j=i+ +b.dataset.m,R0=$$('#ans .orow').map(r=>r.getBoundingClientRect().top);[ord[i],ord[j]]=[ord[j],ord[i]];drawOrd();
+  /* the two rows slide into their new places (FLIP, 100 ms, smooth start and stop) so the swap is easy to follow */
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const rs=$$('#ans .orow');[[j,i],[i,j]].forEach(([to,from])=>{const r=rs[to];if(r&&r.animate)r.animate([{transform:`translateY(${R0[from]-r.getBoundingClientRect().top}px)`},{transform:'none'}],{duration:100,easing:'cubic-bezier(.45,0,.2,1)'})})}const nb=$$('#ans .orow')[j]?.querySelector(`button[data-m="${b.dataset.m}"]`);if(nb&&!nb.disabled)nb.focus();return}
  if(!b.classList.contains('opt'))return;toggle(+b.dataset.i)});
 function toggle(i){if(done||i>=cur.opts.length)return;if(cur.type==='single'){sel=new Set([i])}else{sel.has(i)?sel.delete(i):sel.add(i)}$$('#ans .opt').forEach(b=>b.classList.toggle('sel',sel.has(+b.dataset.i)))}
 function record(ok){st.n++;if(ok){st.ok++;st.streak++}else{st.streak=0;queue.push({q:cur,due:3+R(4)})}const p=st.per[cur.t]||(st.per[cur.t]={ok:0,n:0});p.n++;if(ok)p.ok++;save();stats()}
