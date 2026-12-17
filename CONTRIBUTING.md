@@ -72,7 +72,8 @@ Studovna.defineSubject({
 ## Vzhled a režimy
 
 - Celá studovna drží barvy VUT / FEKT a namodrale černé neutrální tóny z `engine/tokens.css`. Oficiální logo do repozitáře nedávej – jde o studentský projekt.
-- Výchozí je **tmavý režim**. Přepínač (sluníčko / měsíc) a celá obrazovka jsou na rozcestníku vpravo nahoře, v okně předmětu a na stránce komponent dole v levém panelu. Volba režimu platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
+- Výchozí je **tmavý režim**. Přepínač (sluníčko / měsíc) a celá obrazovka jsou na rozcestníku vlevo dole, v okně předmětu a na stránce komponent dole v levém panelu. Volba režimu platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
+- **Přepnutí režimu nic nepřekresluje.** Grafy (`Studovna.plot`), schémata a výstupy ukázek mají barvy z CSS proměnných, takže se přebarví samy. Posluchač události `studovna:theme` piš jen pro kreslení do canvasu (`Studovna.color`); `Studovna.sim` to řeší sám a canvas mimo obrazovku překreslí, až k němu čtenář doscrolluje. Překreslování všech ukázek dlouhé příručky při kliknutí přepnutí viditelně zdržovalo.
 - Tlačítko kamkoli stačí označit `data-theme-toggle` (režim) nebo `data-fs-toggle` (celá obrazovka) – ikonku a funkci doplní `engine/core.js`. Stránka bez přepínače si ho vytvoří sama vpravo dole.
 - Předmět se z rozcestníku otevírá na stejné stránce (`index.html#<id>`), aby celá obrazovka vydržela návrat na výběr; `subject.html?p=<id>` funguje i samostatně.
 - Levý panel (okno předmětu, stránka komponent) a vodorovná lišta (samostatná příručka) se plní ze seznamu kapitol `nav.sec` – ručně se nic nepíše.
