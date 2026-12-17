@@ -139,6 +139,7 @@ Pravidla:
 - Styly piš jen pro to, co je opravdu specifické pro předmět (`<style>` přímo před sekcí). Barvy vždy přes proměnné (`var(--acc)`, `var(--acc2)`, `var(--pan)`…), aby fungoval světlý i tmavý režim. Starší názvy `--red` a `--sl` dál fungují.
 - Široké tabulky a schémata obal do `.scroll` / `.dia`, tabulky pro mobil dej třídu `stack`.
 - Interaktivní prvky (kalkulačky, klikací schémata) piš do `guide.js` předmětu, do bloku `{ … }`.
+- **Příručka se oživuje po kapitolách.** Kapitola (`body > section.band` s `id`) se vysází (vzorce, slovníček, grafy, simulace), až když je na obrazovce nebo poblíž, zbytek postupně, když prohlížeč nemá co dělat (`Studovna.heat`, `engine/content.js`). Díky tomu se studovna otevře hned. `Studovna.plot` a `Studovna.sim` na to čekají samy. Vlastní kreslení do canvasu nebo měření rozměrů v `guide.js` obal do `Studovna.whenHot(prvek, () => …)`, ať se nespouští ve skryté kapitole. Místo čtení se ukládá jako kapitola + posun, proto musí mít každá kapitola `id`.
 
 **Animace musí jít zastavit:** ukázka, která se hýbe sama (smyčka, přehrávání), má tlačítko Pozastavit / Spustit s pevnou šířkou a ideálně i Krok. Běží jen, když je na obrazovce, a při `prefers-reduced-motion` startuje zastavená.
 
