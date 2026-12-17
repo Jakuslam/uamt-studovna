@@ -114,6 +114,13 @@ Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\
 
 **Pneumatická schémata** se kreslí stejně: do `<svg class="sch">` značkami `pn-…` (válce `pn-cyl1`, `pn-cyl2`, ventily `pn-v32`, `pn-v52`, ovladače `pn-sol`, `pn-spring`, `pn-btn`, `pn-roller`, dále `pn-src`, `pn-exh`, `pn-throttle`). Nejsou svislé jako elektrické – kotvy a vývody jsou popsané na stránce komponent. Ventil se kreslí v klidové poloze (přípoje u čtverce s pružinou), ovladač na pravé straně se zrcadlí `transform="scale(-1 1)"`. Vývody podle ISO 5599: 1 tlak, 2 a 4 výstupy, 3 a 5 odfuky.
 
+**Bloková schémata** (`Studovna.blocks`) kresli jako v přednáškách FEKT (např. Teorie dynamických systémů, bloková algebra):
+- **Jedna osa, pravidelné rozestupy.** Hlavní větev leží na jedné výšce `y`. Mezery mezi bloky jsou stejné a musí se do nich vejít popisek signálu. Bloky jednoho schématu mají automaticky stejnou velikost, takže je stačí rozmístit na pravidelnou mřížku.
+- **Zpětná vazba pod hlavní větví,** o jeden řádek níž (typicky +80 až +90), s blokem pod některým blokem hlavní větve nebo uprostřed smyčky. Vedení jsou jen vodorovná a svislá (`via`), rozbočení je tečka (`pt`).
+- **Součtový člen** je ⊗. Odečítaný vstup má černou výseč na své straně, přičítaný nic (`sign: '−'` / `'+'`). Na schématech s více vstupy z různých stran to drží přehled bez znamének u šipek.
+- **Názvy signálů** (`label` hrany) jsou nad čarou uprostřed úseku, s časem nebo bez něj, ale jednotně v celém schématu: `u(t)`, `y(t)`, nebo `u`, `y`. Vstup a výstup (`io`) mají název nad svou šipkou. Šipka vstupu začíná u levého okraje, výstup končí u pravého.
+- **Symetrie:** smyčka je souměrná kolem hlavní větve, levý a pravý okraj mají stejnou rezervu a nic nepřečnívá z `viewBox`.
+
 **Popisky v obrázcích:** text se vejde do svého tvaru s okrajem, neleží na čáře ani na šipce a nevyčnívá z `viewBox` (raději ho zvětši). Čáry končí přesně na hraně tvaru. Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u grafů, blokových schémat a simulací je automaticky; na jiném pozadí než `--bg` nastav proměnnou `--halo`). Překryv s čarou kontrola nepozná – obrázek si prohlédni zvětšený.
 
 ## Příručka (`guide.html`)
