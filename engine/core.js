@@ -103,7 +103,8 @@ S.issueCtx=(w=window)=>{
   /* options as shown; the reader's answer: chosen options marked ✓, each match row with the picked right side, the order as arranged */
   const O=ans?[...ans.querySelectorAll('.opt')]:[],M=ans?[...ans.querySelectorAll('.mrow')]:[],R=ans?[...ans.querySelectorAll('.orow')]:[];
   if(O.length){lines.push('**Možnosti:** '+O.map((o,i)=>`${i+1}) ${cut(cl(o.lastElementChild?o.lastElementChild.textContent:o.textContent),120)}`).join(' · '));
-   const ch=O.map((o,i)=>o.classList.contains('sel')?i+1:0).filter(Boolean);if(ch.length)lines.push('**Moje odpověď:** '+ch.join(', '))}
+   /* the chosen options: from the drill's own state (after checking, the „selected“ look is replaced by ok/bad colours) */
+   let ch=[];try{const sl=w.__drill&&w.__drill.sel;if(Array.isArray(sl))ch=sl.map(i=>i+1)}catch(x){}if(!ch.length)ch=O.map((o,i)=>o.classList.contains('sel')?i+1:0).filter(Boolean);if(ch.length)lines.push('**Moje odpověď:** '+ch.join(', '))}
   if(M.length){const all=M.every(r=>{const x=r.querySelector('select');return x?!x.value:!r.querySelector('.mpick')});
    lines.push((all?'**Přiřaď:**\n':'**Moje přiřazení:**\n')+M.map(r=>{const l=r.querySelector(':scope>div'),x=r.querySelector('select'),pk=r.querySelector('.mpick'),v=x&&x.value?cl(x.options[x.selectedIndex].text):pk?cl(pk.textContent):'—';return `- ${cut(cl(l&&l.textContent),100)}${all?'':' → '+cut(v,100)}`}).join('\n'));
    {const x=M[0].querySelector('select'),rt=x?[...x.options].slice(1).map(o=>o.text):(c&&c.rights)||[];if(rt.length)lines.push('**Nabídka:** '+rt.map(o=>cut(cl(o),80)).join(' · '))}}

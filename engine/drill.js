@@ -110,5 +110,5 @@ Studovna.afterLoad(()=>{TS($('#card'));if(done&&Studovna.gloss)Studovna.gloss($(
 /* a subject without questions yet: say so instead of looping */
 if(!G.length){$('#card').innerHTML='<p style="margin:0;font-size:17px">Otázky do drillu k tomuto předmětu zatím nejsou.</p>';chips();stats()}
 else{chips();if(!restore())nextQ();stats();saveSess()}
-window.__drill={G,TOP,R,get cur(){return cur}};
+window.__drill={G,TOP,R,get cur(){return cur},get sel(){return [...sel].sort((a,b)=>a-b)}};
 }
