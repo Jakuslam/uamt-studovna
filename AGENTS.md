@@ -111,6 +111,7 @@ Zeptej se najednou, jen na to, co chybí:
 - Generátor se volá pokaždé znovu – **losuj** položky, čísla i pořadí; nedávej pevné zadání, které jde naučit nazpaměť.
 - Každá otázka má **vysvětlení** a **kotvu** na místo v příručce, kde se látka vykládá.
 - Pokryj všechna témata; penzum s vyšší vahou. Mix typů (vyber jednu/více, přiřaď, seřaď, pravda–nepravda, výpočet).
+- **Počet:** aspoň **100 typů otázek** na předmět (počítá je `engine/check.html`), pokud je z čeho se ptát. Každá podkapitola příručky aspoň 2–3 typy ve dvou různých druzích, okruhy ke zkoušce (penzum, laboratoře) aspoň 3–5 typů. Každý typ přitom losuje desítky zadání.
 - Špatné možnosti mají být věrohodné (ze stejného tématu), ne zjevně mimo.
 - **Výběrové otázky s přebytkem možností:** správných i špatných možností dej víc, než se zobrazí, aby opakovaná otázka (i ta vrácená po chybě – generuje se znovu) vypadala pokaždé trochu jinak a nutila přemýšlet, ne si pamatovat. `M(…, {n:5})` ukáže 5 možností z poolů a některé správné může vynechat (`must:[…]` = ty, které jsou zásadní, se ukážou vždy); `S(…)` vylosuje špatné z poolu a jako správnou může dostat seznam rovnocenných odpovědí. Vynechat smíš jen správnou odpověď, která není to hlavní, co se otázka ptá.
 - Matematika jde do textu, možností i vysvětlení; **ne** do pravé strany otázek „přiřaď“ (je v rozbalovacím seznamu).
