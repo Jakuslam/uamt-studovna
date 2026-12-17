@@ -262,6 +262,16 @@ const SCH={
  'sch-motor':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/>',
  'sch-gnd':'<path fill="none" d="M0 0V10M-11 10H11M-7 15H7M-3 20H3"/>',
  'sch-term':'<circle r="3.2"/>',
+ /* sources: + / − and the current arrow sit inside the symbol, + and the arrow point to the upper pin (x, y).
+    The -h variants are for horizontal use (rotate ±90): their − and ~ are pre-rotated so they read correctly. */
+ 'sch-vsrc':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/><path fill="none" stroke-width="1.5" d="M-3.5 12H3.5M0 8.5V15.5"/><path fill="none" stroke-width="1.5" d="M-3.5 28H3.5"/>',
+ 'sch-vsrc-h':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/><path fill="none" stroke-width="1.5" d="M-3.5 12H3.5M0 8.5V15.5"/><path fill="none" stroke-width="1.5" d="M0 24.5V31.5"/>',
+ 'sch-isrc':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/><path fill="none" d="M0 30V15"/><path fill="currentColor" stroke-width="1" d="M0 9L-4.5 17H4.5Z"/>',
+ 'sch-acsrc':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/><path fill="none" d="M-8 20C-6 13 -2 13 0 20S6 27 8 20"/>',
+ 'sch-acsrc-h':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/><path fill="none" d="M0 12C-7 14 -7 18 0 20S7 26 0 28"/>',
+ 'sch-dvsrc':'<path fill="none" d="M0 0V4M0 36V40"/><path d="M0 4L16 20L0 36L-16 20Z"/><path fill="none" stroke-width="1.5" d="M-3.5 12H3.5M0 8.5V15.5"/><path fill="none" stroke-width="1.5" d="M-3.5 28H3.5"/>',
+ 'sch-dvsrc-h':'<path fill="none" d="M0 0V4M0 36V40"/><path d="M0 4L16 20L0 36L-16 20Z"/><path fill="none" stroke-width="1.5" d="M-3.5 12H3.5M0 8.5V15.5"/><path fill="none" stroke-width="1.5" d="M0 24.5V31.5"/>',
+ 'sch-disrc':'<path fill="none" d="M0 0V4M0 36V40"/><path d="M0 4L16 20L0 36L-16 20Z"/><path fill="none" d="M0 30V15"/><path fill="currentColor" stroke-width="1" d="M0 9L-4.5 17H4.5Z"/>',
  'sch-breaker':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-3.5 8.5L3.5 15.5M3.5 8.5L-3.5 15.5"/>',
  'sch-limit-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-6 19L-15 14V25Z"/>',
  'sch-limit-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10M5 20.5L14 16V25Z"/>',
