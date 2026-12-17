@@ -156,6 +156,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tipFor){const b=tip
 addEventListener('scroll',tipHide,{passive:true,capture:true});
 let fitR=0;addEventListener('resize',()=>{cancelAnimationFrame(fitR);fitR=requestAnimationFrame(fitAll)});
 document.fonts?.ready.then(fitAll);
+/* keep the place for the tiles while the subjects load: an empty grid made the page short for a moment, so the footer
+   and the buttons in the corner jumped up and back. Exact height from the last visit at the same width, else an estimate. */
+{const g=$('#grid'),K='studovna:hubH';let h=0;
+ try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&v.w===innerWidth&&v.n===ids.length)h=v.h}catch(e){}
+ if(!h&&ids.length){const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length||1,rows=Math.ceil(ids.length/cols);h=rows*480+(rows-1)*18}
+ if(h)g.style.minHeight=h+'px';
+ S.hubSettle=()=>{g.style.minHeight='';if($('#q').value.trim())return;requestAnimationFrame(()=>{try{localStorage.setItem(K,JSON.stringify({w:innerWidth,n:ids.length,h:Math.round(g.getBoundingClientRect().height)}))}catch(e){}})}}
 $('#q').addEventListener('input',draw);
 S.openSearch=()=>{if(app&&!app.hidden){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
@@ -186,7 +193,7 @@ S.onMessage('ready',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow&&d
 S.onMessage('title',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
 S.onMessage('fs',(d,e)=>{if(!app||e.source!==app.contentWindow)return;S.fsToggle()});
 document.addEventListener('fullscreenchange',()=>{if(app)app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*')});
-S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{draw();route()});
+S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{draw();S.hubSettle();route()});
 if(!ids.length)draw();
 }
 </script>
