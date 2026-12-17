@@ -1,7 +1,7 @@
 /* MPC-POV – drill questions.
    add(topic, lab topic 0/1, weight, guide anchor, ()=>question); building blocks: engine/drill-api.js */
 {
-const {R,pick,shuf,sample,uniq,fmt,esc,S,SA,M,TF,MT,OR,NU,cls,tfPool,svg,add,topics,sections}=Studovna.drill;
+const {R,pick,shuf,sample,uniq,fmt,mtx,esc,S,SA,M,TF,MT,OR,NU,cls,tfPool,svg,add,topics,sections}=Studovna.drill;
 
 /* topics (drill filter buttons) */
 topics({uvod:'Základy',svetlo:'Světlo · filtry',ir:'Termovize',optika:'Optika · ostření',snimace:'Snímače · HW',predzpr:'Předzpracování',segm:'Segmentace',mereni:'Měření · Hough',tri:'Triangulace · stereo',popis:'Popis',klas:'Klasifikace',pohyb:'Pohyb',ocr:'OCR · doprava'});
@@ -252,9 +252,9 @@ add('snimace',0,1,'transformace',()=>pick([
  ()=>MT('Přiřaď typ snímku v MPEG.',[['I-snímek','kódovaný samostatně'],['P-snímek','předpověď z předchozího'],['B-snímek','obousměrná předpověď']],''),
  ()=>MT('Přiřaď transformaci.',[['DCT','základ JPEG, energie v nízkých frekvencích'],['DWT (vlnková)','lokalizace v prostoru i frekvenci, JPEG 2000'],['FFT','rychlý výpočet DFT, O(N log N)']],'')])());
 add('predzpr',0,3,'konvoluce-rucne',()=>{const F=[...Array(3)].map(()=>[...Array(3)].map(()=>R(10)*10)),hz=pick([1,0]),h=hz?[[-1,-2,-1],[0,0,0],[1,2,1]]:[[-1,0,1],[-2,0,2],[-1,0,1]];let v=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)v+=F[i][j]*h[i][j];
- return NU(`Přilož (bez otočení, korelace) Sobelovu masku pro ${hz?'horizontální':'vertikální'} hrany ${hz?'[−1 −2 −1; 0 0 0; 1 2 1]':'[−1 0 1; −2 0 2; −1 0 1]'} na výřez [${F.map(r=>r.join(' ')).join('; ')}]. Jaký je výsledek?`,v,.1,'',`Součet součinů odpovídajících prvků = ${v}. Při konvoluci (maska otočená o 180°) vyjde ${-v}.`)});
+ return NU(`Přilož Sobelovu masku M pro ${hz?'horizontální':'vertikální'} hrany na výřez obrazu F (korelace – masku neotáčíš). Jaký je výsledek ve středovém pixelu?\\[ M=${mtx(h)},\\qquad F=${mtx(F)} \\]`,v,.1,'',`Součet součinů odpovídajících prvků: ${F.map((r,i)=>r.map((x,j)=>h[i][j]?`${h[i][j]<0?'(−'+(-h[i][j])+')':h[i][j]}·${x}`:'').filter(Boolean).join(' + ')).filter(Boolean).join(' + ')} = ${v}. Při konvoluci (maska otočená o 180°) vyjde ${v?(v>0?'−':'')+Math.abs(v):0}.`)});
 add('predzpr',0,1,'konvoluce-rucne',()=>pick([
- ()=>S('Jakou masku použiješ pro detekci horizontálních (vodorovných) hran?','[−1 −2 −1; 0 0 0; 1 2 1]',['[−1 0 1; −2 0 2; −1 0 1]','[0 1 0; 1 −4 1; 0 1 0]','[1 1 1; 1 1 1; 1 1 1]/9'],'Vodorovná hrana = změna jasu ve svislém směru → derivace podle y.'),
+ ()=>{const mk=m=>`\\(${mtx(m)}\\)`,H=mk([[-1,-2,-1],[0,0,0],[1,2,1]]);return S('Jakou masku použiješ pro detekci horizontálních (vodorovných) hran?',H,[mk([[-1,0,1],[-2,0,2],[-1,0,1]]),mk([[0,1,0],[1,-4,1],[0,1,0]]),`\\(\\tfrac19${mtx([[1,1,1],[1,1,1],[1,1,1]])}\\)`],'Vodorovná hrana = změna jasu ve svislém směru → derivace podle y (Sobel s řádky −1 −2 −1 a 1 2 1).')},
  ()=>TF('Konvoluce se symetrickou maskou (Gauss, průměr) dává stejný výsledek jako korelace.',true,'Otočení o 180° symetrickou masku nezmění.')])());
 add('predzpr',0,2,'harris',()=>pick([
  ()=>cls([['λ₁ i λ₂ malá','plocha'],['λ₁ velké, λ₂ malé','hrana'],['λ₁ i λ₂ velká','roh'],['R záporné','hrana'],['R ≫ 0','roh']],['plocha','hrana','roh'],x=>`Harrisův detektor: <i>${x}</i> → co to je?`,p=>`${p[0]} → ${p[1]}`,{keep:true}),
