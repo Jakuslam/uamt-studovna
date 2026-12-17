@@ -139,6 +139,8 @@ Pravidla:
 - Široké tabulky a schémata obal do `.scroll` / `.dia`, tabulky pro mobil dej třídu `stack`.
 - Interaktivní prvky (kalkulačky, klikací schémata) piš do `guide.js` předmětu, do bloku `{ … }`.
 
+**Animace musí jít zastavit:** ukázka, která se hýbe sama (smyčka, přehrávání), má tlačítko Pozastavit / Spustit s pevnou šířkou a ideálně i Krok. Běží jen, když je na obrazovce, a při `prefers-reduced-motion` startuje zastavená.
+
 ## Data příručky (`guide.js`)
 
 ```js

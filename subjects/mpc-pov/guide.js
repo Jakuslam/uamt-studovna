@@ -317,19 +317,51 @@ if($('#afPlot')){
   const y=blur(sg(V.p)),w=cv.width/N;for(let i=0;i<N;i++){const l=Math.round(255*Math.max(0,Math.min(1,y[i])));g.fillStyle=`rgb(${l},${l},${l})`;g.fillRect(i*w,0,w+1,cv.height)}
   $('#afOut').innerHTML=`projetí ${nv(V.n,0,{w:2})} kroky vybere lfp ${nv(st[bi],0)}, skutečné maximum ${nv(p0,0)} (chyba ${nv(Math.abs(st[bi]-p0),0)}) · aktuální kritérium ${nv(c(blur(sg(V.p)))/m,2)}`}
  draw()}
-/* ---------- Rolling shutter (vector) ---------- */
-if($('#rsSv')){const sv=$('#rsSv'),W=560,H=200,ROWS=10;
- const V=S.ui.controls($('#rsCtl'),[{id:'m',label:'Závěrka',value:'roll',options:[['roll','rolling (řádek po řádku)'],['glob','global (všechny naráz)']]},{id:'v',label:'Rychlost tyče',min:0,max:300,step:5,value:120,unit:'px/snímek'},{id:'e',label:'Expozice',min:0,max:.3,step:.01,value:.03,unit:'snímku',digits:2}],()=>draw());
- function draw(){const x0=200,w=14+V.v*V.e,dx=V.m==='roll'?V.v:0;let h=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--pan)"/>`;
+/* ---------- Rolling shutter (vector, animated) ----------
+   The dashed outline is the real bar, moving left ↔ right. Blue = what the camera has captured: with rolling shutter the rows are
+   read one after another (the readout line moves down) and each row shows the bar where it was at that moment; with global shutter
+   all rows are taken at the start of the frame. One camera frame takes FT seconds of animation. */
+if($('#rsSv')){const sv=$('#rsSv'),W=560,H=200,ROWS=10,BW=14,X0=20,L=W-2*X0-BW,FT=1.6,BLUE='#3a66d9';
+ const V=S.ui.controls($('#rsCtl'),[{id:'m',label:'Závěrka',value:'roll',options:[['roll','rolling (řádek po řádku)'],['glob','global (všechny naráz)']]},{id:'v',label:'Rychlost tyče',min:0,max:300,step:5,value:120,unit:'px/snímek'},{id:'e',label:'Expozice',min:0,max:.3,step:.01,value:.03,unit:'snímku',digits:2}],()=>{cap=[];draw()});
+ /* the travelled distance d is integrated step by step (changing the speed does not make the bar jump);
+    the history of (tau, d) lets the rows look back at where the bar was during their exposure */
+ const fold=d=>{const s=(d%(2*L)+2*L)%(2*L);return X0+(s<L?s:2*L-s)};
+ let tau=0,dist=L*.3,hist=[[0,L*.3]],cap=[],last=null,raf=0,vis=false;
+ const distAt=t=>{if(t>=tau)return dist+(t-tau)*V.v;for(let i=hist.length-1;i>0;i--){const[t0,d0]=hist[i-1],[t1,d1]=hist[i];if(t>=t0)return d0+(d1-d0)*(t-t0)/Math.max(1e-9,t1-t0)}return hist[0][1]-(hist[0][0]-t)*V.v};
+ const pos=t=>fold(distAt(t));
+ /* a row exposed during [t0, t1]: the bar sweeps over it */
+ const seg=(t0,t1)=>{let lo=1e9,hi=-1e9;for(let k=0;k<=6;k++){const x=pos(t0+(t1-t0)*k/6);lo=Math.min(lo,x);hi=Math.max(hi,x)}return [lo,hi+BW]};
+ const step=dt=>{tau+=dt;dist+=V.v*dt;hist.push([tau,dist]);while(hist.length>2&&hist[1][0]<tau-2.5)hist.shift()};
+ function draw(){const k=Math.floor(tau),p=tau-k,roll=V.m==='roll';
+  /* rows already read in this frame get the new picture; the others still show the previous frame */
+  /* rolling: row i is read at k + i/ROWS after exposure e; global: all rows exposed together in [k, k + e] */
+  /* a row that is being exposed right now shows what it has collected so far (the bar is always at its leading edge) */
+  for(let i=0;i<ROWS;i++){const te=roll?k+i/ROWS:k+V.e,tb=te-V.e;if(te<=tau)cap[i]=seg(tb,te);else if(tb<=tau)cap[i]=seg(tb,tau);else if(!cap[i]){const pe=te-1;cap[i]=seg(pe-V.e,pe)}}
+  let h=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--pan)"/>`;
   for(let i=1;i<ROWS;i++)h+=`<path d="M0 ${i*H/ROWS}H${W}" stroke="var(--line)" stroke-width="1"/>`;
-  /* where the bar really is at the start (dashed) and the captured image of the bar */
-  h+=`<rect x="${x0}" y="0" width="14" height="${H}" fill="none" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
-  h+=`<polygon points="${x0},0 ${x0+w},0 ${x0+dx+w},${H} ${x0+dx},${H}" fill="var(--red)"/>`;
-  if(V.m==='roll')h+=`<path d="M${W-22} 14V${H-16}" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#rsA)"/><text x="${W-30}" y="${H/2}" text-anchor="end" font-size="12" fill="var(--ink)" class="halo">čtení řádků</text>`;
-  $('#rsOut').textContent=V.m==='roll'?'Řádky se čtou shora dolů, tyč se mezitím posune → na snímku vyjde šikmo.':'Všechny řádky ve stejném okamžiku → tyč vyjde rovně, rozmazaná jen o délku expozice.';
-  h+=`<text x="${x0-6}" y="${H-10}" text-anchor="end" font-size="12" fill="var(--mut)" class="halo">poloha na začátku</text>`;
-  sv.innerHTML=`<defs><marker id="rsA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker></defs>`+h}
- draw()}
+  for(let i=0;i<ROWS;i++){const[a,b]=cap[i];h+=`<rect x="${a.toFixed(1)}" y="${(i*H/ROWS).toFixed(1)}" width="${(b-a).toFixed(1)}" height="${(H/ROWS+.6).toFixed(1)}" fill="${BLUE}" fill-opacity=".85"/>`}
+  const x=pos(tau);h+=`<rect x="${x.toFixed(1)}" y="1" width="${BW}" height="${H-2}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  /* exposure shown the same way in both modes: a red veil over the rows that are collecting light right now.
+     Rolling: row i is exposed during [k + i/ROWS − e, k + i/ROWS], so the veil jumps from row to row (with a short exposure some
+     moments have no row exposed at all; a longer one exposes several neighbouring rows at once). Global: all rows during [k, k + e]. */
+  /* quick transitions: a row's veil fades in ~30 ms before its exposure and fades out ~80 ms after it (FI, FO in frames) */
+  const FI=.02,FO=.05,ex=[];for(let i=0;i<ROWS;i++){let a=0;for(const kk of [k-1,k,k+1]){const te=roll?kk+i/ROWS:kk+V.e,tb=te-V.e;
+    a=Math.max(a,tau>=tb&&tau<=te?1:tau<tb?Math.max(0,1-(tb-tau)/FI):Math.max(0,1-(tau-te)/FO))}if(a>0)ex.push([i,a])}
+  for(const[i,a]of ex)h+=`<rect x="0" y="${(i*H/ROWS).toFixed(1)}" width="${W}" height="${(H/ROWS).toFixed(1)}" fill="var(--no)" fill-opacity="${(.22*a).toFixed(3)}"/>`;
+  ex.sort((p,q)=>q[1]-p[1]);
+  if(ex.length)h+=`<text x="${W-8}" y="${(ex[0][0]*H/ROWS+H/ROWS/2+4).toFixed(1)}" opacity="${ex[0][1].toFixed(2)}" text-anchor="end" font-size="12" fill="var(--no)" class="halo">expozice</text>`;
+  sv.innerHTML=h;const lg=$('.rsLeg .r');if(lg)lg.nextSibling.textContent=roll?'expozice řádků (postupně, shora dolů)':'expozice celého snímku naráz';
+  $('#rsOut').textContent=roll?'Řádky se čtou postupně → každý zachytí tyč jinde, snímek je šikmý.':'Všechny řádky naráz → tyč je rovná, rozmazaná jen během expozice.'}
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* runs only while visible and not paused; „Krok“ moves on by one row (1/ROWS of a frame) */
+ let paused=still;const run=()=>vis&&!paused;
+ const loop=t=>{if(last!==null)step(Math.min(.1,(t-last)/1000)/FT);last=t;draw();raf=run()?requestAnimationFrame(loop):0};
+ const kick=()=>{if(run()&&!raf){last=null;raf=requestAnimationFrame(loop)}};
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()}).observe(sv);
+ const pb=$('#rsPlay'),paint=()=>pb.textContent=paused?'▶ Spustit':'❚❚ Pozastavit';paint();
+ pb.addEventListener('click',()=>{paused=!paused;paint();kick()});
+ $('#rsStep').addEventListener('click',()=>{if(!paused){paused=true;paint()}step(1/ROWS);draw()});
+ if(still)step(.999);draw()}
 /* ---------- Bayer ---------- */
 if($('#bayerSv')){const sv=$('#bayerSv'),n=6,c=30,o=12;let sel=[2,2];
  const col=(r,k)=>r%2===0?(k%2===0?'R':'G'):(k%2===0?'G':'B'),FC={R:'#d9443a',G:'#3a9b4a',B:'#3a66d9'};
