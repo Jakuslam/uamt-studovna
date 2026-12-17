@@ -184,6 +184,7 @@ Zásady dobrých otázek:
 
 - **Variabilita**: jeden typ otázky by měl umět desítky různých zadání. Pool položek, náhodná čísla, náhodný výběr špatných odpovědí.
 - **Přebytek možností**: u výběrových otázek dej správných i špatných možností víc, než se zobrazí. Opakovaná otázka (i ta, která se po chybě vrací – generuje se znovu) pak vypadá pokaždé trochu jinak a nutí přemýšlet, ne si pamatovat. Klidně ať se občas nějaká správná neukáže, pokud není to hlavní, na co se otázka ptá.
+- **Žádné dosazovačky**: výpočet typu „správně 87 z 140, jaká je přesnost?“ nic nenaučí. Přidej k tématu další věrohodná čísla, ze kterých musí student vybrat ta správná (trénovací vs. testovací sada, obvod i plocha obalu, časy i délka objektu…), a ve vysvětlení řekni, proč se ostatní nepoužijí. Vzorec do zadání nepiš, stačí postrčení (název metody, nutná konstanta).
 - **Počet**: aspoň **100 typů otázek** na předmět (číslo ukáže `engine/check.html`), pokud je z čeho se ptát. Každá podkapitola příručky aspoň 2–3 typy ve dvou různých druzích (např. vyber + výpočet), okruhy ke zkoušce aspoň 3–5 typů.
 - **Vysvětlení** u každé otázky – drill je k učení, ne k testování.
 - Špatné odpovědi mají být věrohodné (stejný druh jako správná).
