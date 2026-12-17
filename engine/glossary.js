@@ -30,7 +30,13 @@ S.gloss=run;S.glossHide=hide;
 if(MODE==='auto'){
 if(S.typeset)S.typeset(document.body);/* wrap math first so the glossary does not touch it */
 run(document.body);
-let pend=false;const opt={childList:true,subtree:true,characterData:true};const mo=new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;mo.disconnect();if(S.typeset)S.typeset(document.body);run(document.body);mo.takeRecords();mo.observe(document.body,opt)})});
+/* later changes (outputs of demos, drill questions): only the changed parts are typeset and scanned, not the whole page –
+   a full pass over a long guide took tens of ms per update (e.g. when a theme switch redraws all demos) */
+let pend=null;const opt={childList:true,subtree:true,characterData:true};
+const mo=new MutationObserver(recs=>{const first=!pend;pend=pend||new Set();for(const r of recs){const e=r.target.nodeType===1?r.target:r.target.parentElement;if(e)pend.add(e)}
+ if(first)requestAnimationFrame(()=>{const set=pend;pend=null;mo.disconnect();mo.takeRecords();
+  const roots=[...set].filter(e=>e.isConnected);const top=roots.filter(e=>!roots.some(o=>o!==e&&o.contains(e)));
+  for(const e of top){if(S.typeset)S.typeset(e);run(e)}mo.takeRecords();mo.observe(document.body,opt)})});
 mo.observe(document.body,opt);
 }
 }

@@ -43,7 +43,10 @@ function axRange(vals,ax){let lo=ax.min,hi=ax.max;const lg=ax.log,v=vals.filter(
 const tkLabel=(v,lg,f)=>{if(f)return f(v);if(lg){const e=Math.round(Math.log10(v));return e>=-2&&e<=3?fmt(v,3):'10^{'+String(e).replace('-','−')+'}'}return fmt(v,4)};
 
 /* ---------- plot ---------- */
-S.plot=(host,spec)=>{const P={spec,update(s){if(s)P.spec=s;draw()}};host.classList.add('pl');const id='pl'+(++uid);let lastW=0;
+/* S.plot on a host that already has a plot updates it (no second ResizeObserver and hover handler per redraw).
+   Plots are coloured only by CSS classes, so a theme switch needs no redraw. */
+S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
+ const P={spec,update(s){if(s)P.spec=s;draw()}};host._pl=P;host.classList.add('pl');const id='pl'+(++uid);let lastW=0;
  function draw(){const sp=P.spec,X=sp.x||{},Y=sp.y||{};
   let W=Math.max(300,Math.round(host.clientWidth||640));lastW=W;
   let H=sp.h||Math.round(Math.min(340,Math.max(220,W*.48)));

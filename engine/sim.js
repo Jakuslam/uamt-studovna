@@ -84,7 +84,11 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
  const api={cv,ctx,get W(){return W},get H(){return H},get dpr(){return dpr},get p(){return p},get st(){return st},get t(){return t},paint:()=>paint(),reset,start,stop,resetView(){}};
  let paint=()=>{};api.setPaint=f=>{paint=()=>{size();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);f()}};
  if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round(cv.clientWidth);if(w&&w!==W)paint()}).observe(cv);
- D.addEventListener('studovna:theme',()=>{paint();traceUpd(true)});
+ /* theme switch: repaint now only when on or near the screen, otherwise when it scrolls near
+    (repainting every canvas of a long guide in the click made the switch lag) */
+ let vis=true,dirty=false;
+ D.addEventListener('studovna:theme',()=>{if(vis){paint();traceUpd(true)}else dirty=true});
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es){vis=e.isIntersecting;if(vis&&dirty){dirty=false;paint();traceUpd(true)}}},{rootMargin:'50% 0px'}).observe(cv);
  /* stop when the simulation scrolls off screen */
  if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting&&run)stop()}).observe(cv);
  /* side:true – drawing on the left, controls and api.side (own buttons, text) on the right; one column when narrow */

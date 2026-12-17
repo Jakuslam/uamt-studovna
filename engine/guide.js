@@ -97,4 +97,11 @@ S.onMessage('goto',d=>S.goto(d.a));
 let syT=null;addEventListener('scroll',()=>{clearTimeout(syT);syT=setTimeout(()=>S.store.set('scroll',Math.round(scrollY)),250)},{passive:true});
 const start=()=>{if(location.hash)go();else{const y=+S.store.get('scroll',0)||0;if(y)setTimeout(()=>scrollTo({top:y,behavior:'instant'}),60)}};
 if(document.readyState==='complete')start();else addEventListener('load',start);
+/* skip off-screen chapters (html.cv, see guide.css) – only after fonts and the first full layout, so every chapter
+   has a remembered real height; a width change re-measures everything once before skipping again */
+{const R=document.documentElement;let rt=null,lw=innerWidth;
+ const on=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>R.classList.add('cv')));
+ const ready=()=>(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setTimeout(on,300));
+ if(document.readyState==='complete')ready();else addEventListener('load',ready);
+ addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;R.classList.remove('cv');clearTimeout(rt);rt=setTimeout(on,400)})}
 }
