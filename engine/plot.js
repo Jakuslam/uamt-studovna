@@ -106,6 +106,10 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
   /* hover: values */
   const tipOn=sp.tip!==false,tser=ser.filter(s=>s.tip!==false&&s.d.length>1);
   let tip=null;
+  /* names and units for the hover readout: axis name / unit (x:{name, unit}) or taken from the label „ω [rad/s]“;
+     an axis without a label (upper Bode plot) can still give its name, so the readout never says a bare „x“ */
+  const nm=A=>{const m=String(A.label||'').match(/^(.*?)\s*\[(.*)\]\s*$/),n=(A.name||(m?m[1]:A.label)||'').replace(/[_^{}\\]/g,'').trim(),u=A.unit!=null?A.unit:(m?m[2]:'');return {n,u:u?(/^[°′″]$/.test(u)?u:' '+u):''}};
+  const xA=nm(X),yA=nm(Y);
   if(tipOn&&tser.length){const ch=el('line',{y1:T,y2:T+ph,class:'pl-cross',visibility:'hidden'},svg),dots=tser.map(s=>el('circle',{r:4,class:'pl-hl c'+s.c,visibility:'hidden'},svg));
    const mono=tser.map(s=>s.d.every((p,i)=>!i||p[0]>=s.d[i-1][0]));
    const hide=()=>{ch.setAttribute('visibility','hidden');dots.forEach(d=>d.setAttribute('visibility','hidden'));if(tip)tip.style.display='none'};
@@ -116,12 +120,11 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
      if(mono[i]){let lo=0,hi=s.d.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(s.d[m][0]<xv)lo=m;else hi=m}best=Math.abs(s.d[lo][0]-xv)<Math.abs(s.d[hi][0]-xv)?s.d[lo]:s.d[hi]}
      else{let bd=1e9;for(const p of s.d){if(!isFinite(p[1]))continue;const d=Math.hypot(fx(p[0])-px,fy(p[1])-py);if(d<bd){bd=d;best=p}}if(bd>30)best=null}
      const dt=dots[i];if(best&&isFinite(best[1])&&fy(best[1])>=T-1&&fy(best[1])<=T+ph+1){dt.setAttribute('cx',fx(best[0]));dt.setAttribute('cy',fy(best[1]));dt.setAttribute('visibility','visible');any=true;if(mono[i])hx=best[0];
-      rows.push(`<b class="c${s.c}" style="color:var(--cc)">${s.label?s.label+': ':''}</b>${mono[i]?'':(Y.lab2||'')+fmt(best[0],4)+(sp.sep||'; ')}${(Y.fmt||fmt)(best[1],4)}`)}else dt.setAttribute('visibility','hidden')});
+      const yv=(Y.fmt||fmt)(best[1],4);rows.push(`<b class="c${s.c}" style="color:var(--cc)">${s.label?s.label+': ':''}</b>${mono[i]?(s.label?yv+yA.u:yA.n?yA.n+' = '+yv+yA.u:yv):(Y.lab2||'')+fmt(best[0],4)+(sp.sep||'; ')+yv}`)}else dt.setAttribute('visibility','hidden')});
     if(!any){hide();return}
     if(hx!=null){ch.setAttribute('x1',fx(hx));ch.setAttribute('x2',fx(hx));ch.setAttribute('visibility','visible')}else ch.setAttribute('visibility','hidden');
     if(!tip){tip=D.createElement('div');tip.className='pl-tip';host.appendChild(tip)}
-    const xn=(X.label||'x').replace(/\s*\[.*$/,'').replace(/[_^{}\\]/g,'');
-    tip.innerHTML=(hx!=null?`<div>${xn} = ${(X.fmt||fmt)(hx,4)}</div>`:'')+rows.map(r=>`<div>${r}</div>`).join('');tip.style.display='block';
+    tip.innerHTML=(hx!=null?`<div>${xA.n||'x'} = ${(X.fmt||fmt)(hx,4)}${xA.u}</div>`:'')+rows.map(r=>`<div>${r}</div>`).join('');tip.style.display='block';
     const hr=host.getBoundingClientRect(),sr=svg.getBoundingClientRect();let lx=e.clientX-hr.left+14,ly=sr.top-hr.top+e.clientY-sr.top-tip.offsetHeight-10;
     if(lx+tip.offsetWidth>hr.width)lx=e.clientX-hr.left-tip.offsetWidth-14;if(ly<0)ly=e.clientY-hr.top+16;tip.style.left=lx+'px';tip.style.top=ly+'px'})}
   /* assembly */
@@ -216,7 +219,7 @@ C.bode=(host,Gs,o={})=>{Gs=arr(Gs);const w=o.w||autoW(Gs),ws=S.logspace(Math.log
   if(isFinite(m.wpc)){ml.push({x:m.wpc*k,c:5});pl.push({x:m.wpc*k,c:5});ma.push({x:m.wpc*k,y:-m.gm,shape:'dot',c:5,label:'GM = '+fmt(m.gm,3)+' dB'})}
   info.push(`Fázová bezpečnost <b>${isFinite(m.pm)?fmt(m.pm,3)+'°':'∞'}</b>${isFinite(m.wgc)?' při '+(hz?'f':'ω')+' = '+fmt(m.wgc*k,3)+(hz?' Hz':' rad/s'):''}, amplitudová bezpečnost <b>${isFinite(m.gm)?fmt(m.gm,3)+' dB':'∞'}</b>${isFinite(m.wpc)?' při '+(hz?'f':'ω')+' = '+fmt(m.wpc*k,3)+(hz?' Hz':' rad/s'):''}`)}
  const pmin=Math.min(...ph.flatMap(s=>s.data.map(p=>p[1]))),pmax=Math.max(...ph.flatMap(s=>s.data.map(p=>p[1]))),pst=pmax-pmin>400?90:45;
- const A=S.plot(a,{title:o.title,h:o.h||220,x:{log:true,min:w[0]*k,max:w[1]*k},y:{label:'|F| [dB]'},series:mag,marks:ma,lines:ml,legend:false});
+ const A=S.plot(a,{title:o.title,h:o.h||220,x:{log:true,min:w[0]*k,max:w[1]*k,name:hz?'f':'ω',unit:hz?'Hz':'rad/s'},y:{label:'|F| [dB]'},series:mag,marks:ma,lines:ml,legend:false});
  const B=S.plot(b,{h:o.h||220,x:{log:true,min:w[0]*k,max:w[1]*k,label:xl},y:{label:'φ [°]',step:pst},series:ph,marks:pa,lines:pl,info:info.join('')||o.info});
  return {mag:A,phase:B}};
 C.nyquist=(host,G,o={})=>{const w=o.w||autoW([G]),ws=S.logspace(Math.log10(w[0])-1,Math.log10(w[1])+1,o.n||1500),pts=ws.map(x=>C.freq(G,x));

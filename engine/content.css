@@ -86,9 +86,9 @@ svg.dg[width]{width:auto;max-width:100%}
 .dg-arrow{fill:var(--ink)}
 .dg-blk{fill:var(--pan2);stroke:var(--ink);stroke-width:1.6}
 .dg-fill{fill:var(--pan)}
-.dg-dot{fill:var(--ink)}
+.dg-dot{fill:var(--ink)}.dg-neg{fill:var(--ink);stroke:none}
 .dg-txt{fill:var(--ink);font-style:italic}
-svg.blocks text{font-family:"Source Serif 4",Georgia,serif;font-size:16px}svg.blocks .dg-lbl{font-size:14px}svg.blocks .dg-sign{font-family:Inter,system-ui,sans-serif;font-size:15px}
+svg.blocks text{font-family:"Source Serif 4",Georgia,serif;font-size:16px}svg.blocks .dg-lbl{font-size:15px;fill:var(--ink)}svg.blocks .dg-sign{font-family:Inter,system-ui,sans-serif;font-size:15px}
 .dg-lbl{fill:var(--mut);font-size:13px;font-style:italic}
 .dg-sign{fill:var(--ink);font:700 15px Inter,system-ui,sans-serif}
 .dg-acc{stroke:var(--acc);fill:none;stroke-width:2}.dg-acc2{stroke:var(--acc2);fill:none;stroke-width:2}

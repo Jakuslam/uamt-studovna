@@ -187,23 +187,23 @@ END_PROGRAM&lt;/code&gt;&lt;/pre&gt;</code></pre></details></div></div></section
   &lt;figcaption&gt;&lt;code&gt;.paper&lt;/code&gt; – v tmavém režimu zůstane bílý podklad (skeny, kresby s barvami).&lt;/figcaption&gt;&lt;/figure&gt;
 &lt;figure class=&quot;fig inv&quot;&gt;&lt;img src=&quot;img/sample-drawing.svg&quot; alt=&quot;Schéma: zdroj, rezistor a motor&quot; width=&quot;420&quot; height=&quot;200&quot;&gt;
   &lt;figcaption&gt;&lt;code&gt;.inv&lt;/code&gt; – v tmavém režimu se invertuje (jen černobílé čárové kresby).&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;/div&gt;</code></pre></details></div></div></section><section id="schemata" class="band"><div class="in"><h2>Schémata</h2><p>Čtyři cesty podle druhu: <b>blokové schéma</b> (regulační smyčky, toky signálů), <b>časový diagram</b> (logické signály, PLC), <b>elektrické schéma</b> se sdílenou knihovnou značek a <b>vlastní SVG</b> pro vše ostatní (P&amp;ID, mechanika). Vždy vektorově, nikdy screenshot.</p><div class="cmp"><h3>Blokové schéma – regulační smyčka</h3><div class="cmp-demo"><div id="bl1"></div></div><p class="cmp-note">Uzly: <code>blk</code> (blok, výchozí), <code>sum</code> (součtový člen), <code>pt</code> (rozbočení), <code>io</code> (vstup/výstup). V popiscích funguje <code>F_R</code>, <code>x^2</code> a <code>\omega</code>. Bez JavaScriptu: <code>&lt;div data-blocks='{…stejný objekt jako JSON…}'&gt;&lt;/div&gt;</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;bl1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.blocks(document.getElementById(&#x27;bl1&#x27;), {
-  w: 660, h: 190,
+&lt;/div&gt;</code></pre></details></div></div></section><section id="schemata" class="band"><div class="in"><h2>Schémata</h2><p>Čtyři cesty podle druhu: <b>blokové schéma</b> (regulační smyčky, toky signálů), <b>časový diagram</b> (logické signály, PLC), <b>elektrické schéma</b> se sdílenou knihovnou značek a <b>vlastní SVG</b> pro vše ostatní (P&amp;ID, mechanika). Vždy vektorově, nikdy screenshot.</p><div class="cmp"><h3>Blokové schéma – regulační smyčka</h3><div class="cmp-demo"><div id="bl1"></div></div><p class="cmp-note">Uzly: <code>blk</code> (blok, výchozí), <code>sum</code> (součtový člen), <code>pt</code> (rozbočení), <code>io</code> (vstup/výstup). Odečítaný vstup součtového členu má černou výseč (jako v přednáškách), přičítaný nic; <code>signs: 'text'</code> dá místo toho +/− vedle šipek. Všechny bloky jednoho schématu mají stejnou velikost, názvy signálů jsou nad čarou, vstup a výstup nad svou šipkou (<code>pos: 'side'</code> je dá vedle). V popiscích funguje <code>F_R</code>, <code>x^2</code> a <code>\omega</code>. Bez JavaScriptu: <code>&lt;div data-blocks='{…stejný objekt jako JSON…}'&gt;&lt;/div&gt;</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;bl1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.blocks(document.getElementById(&#x27;bl1&#x27;), {
+  w: 600, h: 180,
   nodes: {
-    w: { x: 30,  y: 70, t: &#x27;io&#x27;, label: &#x27;w&#x27; },
-    s: { x: 100, y: 70, t: &#x27;sum&#x27; },
-    R: { x: 220, y: 70, label: &#x27;F_R(p)&#x27; },
-    S: { x: 400, y: 70, label: &#x27;F_S(p)&#x27; },
-    b: { x: 530, y: 70, t: &#x27;pt&#x27; },
-    y: { x: 630, y: 70, t: &#x27;io&#x27;, label: &#x27;y&#x27;, side: &#x27;right&#x27; },
-    M: { x: 310, y: 150, label: &#x27;F_M(p)&#x27; }
+    w: { x: 30,  y: 60, t: &#x27;io&#x27;, label: &#x27;w(t)&#x27; },
+    s: { x: 100, y: 60, t: &#x27;sum&#x27; },
+    R: { x: 222, y: 60, label: &#x27;F_R(p)&#x27; },
+    S: { x: 370, y: 60, label: &#x27;F_S(p)&#x27; },
+    b: { x: 470, y: 60, t: &#x27;pt&#x27; },
+    y: { x: 570, y: 60, t: &#x27;io&#x27;, label: &#x27;y(t)&#x27;, side: &#x27;right&#x27; },
+    M: { x: 370, y: 140, label: &#x27;F_M(p)&#x27; }
   },
   edges: [
-    [&#x27;w&#x27;, &#x27;s&#x27;, { sign: &#x27;+&#x27; }], [&#x27;s&#x27;, &#x27;R&#x27;, { label: &#x27;e&#x27; }], [&#x27;R&#x27;, &#x27;S&#x27;, { label: &#x27;u&#x27; }],
+    [&#x27;w&#x27;, &#x27;s&#x27;, { sign: &#x27;+&#x27; }], [&#x27;s&#x27;, &#x27;R&#x27;, { label: &#x27;e(t)&#x27; }], [&#x27;R&#x27;, &#x27;S&#x27;, { label: &#x27;u(t)&#x27; }],
     [&#x27;S&#x27;, &#x27;b&#x27;], [&#x27;b&#x27;, &#x27;y&#x27;],
-    [&#x27;b&#x27;, &#x27;M&#x27;, { via: [[530, 150]] }], [&#x27;M&#x27;, &#x27;s&#x27;, { via: [[100, 150]], sign: &#x27;−&#x27; }]
+    [&#x27;b&#x27;, &#x27;M&#x27;, { via: [[470, 140]] }], [&#x27;M&#x27;, &#x27;s&#x27;, { via: [[100, 140]], sign: &#x27;−&#x27; }]
   ]
-});</code></pre></details></div><div class="cmp"><h3>Blokové schéma – bloky jako v Simulinku</h3><div class="cmp-demo"><div id="bl2"></div></div><p class="cmp-note">Další typy uzlů: <code>int</code> integrátor 1/p, <code>der</code> derivace p, <code>tf</code> přenos (<code>num</code>, <code>den</code>), <code>gain</code> zesílení (<code>k</code>, <code>dir</code>: right/left/up/down), <code>sat</code> saturace, <code>dz</code> pásmo necitlivosti, <code>relay</code> relé s hysterezí, <code>step</code> skok, <code>const</code> konstanta (<code>text</code>), <code>scope</code> osciloskop, <code>mul</code> násobení, <code>delay</code> dopravní zpoždění (<code>text</code>, výchozí e<sup>−τp</sup>), <code>zoh</code> tvarovač 0. řádu. <code>label</code> je u nich popisek nad blokem. Rozměry jdou přepsat přes <code>w</code>, <code>h</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;bl2&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.blocks(document.getElementById(&#x27;bl2&#x27;), {
+});</code></pre></details></div><div class="cmp"><h3>Blokové schéma – bloky jako v Simulinku</h3><div class="cmp-demo"><div id="bl2"></div></div><p class="cmp-note">Další typy uzlů: <code>int</code> integrátor 1/p, <code>der</code> derivace p, <code>tf</code> přenos (<code>num</code>, <code>den</code>), <code>gain</code> zesílení (<code>k</code>, ve čtverečku jako v přednáškách), <code>sat</code> saturace, <code>dz</code> pásmo necitlivosti, <code>relay</code> relé s hysterezí, <code>step</code> skok, <code>const</code> konstanta (<code>text</code>), <code>scope</code> osciloskop, <code>mul</code> násobení, <code>delay</code> dopravní zpoždění (<code>text</code>, výchozí e<sup>−τp</sup>), <code>zoh</code> tvarovač 0. řádu. <code>label</code> je u nich popisek nad blokem. Rozměry jdou přepsat přes <code>w</code>, <code>h</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;bl2&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.blocks(document.getElementById(&#x27;bl2&#x27;), {
   w: 700, h: 210,
   nodes: {
     w:   { x: 40,  y: 70, t: &#x27;step&#x27;, label: &#x27;w&#x27; },
@@ -214,7 +214,7 @@ END_PROGRAM&lt;/code&gt;&lt;/pre&gt;</code></pre></details></div></div></section
     d:   { x: 475, y: 70, t: &#x27;delay&#x27; },
     b:   { x: 545, y: 70, t: &#x27;pt&#x27; },
     y:   { x: 625, y: 70, t: &#x27;scope&#x27;, label: &#x27;y&#x27; },
-    M:   { x: 330, y: 165, t: &#x27;gain&#x27;, k: &#x27;k_m&#x27;, dir: &#x27;left&#x27; }
+    M:   { x: 365, y: 165, t: &#x27;gain&#x27;, k: &#x27;k_m&#x27; }
   },
   edges: [
     [&#x27;w&#x27;, &#x27;s&#x27;, { sign: &#x27;+&#x27; }], [&#x27;s&#x27;, &#x27;K&#x27;, { label: &#x27;e&#x27; }], [&#x27;K&#x27;, &#x27;u&#x27;], [&#x27;u&#x27;, &#x27;S&#x27;, { label: &#x27;u&#x27; }],
@@ -470,20 +470,20 @@ Studovna.view3d(document.getElementById(&#x27;v1&#x27;), {
 <script>
 {
 Studovna.blocks(document.getElementById('bl1'), {
-  w: 660, h: 190,
+  w: 600, h: 180,
   nodes: {
-    w: { x: 30,  y: 70, t: 'io', label: 'w' },
-    s: { x: 100, y: 70, t: 'sum' },
-    R: { x: 220, y: 70, label: 'F_R(p)' },
-    S: { x: 400, y: 70, label: 'F_S(p)' },
-    b: { x: 530, y: 70, t: 'pt' },
-    y: { x: 630, y: 70, t: 'io', label: 'y', side: 'right' },
-    M: { x: 310, y: 150, label: 'F_M(p)' }
+    w: { x: 30,  y: 60, t: 'io', label: 'w(t)' },
+    s: { x: 100, y: 60, t: 'sum' },
+    R: { x: 222, y: 60, label: 'F_R(p)' },
+    S: { x: 370, y: 60, label: 'F_S(p)' },
+    b: { x: 470, y: 60, t: 'pt' },
+    y: { x: 570, y: 60, t: 'io', label: 'y(t)', side: 'right' },
+    M: { x: 370, y: 140, label: 'F_M(p)' }
   },
   edges: [
-    ['w', 's', { sign: '+' }], ['s', 'R', { label: 'e' }], ['R', 'S', { label: 'u' }],
+    ['w', 's', { sign: '+' }], ['s', 'R', { label: 'e(t)' }], ['R', 'S', { label: 'u(t)' }],
     ['S', 'b'], ['b', 'y'],
-    ['b', 'M', { via: [[530, 150]] }], ['M', 's', { via: [[100, 150]], sign: '−' }]
+    ['b', 'M', { via: [[470, 140]] }], ['M', 's', { via: [[100, 140]], sign: '−' }]
   ]
 });
 }
@@ -499,7 +499,7 @@ Studovna.blocks(document.getElementById('bl2'), {
     d:   { x: 475, y: 70, t: 'delay' },
     b:   { x: 545, y: 70, t: 'pt' },
     y:   { x: 625, y: 70, t: 'scope', label: 'y' },
-    M:   { x: 330, y: 165, t: 'gain', k: 'k_m', dir: 'left' }
+    M:   { x: 365, y: 165, t: 'gain', k: 'k_m' }
   },
   edges: [
     ['w', 's', { sign: '+' }], ['s', 'K', { label: 'e' }], ['K', 'u'], ['u', 'S', { label: 'u' }],
