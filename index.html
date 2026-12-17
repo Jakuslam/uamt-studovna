@@ -130,7 +130,7 @@ function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2'])
 <div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}"><span>Otevřít studovnu</span></a></div>
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
- const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.GROUPS[m.group]||'',...S.studyChips(m).map(c=>c.t),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
+ const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.GROUPS[m.group]||'',...S.studyChips(m).flatMap(c=>[c.t,c.s||'']),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
  $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>';fitAll()}
 /* ---------- tags: 2 lines at most, the rest behind a „…“ bubble ---------- */
 const lineOf=(c,f)=>Math.round((c.offsetTop-f.offsetTop)/(f.offsetHeight+3));

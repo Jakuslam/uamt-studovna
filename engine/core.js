@@ -178,9 +178,14 @@ S.studyErrors=m=>{const s=m&&m.study,e=[];if(m&&m.group!=null&&!S.GROUPS[m.group
  if(s.year!=null&&!(Number.isInteger(s.year)&&s.year>=1&&s.year<=3))e.push(`study.year: „${s.year}“ (1–3)`);
  if(s.state!=null&&typeof s.state!=='boolean')e.push('study.state: true nebo false');
  for(const k of Object.keys(s))if(!['level','year','semester','kind','state'].includes(k))e.push(`study.${k}: neznámý klíč`);return e};
-S.studyChips=m=>{const s=(m&&m.study)||{},c=[];if(m&&S.GROUPS[m.group])c.push({k:'group',t:S.GROUPS[m.group]});if(S.STUDY.level[s.level])c.push({k:'level',t:S.STUDY.level[s.level]});
- if(Number.isInteger(s.year))c.push({k:'year',t:s.year+'. ročník'});if(S.STUDY.semester[s.semester])c.push({k:'semester',t:S.STUDY.semester[s.semester]});
- if(S.STUDY.kind[s.kind])c.push({k:'kind',t:S.STUDY.kind[s.kind]});if(s.state===true)c.push({k:'state',t:'státnicový'});return c};
+/* order on the hub tile (most telling first, the tile shows 2 lines): state-exam, level + year in one chip, kind, group, semester.
+   s = extra text for the hub search (the full level name behind „Bc.“ / „Mgr.“) */
+S.studyChips=m=>{const s=(m&&m.study)||{},c=[],lv=S.STUDY.level[s.level],yr=Number.isInteger(s.year)?s.year+'. ročník':'';
+ if(s.state===true)c.push({k:'state',t:'státnicový'});
+ if(lv&&yr)c.push({k:'level',t:{bc:'Bc.',mgr:'Mgr.'}[s.level]+' '+yr,s:lv});else if(lv)c.push({k:'level',t:lv});else if(yr)c.push({k:'year',t:yr});
+ if(S.STUDY.kind[s.kind])c.push({k:'kind',t:S.STUDY.kind[s.kind]});
+ if(m&&S.GROUPS[m.group])c.push({k:'group',t:S.GROUPS[m.group]});
+ if(S.STUDY.semester[s.semester])c.push({k:'semester',t:S.STUDY.semester[s.semester]});return c};
 /* name of the subject's must-know set (guide.js required, drill add(…, required, …)): penzum by default,
    a subject may rename it in subject.js → required:{name:'Laboratoře', tag:'laboratoř'} */
 S.req=()=>{if(S.meta&&S.meta.required===false)return {none:true,name:'',tag:'',only:'',dot:''};/* required:false = no highlighted set */const r=(S.meta&&S.meta.required)||{};const name=r.name||'Penzum',tag=r.tag||name.toLowerCase();
