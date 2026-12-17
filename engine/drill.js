@@ -63,7 +63,8 @@ function solution(){const q=cur;if(q.type==='single')return `Správná odpověď
 function mark(reveal){const q=cur;let ok=true;
  if(q.type==='single'||q.type==='multi'){const good=new Set(q.opts.map((o,i)=>[o,i]).filter(([o])=>q.type==='single'?o===q.ans:q.ans.includes(o)).map(x=>x[1]));
   $$('#ans .opt').forEach(b=>{const i=+b.dataset.i,s=sel.has(i),g=good.has(i);b.classList.remove('sel');if(s&&g)b.classList.add('ok');else if(s&&!g){b.classList.add('bad');ok=false}else if(!s&&g){b.classList.add(reveal?'ok':'miss');ok=false}})}
- if(q.type==='match')q.pairs.forEach((p,i)=>{const s=$('#m'+i),v=s.value===''?null:q.rights[+s.value],g=v===p[1];if(!g)ok=false;const row=s.closest('.mrow');row.classList.add(g?'ok':'bad');if(!g)row.lastElementChild.insertAdjacentHTML('beforeend',`<small>→ ${esc(p[1])}</small>`);s.disabled=true});
+ if(q.type==='match')q.pairs.forEach((p,i)=>{const s=$('#m'+i),v=s.value===''?null:q.rights[+s.value],g=v===p[1];if(!g)ok=false;const row=s.closest('.mrow');row.classList.add(g?'ok':'bad');/* the chosen answer becomes plain text (not a greyed-out disabled select), so abbreviations in it get glossary tooltips */
+  const pk=document.createElement('span');pk.className='mpick';pk.textContent=v===null?'— nevybráno —':v;s.replaceWith(pk);if(!g)row.lastElementChild.insertAdjacentHTML('beforeend',`<small>→ ${esc(p[1])}</small>`)});
  if(q.type==='order'){$$('#ans .orow').forEach((r,i)=>{const g=ord[i]===q.items[i];if(!g)ok=false;r.classList.add(g?'ok':'bad');r.querySelectorAll('button').forEach(b=>b.disabled=true)})}
  if(q.type==='num'){const inp=$('#numIn'),v=parseFloat(inp.value.replace(',','.').replace(/\s/g,''));ok=!isNaN(v)&&Math.abs(v-q.val)<=q.tol+1e-9;inp.closest('.num').classList.add(ok?'ok':'bad');inp.disabled=true}
  return ok}
