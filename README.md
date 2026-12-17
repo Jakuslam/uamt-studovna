@@ -7,9 +7,30 @@ Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U ka
 - **studovnu** – obojí v jednom okně s levým panelem (kapitoly příručky, v drillu témata k procvičení; na mobilu v menu ☰), přepínání bez ztráty pozice a rozpracované otázky;
 - **hledání** – Ctrl+K (⌘K) nebo „/“ prohledá celou příručku i slovníček, bez ohledu na diakritiku a koncovky.
 
-Pokrok (statistika drillu, penzum, pozice v příručce) se ukládá jen v prohlížeči uživatele. Vzhled drží barvy VUT / FEKT s namodrale černým tmavým režimem (výchozí); přepínač režimu a celá obrazovka jsou na rozcestníku vpravo nahoře a v předmětu dole v panelu.
+Pokrok (statistika drillu, penzum, pozice v příručce) se ukládá jen v prohlížeči uživatele. Vzhled drží barvy VUT / FEKT s namodrale černým tmavým režimem (výchozí); přepínač režimu a celá obrazovka jsou na rozcestníku vlevo dole a v předmětu dole v panelu.
 
 Jde o studentský projekt, nikoli o oficiální stránky ústavu.
+
+## Přidání předmětu
+
+S AI agentem (Claude Code, Codex…) stačí napsat, že chceš přidat předmět – agent si přečte `AGENTS.md`, zeptá se na potřebné údaje a postupuje podle něj.
+
+**Doporučený první prompt** – ať agent hned na začátku shrne zásady a ty víš, podle čeho bude postupovat (a můžeš ho včas opravit):
+
+```
+Přečti si AGENTS.md a CONTRIBUTING.md a vypiš mi v bodech hlavní zásady,
+podle kterých budeš předmět dělat: obsah příručky, otázky do drillu,
+vzorce, grafy a schémata, kontroly a kdy je hotovo. Pak se mě zeptej
+na údaje, které potřebuješ k předmětu <KÓD> „<Název>“.
+```
+
+Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (nebo zkopírovat `templates/new-subject` do `subjects/<id>`), vyplnit (klidně zatím jen popis, obsah se doplní později), přidat id do `subjects/registry.js` (skript to udělá sám), ověřit v `engine/check.html?p=<id>` a poslat pull request.
+
+### Podklady pro agenta (slajdy, skripta, otázky)
+
+Dej je do složky `materials/<id>/` v kořeni repozitáře, např. `materials/mpc-pov/` – stačí tam soubory nahrát, žádné podsložky nejsou potřeba. Git ji (i všechna PDF) ignoruje, takže se nikdy nedostane do commitu.
+
+Nejvíc pomůžou otázky ke zkoušce a krátký `poznamky.md` s tvými prioritami (co je penzum, co vyučující zdůrazňoval, co vynechat) – podle nich agent ví, čemu dát váhu. PDF si agent sám jednou převede na text (`python tools/pdf_to_text.py <id>` → `materials/<id>/text/`) a dál čte jen ten, což šetří limity. Velký předmět dělá po kapitolách podle plánu v `materials/<id>/plan.md`.
 
 ## Spuštění
 
@@ -61,18 +82,6 @@ AGENTS.md, CLAUDE.md       pokyny pro AI agenty (co číst, postup, kdy je hotov
 
 Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje jen svůj obsah; vzhled a chování jsou společné, takže všechny předměty vypadají a ovládají se stejně a oprava v enginu se projeví všude.
 
-## Přidání předmětu
-
-S AI agentem (Claude Code, Codex…) stačí napsat, že chceš přidat předmět – agent si přečte `AGENTS.md`, zeptá se na potřebné údaje a postupuje podle něj.
-
-Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (nebo zkopírovat `templates/new-subject` do `subjects/<id>`), vyplnit (klidně zatím jen popis, obsah se doplní později), přidat id do `subjects/registry.js` (skript to udělá sám), ověřit v `engine/check.html?p=<id>` a poslat pull request.
-
-### Podklady pro agenta (slajdy, skripta, otázky)
-
-Dej je do složky `materials/<id>/` v kořeni repozitáře, např. `materials/mpc-pov/` – stačí tam soubory nahrát, žádné podsložky nejsou potřeba. Git ji (i všechna PDF) ignoruje, takže se nikdy nedostane do commitu.
-
-Nejvíc pomůžou otázky ke zkoušce a krátký `poznamky.md` s tvými prioritami (co je penzum, co vyučující zdůrazňoval, co vynechat) – podle nich agent ví, čemu dát váhu. PDF si agent sám jednou převede na text (`python tools/pdf_to_text.py <id>` → `materials/<id>/text/`) a dál čte jen ten, což šetří limity. Velký předmět dělá po kapitolách podle plánu v `materials/<id>/plan.md`.
-
 ## Předměty
 
 | Kód | Předmět | Stav |
@@ -82,3 +91,4 @@ Nejvíc pomůžou otázky ke zkoušce a krátký `poznamky.md` s tvými priorita
 | BPC-PPA | Prostředky průmyslové automatizace | příručka i drill |
 | BPC-UIN | Umělá inteligence | příručka i drill |
 | BPC-RBM | Robotika a manipulátory | příručka i drill |
+| BPC-NEO | Návrh elektronických obvodů | příručka i drill |
