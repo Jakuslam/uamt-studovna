@@ -47,18 +47,18 @@ Studovna.defineSubject({
 });
 ```
 
-- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika. Na dlaždici je to první štítek a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
+- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika. Na dlaždici je to štítek za povinností a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
 - **`study`** – zařazení předmětu ve studiu. Každá položka je nepovinná, co nevíš, vynech:
 
   | Klíč | Hodnoty | Na dlaždici |
   |---|---|---|
-  | `level` | `'bc'`, `'mgr'` | bakalářské / magisterské studium |
+  | `level` | `'bc'`, `'mgr'` | bakalářské / magisterské studium (s ročníkem jako „Bc. 2. ročník“) |
   | `year` | `1`–`3` | 2. ročník |
   | `semester` | `'winter'`, `'summer'` | zimní / letní semestr |
   | `kind` | `'required'`, `'elective-required'`, `'elective'` | povinný / povinně volitelný / volitelný |
   | `state` | `true` | státnicový (zvýrazněný barvou předmětu) |
 
-  Štítky se na dlaždici ukážou v tomhle pořadí (za skupinou) před volnými `tags` a dá se podle nich hledat. `tags` jsou pro témata (regulace, databáze…), ne pro údaje ze `study` nebo `group`. Piš je malými písmeny – rozcestník každému štítku sám dá velké první písmeno. Neplatnou hodnotu ohlásí `engine/check.html`. Štítky na dlaždici zaberou nejvýš 2 řádky: moc dlouhý štítek skončí „…“, štítky, které se nevejdou, nahradí bublina „…“ a po najetí na ni (na mobilu po ťuknutí) se ukážou všechny pod sebou. Hledání na rozcestníku je najde všechny, i ty schované. Volných `tags` proto stačí pár hlavních témat.
+  Pořadí štítků na dlaždici: státnicový, stupeň a ročník (jeden štítek), povinnost, skupina, semestr a nakonec volné `tags`. Dá se podle nich hledat, i podle celého názvu stupně. `tags` jsou pro témata (regulace, databáze…), ne pro údaje ze `study` nebo `group`. Piš je malými písmeny – rozcestník každému štítku sám dá velké první písmeno. Neplatnou hodnotu ohlásí `engine/check.html`. Štítky na dlaždici zaberou nejvýš 2 řádky: moc dlouhý štítek skončí „…“, štítky, které se nevejdou, nahradí bublina „…“ a po najetí na ni (na mobilu po ťuknutí) se ukážou všechny pod sebou. Hledání na rozcestníku je najde všechny, i ty schované. Volných `tags` proto stačí pár hlavních témat.
 - **Dlaždice na rozcestníku** má u všech předmětů stejnou kostru: kód, název, tlačítko, štítek rozsahu, text (pevně 7 řádků), řádek se statistikou drillu, štítky (`tags`) dole. Text = `exam.format`, `exam.note` a `description` pod sebou; co se do 7 řádků nevejde, skončí „…“. Piš je proto stručně: `format` = forma a body, `note` = jedna věc, kterou je dobré vědět (podmínky zápočtu a podobné detaily patří do příručky), `description` = jedna až dvě věty.
 - **`exam.scope`** říká, co se ke zkoušce ví, a rozcestník podle toho ukáže štítek:
   - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
