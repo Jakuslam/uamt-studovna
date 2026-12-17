@@ -31,7 +31,7 @@ main.band{padding-bottom:10px}
 #app.loading{opacity:0;pointer-events:none}
 /* the clicked „Otevřít studovnu“ shows a spinner while the subject loads */
 .open a.main span{position:relative}
-.open a.main.busy span::before{content:'';position:absolute;right:calc(100% + 10px);top:calc(50% - 8px);width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+.open a.main.busy span::before{content:'';position:absolute;right:calc(100% + 10px);top:calc(50% - 8px);width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;will-change:transform}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.open a.main.busy span::before{animation-duration:2s}}body.opening,body.opening *{cursor:progress!important}
 body.app{overflow:hidden}
@@ -157,20 +157,33 @@ addEventListener('scroll',tipHide,{passive:true,capture:true});
 let fitR=0;addEventListener('resize',()=>{cancelAnimationFrame(fitR);fitR=requestAnimationFrame(fitAll)});
 document.fonts?.ready.then(fitAll);
 $('#q').addEventListener('input',draw);
-S.openSearch=()=>{if(app){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
+S.openSearch=()=>{if(app&&!app.hidden){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
 let app=null,openT=0;const HUB_TITLE=document.title;
 /* the subject page has loaded (its guide and drill frames included) – or it takes too long: show it */
 const busy=id=>document.querySelectorAll('a.main[data-p]').forEach(a=>{const on=a.dataset.p===id;a.classList.toggle('busy',on);if(on)a.setAttribute('aria-busy','true');else a.removeAttribute('aria-busy')});
 const shown=()=>{clearTimeout(openT);document.body.classList.remove('opening');busy(null);if(!app)return;document.body.classList.add('app');requestAnimationFrame(()=>app&&app.classList.remove('loading'))};
-function openApp(id){if(!ids.includes(id))return;if(!app){app=document.createElement('iframe');app.id='app';app.title='Předmět';app.addEventListener('load',()=>{try{if(app.contentWindow.location.href==='about:blank')return}catch(e){}shown();try{app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');app.contentWindow.focus()}catch(e){}});document.body.appendChild(app)}
- if(app.dataset.p!==id){app.dataset.p=id;app.classList.add('loading');document.body.classList.add('opening');busy(id);clearTimeout(openT);openT=setTimeout(shown,3000);app.src='subject.html?p='+encodeURIComponent(id)}else shown();try{app.contentWindow.focus()}catch(e){}}
-function closeApp(){if(!app)return;clearTimeout(openT);app.remove();app=null;document.body.classList.remove('app','opening');busy(null);document.title=HUB_TITLE;draw()}
+function mkApp(id){const f=document.createElement('iframe');f.id='app';f.title='Předmět';f.className='loading';f.dataset.p=id;
+ f.addEventListener('load',()=>{if(f!==app)return;try{if(f.contentWindow.location.href==='about:blank')return}catch(e){}shown();try{f.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');f.contentWindow.focus()}catch(e){}});
+ f.src='subject.html?p='+encodeURIComponent(id);return f}
+let want=null;
+function openApp(id){if(!ids.includes(id))return;
+ /* the same subject as last time: it is only hidden, show it at once */
+ if(app&&app.dataset.p===id&&!document.body.classList.contains('opening')){app.hidden=false;shown();try{app.contentWindow.focus()}catch(e){}return}
+ document.body.classList.add('opening');busy(id);clearTimeout(openT);want=id;
+ /* first a frame with the spinner, only then the heavy part (dropping the previous, hidden subject and loading the new one):
+    everything runs on this page's main thread, and doing it in the same frame held the spinner back */
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(want!==id)return;want=null;
+  if(app)app.remove();app=mkApp(id);document.body.appendChild(app);openT=setTimeout(shown,3000)}))}
+/* closing only hides the subject: opening the same one again is instant (no reload of the guide and drill) */
+function closeApp(){want=null;if(!app){document.body.classList.remove('opening');busy(null);return}clearTimeout(openT);app.hidden=true;document.body.classList.remove('app','opening');busy(null);document.title=HUB_TITLE;draw()}
 const route=()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&ids.includes(id))openApp(id);else closeApp()};
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.main[data-p]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();location.hash=a.dataset.p});
 S.onMessage('home',(d,e)=>{if(!app||e.source!==app.contentWindow)return;history.replaceState(null,'',location.pathname+location.search);closeApp()});
-S.onMessage('title',(d,e)=>{if(app&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
+/* the subject page says its open tab is on screen – no need to wait for every file of both frames */
+S.onMessage('ready',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow&&document.body.classList.contains('opening'))shown()});
+S.onMessage('title',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
 S.onMessage('fs',(d,e)=>{if(!app||e.source!==app.contentWindow)return;S.fsToggle()});
 document.addEventListener('fullscreenchange',()=>{if(app)app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*')});
 S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{draw();route()});

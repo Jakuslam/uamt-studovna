@@ -116,8 +116,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.cont
 const narrow=()=>matchMedia('(max-width:900px)').matches;
 if(S.subject){
 let tab=S.store.get('tab','guide');if(tab!=='drill')tab='guide';
-F.guide.src='subjects/'+S.subject+'/guide.html';
-F.drill.src='engine/drill.html?p='+encodeURIComponent(S.subject);
+/* the open tab loads first; the other one only once that is ready (both frames share one main thread,
+   so loading the long guide at the same time would hold up the drill, and the other way round) */
+const SRC={guide:'subjects/'+S.subject+'/guide.html',drill:'engine/drill.html?p='+encodeURIComponent(S.subject)},booted={};
+const boot=k=>{if(booted[k])return;booted[k]=true;F[k].src=SRC[k]};
+let up=false;const isUp=k=>{if(up||k!==tab)return;up=true;S.post('ready');
+ const o=tab==='guide'?'drill':'guide',go=()=>boot(o);setTimeout(()=>'requestIdleCallback' in window?requestIdleCallback(go,{timeout:2000}):go(),1200)};
+setTimeout(()=>{if(!up){up=true;S.post('ready');boot('guide');boot('drill')}},4000);
 /* side list: chapters (guide) or topics (drill) */
 let toc={items:[],cur:''},tops=null;
 function drawList(){const L=$('#list'),H=$('#lh');
@@ -131,15 +136,16 @@ $('#list').addEventListener('click',e=>{const a=e.target.closest('a[data-a]'),b=
  if(a){e.preventDefault();toc.cur=a.dataset.a;markCur();send('guide',{studovna:'goto',a:a.dataset.a});if(narrow())menu(false);try{F.guide.contentWindow.focus()}catch(_){}}
  if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
 $('#lh').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
-function show(t,focus){tab=t;for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
+function show(t,focus){tab=t;boot(t);for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
  S.store.set('tab',t);drawList();markCur();if(focus!==false)try{F[t].contentWindow.focus()}catch(e){}}
 function send(k,msg){if(ready[k])F[k].contentWindow.postMessage(msg,'*');else pend.push([k,msg])}
 const theme=()=>({studovna:'theme',v:document.documentElement.dataset.theme||''});
-for(const k of ['guide','drill'])F[k].addEventListener('load',()=>{ready[k]=true;for(let i=pend.length-1;i>=0;i--)if(pend[i][0]===k){F[k].contentWindow.postMessage(pend[i][1],'*');pend.splice(i,1)}send(k,theme());send(k,{studovna:k==='guide'?'toc':'topics'})});
+for(const k of ['guide','drill'])F[k].addEventListener('load',()=>{if(!booted[k])return;isUp(k);ready[k]=true;for(let i=pend.length-1;i>=0;i--)if(pend[i][0]===k){F[k].contentWindow.postMessage(pend[i][1],'*');pend.splice(i,1)}send(k,theme());send(k,{studovna:k==='guide'?'toc':'topics'})});
 T.guide.addEventListener('click',()=>show('guide'));T.drill.addEventListener('click',()=>show('drill'));
 $('.seg').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const t=tab==='guide'?'drill':'guide';show(t,false);T[t].focus()}});
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;
  if(e.source!==F.guide.contentWindow&&e.source!==F.drill.contentWindow)return;
+ if(d.studovna==='ready'){const k=e.source===F.guide.contentWindow?'guide':'drill';isUp(k)}
  if(d.studovna==='open'){show('guide');if(d.a)send('guide',{studovna:'goto',a:String(d.a)})}
  if(d.studovna==='search')S.openSearch();
  if(d.studovna==='toc'&&e.source===F.guide.contentWindow&&Array.isArray(d.items)){toc={items:d.items.map(x=>({a:String(x.a),t:String(x.t),req:!!x.req})),cur:String(d.cur||'')};if(tab==='guide')drawList()}
