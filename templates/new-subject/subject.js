@@ -12,7 +12,7 @@ Studovna.defineSubject({
   group: 'control',               // 'industrial-automation' | 'control' | 'vision' | 'measurement' | 'robotics' (shown as a chip)
   // Study attributes (optional, each field on its own; leave out what is not known yet):
   // study: {
-  //   level: 'bc',              // 'bc' = bakalářské | 'mgr' = magisterské studium
+  //   level: 'bc',              // 'bc' = bakalářské | 'mgr' = navazující magisterské (Ing.)
   //   year: 2,                  // ročník: 1–3
   //   semester: 'winter',       // 'winter' = zimní | 'summer' = letní semestr
   //   kind: 'required',         // 'required' = povinný | 'elective-required' = povinně volitelný | 'elective' = volitelný

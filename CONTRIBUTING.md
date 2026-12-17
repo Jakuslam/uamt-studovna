@@ -52,7 +52,7 @@ Studovna.defineSubject({
 
   | Klíč | Hodnoty | Na dlaždici |
   |---|---|---|
-  | `level` | `'bc'`, `'mgr'` | bakalářské / magisterské studium (s ročníkem jako „Bc. 2. ročník“) |
+  | `level` | `'bc'`, `'mgr'` | bakalářské / navazující magisterské studium (s ročníkem jako „Bc. 2. ročník“, „Ing. 1. ročník“ – navazující studium na FEKT končí titulem Ing.) |
   | `year` | `1`–`3` | 2. ročník |
   | `semester` | `'winter'`, `'summer'` | zimní / letní semestr |
   | `kind` | `'required'`, `'elective-required'`, `'elective'` | povinný / povinně volitelný / volitelný |
