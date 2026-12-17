@@ -3,7 +3,7 @@ Studovna.defineSubject({
   id: 'bpc-neo',
   code: 'BPC-NEO',
   name: 'Návrh elektronických obvodů',
-  description: 'Pasivní součástky, diody, tranzistory BJT a FET, operační zesilovače, stabilizátory, oscilátory, filtry, optoelektronika a speciální součástky – jak fungují a jak s nimi navrhnout obvod.',
+  description: 'Pasivní součástky, diody, tranzistory BJT a FET, operační zesilovače, stabilizátory, oscilátory, filtry, optoelektronika a speciální součástky – jak fungují a jak s nimi navrhnout obvod. (rozpracováno – další kapitoly přibudou',
   exam: {
     scope: 'topics',                 // 'required' | 'topics' | 'summary'
     format: 'písemná, 70 b, 120 min: 3 příklady (15 + 15 + 10 b) a 6 ze 7 teoretických otázek po 5 b',
