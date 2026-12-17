@@ -214,9 +214,9 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 {const e=$('#encWave');if(e)S.wave(e,{signals:[{name:'A',d:'0110011001100110'},{name:'B',d:'0011001100110011',c:2},{name:'Z',d:'0000000000001100',c:3}],cell:24,labelW:40,alt:'Signály A, B a Z inkrementálního enkodéru'})}
 
 /* ===== analog chain (blocks) ===== */
-{const e=$('#anaChain');if(e)S.blocks(e,{w:700,h:170,alt:'Zpracování analogového signálu v PLC',nodes:{
- s:{x:60,y:45,label:'snímač'},ad:{x:215,y:45,label:'AD převod'},st:{x:385,y:45,label:'standardizace'},p:{x:590,y:45,label:'program (PID)'},
- ds:{x:590,y:130,label:'destandardizace'},da:{x:385,y:130,label:'DA převod'},a:{x:215,y:130,label:'akční člen'}},
+{const e=$('#anaChain');if(e)S.blocks(e,{w:860,h:170,alt:'Zpracování analogového signálu v PLC',nodes:{
+ s:{x:80,y:45,label:'snímač'},ad:{x:310,y:45,label:'AD převod'},st:{x:540,y:45,label:'standardizace'},p:{x:770,y:45,label:'program (PID)'},
+ ds:{x:770,y:130,label:'destandardizace'},da:{x:540,y:130,label:'DA převod'},a:{x:310,y:130,label:'akční člen'}},
  edges:[['s','ad',{label:'4–20 mA'}],['ad','st',{label:'0…27 648'}],['st','p',{label:'°C'}],['p','ds'],['ds','da',{label:'číslo'}],['da','a',{label:'0–10 V'}]]})}
 
 /* ===== standardization calculator ===== */
@@ -301,7 +301,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 
 /* ===== VFD block diagram ===== */
 {const e=$('#vfdBlk');if(e)S.blocks(e,{w:820,h:110,alt:'Struktura frekvenčního měniče',nodes:{
- n:{x:115,y:55,t:'io',label:'síť 3f 50 Hz'},r:{x:255,y:55,label:'usměrňovač'},m:{x:435,y:55,label:'meziobvod DC'},i:{x:615,y:55,label:'střídač PWM'},o:{x:745,y:55,t:'io',label:'M 3~',side:'right'}},
+ n:{x:115,y:55,t:'io',label:'síť 3f 50 Hz',pos:'side'},r:{x:255,y:55,label:'usměrňovač'},m:{x:435,y:55,label:'meziobvod DC'},i:{x:615,y:55,label:'střídač PWM'},o:{x:745,y:55,t:'io',label:'M 3~',side:'right',pos:'side'}},
  edges:[['n','r',{label:'~'}],['r','m',{label:'='}],['m','i',{label:'='}],['i','o',{label:'U, f'}]]})}
 
 /* ===== induction motor torque–speed ===== */
@@ -429,7 +429,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 
 /* ===== control loop (blocks) ===== */
 {const e=$('#loopBlk');if(e)S.blocks(e,{w:730,h:190,alt:'Regulační smyčka',nodes:{
- w:{x:30,y:70,t:'io',label:'w'},s:{x:100,y:70,t:'sum'},R:{x:215,y:70,label:'F_R(p)'},A:{x:355,y:70,label:'akční člen'},v:{x:470,y:18,t:'io',label:'v'},q:{x:470,y:70,t:'sum'},S:{x:575,y:70,label:'F_S(p)'},b:{x:640,y:70,t:'pt'},y:{x:690,y:70,t:'io',label:'y',side:'right'},M:{x:385,y:155,label:'senzor'}},
+ w:{x:30,y:70,t:'io',label:'w'},s:{x:100,y:70,t:'sum'},R:{x:215,y:70,label:'F_R(p)'},A:{x:355,y:70,label:'akční člen'},v:{x:470,y:18,t:'io',label:'v'},q:{x:470,y:70,t:'sum'},S:{x:575,y:70,label:'F_S(p)'},b:{x:640,y:70,t:'pt'},y:{x:690,y:70,t:'io',label:'y',side:'right'},M:{x:370,y:155,label:'senzor'}},
  edges:[['w','s',{sign:'+'}],['s','R',{label:'e'}],['R','A',{label:'u'}],['A','q'],['v','q',{sign:'+'}],['q','S'],['S','b'],['b','y'],['b','M',{via:[[640,155]]}],['M','s',{via:[[100,155]],sign:'−'}]]})}
 
 /* ===== PID loop simulation ===== */
