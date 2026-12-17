@@ -71,7 +71,19 @@ header p{max-width:72ch;font-size:18px;margin:0}
 .subj p{margin:0}
 .desc{font-size:15px}
 .muted{color:var(--mut);font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;align-self:end;align-content:flex-end}.tags span{font-size:12.5px;font-weight:600;background:var(--pan);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+/* tags: at most 2 lines (24px chips + 6px gap). A chip too long for the line ends in „…“; chips that do not fit
+   are replaced by a „…“ bubble (fitTags below). Hovering or tapping the bubble or a cut chip lists all of them. */
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-self:end;align-content:flex-end;max-height:54px;overflow:clip;overflow-clip-margin:4px}
+.tags span,.tags .more,#tagTip span{font:600 12.5px/16px Inter,system-ui,sans-serif;background:var(--pan);border:1px solid var(--line);color:var(--ink);padding:3px 8px;border-radius:99px;box-sizing:border-box}
+.tags span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags span[hidden]{display:none}
+.tags .more{padding:3px 10px;cursor:pointer;min-height:0}
+.tags span.cut{cursor:default}
+@media (hover:hover){.tags .more:hover{border-color:var(--mut)}}
+.tags .more:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#tagTip{position:fixed;z-index:60;display:none;flex-direction:column;align-items:flex-start;gap:6px;max-width:min(320px,calc(100vw - 24px));padding:10px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+#tagTip.on{display:flex}
+#tagTip span.state{border-color:var(--acc);color:var(--acc)}
 /* study attributes (subject.js → study) come first; a state-exam subject is marked with the subject accent */
 .tags span.state{border-color:var(--acc);color:var(--acc)}
 .prog{font-size:14px;line-height:1.5;min-height:1.5em;color:var(--mut)}.prog b{color:var(--ink)}
@@ -119,7 +131,31 @@ function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2'])
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.GROUPS[m.group]||'',...S.studyChips(m).map(c=>c.t),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
- $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>'}
+ $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>';fitAll()}
+/* ---------- tags: 2 lines at most, the rest behind a „…“ bubble ---------- */
+const lineOf=(c,f)=>Math.round((c.offsetTop-f.offsetTop)/(f.offsetHeight+3));
+function fitTags(t){t.querySelector('.more')?.remove();const ch=[...t.querySelectorAll(':scope>span')];ch.forEach(c=>{c.hidden=false;c.classList.remove('cut')});if(!ch.length)return;
+ if(lineOf(ch[ch.length-1],ch[0])>1){const b=document.createElement('button');b.type='button';b.className='more';b.textContent='…';b.setAttribute('aria-label','Zobrazit všechny štítky');b.setAttribute('aria-expanded','false');t.appendChild(b);
+  let n=ch.length;while(n>1&&lineOf(b,ch[0])>1)ch[--n].hidden=true}
+ for(const c of ch)if(!c.hidden&&c.scrollWidth>c.clientWidth+1)c.classList.add('cut')}
+const fitAll=()=>{tipHide();document.querySelectorAll('#grid .tags').forEach(fitTags)};
+const tip=document.createElement('div');tip.id='tagTip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+let tipFor=null,tipT=0;
+function tipShow(el){const t=el.closest('.tags');if(!t)return;clearTimeout(tipT);tipFor=el;
+ const art=t.closest('.subj');tip.setAttribute('style',art.getAttribute('style')||'');
+ tip.innerHTML=[...t.querySelectorAll(':scope>span')].map(c=>`<span class="${c.className.replace(/\bcut\b/,'')}">${esc(c.textContent)}</span>`).join('');tip.classList.add('on');
+ t.querySelector('.more')?.setAttribute('aria-expanded','true');
+ const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+ let x=Math.min(Math.max(8,r.left),innerWidth-tw-8),y=r.top-th-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
+function tipHide(){clearTimeout(tipT);if(tipFor)tipFor.closest('.tags')?.querySelector('.more')?.setAttribute('aria-expanded','false');tipFor=null;tip.classList.remove('on')}
+const trig=e=>e.target.closest&&e.target.closest('.tags .more,.tags span.cut');
+/* mouse: hover; touch and keyboard: click toggles */
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=trig(e);if(g){if(g!==tipFor)tipShow(g);else clearTimeout(tipT)}else if(tipFor&&!tip.contains(e.target))tipT=setTimeout(tipHide,120)});
+document.addEventListener('click',e=>{const g=trig(e);if(g){e.preventDefault();g===tipFor&&e.pointerType!=='mouse'?tipHide():tipShow(g)}else if(tipFor&&!tip.contains(e.target))tipHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tipFor){const b=tipFor.closest('.tags')?.querySelector('.more');tipHide();b?.focus()}});
+addEventListener('scroll',tipHide,{passive:true,capture:true});
+let fitR=0;addEventListener('resize',()=>{cancelAnimationFrame(fitR);fitR=requestAnimationFrame(fitAll)});
+document.fonts?.ready.then(fitAll);
 $('#q').addEventListener('input',draw);
 S.openSearch=()=>{if(app){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
