@@ -132,13 +132,14 @@ S.issueUrl=()=>{const f=visFrame();let c=null;
  if(f){try{if(f.contentDocument&&f.contentWindow.location.href!=='about:blank')c=S.issueCtx(f.contentWindow)}catch(e){}if(!c&&frameCtx&&frameCtx.src===f.contentWindow)c=frameCtx.c}
  c=c||S.issueCtx(window);return S.repo+'/issues/new?'+new URLSearchParams({template:'report.yml',...c})};
 S.onMessage('issueCtx?',(d,e)=>{try{e.source.postMessage({studovna:'issueCtx',c:S.issueCtx(window)},'*')}catch(x){}});
-S.onMessage('issueCtx',(d,e)=>{if(!d.c||typeof d.c.title!=='string')return;frameCtx={src:e.source,c:{title:d.c.title,where:String(d.c.where||'')}};
- document.querySelectorAll('[data-issue-link]').forEach(a=>{try{a.href=S.issueUrl()}catch(x){}})});
+S.onMessage('issueCtx',(d,e)=>{if(!d.c||typeof d.c.title!=='string')return;frameCtx={src:e.source,c:{title:d.c.title,where:String(d.c.where||'')}};});
 const askFrame=()=>{const f=visFrame();if(f)try{f.contentWindow.postMessage({studovna:'issueCtx?'},'*')}catch(e){}};
 S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new?template=report.yml';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
  a.setAttribute('aria-label','Nahlásit chybu nebo nápad (GitHub issue)');a.title='Nahlásit chybu nebo nápad (GitHub issue)';
- /* filled in at the last moment, so it describes what is on screen now (also for middle click and the context menu) */
- const up=()=>{askFrame();try{a.href=S.issueUrl()}catch(e){}};['pointerenter','pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});
+ /* the link itself stays short (the status bar shows just the repo's issue form); the prefilled address is built only on click.
+    Hover/focus only asks a framed guide/drill (file://) to describe itself, so the answer is ready by the click. */
+ const go=e=>{if(e.type==='auxclick'&&e.button!==1)return;let u;try{u=S.issueUrl()}catch(x){return}e.preventDefault();window.open(u,'_blank','noopener')};
+ ['pointerenter','focus'].forEach(ev=>a.addEventListener(ev,askFrame));a.addEventListener('click',go);a.addEventListener('auxclick',go)});
 const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
   w.innerHTML='<a class="theme-btn" data-repo-link></a><a class="theme-btn" data-issue-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
