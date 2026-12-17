@@ -103,7 +103,12 @@ const go=instant=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)re
  const jump=()=>{instant===true?el.scrollIntoView({block:'start',behavior:'instant'}):glide(el);tg.classList.remove('hlx');void tg.offsetWidth;tg.classList.add('hlx')};
  instant===true?jump():setTimeout(jump,80)};
 addEventListener('hashchange',()=>go());
-S.goto=a=>{if(!a)return;if(location.hash==='#'+a)go();else location.hash=a};
+/* the address gets the anchor without the browser's own jump to it: its smooth scroll started first and the animated
+   jump then took over from a different spot – a small jump back at the start */
+S.goto=a=>{if(!a)return;if(location.hash!=='#'+a)try{history.pushState(null,'','#'+a)}catch(e){location.hash=a;return}go()};
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;const id=decodeURIComponent(l.getAttribute('href').slice(1));
+ if(!id||!document.getElementById(id))return;e.preventDefault();S.goto(id)});
 S.onMessage('goto',d=>S.goto(d.a));
 /* links to derivations: \odv{id}{symbol} in a formula or <a class="odv" href="#id"> in text.
    Hover shows where the value comes from, click jumps there (S.goto) and leaves a "back" button to the formula. */
