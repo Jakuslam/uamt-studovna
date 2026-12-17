@@ -189,8 +189,8 @@ add('pasivni',0,3,'rady',()=>{const m=pick(E24),e=R(7),r=sig(m*10**e,3);
  const kind=pick(['alfa','3','4']);
  let code,how;
  if(kind==='alfa'){const pfx=r>=1e6?['M',1e6]:r>=1e3?['k',1e3]:['R',1];const x=String(sig(r/pfx[1],3));code=x.includes('.')?x.replace('.',pfx[0]):x+pfx[0];if(code.startsWith('0'))code=code.slice(1);how=`Písmeno ${pfx[0]} stojí na místě desetinné čárky a určuje násobek.`}
- else if(kind==='3'){const d=Math.round(m*10),ex=Math.round(Math.log10(r/d));if(ex<0){code=String(m).replace('.','R');how='R = desetinná čárka v ohmech.'}else{code=`${d}${ex}`;how=`Dvě platné číslice ${d} a exponent ${ex}: ${d} · 10^${ex} Ω.`}}
- else{const d=Math.round(m*100),ex=Math.round(Math.log10(r/d));if(ex<0){code=(String(m*10).includes('.')?String(m*10).replace('.','R'):String(m*10)+'R0');how='R = desetinná čárka v ohmech, čtyři znaky.'}else{code=`${d}${ex}`;how=`Tři platné číslice ${d} a exponent ${ex}: ${d} · 10^${ex} Ω.`}}
+ else if(kind==='3'){const d=Math.round(m*10),ex=Math.round(Math.log10(r/d));if(ex<0){code=m.toFixed(1).replace('.','R');how='R = desetinná čárka v ohmech.'}else{code=`${d}${ex}`;how=`Dvě platné číslice ${d} a exponent ${ex}: ${d} · 10^${ex} Ω.`}}
+ else{const d=Math.round(m*100),ex=Math.round(Math.log10(r/d));if(ex<0){code=(e===0?m.toFixed(2):(m*10).toFixed(1)).replace('.','R');how='R = desetinná čárka v ohmech, čtyři znaky.'}else{code=`${d}${ex}`;how=`Tři platné číslice ${d} a exponent ${ex}: ${d} · 10^${ex} Ω.`}}
  const wrong=uniq([r*10,r/10,r*100,r/100,m*10**((e+2)%7)].map(x=>rTxt(sig(x,3)))).filter(x=>x!==rTxt(r));
  return S(`Rezistor je označen kódem <b>${esc(code)}</b>. Jaký má odpor?`,rTxt(r),wrong,`${how} Výsledek: <b>${rTxt(r)}</b>.`)});
 
@@ -704,4 +704,3 @@ add('fet',1,1,'soa',()=>tfPool([
  ['Bipolární tranzistory lze řadit paralelně bez emitorových odporů, protože se proud rozdělí sám.',0,'BJT mají kladný teplotní součinitel – teplejší převezme proud. Bez obtíží se řadí paralelně MOSFET.'],
  ['Katalogová SOA platí pro pouzdro na 25 °C; při vyšší teplotě se meze snižují (derating).',1,'Stejně jako u výkonu v kap. chlazení.']]));
 }
-
