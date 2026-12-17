@@ -21,7 +21,7 @@ S AI agentem (Claude Code, Codex…) stačí napsat, že chceš přidat předmě
 Přečti si AGENTS.md a CONTRIBUTING.md a vypiš mi v bodech hlavní zásady,
 podle kterých budeš předmět dělat: obsah příručky, otázky do drillu,
 vzorce, grafy a schémata, kontroly a kdy je hotovo. Pak se mě zeptej
-na údaje, které potřebuješ k předmětu <KÓD> „<Název>“.
+na údaje, které potřebuješ k předmětu.
 ```
 
 Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (nebo zkopírovat `templates/new-subject` do `subjects/<id>`), vyplnit (klidně zatím jen popis, obsah se doplní později), přidat id do `subjects/registry.js` (skript to udělá sám), ověřit v `engine/check.html?p=<id>` a poslat pull request.
