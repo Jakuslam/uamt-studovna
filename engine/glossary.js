@@ -16,13 +16,16 @@ function run(root){if(!keys.length)return;const w=document.createTreeWalker(root
  for(const n of list){const t=n.nodeValue;RX.lastIndex=0;let m,last=0,frag=null;
   while((m=RX.exec(t))){const k=m[1];frag=frag||document.createDocumentFragment();frag.append(t.slice(last,m.index));const s=document.createElement('span');s.className='gl';s.dataset.k=k;s.textContent=k;frag.append(s);last=m.index+k.length}
   if(frag){frag.append(t.slice(last));n.replaceWith(frag)}}}
-const tip=document.getElementById('glTip');let cur=null,tmr=null;
-function show(el){cur=el;tip.innerHTML='<b>'+el.dataset.k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> – '+D[el.dataset.k];tip.classList.add('on');
+const tip=document.getElementById('glTip');let cur=null,tmr=null,sy=0;
+function show(el){cur=el;sy=scrollY;tip.innerHTML='<b>'+el.dataset.k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> – '+D[el.dataset.k];tip.classList.add('on');
  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-tw/2),innerWidth-tw-8),y=r.top-th-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
 function hide(){clearTimeout(tmr);cur=null;tip.classList.remove('on')}
-document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('.gl');clearTimeout(tmr);if(g){if(g!==cur)tmr=setTimeout(()=>show(g),120)}else if(cur)hide()});
+/* hover only for a real mouse: on a phone the tap would first fake a hover (delayed show) and then click (toggle) – the two fought
+   and the tip sometimes needed several taps. Touch uses the click alone. */
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=e.target.closest&&e.target.closest('.gl');clearTimeout(tmr);if(g){if(g!==cur)tmr=setTimeout(()=>show(g),120)}else if(cur)hide()});
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.gl');if(g){e.stopPropagation();g===cur?hide():show(g)}else if(cur)hide()},true);
-addEventListener('scroll',()=>{if(cur)hide()},{passive:true});
+/* hide on a real scroll, not on the small shift a tap or the phone's address bar can cause */
+addEventListener('scroll',()=>{if(cur&&Math.abs(scrollY-sy)>40)hide()},{passive:true});
 S.gloss=run;S.glossHide=hide;
 if(MODE==='auto'){
 if(S.typeset)S.typeset(document.body);/* wrap math first so the glossary does not touch it */
