@@ -64,7 +64,7 @@ engine/                    společný kód – stejný pro všechny předměty
   components.html          konvence obsahu a živé ukázky všech komponent
   vendor/                  KaTeX a highlight.js (načítají se jen tam, kde jsou potřeba)
   core.js                  úložiště podle předmětu, zprávy mezi oknem a stránkami, načítání
-  check.html?p=<id>     automatická kontrola otázek a kotev předmětu
+check.html?p=<id>          automatická kontrola otázek a kotev předmětu
 subjects/
   registry.js              seznam předmětů v rozcestníku
   <id>/
@@ -73,11 +73,11 @@ subjects/
     guide.js               data příručky (penzum, otázky, kartičky) + interaktivní prvky
     questions.js           otázky do drillu
     glossary.js            slovníček zkratek
-templates/new-subject/    šablona pro nový předmět
+templates/new-subject/     šablona pro nový předmět
 tools/new_subject.py       založí předmět ze šablony a zapíše ho do registru
 tools/build_components.py  vygeneruje stránku komponent engine/components.html
 tools/pdf_to_text.py       převede PDF z materials/<id>/ na text pro agenta
-AGENTS.md, CLAUDE.md       pokyny pro AI agenty (co číst, postup, kdy je hotovo)
+AGENTS.md                  pokyny pro AI agenty (co číst, postup, kdy je hotovo)
 ```
 
 Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje jen svůj obsah; vzhled a chování jsou společné, takže všechny předměty vypadají a ovládají se stejně a oprava v enginu se projeví všude.
