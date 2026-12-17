@@ -168,7 +168,7 @@ S.colorDecls=(c,only)=>Object.entries(c||{}).filter(([k,v])=>S.colorVars[k]&&(!o
 /* study attributes of a subject (subject.js → study:{…}); keys are code, labels are what the hub shows.
    Every field is optional; S.studyChips gives the labels in a fixed order, S.studyErrors lists invalid values. */
 S.STUDY={
- level:{bc:'bakalářské studium',mgr:'magisterské studium'},
+ level:{bc:'bakalářské studium',mgr:'navazující magisterské studium'},
  semester:{winter:'zimní semestr',summer:'letní semestr'},
  kind:{required:'povinný','elective-required':'povinně volitelný',elective:'volitelný'}};
 /* subject groups (subject.js → group), shown as the first chip on the hub tile */
@@ -179,10 +179,11 @@ S.studyErrors=m=>{const s=m&&m.study,e=[];if(m&&m.group!=null&&!S.GROUPS[m.group
  if(s.state!=null&&typeof s.state!=='boolean')e.push('study.state: true nebo false');
  for(const k of Object.keys(s))if(!['level','year','semester','kind','state'].includes(k))e.push(`study.${k}: neznámý klíč`);return e};
 /* order on the hub tile (most telling first, the tile shows 2 lines): state-exam, level + year in one chip, kind, group, semester.
-   s = extra text for the hub search (the full level name behind „Bc.“ / „Mgr.“) */
+   s = extra text for the hub search (the full level name behind „Bc.“ / „Ing.“ – the follow-up master's programme at FEKT gives the Ing. title) */
 S.studyChips=m=>{const s=(m&&m.study)||{},c=[],lv=S.STUDY.level[s.level],yr=Number.isInteger(s.year)?s.year+'. ročník':'';
  if(s.state===true)c.push({k:'state',t:'státnicový'});
- if(lv&&yr)c.push({k:'level',t:{bc:'Bc.',mgr:'Mgr.'}[s.level]+' '+yr,s:lv});else if(lv)c.push({k:'level',t:lv});else if(yr)c.push({k:'year',t:yr});
+ const sx=lv+(s.level==='mgr'?' inženýrské Ing.':' Bc.');
+ if(lv&&yr)c.push({k:'level',t:{bc:'Bc.',mgr:'Ing.'}[s.level]+' '+yr,s:sx});else if(lv)c.push({k:'level',t:lv,s:sx});else if(yr)c.push({k:'year',t:yr});
  if(S.STUDY.kind[s.kind])c.push({k:'kind',t:S.STUDY.kind[s.kind]});
  if(m&&S.GROUPS[m.group])c.push({k:'group',t:S.GROUPS[m.group]});
  if(S.STUDY.semester[s.semester])c.push({k:'semester',t:S.STUDY.semester[s.semester]});return c};
