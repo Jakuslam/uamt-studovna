@@ -11,7 +11,8 @@ Studovna.defineSubject({
   },
   // no highlighted set: the guide is built for understanding the whole course (okruhy = official topic list)
   required: false,
-  study: { level: 'bc', semester: 'winter' },
+  group: 'vision',
+  study: { level: 'bc', year: 3, semester: 'winter', kind: 'required', state: true },
   tags: ['prohledávání', 'optimalizace', 'neuronové sítě'],
   // BPC-UIN accents: magenta + indigo; neutral tones are the shared defaults.
   colors: {

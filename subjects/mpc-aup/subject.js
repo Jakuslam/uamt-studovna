@@ -10,7 +10,8 @@ Studovna.defineSubject({
     note: 'Neznalost penza = 0 bodů.'
   },
   group: 'industrial-automation',
-  tags: ['magisterské studium'],
+  study: { level: 'mgr', year: 2, semester: 'winter', kind: 'required', state: true },
+  tags: [],
   // MPC-AUP accents (the guide's original look); neutral tones are the shared defaults.
   colors: {
     acc:  ['#e3120b', '#ff5a4f'],   // subject red

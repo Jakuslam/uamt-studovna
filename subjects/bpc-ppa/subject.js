@@ -10,7 +10,7 @@ Studovna.defineSubject({
     note: 'Neuspokojivá odpověď na otázku z penza = celá zkouška 0 bodů.'
   },
   group: 'industrial-automation',
-  study: { level: 'bc', semester: 'winter' },
+  study: { level: 'bc', year: 3, semester: 'winter', kind: 'required', state: true },
   tags: [],
   // BPC-PPA accents: amber (industrial) + green; neutral tones are the shared defaults.
   colors: {

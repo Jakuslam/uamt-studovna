@@ -12,7 +12,7 @@ Studovna.defineSubject({
   // no official penzum; the highlighted set = topics of the 4 laboratory exercises
   required: { name: 'Cvičení', tag: 'cvičení', dotTitle: 'téma ze cvičení' },
   group: 'robotics',
-  study: { level: 'bc', semester: 'winter' },
+  study: { level: 'bc', year: 3, semester: 'winter', kind: 'elective-required' },
   tags: [],
   // BPC-RBM accents: olive + sky blue (distinct from the other subjects); neutral tones are the shared defaults.
   colors: {
