@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="calculator.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <script src="core.js"></script>
@@ -103,7 +104,7 @@ add(&#x27;tema&#x27;, 0, 3, &#x27;druhy-rad&#x27;, () =&gt; {
     Math.exp(-Math.PI * z / Math.sqrt(1 - z * z)) * 100, 1, &#x27;%&#x27;,
     String.raw`\( M_p = \e^{-\pi\zeta/\sqrt{1-\zeta^2}} \)`,
     { fig: plotFig(&#x27;step&#x27;, &#x27;1&#x27;, `1 ${2 * z} 1`) });      // plot for the question
-});</code></pre></div></div></section><section id="boxy" class="band"><div class="in"><h2>Boxy, odvození, struktura textu</h2><p>Pro text, který má jasnou roli. Nadpis boxu se doplní sám, upřesnění dej do <code>data-t</code>.</p><div class="cmp"><h3>Definice, věta, příklad</h3><div class="cmp-demo"><div class="box def" data-t="BIBO stabilita"><p>Systém je BIBO stabilní, když na každý omezený vstup odpoví omezeným výstupem.</p></div>
+});</code></pre></div><div class="cmp"><h3>Vědecká kalkulačka</h3><div class="cmp-demo"><div id="calcDemo" style="max-width:374px;background:var(--pan2)" data-no-gloss data-no-search></div></div><p class="cmp-note">Kalkulačka je součástí okna předmětu. Otevři ji přes <b>Alt+C</b> a zkus třeba <code>6×10^5×π×(40÷2000)^2</code> pro sílu pneumatického válce v newtonech. V číselné úloze můžeš výsledek přenést do odpovědi. Do předmětu žádný kód nepřidávej.</p></div></div></section><section id="boxy" class="band"><div class="in"><h2>Boxy, odvození, struktura textu</h2><p>Pro text, který má jasnou roli. Nadpis boxu se doplní sám, upřesnění dej do <code>data-t</code>.</p><div class="cmp"><h3>Definice, věta, příklad</h3><div class="cmp-demo"><div class="box def" data-t="BIBO stabilita"><p>Systém je BIBO stabilní, když na každý omezený vstup odpoví omezeným výstupem.</p></div>
 <div class="box theorem" data-t="Hurwitz"><p>Lineární spojitý systém je asymptoticky stabilní, právě když všechny póly leží v levé polorovině, \( \operatorname{Re} p_i < 0 \).</p></div>
 <div class="box example"><p>\( F(p) = \frac{1}{p+2} \) má pól \( p = -2 \), je tedy stabilní.</p></div></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;box def&quot; data-t=&quot;BIBO stabilita&quot;&gt;&lt;p&gt;Systém je BIBO stabilní, když na každý omezený vstup odpoví omezeným výstupem.&lt;/p&gt;&lt;/div&gt;
 &lt;div class=&quot;box theorem&quot; data-t=&quot;Hurwitz&quot;&gt;&lt;p&gt;Lineární spojitý systém je asymptoticky stabilní, právě když všechny póly leží v levé polorovině, \( \operatorname{Re} p_i &lt; 0 \).&lt;/p&gt;&lt;/div&gt;
@@ -467,7 +468,12 @@ Studovna.view3d(document.getElementById(&#x27;v1&#x27;), {
 <script src="sim.js"></script>
 <script src="guide.js"></script>
 <script src="search.js"></script>
+<script src="calculator-math.js"></script>
+<script src="calculator.js"></script>
 <script>
+{
+Studovna.calculator(document.getElementById('calcDemo'));
+}
 {
 Studovna.blocks(document.getElementById('bl1'), {
   w: 600, h: 180,

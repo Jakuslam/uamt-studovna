@@ -102,6 +102,7 @@ Studovna.defineSubject({
 | 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku; čtvercový svět s `side:true` = kresba vlevo, ovládání a texty vpravo v `A.side`) |
 | 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
 | posuvníky a kalkulačky | `Studovna.ui.controls`, čísla ve výsledcích jako hodnotový štítek `Studovna.nv(v, d, {sign, w})` (pevný počet míst a šířka, nic neodskakuje), v plátně a SVG `Studovna.num`, jinde `Studovna.fmt` |
+| vědecká kalkulačka vedle příručky a drillu | Okno předmětu používá `Studovna.calculator`. Pro číselné otázky stačí běžné `NU(…)`. Tlačítko pro přenos výsledku se zobrazí samo a odpověď zkontroluje až student. |
 
 Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\unit{rad/s}`), osy grafů „veličina [jednotka]“, vektory `\vb{x}`, matice `\mat{A}`, imaginární jednotka `\j`. Barvy jen přes tokeny (`var(--ink)`, `var(--c1)`…`var(--c6)`), souřadné osy x/y/z = červená/zelená/modrá. Obrázky jen vlastní nebo s vhodnou licencí, vždy `alt` a zdroj. Animace se spouští tlačítkem, nikdy sama.
 

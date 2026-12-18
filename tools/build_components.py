@@ -80,6 +80,10 @@ add('tema', 0, 3, 'druhy-rad', () => {
     { fig: plotFig('step', '1', `1 ${2 * z} 1`) });      // plot for the question
 });''',lang='javascript',note='Drill vysází matematiku i grafy sám (otázku, možnosti, obrázek i řešení). Matematika nejde do pravé strany otázek „přiřaď“ – je v rozbalovacím seznamu. <code>engine/check.html</code> hlásí chyby v zápisu vzorců v otázkách i v příručce.')
 
+item('Vědecká kalkulačka',demo='<div id="calcDemo" style="max-width:374px;background:var(--pan2)" data-no-gloss data-no-search></div>',
+     js="Studovna.calculator(document.getElementById('calcDemo'));",snippet=False,
+     note='Kalkulačka je součástí okna předmětu. Otevři ji přes <b>Alt+C</b> a zkus třeba <code>6×10^5×π×(40÷2000)^2</code> pro sílu pneumatického válce v newtonech. V číselné úloze můžeš výsledek přenést do odpovědi. Do předmětu žádný kód nepřidávej.')
+
 # ---------------------------------------------------------------- boxy
 sec('boxy','Boxy, odvození, struktura textu','<p>Pro text, který má jasnou roli. Nadpis boxu se doplní sám, upřesnění dej do <code>data-t</code>.</p>')
 item('Definice, věta, příklad',r'''
@@ -444,6 +448,7 @@ page=f'''<!DOCTYPE html>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="calculator.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <script src="core.js"></script>
@@ -490,6 +495,8 @@ details.cmp-src>summary{{cursor:pointer;font-size:14px;font-weight:600;color:var
 <script src="sim.js"></script>
 <script src="guide.js"></script>
 <script src="search.js"></script>
+<script src="calculator-math.js"></script>
+<script src="calculator.js"></script>
 <script>
 {chr(10).join(scripts)}
 </script>
