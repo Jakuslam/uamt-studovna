@@ -1,15 +1,5 @@
 # UAMT studovna
 
-## Vědecká kalkulačka
-
-V této verzi otevři **BPC-PPA → Drill → Kalkulačka** nebo stiskni **Alt+C**. Na telefonu klepni na ikonu kalkulačky nahoře. Otázka zůstane na obrazovce. Kalkulačku můžeš skrýt a znovu otevřít i v průběhu výpočtu. Funguje ve všech předmětech a také v příručce.
-
-- Piš z klávesnice nebo použij tlačítka. Funguje desetinná čárka i tečka, `2e-5`, `2π`, závorky a mocniny. Procento dělí stem.
-- **DEG** a **RAD** přepínají stupně a radiány. **2nd** nabídne další funkce včetně arkus funkcí a faktoriálu. Z klávesnice můžeš zadat také `sinh`, `cosh`, `tanh`, `round`, `floor` a `ceil`.
-- **Převody** převedou celý výraz. Zadej třeba `6`, vyber **bar → Pa** a dostaneš `600000`. Šipkami **⇄** obrátíš směr. Pro sílu válce o průměru 40 mm při přetlaku 6 bar zadej `6×10^5×π×(40÷2000)^2`. Vyjde přibližně 753,98 N.
-- **Enter** nebo **=** uloží výpočet do historie v otevřeném okně. **Ans** použije poslední výsledek. Klepnutím na řádek historie vrátíš výraz k úpravě.
-- U číselných otázek přenese **Vložit do odpovědi** výsledek do políčka. Ještě ho můžeš upravit. Až **Zkontrolovat** odpověď vyhodnotí.
-
 ## O studovně
 
 Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U každého předmětu je vidět, co se ke zkoušce chce (povinné penzum, přibližné okruhy, nebo souhrn látky), a k tomu:
@@ -105,3 +95,13 @@ Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje
 | BPC-UIN | Umělá inteligence | příručka i drill |
 | BPC-RBM | Robotika a manipulátory | příručka i drill |
 | BPC-NEO | Návrh elektronických obvodů | příručka i drill |
+
+## Vědecká kalkulačka
+
+V této verzi otevři **BPC-PPA → Drill → Kalkulačka** nebo stiskni **Alt+C**. Na telefonu klepni na ikonu kalkulačky nahoře. Otázka zůstane na obrazovce. Kalkulačku můžeš skrýt a znovu otevřít i v průběhu výpočtu. Funguje ve všech předmětech a také v příručce.
+
+- Piš z klávesnice nebo použij tlačítka. Funguje desetinná čárka i tečka, `2e-5`, `2π`, závorky a mocniny. Procento dělí stem.
+- **DEG** a **RAD** přepínají stupně a radiány. **2nd** nabídne další funkce včetně arkus funkcí a faktoriálu. Z klávesnice můžeš zadat také `sinh`, `cosh`, `tanh`, `round`, `floor` a `ceil`.
+- **Převody** převedou celý výraz. Zadej třeba `6`, vyber **bar → Pa** a dostaneš `600000`. Šipkami **⇄** obrátíš směr. Pro sílu válce o průměru 40 mm při přetlaku 6 bar zadej `6×10^5×π×(40÷2000)^2`. Vyjde přibližně 753,98 N.
+- **Enter** nebo **=** uloží výpočet do historie v otevřeném okně. **Ans** použije poslední výsledek. Klepnutím na řádek historie vrátíš výraz k úpravě.
+- U číselných otázek přenese **Vložit do odpovědi** výsledek do políčka. Ještě ho můžeš upravit. Až **Zkontrolovat** odpověď vyhodnotí.
