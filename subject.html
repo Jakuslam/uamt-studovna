@@ -26,8 +26,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .side-tool{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
 @media (hover:hover){.side-tool:hover{border-color:var(--acc2);color:var(--ink)}}
 .side-tool kbd{margin-left:auto;font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
-[data-calculator][aria-expanded=true]{border-color:var(--acc2);background:var(--pan);color:var(--ink)}
-[data-calculator][aria-expanded=true] svg{color:var(--acc2)}
+[data-calculator][aria-expanded=true],#srchBtn[aria-expanded=true],#mSrch[aria-expanded=true]{border-color:var(--acc2);background:var(--pan);color:var(--ink)}
+[data-calculator][aria-expanded=true] svg,#srchBtn[aria-expanded=true] svg{color:var(--acc2)}
 svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lh{display:flex;align-items:center;gap:8px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:2px 4px -4px}
 .lh button{margin-left:auto;text-transform:none;letter-spacing:0;font:600 12.5px Inter,sans-serif;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:3px 9px;cursor:pointer;color:var(--ink)}
@@ -92,7 +92,7 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
 <button type="button" role="tab" id="tGuide" aria-controls="fGuide" aria-selected="true">Příručka</button>
 <button type="button" role="tab" id="tDrill" aria-controls="fDrill" aria-selected="false">Drill</button>
 </div>
-<button type="button" id="srchBtn" class="side-tool"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Hledat<kbd id="srchKey">Ctrl K</kbd></button>
+<button type="button" id="srchBtn" class="side-tool" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Hledat<kbd id="srchKey">Ctrl K</kbd></button>
 <button type="button" class="side-tool" data-calculator aria-controls="calculator" aria-expanded="false" aria-keyshortcuts="Alt+C"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g id="calcIcon"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></g></svg>Kalkulačka<kbd>Alt C</kbd></button>
 <div class="lh" id="lh"></div>
 <nav id="list" aria-labelledby="lh"></nav>
@@ -122,7 +122,7 @@ function fail(msg){$('#main').innerHTML='<p id="err"></p>';$('#err').textContent
 if(!S.subject){fail('Chybí předmět v adrese (…/subject.html?p=id-predmetu).')}
 else S.load(['subjects/'+S.subject+'/subject.js'],()=>fail('Předmět „'+S.subject+'“ neexistuje.'),()=>{const m=S.meta;if(!m)return;$('#name').textContent=m.name;$('#name').title=m.code+' · '+m.name;$('#mName').textContent=m.name});
 /* opened inside the hub: going back closes this view instead of loading the hub again */
-if(S.inFrame)document.querySelectorAll('.home,.brand').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();S.post('home')}));
+if(S.inFrame)document.querySelectorAll('.home,.brand').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();menu(false);/* coming back to the subject must not find the drawer still open */S.post('home')}));
 S.onMessage('search',()=>S.openSearch&&S.openSearch());
 /* mobile drawer */
 const menu=o=>{document.body.classList.toggle('menu',o);$('#menuBtn').setAttribute('aria-expanded',o)};
@@ -170,7 +170,7 @@ $('#list').addEventListener('click',e=>{const a=e.target.closest('a[data-a]'),b=
  if(a){e.preventDefault();toc.cur=a.dataset.a;markCur();send('guide',{studovna:'goto',a:a.dataset.a});if(narrow())menu(false);try{F.guide.contentWindow.focus()}catch(_){}}
  if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
 $('#lh').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
-function show(t,focus){tab=t;boot(t);for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
+function show(t,focus){tab=t;boot(t);if(t!=='guide'&&srchOn)send('guide',{studovna:'searchClose'});for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
  calculator.setNumeric(t==='drill'&&numeric);
  S.store.set('tab',t);drawList();markCur();if(focus!==false)try{F[t].contentWindow.focus()}catch(e){}}
 function send(k,msg){if(ready[k])F[k].contentWindow.postMessage(msg,'*');else pend.push([k,msg])}
@@ -185,12 +185,15 @@ addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof
  if(d.studovna==='ready'){const k=e.source===F.guide.contentWindow?'guide':'drill';isUp(k)}
  if(d.studovna==='open'){show('guide');if(d.a)send('guide',{studovna:'goto',a:String(d.a)})}
  if(d.studovna==='search')S.openSearch();
+ if(d.studovna==='searchState'&&e.source===F.guide.contentWindow){srchOn=!!d.on;for(const b of [$('#srchBtn'),$('#mSrch')])b.setAttribute('aria-expanded',String(srchOn))}
  if(d.studovna==='toc'&&e.source===F.guide.contentWindow&&Array.isArray(d.items)){toc={items:d.items.map(x=>({a:String(x.a),t:String(x.t),req:!!x.req})),cur:String(d.cur||'')};if(tab==='guide')drawList()}
  if(d.studovna==='tocActive'&&e.source===F.guide.contentWindow){toc.cur=String(d.a||'');markCur()}
  if(d.studovna==='topics'&&e.source===F.drill.contentWindow&&Array.isArray(d.items)){tops={req:!!d.req,items:d.items.map(x=>({k:String(x.k),t:String(x.t),on:!!x.on,ok:+x.ok||0,n:+x.n||0}))};if(tab==='drill')drawList()}});
 /* search lives in the guide: switch to it and forward */
 S.openSearch=()=>{menu(false);show('guide');try{F.guide.contentWindow.focus()}catch(e){}send('guide',{studovna:'search'})};
-$('#srchBtn').addEventListener('click',()=>S.openSearch());$('#mSrch').addEventListener('click',()=>S.openSearch());
+/* the search button stays marked while the search is open; pressing it again closes it */
+let srchOn=false;const srchToggle=()=>srchOn?send('guide',{studovna:'searchClose'}):S.openSearch();
+$('#srchBtn').addEventListener('click',srchToggle);$('#mSrch').addEventListener('click',srchToggle);
 $('#srchBtn').title='Hledat v příručce ('+(MAC?'⌘K':'Ctrl+K')+')';
 new MutationObserver(()=>{for(const k of ['guide','drill'])send(k,theme())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 show(tab,false);
