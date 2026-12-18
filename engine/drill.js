@@ -93,8 +93,10 @@ Studovna.onMessage('topic',d=>pickTopic(String(d.c)));
 /* The calculator lives in the outer shell. Only transfer a user-selected result,
    never a solution or a request to grade the current question. */
 Studovna.onMessage('calculatorOpen',()=>{
- const q=$('#q').getBoundingClientRect();
- if(q.bottom>innerHeight||q.top<0)$('#q').scrollIntoView({block:'start'});
+ const question=$('#q');
+ if(!question)return;
+ const q=question.getBoundingClientRect();
+ if(q.bottom>innerHeight||q.top<0)question.scrollIntoView({block:'start'});
 });
 Studovna.onMessage('calculatorResult',(d,e)=>{
  const input=$('#numIn');
