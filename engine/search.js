@@ -76,7 +76,7 @@ function ui(){if(dlg)return;
  list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i)});
  list.addEventListener('mousemove',e=>{const li=e.target.closest('li[data-i]');if(li&&+li.dataset.i!==act)setAct(+li.dataset.i,true)});
  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
- dlg.addEventListener('close',()=>{lastQ=inp.value})}
+ dlg.addEventListener('close',()=>{lastQ=inp.value;S.post('searchState',{on:false})})}
 function setAct(i,noScroll){if(!res.length)return;act=(i+res.length)%res.length;
  list.querySelectorAll('li[data-i]').forEach(li=>{const on=+li.dataset.i===act;li.classList.toggle('on',on);li.setAttribute('aria-selected',on)});
  const el=list.querySelector(`li[data-i="${act}"]`);if(el){inp.setAttribute('aria-activedescendant',el.id);if(!noScroll)el.scrollIntoView({block:'nearest'})}}
@@ -103,8 +103,10 @@ function pick(i){const x=res[i];if(!x)return;dlg.close();const r=x.r;
  /* a text block: scroll to the block itself; headings and links: go to the anchor (updates the address) */
  if(r.el&&r.el.isConnected&&r.k==='t'){for(let p=r.el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;r.el.scrollIntoView({block:'center'});flash(r.el);return}
  if(S.goto)S.goto(r.a);else location.hash=r.a}
-S.openSearch=()=>{ui();if(S.heatAll)S.heatAll();/* lazy guide: every chapter typeset before indexing */recs=build();inp.value=lastQ;if(!dlg.open)dlg.showModal();inp.focus();inp.select();run()};
+S.openSearch=()=>{ui();if(S.heatAll)S.heatAll();/* lazy guide: every chapter typeset before indexing */recs=build();inp.value=lastQ;if(!dlg.open){dlg.showModal();S.post('searchState',{on:true})}inp.focus();inp.select();run()};
 S.onMessage('search',()=>{try{window.focus()}catch(e){}S.openSearch()});
+/* the subject panel's search button closes it again when pressed a second time */
+S.onMessage('searchClose',()=>{if(dlg&&dlg.open)dlg.close()});
 
 /* search button at the start of the contents ribbon; inside the subject frame the frame header has its own */
 const nav=D.querySelector('nav.sec');
