@@ -1,5 +1,17 @@
 # UAMT studovna
 
+## Vědecká kalkulačka
+
+V této verzi otevři **BPC-PPA → Drill → Kalkulačka** nebo stiskni **Alt+C**. Na telefonu klepni na ikonu kalkulačky nahoře. Otázka zůstane na obrazovce. Kalkulačku můžeš skrýt a znovu otevřít i v průběhu výpočtu. Funguje ve všech předmětech a také v příručce.
+
+- Piš z klávesnice nebo použij tlačítka. Funguje desetinná čárka i tečka, `2e-5`, `2π`, závorky a mocniny. Procento dělí stem.
+- **DEG** a **RAD** přepínají stupně a radiány. **2nd** nabídne další funkce včetně arkus funkcí a faktoriálu. Z klávesnice můžeš zadat také `sinh`, `cosh`, `tanh`, `round`, `floor` a `ceil`.
+- **Převody** převedou celý výraz. Zadej třeba `6`, vyber **bar → Pa** a dostaneš `600000`. Šipkami **⇄** obrátíš směr. Pro sílu válce o průměru 40 mm při přetlaku 6 bar zadej `6×10^5×π×(40÷2000)^2`. Vyjde přibližně 753,98 N.
+- **Enter** nebo **=** uloží výpočet do historie v otevřeném okně. **Ans** použije poslední výsledek. Klepnutím na řádek historie vrátíš výraz k úpravě.
+- U číselných otázek přenese **Vložit do odpovědi** výsledek do políčka. Ještě ho můžeš upravit. Až **Zkontrolovat** odpověď vyhodnotí.
+
+## O studovně
+
 Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U každého předmětu je vidět, co se ke zkoušce chce (povinné penzum, přibližné okruhy, nebo souhrn látky), a k tomu:
 
 - **příručku** – celý předmět na jedné stránce: hlavní myšlenka každého tématu, rozbalovací detaily, interaktivní diagramy, kalkulačky, penzum jako checklist, otázky ke zkoušce s odkazy na výklad, kartičky a slovníček zkratek po najetí myší;
@@ -34,7 +46,7 @@ Nejvíc pomůžou otázky ke zkoušce a krátký `poznamky.md` s tvými priorita
 
 ## Spuštění
 
-**Online:** GitHub Pages – *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*. Web běží na **https://uamt-studenti.github.io/uamt-studovna/** (fork běží na `https://<uživatel>.github.io/<název-repozitáře>/`).
+**Online** – Pro vlastní verzi zapni GitHub Pages přes *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*. Adresa bude `https://<uživatel>.github.io/<název-repozitáře>/`. [Původní studovna](https://uamt-studenti.github.io/uamt-studovna/) běží samostatně.
 
 **Lokálně:** stačí otevřít `index.html` v prohlížeči (funguje i z disku). Kontrola kotev v `engine/check.html` potřebuje lokální server:
 
@@ -52,6 +64,7 @@ Nic se nekompiluje, žádné závislosti – čisté HTML, CSS a JavaScript.
 index.html                 rozcestník předmětů
 subject.html?p=<id>        studovna (příručka + drill, levý panel); z rozcestníku se otevírá jako index.html#<id>
 engine/                    společný kód – stejný pro všechny předměty
+  calculator.js, calculator.css, calculator-math.js   panel kalkulačky a vyhodnocení výrazů
   tokens.css               barvy VUT / FEKT, světlý a tmavý režim
   guide.css, guide.js      příručka: styly, penzum, otázky, kartičky, skoky na kotvy
   drill.html, drill.js     drill (engine)

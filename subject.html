@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UAMT studovna</title>
 <link rel="stylesheet" href="engine/tokens.css">
+<link rel="stylesheet" href="engine/calculator.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -22,9 +23,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .seg button{font:600 15px/1 Inter,sans-serif;min-height:38px;border:0;border-radius:7px;background:transparent;cursor:pointer}
 .seg button[aria-selected=true]{background:var(--acc2);color:var(--on-acc2)}
 @media (hover:hover){.seg button:not([aria-selected=true]):hover{background:var(--pan)}}
-#srchBtn{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
-@media (hover:hover){#srchBtn:hover{border-color:var(--acc2);color:var(--ink)}}
-#srchBtn kbd{margin-left:auto;font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
+.side-tool{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+@media (hover:hover){.side-tool:hover{border-color:var(--acc2);color:var(--ink)}}
+.side-tool kbd{margin-left:auto;font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
+[data-calculator][aria-expanded=true]{border-color:var(--acc2);background:var(--pan);color:var(--ink)}
+[data-calculator][aria-expanded=true] svg{color:var(--acc2)}
 svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lh{display:flex;align-items:center;gap:8px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:2px 4px -4px}
 .lh button{margin-left:auto;text-transform:none;letter-spacing:0;font:600 12.5px Inter,sans-serif;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:3px 9px;cursor:pointer;color:var(--ink)}
@@ -44,19 +47,27 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 @media (hover:hover){.ibtn:hover{border-color:var(--acc2)}}
 .ibtn svg{width:18px;height:18px}
 /* --- content --- */
-main{position:relative;min-width:0}
+main{position:relative;min-width:0;min-height:0}
 main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 main iframe[aria-hidden=true]{visibility:hidden;pointer-events:none}
 #err{padding:40px max(4vw,16px);font-size:17px}
+/* Keep the active frame mounted and visible when the calculator opens. */
+body.calculating{grid-template-columns:clamp(236px,22vw,272px) minmax(0,1fr) clamp(308px,27vw,374px)}
+#calculator{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-left:1px solid var(--line);background:var(--pan2)}
 /* --- mobile: top bar + drawer --- */
 #mbar,#scrim{display:none}
 @media(max-width:900px){
  body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
- #mbar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--pan2);border-bottom:1px solid var(--line)}
+ body.calculating{grid-template-columns:minmax(0,1fr) 308px}
+ #mbar{display:flex;grid-column:1/-1;align-items:center;gap:8px;padding:6px 8px;background:var(--pan2);border-bottom:1px solid var(--line)}
  #mbar .t{flex:1;min-width:0;font:600 16px/1.2 "Source Serif 4",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.35)}
  body.menu #side{transform:none}
  body.menu #scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45)}
+}
+@media(max-width:680px){
+ body.calculating{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) min(470px, max(60%, min(431px, 100% - 190px)))}
+ #calculator{border-left:0;border-top:1px solid var(--line)}
 }
 </style>
 <script>/* self-heal after a deploy: the browser may combine this page with older cached engine files (GitHub Pages caches ~10 min).
@@ -70,6 +81,7 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
 <div id="mbar">
 <button type="button" class="ibtn" id="menuBtn" aria-label="Kapitoly a nastavení" aria-controls="side" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <span class="t" id="mName">Předmět</span>
+<button type="button" class="ibtn" data-calculator aria-label="Kalkulačka" aria-controls="calculator" aria-expanded="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#calcIcon"/></svg></button>
 <button type="button" class="ibtn" id="mSrch" aria-label="Hledat v příručce"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
 </div>
 <aside id="side" aria-label="Předmět">
@@ -80,7 +92,8 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
 <button type="button" role="tab" id="tGuide" aria-controls="fGuide" aria-selected="true">Příručka</button>
 <button type="button" role="tab" id="tDrill" aria-controls="fDrill" aria-selected="false">Drill</button>
 </div>
-<button type="button" id="srchBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Hledat<kbd id="srchKey">Ctrl K</kbd></button>
+<button type="button" id="srchBtn" class="side-tool"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Hledat<kbd id="srchKey">Ctrl K</kbd></button>
+<button type="button" class="side-tool" data-calculator aria-controls="calculator" aria-expanded="false" aria-keyshortcuts="Alt+C"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g id="calcIcon"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></g></svg>Kalkulačka<kbd>Alt C</kbd></button>
 <div class="lh" id="lh"></div>
 <nav id="list" aria-labelledby="lh"></nav>
 <div class="foot">
@@ -95,6 +108,9 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
 <iframe id="fGuide" title="Studijní příručka" role="tabpanel" aria-labelledby="tGuide"></iframe>
 <iframe id="fDrill" title="Drill – procvičování" role="tabpanel" aria-labelledby="tDrill" aria-hidden="true"></iframe>
 </main>
+<aside id="calculator" aria-label="Vědecká kalkulačka" hidden></aside>
+<script src="engine/calculator-math.js"></script>
+<script src="engine/calculator.js"></script>
 <script>
 {
 const S=Studovna,$=s=>document.querySelector(s);
@@ -116,6 +132,24 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.cont
 const narrow=()=>matchMedia('(max-width:900px)').matches;
 if(S.subject){
 let tab=S.store.get('tab','guide');if(tab!=='drill')tab='guide';
+const panel=$('#calculator'),buttons=document.querySelectorAll('[data-calculator]');
+let numeric=false;
+const calculator=S.calculator(panel,{
+ close:()=>toggleCalculator(false),
+ insert:value=>{if(tab==='drill'&&numeric)send('drill',{studovna:'calculatorResult',value})}
+});
+function toggleCalculator(open=panel.hidden){
+ menu(false);
+ panel.hidden=!open;
+ document.body.classList.toggle('calculating',open);
+ buttons.forEach(b=>b.setAttribute('aria-expanded',open));
+ if(open){
+  calculator.focus();
+  if(tab==='drill')send('drill',{studovna:'calculatorOpen'});
+ }else if(panel.contains(document.activeElement))F[tab].contentWindow.focus();
+}
+buttons.forEach(b=>b.addEventListener('click',()=>toggleCalculator()));
+S.toggleCalculator=toggleCalculator;
 /* the open tab loads first; the other one only once that is ready (both frames share one main thread,
    so loading the long guide at the same time would hold up the drill, and the other way round) */
 const SRC={guide:'subjects/'+S.subject+'/guide.html',drill:'engine/drill.html?p='+encodeURIComponent(S.subject)},booted={};
@@ -137,6 +171,7 @@ $('#list').addEventListener('click',e=>{const a=e.target.closest('a[data-a]'),b=
  if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
 $('#lh').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
 function show(t,focus){tab=t;boot(t);for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
+ calculator.setNumeric(t==='drill'&&numeric);
  S.store.set('tab',t);drawList();markCur();if(focus!==false)try{F[t].contentWindow.focus()}catch(e){}}
 function send(k,msg){if(ready[k])F[k].contentWindow.postMessage(msg,'*');else pend.push([k,msg])}
 const theme=()=>({studovna:'theme',v:document.documentElement.dataset.theme||''});
@@ -145,6 +180,8 @@ T.guide.addEventListener('click',()=>show('guide'));T.drill.addEventListener('cl
 $('.seg').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const t=tab==='guide'?'drill':'guide';show(t,false);T[t].focus()}});
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;
  if(e.source!==F.guide.contentWindow&&e.source!==F.drill.contentWindow)return;
+ if(d.studovna==='toggleCalculator')toggleCalculator();
+ if(d.studovna==='numeric'&&e.source===F.drill.contentWindow){numeric=!!d.active;calculator.setNumeric(tab==='drill'&&numeric)}
  if(d.studovna==='ready'){const k=e.source===F.guide.contentWindow?'guide':'drill';isUp(k)}
  if(d.studovna==='open'){show('guide');if(d.a)send('guide',{studovna:'goto',a:String(d.a)})}
  if(d.studovna==='search')S.openSearch();

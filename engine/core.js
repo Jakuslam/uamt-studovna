@@ -156,6 +156,10 @@ const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-tog
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);
+ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.code==='KeyC'){
+  if(S.toggleCalculator){e.preventDefault();if(!e.repeat)S.toggleCalculator()}
+  else if(S.inFrame&&['guide','drill'].includes(root.dataset.page)){e.preventDefault();if(!e.repeat)S.post('toggleCalculator')}
+  return}
  if(((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&k==='k')||(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)){
   if(S.openSearch){e.preventDefault();e.stopPropagation();S.openSearch()}else if(S.inFrame){e.preventDefault();e.stopPropagation();S.post('search')}}},true);
 /* subject metadata (subjects/<id>/subject.js) */

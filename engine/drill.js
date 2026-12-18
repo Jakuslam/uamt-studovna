@@ -49,6 +49,7 @@ function render(q){cur=q;done=false;sel=new Set();Studovna.glossHide&&Studovna.g
  if(q.type==='num')A.innerHTML=`<div class="num"><input id="numIn" inputmode="decimal" autocomplete="off" aria-label="Výsledek"><span>${q.unit||''}</span></div>`;
  $('#fb').className='';$('#fb').innerHTML='';$('#check').disabled=false;$('#show').disabled=false;
  TS($('#card'));
+ Studovna.post('numeric',{active:q.type==='num'});
  if(q.type==='num')setTimeout(()=>$('#numIn')?.focus({preventScroll:true}),0)}
 function drawOrd(){$('#ans').innerHTML=ord.map((x,i)=>`<div class="orow" data-i="${i}"><b>${i+1}.</b><span>${x}</span><button type="button" data-m="-1" aria-label="Posunout nahoru" ${i===0?'disabled':''}>↑</button><button type="button" data-m="1" aria-label="Posunout dolů" ${i===ord.length-1?'disabled':''}>↓</button></div>`).join('')}
 $('#ans').addEventListener('click',e=>{if(done)return;const b=e.target.closest('button');if(!b)return;
@@ -61,6 +62,7 @@ function record(ok){st.n++;if(ok){st.ok++;st.streak++}else{st.streak=0;queue.pus
 function solution(){const q=cur;if(q.type==='single')return `Správná odpověď: <b>${q.ans}</b>`;if(q.type==='multi')return `Správné odpovědi: <b>${q.ans.join(' · ')}</b>`;
  if(q.type==='match')return 'Správně: <br>'+q.pairs.map(p=>`${p[0]} → <b>${esc(p[1])}</b>`).join('<br>');if(q.type==='order')return 'Správné pořadí: <b>'+q.items.join(' → ')+'</b>';return `Správný výsledek: <b>${fmt(q.val,Math.abs(q.val)>=100?0:2)} ${q.unit||''}</b>`}
 function mark(reveal){const q=cur;let ok=true;
+ if(q.type==='num')Studovna.post('numeric',{active:false});
  if(q.type==='single'||q.type==='multi'){const good=new Set(q.opts.map((o,i)=>[o,i]).filter(([o])=>q.type==='single'?o===q.ans:q.ans.includes(o)).map(x=>x[1]));
   $$('#ans .opt').forEach(b=>{const i=+b.dataset.i,s=sel.has(i),g=good.has(i);b.classList.remove('sel');if(s&&g)b.classList.add('ok');else if(s&&!g){b.classList.add('bad');ok=false}else if(!s&&g){b.classList.add(reveal?'ok':'miss');ok=false}})}
  if(q.type==='match')q.pairs.forEach((p,i)=>{const s=$('#m'+i),v=s.value===''?null:q.rights[+s.value],g=v===p[1];if(!g)ok=false;const row=s.closest('.mrow');row.classList.add(g?'ok':'bad');/* the chosen answer becomes plain text (not a greyed-out disabled select), so abbreviations in it get glossary tooltips */
@@ -88,6 +90,22 @@ function pickTopic(c){if(c!=='all'&&c!=='req'&&!TOP[c])return;
  if(c==='all'){topics=new Set(Object.keys(TOP));reqOnly=false}else if(c==='req'){reqOnly=!reqOnly}else{if(topics.size===Object.keys(TOP).length){topics=new Set([c])}else{topics.has(c)?topics.delete(c):topics.add(c);if(!topics.size)topics=new Set(Object.keys(TOP))}}
  save();chips();if(!cur||!topics.has(cur.t)||(reqOnly&&!cur.req)||done)nextQ()}
 Studovna.onMessage('topic',d=>pickTopic(String(d.c)));
+/* The calculator lives in the outer shell. Only transfer a user-selected result,
+   never a solution or a request to grade the current question. */
+Studovna.onMessage('calculatorOpen',()=>{
+ const q=$('#q').getBoundingClientRect();
+ if(q.bottom>innerHeight||q.top<0)$('#q').scrollIntoView({block:'start'});
+});
+Studovna.onMessage('calculatorResult',(d,e)=>{
+ const input=$('#numIn');
+ const localFile=location.protocol==='file:'&&e.origin==='null';
+ if(!Studovna.inFrame||e.source!==parent||(!localFile&&e.origin!==location.origin)||!Number.isFinite(d.value))return;
+ if(done||cur?.type!=='num'||!input||input.disabled)return;
+ input.value=String(Number(d.value.toPrecision(12))).replace('.',',');
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+ if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+ input.scrollIntoView({block:'nearest'});
+});
 function publish(){if(!Studovna.inFrame)return;Studovna.post('topics',{all:topics.size===Object.keys(TOP).length,req:reqOnly,items:Object.entries(TOP).map(([k,v])=>{const p=st.per[k]||{ok:0,n:0};return {k,t:v,on:topics.has(k),ok:p.ok,n:p.n}})})}
 Studovna.onMessage('topics',publish);
 $('#reset').addEventListener('click',()=>{st={ok:0,n:0,streak:0,per:{}};queue=[];save();stats()});
