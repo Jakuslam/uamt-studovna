@@ -12,7 +12,7 @@ Studovna.defineSubject({
   },
   group: 'industrial-automation',
   study: { level: 'bc', year: 3, semester: 'winter', kind: 'required', state: true },
-  tags: [],
+  tags: ['PLC', 'snímače', 'pohony', 'průmyslové sítě'],
   // BPC-PPA accents: amber (industrial) + green; neutral tones are the shared defaults.
   colors: {
     acc:  ['#b45309', '#e8862a'],   // subject amber

@@ -14,7 +14,7 @@ Studovna.defineSubject({
   required: { name: 'Cvičení', tag: 'cvičení', dotTitle: 'téma ze cvičení' },
   group: 'robotics',
   study: { level: 'bc', year: 3, semester: 'winter', kind: 'elective-required' },
-  tags: [],
+  tags: ['kinematika', 'mobilní roboti', 'ROS 2', 'plánování'],
   // BPC-RBM accents: olive + sky blue (distinct from the other subjects); neutral tones are the shared defaults.
   colors: {
     acc:  ['#5f7f10', '#b5d955'],   // subject olive

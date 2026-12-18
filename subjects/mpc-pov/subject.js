@@ -14,7 +14,7 @@ Studovna.defineSubject({
   required: { name: 'Laboratoře', tag: 'laboratoř', dotTitle: 'téma z laboratoří' },
   group: 'vision',
   study: { level: 'mgr', year: 2, semester: 'winter', kind: 'elective-required' },
-  tags: [],
+  tags: ['zpracování obrazu', 'segmentace', 'klasifikace', '3D'],
   // MPC-POV accents: teal + violet (optics); neutral tones are the shared defaults.
   colors: {
     acc:  ['#0a7f8c', '#36c3d1'],   // subject teal

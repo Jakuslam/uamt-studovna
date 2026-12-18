@@ -12,7 +12,7 @@ Studovna.defineSubject({
   },
   group: 'industrial-automation',
   study: { level: 'mgr', year: 2, semester: 'winter', kind: 'required', state: true },
-  tags: [],
+  tags: ['P&ID', 'ISA-88', 'MES', 'OEE'],
   // MPC-AUP accents (the guide's original look); neutral tones are the shared defaults.
   colors: {
     acc:  ['#e3120b', '#ff5a4f'],   // subject red
