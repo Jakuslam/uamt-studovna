@@ -199,7 +199,7 @@ function buildF(){const box=$('#flt');let h=`<div class="lh">Filtry<button type=
 function updF(q){if(!$('#fClr'))return;const all=subs();
  document.querySelectorAll('#flt [data-d]').forEach(b=>{const d=DIM.find(x=>x.k===b.dataset.d),v=b.dataset.v,n=all.filter(m=>fits(m,q,d.k)&&d.v(m)===v).length;
   b.setAttribute('aria-pressed',String(F[d.k].includes(v)));b.querySelector('.pc').textContent=n;b.classList.toggle('zero',!n&&!F[d.k].includes(v))});
- const n=active();$('#fClr').hidden=!n;const nf=$('#nf');nf.hidden=!n;nf.textContent=n}
+ const n=active();$('#fClr').style.visibility=n?'':'hidden';/* hidden but keeping its place: the column must not shift */const nf=$('#nf');nf.hidden=!n;nf.textContent=n}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=subs().filter(m=>fits(m,q));updF(q);
  $('#grid').innerHTML=list.length?list.map(tile).join(''):`<p class="none">Žádný předmět neodpovídá ${q?'hledání a ':''}filtrům.${active()?'<button type="button" data-clr>Zrušit filtry</button>':''}</p>`;fitAll()}
