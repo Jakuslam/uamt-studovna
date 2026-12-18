@@ -252,7 +252,7 @@ function mkApp(id){const f=document.createElement('iframe');f.id='app';f.title='
  f.addEventListener('load',()=>{if(f!==app)return;try{if(f.contentWindow.location.href==='about:blank')return}catch(e){}shown();try{f.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');f.contentWindow.focus()}catch(e){}});
  f.src='subject.html?p='+encodeURIComponent(id);return f}
 let want=null;
-function openApp(id){if(!ids.includes(id))return;
+function openApp(id){if(!ids.includes(id))return;menu(false);
  /* the same subject as last time: it is only hidden, show it at once */
  if(app&&app.dataset.p===id&&!document.body.classList.contains('opening')){app.hidden=false;shown();try{app.contentWindow.focus()}catch(e){}return}
  document.body.classList.add('opening');busy(id);clearTimeout(openT);want=id;
