@@ -48,7 +48,7 @@ Studovna.defineSubject({
 });
 ```
 
-- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika, `'informatics'` informatika, `'digital-systems'` číslicové systémy. Na dlaždici je to štítek za povinností a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
+- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika (informatika a číslicové systémy patří pod počítačové vidění). Na dlaždici je to štítek za povinností a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
 - **`study`** – zařazení předmětu ve studiu. Každá položka je nepovinná, co nevíš, vynech:
 
   | Klíč | Hodnoty | Na dlaždici |

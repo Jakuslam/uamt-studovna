@@ -7,7 +7,7 @@ Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U ka
 - **studovnu** – obojí v jednom okně s levým panelem (kapitoly příručky, v drillu témata k procvičení; na mobilu v menu ☰), přepínání bez ztráty pozice a rozpracované otázky;
 - **hledání** – Ctrl+K (⌘K) nebo „/“ prohledá celou příručku i slovníček, bez ohledu na diakritiku a koncovky.
 
-Pokrok (statistika drillu, penzum, pozice v příručce) se ukládá jen v prohlížeči uživatele. Vzhled drží barvy VUT / FEKT s namodrale černým tmavým režimem (výchozí); přepínač režimu a celá obrazovka jsou na rozcestníku vlevo dole a v předmětu dole v panelu.
+Rozcestník má vlevo panel s hledáním a filtry (stav zpracování, Bc. / Ing., ročník, semestr, skupina, státnicové předměty); výchozí jsou jen vypracované předměty a volba se pamatuje. Pokrok (statistika drillu, penzum, pozice v příručce) se ukládá jen v prohlížeči uživatele. Vzhled drží barvy VUT / FEKT s namodrale černým tmavým režimem (výchozí); přepínač režimu a celá obrazovka jsou dole v levém panelu (na rozcestníku i v předmětu).
 
 Jde o studentský projekt, nikoli o oficiální stránky ústavu.
 
@@ -49,7 +49,7 @@ Nic se nekompiluje, žádné závislosti – čisté HTML, CSS a JavaScript.
 ## Struktura
 
 ```
-index.html                 rozcestník předmětů
+index.html                 rozcestník předmětů (levý panel s filtry)
 subject.html?p=<id>        studovna (příručka + drill, levý panel); z rozcestníku se otevírá jako index.html#<id>
 engine/                    společný kód – stejný pro všechny předměty
   tokens.css               barvy VUT / FEKT, světlý a tmavý režim
