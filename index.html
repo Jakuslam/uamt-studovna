@@ -174,8 +174,8 @@ function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2'])
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 /* ---------- filters in the left panel ----------
    within one group a subject matches any ticked choice, across groups it must match all; an empty group = no limit.
-   Default: only finished subjects (status 'done'). The choice is remembered in this browser. */
-const FK='studovna:hubFilter',DEF={status:['done']};
+   Default: finished and in-progress subjects (status 'done', 'wip'). The choice is remembered in this browser. */
+const FK='studovna:hubFilter',DEF={status:['done','wip']};
 const DIM=[
  {k:'status',t:'Stav',v:m=>m.status||'done',o:()=>[['done','Vypracované'],['wip','Rozpracované'],['empty','Nevypracované']]},
  {k:'level',t:'Studium',v:m=>(m.study||{}).level,o:()=>[['bc','Bakalářské (Bc.)'],['mgr','Navazující (Ing.)']]},
