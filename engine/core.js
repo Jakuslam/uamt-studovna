@@ -199,7 +199,11 @@ S.defineSubject=m=>{S.subjects[m.id]=m;for(const e of S.studyErrors(m))console.w
  const pg=root.dataset.page;if(pg&&pg!=='hub')document.title='UAMT studovna: '+m.name+(pg==='drill'?' – drill':pg==='check'?' – kontrola':'');
  if(pg==='shell')S.post('title',{t:document.title})};
 /* sequential script loading */
-S.load=(srcs,onError,onDone)=>{const next=i=>{if(i>=srcs.length){if(onDone)onDone();return}const s=document.createElement('script');s.src=srcs[i];s.onload=()=>next(i+1);s.onerror=()=>{if(onError&&onError(srcs[i])===true)next(i+1)};document.body.appendChild(s)};next(0)};
+/* all scripts download at once (async=false still runs them in the given order); one after another took a round trip
+   each – with tens of subjects the hub waited seconds. onError returning true skips the file, anything else stops onDone. */
+S.load=(srcs,onError,onDone)=>{let left=srcs.length,stop=false;const end=()=>{if(--left===0&&!stop&&onDone)onDone()};
+ if(!left){if(onDone)onDone();return}
+ for(const src of srcs){const s=document.createElement('script');s.src=src;s.async=false;s.onload=end;s.onerror=()=>{if(onError&&onError(src)===true)end();else stop=true};document.body.appendChild(s)}};
 S.afterLoad=fn=>{if(document.readyState==='complete')setTimeout(fn,0);else addEventListener('load',fn)};
 /* .stack tables: add cell labels on mobile */
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})
