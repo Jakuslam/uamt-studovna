@@ -14,14 +14,42 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
  Promise.all(u.map(function(x){return fetch(x,{cache:'reload'}).catch(function(){})})).then(function(){location.reload()})});</script>
 <script src="engine/core.js"></script>
 <style>
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-columns:272px minmax(0,1fr)}
+/* --- left panel: the same look as the subject's panel (subject.html) – filters instead of chapters --- */
+#side{position:sticky;top:0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 12px 10px;background:var(--pan2);border-right:1px solid var(--line)}
+#q{font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:38px;width:100%;box-sizing:border-box}
+#flt{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -4px;padding:0 4px 4px;display:flex;flex-direction:column;gap:6px}
+.lh{display:flex;align-items:center;gap:8px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:8px 4px 0}
+.lh:first-child{margin-top:2px}
+.lh button{margin-left:auto;text-transform:none;letter-spacing:0;font:600 12.5px Inter,sans-serif;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:3px 9px;cursor:pointer;color:var(--ink)}
+/* check rows (status, group, state exam) */
+.fr{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;color:var(--ink);font:500 14.5px/1.3 Inter,sans-serif;padding:7px 10px;border:0;border-left:3px solid transparent;border-radius:0 7px 7px 0;background:none;cursor:pointer}
+@media (hover:hover){.fr:hover{background:var(--pan)}}
+.fr .ck{width:16px;height:16px;border:1.5px solid var(--mut);border-radius:4px;flex:none;display:grid;place-items:center;box-sizing:border-box}
+.fr[aria-pressed=true] .ck{background:var(--acc2);border-color:var(--acc2)}
+.fr[aria-pressed=true] .ck::after{content:"";width:8px;height:4px;border:2px solid var(--on-acc2);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.fr .pc{margin-left:auto;font:600 12px ui-monospace,Consolas,monospace;color:var(--mut)}
+.fr .sd{width:8px;height:8px;border-radius:50%;flex:none}
+.fr .sd.done{background:var(--ok)}.fr .sd.wip{background:var(--warn)}.fr .sd.empty{background:var(--no)}
+.fr.zero{opacity:.45}
+.fr:focus-visible,.lh button:focus-visible{outline:3px solid var(--acc);outline-offset:-2px}
+#side .foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+#page{min-width:0}
+/* --- phone: top bar + drawer, as in the subject --- */
+#mbar,#scrim{display:none}
+@media(max-width:900px){
+ body{grid-template-columns:1fr}
+ #mbar{display:flex;position:sticky;top:0;z-index:10;align-items:center;gap:8px;padding:6px 8px;background:var(--pan2);border-bottom:1px solid var(--line)}
+ #mbar .t{flex:1;min-width:0;font:700 15px/1.2 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mbar .nf{font:700 11px/1 Inter,sans-serif;background:var(--acc2);color:var(--on-acc2);border-radius:99px;padding:3px 6px;margin-left:-14px;align-self:flex-start;margin-top:2px}
+ #side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,86vw);height:auto;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.35)}
+ body.menu #side{transform:none}
+ body.menu #scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45)}
+}
 h1,h2{margin:0}
 a{color:var(--acc2)}
 .band{padding-block:clamp(24px,4vw,52px);padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
 header.band{border-bottom:1px solid var(--line);position:relative}
-/* buttons bottom left, the same place and look as the foot of the subject sidebar (subject.html); sticky inside main, so at the very bottom they stay above the footer line */
-main.band{padding-bottom:10px}
-.dock{position:sticky;bottom:10px;z-index:5;display:flex;gap:8px;width:max-content;margin:clamp(24px,4vw,44px) 0 0 calc(12px - max(4vw,16px))}
 .ibtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
 @media (hover:hover){.ibtn:hover{border-color:var(--acc2)}}
 .ibtn svg{width:18px;height:18px}
@@ -46,10 +74,9 @@ body.app{overflow:hidden}
 .lock h1{font:800 clamp(26px,4.4vw,46px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:var(--fekt);color:#fff;padding:.16em .3em}
 .lock span{font:600 clamp(16px,2vw,21px)/1 Inter,system-ui,sans-serif;border:2px solid var(--ink);padding:.28em .45em}
 header p{max-width:72ch;font-size:18px;margin:0}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
-#q{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan2);color:var(--ink);min-height:44px;width:min(420px,100%)}
 #q:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.none button{font:600 14px Inter,sans-serif;margin-left:8px;border:1px solid var(--line);border-radius:99px;background:var(--pan2);color:var(--ink);padding:5px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
 /* every tile has the same skeleton: code, name, button, scope, text (fixed 7 lines), drill line, tags at the bottom.
    subgrid lines the rows up across the tiles of one grid row (a longer name does not shift the rest) */
 .subj{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:12px;align-content:start;background:var(--pan2);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 12px 12px;padding:18px 20px}
@@ -92,29 +119,39 @@ header p{max-width:72ch;font-size:18px;margin:0}
 /* study attributes (subject.js → study) come first; a state-exam subject is marked with the subject accent */
 .tags span.state{border-color:var(--acc);color:var(--acc)}
 .prog{font-size:14px;line-height:1.5;min-height:1.5em;color:var(--mut)}.prog b{color:var(--ink)}
-.empty{color:var(--mut)}
+.none{color:var(--mut)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 5px;border-radius:4px}
 </style>
 </head>
 <body>
+<div id="mbar">
+<button type="button" class="ibtn" id="menuBtn" aria-label="Filtry a hledání" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><span class="nf" id="nf" hidden></span>
+<span class="t">UAMT studovna</span>
+</div>
+<aside id="side" aria-label="Filtry předmětů">
+<input id="q" type="search" placeholder="Hledat předmět – Ctrl+K" aria-label="Hledat předmět (kód, název, téma)" autocomplete="off">
+<div id="flt" role="group" aria-label="Filtry"></div>
+<div class="foot"><a class="ibtn" data-repo-link></a><a class="ibtn" data-issue-link></a><button type="button" class="ibtn" data-theme-toggle></button><button type="button" class="ibtn" data-fs-toggle></button></div>
+</aside>
+<div id="scrim"></div>
+<div id="page">
 <header class="band">
 
 <div class="in">
 <div class="lock"><i aria-hidden="true"><svg viewBox="0 0 88 70"><path d="M28 34 L28 52 Q44 60 60 52 L60 34" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 34 L44 22 L74 34 L44 46 Z"/><path d="M70 35 L70 50" stroke="#fff" stroke-width="3"/></svg><svg viewBox="0 88 88 58"><rect x="14" y="96" width="24" height="10"/><rect x="14" y="112" width="44" height="10"/><rect x="14" y="128" width="64" height="10"/></svg></i><div><h1>UAMT studovna</h1><div class="sub"><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div></div>
 <p>U každého předmětu je přehled, co se ke zkoušce chce – povinné penzum, přibližné okruhy, nebo souhrn látky. K tomu interaktivní příručka a drill s otázkami. Mezi příručkou a drillem se dá plynule přepínat a všechno pokračuje tam, kde to naposledy zůstalo.</p>
-<div class="tools"><input id="q" type="search" placeholder="Hledat předmět (kód, název, téma) – Ctrl+K" aria-label="Hledat předmět" autocomplete="off"></div>
 </div>
 </header>
 <main class="band">
 <div class="in">
-<div class="grid" id="grid" aria-live="polite"><p class="empty">Načítám předměty…</p></div>
+<div class="grid" id="grid" aria-live="polite"><p class="none">Načítám předměty…</p></div>
 </div>
-<div class="dock"><a class="ibtn" data-repo-link></a><a class="ibtn" data-issue-link></a><button type="button" class="ibtn" data-theme-toggle></button><button type="button" class="ibtn" data-fs-toggle></button></div>
 </main>
 <footer class="band"><div class="in">
 <p>Studentský projekt, nejde o oficiální stránky ústavu. Chceš přidat předmět? Postup je v souboru <code>CONTRIBUTING.md</code> v <a href="https://github.com/uamt-studenti/uamt-studovna">repozitáři</a>, jednotný vzhled vzorců, grafů, kódu a simulací ukazuje stránka <a href="engine/components.html">konvence a komponenty</a>. Pokrok (statistika drillu, odškrtané penzum, pozice v příručce) se ukládá jen v tomto prohlížeči.</p>
 </div></footer>
+</div>
 <script src="subjects/registry.js"></script>
 <script>
 {
@@ -135,9 +172,43 @@ function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2'])
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
 <div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}"><span>Otevřít studovnu</span></a></div>
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
+/* ---------- filters in the left panel ----------
+   within one group a subject matches any ticked choice, across groups it must match all; an empty group = no limit.
+   Default: only finished subjects (status 'done'). The choice is remembered in this browser. */
+const FK='studovna:hubFilter',DEF={status:['done']};
+const DIM=[
+ {k:'status',t:'Stav',v:m=>m.status||'done',o:()=>[['done','Vypracované'],['wip','Rozpracované'],['empty','Nevypracované']]},
+ {k:'level',t:'Studium',v:m=>(m.study||{}).level,o:()=>[['bc','Bakalářské (Bc.)'],['mgr','Navazující (Ing.)']]},
+ {k:'year',t:'Ročník',v:m=>String((m.study||{}).year),o:()=>[['1','1. ročník'],['2','2. ročník'],['3','3. ročník']]},
+ {k:'semester',t:'Semestr',v:m=>(m.study||{}).semester,o:()=>[['winter','Zimní'],['summer','Letní']]},
+ {k:'group',t:'Skupina',v:m=>m.group,o:()=>Object.keys(S.GROUPS).filter(g=>ids.some(id=>S.subjects[id]&&S.subjects[id].group===g)).map(g=>[g,S.GROUPS[g]])},
+ {k:'state',t:'Státnice',v:m=>(m.study||{}).state===true?'yes':'no',o:()=>[['yes','Jen státnicové']]}];
+let F={};try{F=JSON.parse(localStorage.getItem(FK)||'null')||DEF}catch(e){F=DEF}
+F=Object.fromEntries(DIM.map(d=>[d.k,Array.isArray(F[d.k])?F[d.k].map(String):[]]));
+const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(F))}catch(e){}};
+const hay=m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return [m.code,m.name,m.description,e,S.STATUS&&S.STATUS[m.status]||'',S.GROUPS[m.group]||'',...S.studyChips(m).flatMap(c=>[c.t,c.s||'']),...(m.tags||[])].join(' ').toLowerCase()};
+const fits=(m,q,skip)=>(!q||hay(m).includes(q))&&DIM.every(d=>d.k===skip||!F[d.k].length||F[d.k].includes(d.v(m)));
+const subs=()=>ids.map(id=>S.subjects[id]).filter(Boolean);
+const active=()=>DIM.filter(d=>F[d.k].length).length;
+function buildF(){const box=$('#flt');let h=`<div class="lh">Filtry<button type="button" id="fClr">Zrušit</button></div>`;
+ for(const d of DIM){h+=`<div class="lh" id="fh-${d.k}">${d.t}</div>`;const o=d.o();
+  h+=`<div role="group" aria-labelledby="fh-${d.k}">${o.map(([v,l])=>`<button type="button" class="fr" data-d="${d.k}" data-v="${esc(v)}" aria-pressed="false"><span class="ck"></span>${d.k==='status'?`<span class="sd ${esc(v)}"></span>`:''}${esc(l)}<span class="pc"></span></button>`).join('')}</div>`}
+ box.innerHTML=h;
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){const a=F[b.dataset.d],v=b.dataset.v,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);saveF();draw();return}
+  if(e.target.closest('#fClr')){for(const d of DIM)F[d.k]=[];saveF();draw()}})}
+function updF(q){if(!$('#fClr'))return;const all=subs();
+ document.querySelectorAll('#flt [data-d]').forEach(b=>{const d=DIM.find(x=>x.k===b.dataset.d),v=b.dataset.v,n=all.filter(m=>fits(m,q,d.k)&&d.v(m)===v).length;
+  b.setAttribute('aria-pressed',String(F[d.k].includes(v)));b.querySelector('.pc').textContent=n;b.classList.toggle('zero',!n&&!F[d.k].includes(v))});
+ const n=active();$('#fClr').hidden=!n;const nf=$('#nf');nf.hidden=!n;nf.textContent=n}
 function draw(){const q=$('#q').value.trim().toLowerCase();
- const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.STATUS&&S.STATUS[m.status]||'',S.GROUPS[m.group]||'',...S.studyChips(m).flatMap(c=>[c.t,c.s||'']),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
- $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>';fitAll()}
+ const list=subs().filter(m=>fits(m,q));updF(q);
+ $('#grid').innerHTML=list.length?list.map(tile).join(''):`<p class="none">Žádný předmět neodpovídá ${q?'hledání a ':''}filtrům.${active()?'<button type="button" data-clr>Zrušit filtry</button>':''}</p>`;fitAll()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-clr]')){for(const d of DIM)F[d.k]=[];saveF();draw()}});
+/* phone: the panel is a drawer behind the ☰ button */
+const menu=on=>{document.body.classList.toggle('menu',on);$('#menuBtn').setAttribute('aria-expanded',String(on))};
+$('#menuBtn').addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
+$('#scrim').addEventListener('click',()=>menu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu'))menu(false)});
 /* ---------- tags: 2 lines at most, the rest behind a „…“ bubble ---------- */
 const lineOf=(c,f)=>Math.round((c.offsetTop-f.offsetTop)/(f.offsetHeight+3));
 function fitTags(t){t.querySelector('.more')?.remove();const ch=[...t.querySelectorAll(':scope>span')];ch.forEach(c=>{c.hidden=false;c.classList.remove('cut')});if(!ch.length)return;
@@ -165,12 +236,13 @@ document.fonts?.ready.then(fitAll);
 /* keep the place for the tiles while the subjects load: an empty grid made the page short for a moment, so the footer
    and the buttons in the corner jumped up and back. Exact height from the last visit at the same width, else an estimate. */
 {const g=$('#grid'),K='studovna:hubH';let h=0;
- try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&v.w===innerWidth&&v.n===ids.length)h=v.h}catch(e){}
- if(!h&&ids.length){const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length||1,rows=Math.ceil(ids.length/cols);h=rows*480+(rows-1)*18}
+ const sig=()=>JSON.stringify(F)+ids.length;
+ try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&v.w===innerWidth&&v.f===sig())h=v.h}catch(e){}
+ if(!h&&ids.length){const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length||1,rows=Math.ceil(Math.min(ids.length,6)/cols);h=rows*480+(rows-1)*18}
  if(h)g.style.minHeight=h+'px';
- S.hubSettle=()=>{g.style.minHeight='';if($('#q').value.trim())return;requestAnimationFrame(()=>{try{localStorage.setItem(K,JSON.stringify({w:innerWidth,n:ids.length,h:Math.round(g.getBoundingClientRect().height)}))}catch(e){}})}}
+ S.hubSettle=()=>{g.style.minHeight='';if($('#q').value.trim())return;requestAnimationFrame(()=>{try{localStorage.setItem(K,JSON.stringify({w:innerWidth,f:sig(),h:Math.round(g.getBoundingClientRect().height)}))}catch(e){}})}}
 $('#q').addEventListener('input',draw);
-S.openSearch=()=>{if(app&&!app.hidden){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
+S.openSearch=()=>{if(app&&!app.hidden){app.contentWindow.postMessage({studovna:'search'},'*');return}if(matchMedia('(max-width:900px)').matches)menu(true);$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
 let app=null,openT=0;const HUB_TITLE=document.title;
 /* the subject page has loaded (its guide and drill frames included) – or it takes too long: show it */
@@ -199,8 +271,8 @@ S.onMessage('ready',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow&&d
 S.onMessage('title',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
 S.onMessage('fs',(d,e)=>{if(!app||e.source!==app.contentWindow)return;S.fsToggle()});
 document.addEventListener('fullscreenchange',()=>{if(app)app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*')});
-S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{draw();S.hubSettle();route()});
-if(!ids.length)draw();
+S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{buildF();draw();S.hubSettle();route()});
+if(!ids.length){buildF();draw()}
 }
 </script>
 </body>
