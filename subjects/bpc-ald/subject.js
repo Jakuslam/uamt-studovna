@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Počítačová cvičení jsou povinná.'
   },
   required: false,
-  group: 'informatics',
+  group: 'vision',
   study: { level: 'bc', year: 1, semester: 'summer', kind: 'required' },
   tags: ['algoritmy', 'datové struktury', 'složitost'],
   colors: {

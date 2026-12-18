@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Podrobnosti ukončení stanoví vyhláška garanta.'
   },
   required: false,
-  group: 'digital-systems',
+  group: 'vision',
   study: { level: 'bc', year: 3, semester: 'winter', kind: 'elective-required' },
   tags: ['sběrnice', 'pci express', 'dma', 'ethernet'],
   colors: {

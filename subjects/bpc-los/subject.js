@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Zápočet vyžaduje přípravy a realizaci všech povinných úloh.'
   },
   required: false,
-  group: 'digital-systems',
+  group: 'vision',
   study: { level: 'bc', year: 2, semester: 'winter', kind: 'required', state: true },
   tags: ['logické obvody', 'booleova algebra', 'vhdl'],
   colors: {

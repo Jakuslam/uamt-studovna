@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Podrobnosti organizace výuky stanoví vyhláška garanta.'
   },
   required: false,
-  group: 'informatics',
+  group: 'vision',
   study: { level: 'bc', year: 3, semester: 'summer', kind: 'required' },
   tags: ['c++', 'oop', 'šablony'],
   colors: {

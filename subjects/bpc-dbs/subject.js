@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Projekt musí splňovat integritu dat, řízení rolí a výstupní sestavy.'
   },
   required: false,
-  group: 'informatics',
+  group: 'vision',
   study: { level: 'bc', year: 3, semester: 'summer', kind: 'elective-required' },
   tags: ['databáze', 'sql', 'relační model', 'normalizace'],
   colors: {

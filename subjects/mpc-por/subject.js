@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Zápočet vyžaduje alespoň 20 bodů z laboratorních testů.'
   },
   required: false,
-  group: 'digital-systems',
+  group: 'industrial-automation',
   study: { level: 'mgr', year: 1, semester: 'summer', kind: 'required', state: true },
   tags: ['mikrokontroléry', 'i2c', 'uart', 'rtos'],
   colors: {

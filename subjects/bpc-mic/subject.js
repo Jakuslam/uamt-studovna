@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Počítačová cvičení jsou povinná.'
   },
   required: false,
-  group: 'digital-systems',
+  group: 'vision',
   study: { level: 'bc', year: 2, semester: 'summer', kind: 'required', state: true },
   tags: ['mikrokontroléry', 'vestavné systémy', 'assembler', 'přerušení'],
   colors: {

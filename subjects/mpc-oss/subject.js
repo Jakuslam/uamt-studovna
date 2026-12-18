@@ -11,7 +11,7 @@ Studovna.defineSubject({
     note: 'Počítačová cvičení jsou povinná.'
   },
   required: false,
-  group: 'informatics',
+  group: 'vision',
   study: { level: 'mgr', year: 1, semester: 'winter', kind: 'elective-required' },
   tags: ['operační systémy', 'vlákna', 'tcp/ip', 'ethernet'],
   colors: {
