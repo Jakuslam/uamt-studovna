@@ -3,6 +3,7 @@ Studovna.defineSubject({
   id: 'bpc-rbm',                     // = folder name; lowercase letters, digits and hyphens only
   code: 'BPC-RBM',
   name: 'Robotika a manipulátory',
+  status: 'done',
   description: 'Souřadnicové systémy a transformace, manipulátory a jejich kinematika, mobilní roboti, senzory, komunikace a ROS 2, algoritmy lokalizace a plánování.',
   exam: {
     scope: 'topics',                 // 'required' | 'topics' | 'summary'

@@ -3,6 +3,7 @@ Studovna.defineSubject({
   id: 'new-subject',               // = folder name in subjects/; lowercase letters, digits and hyphens only
   code: 'KOD-PREDMETU',
   name: 'Název předmětu',
+  status: 'empty',                 // 'done' = vypracovaný | 'wip' = rozpracovaný | 'empty' = nevypracovaný
   description: 'Jedna až dvě věty: hlavní témata předmětu.',
   exam: {
     scope: 'topics',               // 'required' = mandatory minimum (penzum) | 'topics' = approximate topics | 'summary' = scope not specified

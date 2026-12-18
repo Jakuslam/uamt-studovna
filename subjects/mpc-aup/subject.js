@@ -3,6 +3,7 @@ Studovna.defineSubject({
   id: 'mpc-aup',                     // = folder name; lowercase letters, digits and hyphens only
   code: 'MPC-AUP',
   name: 'Automatizace procesů',
+  status: 'done',
   description: 'Pyramida řízení, P&ID a elektrická schémata, dávkové řízení ISA-88, MES a ISA-95, BI a OEE, PLM, databáze.',
   exam: {
     scope: 'required',               // 'required' | 'topics' | 'summary'

@@ -5,6 +5,10 @@ const META=Studovna.meta||{};
 const GUIDE='../subjects/'+Studovna.subject+'/guide.html';
 document.getElementById('dTitle').textContent=(META.code?META.code+': ':'')+'jedna otázka za druhou';
 document.getElementById('dGuide').href=GUIDE;
+if((META.status==='wip'||META.status==='empty')&&Studovna.STATUS&&Studovna.STATUS[META.status]){
+ const sp=document.createElement('span');sp.className='status-pill '+META.status;sp.textContent=Studovna.STATUS[META.status];
+ document.getElementById('dTitle').insertAdjacentElement('afterend',sp);
+}
 
 /* ===== LINK TO THE GUIDE ===== */
 function guideLink(){if(!cur)return;const g=G[cur.gi],a=g?g.a:cur.t;$('#fb').insertAdjacentHTML('beforeend',`<p data-no-gloss style="margin:.7em 0 0;font-size:14px"><a href="${GUIDE}#${a}" target="_blank" rel="noopener">Výklad v příručce: ${esc(SEC[a]||TOP[cur.t])} →</a></p>`)}

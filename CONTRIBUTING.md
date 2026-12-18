@@ -37,6 +37,7 @@ Engine to zvládne sám: levý panel ukáže jen „Úvod“, drill napíše, ž
 ```js
 Studovna.defineSubject({
   id:'bpc-sos', code:'BPC-SOS', name:'Název předmětu',
+  status:'empty',                          // 'done' | 'wip' | 'empty'
   description:'Hlavní témata v jedné až dvou větách.',
   exam:{ scope:'topics', format:'písemná, 100 b, minimum 50 b', note:'Povolená kalkulačka.' },
   group:'control',                       // skupina, viz níže
@@ -47,7 +48,7 @@ Studovna.defineSubject({
 });
 ```
 
-- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika. Na dlaždici je to štítek za povinností a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
+- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika, `'informatics'` informatika, `'digital-systems'` číslicové systémy. Na dlaždici je to štítek za povinností a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
 - **`study`** – zařazení předmětu ve studiu. Každá položka je nepovinná, co nevíš, vynech:
 
   | Klíč | Hodnoty | Na dlaždici |

@@ -3,6 +3,13 @@
 {
 const S=Studovna,D=S.guide||{};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* header status indicator on the right side of the subject code tab (only when wip or empty) */
+{const st=S.meta&&S.meta.status,tb=$('#top .tab');
+ if(tb&&(st==='wip'||st==='empty')&&S.STATUS&&S.STATUS[st]){
+  const row=document.createElement('div');row.className='tab-bar';
+  tb.parentNode.insertBefore(row,tb);row.appendChild(tb);
+  const sp=document.createElement('span');sp.className='status-tab '+st;sp.setAttribute('data-no-gloss','');sp.textContent=S.STATUS[st];
+  row.appendChild(sp)}}
 
 if(D.required&&$('#chk')){
 /* ---------- Required-topics checklist ---------- */

@@ -3,6 +3,7 @@ Studovna.defineSubject({
   id: 'bpc-ppa',                     // = folder name; lowercase letters, digits and hyphens only
   code: 'BPC-PPA',
   name: 'Prostředky průmyslové automatizace',
+  status: 'done',
   description: 'Snímače a jejich výstupy, relé a stykače, DC, krokové a asynchronní motory, pneumatika, průmyslové sítě, PLC, HMI, MES a ERP, funkční bezpečnost.',
   exam: {
     scope: 'required',               // 'required' | 'topics' | 'summary'

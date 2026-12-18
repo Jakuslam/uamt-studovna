@@ -3,6 +3,7 @@ Studovna.defineSubject({
   id: 'bpc-uin',                     // = folder name; lowercase letters, digits and hyphens only
   code: 'BPC-UIN',
   name: 'Umělá inteligence',
+  status: 'done',
   description: 'Prohledávání grafů a A*, genetické a další metaheuristické algoritmy, neuronové sítě od perceptronu po transformery.',
   exam: {
     scope: 'topics',                 // 'required' | 'topics' | 'summary'

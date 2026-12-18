@@ -3,6 +3,7 @@ Studovna.defineSubject({
   id: 'mpc-pov',                     // = folder name; lowercase letters, digits and hyphens only
   code: 'MPC-POV',
   name: 'Počítačové vidění',
+  status: 'done',
   description: 'Od světla a optiky přes snímače po segmentaci, měření, 3D, klasifikaci a pohyb. Laboratorní úlohy jako praktické příklady.',
   exam: {
     scope: 'summary',                // 'required' | 'topics' | 'summary'

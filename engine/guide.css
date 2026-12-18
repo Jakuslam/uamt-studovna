@@ -26,6 +26,11 @@ svg text{font-family:Inter,sans-serif}.dia{background:var(--pan2);border:1px sol
 /* --- header, navigation, required topics, exam questions, flashcards (shared components) --- */
 #top{background:var(--bg)}
 .tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;border-radius:0 0 6px 6px;margin-top:-1px}
+.tab-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.status-tab{display:inline-flex;align-items:center;gap:6px;font:700 13px/1.2 Inter,system-ui,sans-serif;padding:6px 12px;border-radius:0 0 6px 6px;margin-top:-1px;border:1px solid transparent;border-top:0}
+.status-tab::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.status-tab.wip{background:var(--warnb);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.status-tab.empty{background:var(--bad);color:var(--no);border-color:color-mix(in srgb,var(--no) 45%,var(--line))}
 #top h1{font-size:clamp(34px,5.4vw,56px);margin:.35em 0 .25em}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:880px){.hero{grid-template-columns:1fr}}

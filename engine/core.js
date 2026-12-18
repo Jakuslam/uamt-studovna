@@ -171,9 +171,11 @@ S.STUDY={
  level:{bc:'bakalářské studium',mgr:'navazující magisterské studium'},
  semester:{winter:'zimní semestr',summer:'letní semestr'},
  kind:{required:'povinný','elective-required':'povinně volitelný',elective:'volitelný'}};
+/* subject content status (subject.js → status) */
+S.STATUS={done:'Vypracovaný',wip:'Rozpracovaný',empty:'Nevypracovaný'};
 /* subject groups (subject.js → group), shown as the first chip on the hub tile */
-S.GROUPS={'industrial-automation':'Průmyslová automatizace',control:'Řízení',vision:'Počítačové vidění',measurement:'Měření',robotics:'Robotika'};
-S.studyErrors=m=>{const s=m&&m.study,e=[];if(m&&m.group!=null&&!S.GROUPS[m.group])e.push(`group: „${m.group}“ (povolené: ${Object.keys(S.GROUPS).join(', ')})`);if(!s)return e;if(typeof s!=='object')return e.concat('study musí být objekt');
+S.GROUPS={'industrial-automation':'Průmyslová automatizace',control:'Řízení',vision:'Počítačové vidění',measurement:'Měření',robotics:'Robotika',informatics:'Informatika','digital-systems':'Číslicové systémy'};
+S.studyErrors=m=>{const s=m&&m.study,e=[];if(m&&m.status!=null&&!S.STATUS[m.status])e.push(`status: „${m.status}“ (povolené: ${Object.keys(S.STATUS).join(', ')})`);if(m&&m.group!=null&&!S.GROUPS[m.group])e.push(`group: „${m.group}“ (povolené: ${Object.keys(S.GROUPS).join(', ')})`);if(!s)return e;if(typeof s!=='object')return e.concat('study musí být objekt');
  for(const k of ['level','semester','kind'])if(s[k]!=null&&!S.STUDY[k][s[k]])e.push(`study.${k}: „${s[k]}“ (povolené: ${Object.keys(S.STUDY[k]).join(', ')})`);
  if(s.year!=null&&!(Number.isInteger(s.year)&&s.year>=1&&s.year<=3))e.push(`study.year: „${s.year}“ (1–3)`);
  if(s.state!=null&&typeof s.state!=='boolean')e.push('study.state: true nebo false');
