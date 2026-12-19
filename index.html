@@ -261,7 +261,7 @@ let app=null,openT=0;const HUB_TITLE=document.title;
 const busy=id=>document.querySelectorAll('a.main[data-p]').forEach(a=>{const on=a.dataset.p===id;a.classList.toggle('busy',on);if(on)a.setAttribute('aria-busy','true');else a.removeAttribute('aria-busy')});
 const shown=()=>{clearTimeout(openT);document.body.classList.remove('opening');busy(null);if(!app)return;document.body.classList.add('app');requestAnimationFrame(()=>app&&app.classList.remove('loading'))};
 function mkApp(id){const f=document.createElement('iframe');f.id='app';f.title='Předmět';f.className='loading';f.dataset.p=id;
- f.addEventListener('load',()=>{if(f!==app)return;try{if(f.contentWindow.location.href==='about:blank')return}catch(e){}shown();try{f.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');f.contentWindow.focus()}catch(e){}});
+ f.addEventListener('load',()=>{if(f!==app)return;try{if(f.contentWindow.location.href==='about:blank')return}catch(e){}try{f.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');f.contentWindow.focus()}catch(e){}});
  f.src='subject.html?p='+encodeURIComponent(id);return f}
 let want=null;
 function openApp(id){if(!ids.includes(id))return;menu(false);
@@ -271,7 +271,7 @@ function openApp(id){if(!ids.includes(id))return;menu(false);
  /* first a frame with the spinner, only then the heavy part (dropping the previous, hidden subject and loading the new one):
     everything runs on this page's main thread, and doing it in the same frame held the spinner back */
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(want!==id)return;want=null;
-  if(app)app.remove();app=mkApp(id);document.body.appendChild(app);openT=setTimeout(shown,3000)}))}
+  if(app)app.remove();app=mkApp(id);document.body.appendChild(app)}))}
 /* closing only hides the subject: opening the same one again is instant (no reload of the guide and drill) */
 function closeApp(){want=null;if(!app){document.body.classList.remove('opening');busy(null);return}clearTimeout(openT);app.hidden=true;document.body.classList.remove('app','opening');busy(null);document.title=HUB_TITLE;draw()}
 const route=()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&ids.includes(id))openApp(id);else closeApp()};
