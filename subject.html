@@ -197,7 +197,8 @@ S.toggleCalculator=toggleCalculator;
 const SRC={guide:'subjects/'+S.subject+'/guide.html',drill:'engine/drill.html?p='+encodeURIComponent(S.subject)},booted={};
 const boot=k=>{if(booted[k])return;booted[k]=true;F[k].src=SRC[k]};
 let up=false;const isUp=k=>{if(up||k!==tab)return;up=true;S.post('ready');
-};
+ /* the other tab loads shortly after this one is on screen, so switching to it later finds it ready */
+ const o=tab==='guide'?'drill':'guide';setTimeout(()=>boot(o),400)};
 /* side list: chapters (guide) or topics (drill) */
 let toc={items:[],cur:''},tops=null;
 function drawList(){const L=$('#list'),H=$('#lh');
