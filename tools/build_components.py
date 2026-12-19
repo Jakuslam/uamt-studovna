@@ -19,6 +19,7 @@ sec('zasady','Zásady pro všechny předměty','''
 <tr><td>Jednotky</td><td>SI, kolmo (nekurzívou): <code>\\unit{rad/s}</code>. Úhly ve stupních jen pro fázi a natočení kloubů ve výkladu, ve výpočtech radiány.</td></tr>
 <tr><td>Osy grafů</td><td>„veličina [jednotka]“ – <code>t [s]</code>, <code>ω [rad/s]</code>, <code>|F| [dB]</code>, <code>φ [°]</code>. Frekvence na log ose.</td></tr>
 <tr><td>Řízení</td><td>Obecný přenos <code>F(p)</code>, Laplaceova proměnná <code>p</code> (ne <code>G(s)</code>): \\( F(p) = \\dfrac{Y(p)}{U(p)} \\), frekvenční přenos \\( F(\\j\\omega) \\), póly a nuly v rovině <code>p</code>. Členy smyčky s indexem: \\( F_R(p) \\) regulátor, \\( F_S(p) \\) soustava.</td></tr>
+<tr><td>Časy v řízení</td><td>Časová konstanta <code>T</code> (T₁, T₂…): \\( \\dfrac{K}{Tp+1} \\); dopravní zpoždění <code>τ</code>: \\( \\e^{-\\tau p} \\), u dopravníku \\( \\tau = l/v \\); regulátor <code>T_I</code>, <code>T_D</code>. Písmeno τ nepoužívej pro jiný čas (doba letu, integrační proměnná → t, t′).</td></tr>
 <tr><td>Proměnné</td><td>Kurzívou (v KaTeXu samo), vektory tučně <code>\\vb{x}</code>, matice tučně kolmo <code>\\mat{A}</code>, imaginární jednotka <code>\\j</code>, Eulerovo číslo <code>\\e</code>.</td></tr>
 <tr><td>Barvy</td><td>Jen tokeny (<code>var(--ink)</code>, <code>var(--acc)</code>, <code>var(--c1)</code> … <code>var(--c6)</code>). Žádné pevné <code>#hex</code> v obsahu – rozbije to tmavý režim.</td></tr>
 <tr><td>Paleta</td><td>Společná pro celou studovnu: červená VUT, modrá FEKT, namodrale černý tmavý režim (výchozí). Předmět smí v <code>subject.js</code> změnit jen akcenty.</td></tr>
@@ -166,22 +167,22 @@ item('Kresba černé na bílém: .paper a .inv','''
 sec('schemata','Schémata','<p>Čtyři cesty podle druhu: <b>blokové schéma</b> (regulační smyčky, toky signálů), <b>časový diagram</b> (logické signály, PLC), <b>elektrické schéma</b> se sdílenou knihovnou značek a <b>vlastní SVG</b> pro vše ostatní (P&amp;ID, mechanika). Vždy vektorově, nikdy screenshot.</p>')
 item('Blokové schéma – regulační smyčka',js=r'''
 Studovna.blocks(document.getElementById('bl1'), {
-  w: 660, h: 190,
+  w: 600, h: 180,
   nodes: {
-    w: { x: 30,  y: 70, t: 'io', label: 'w' },
-    s: { x: 100, y: 70, t: 'sum' },
-    R: { x: 220, y: 70, label: 'F_R(p)' },
-    S: { x: 400, y: 70, label: 'F_S(p)' },
-    b: { x: 530, y: 70, t: 'pt' },
-    y: { x: 630, y: 70, t: 'io', label: 'y', side: 'right' },
-    M: { x: 310, y: 150, label: 'F_M(p)' }
+    w: { x: 30,  y: 60, t: 'io', label: 'w(t)' },
+    s: { x: 100, y: 60, t: 'sum' },
+    R: { x: 222, y: 60, label: 'F_R(p)' },
+    S: { x: 370, y: 60, label: 'F_S(p)' },
+    b: { x: 470, y: 60, t: 'pt' },
+    y: { x: 570, y: 60, t: 'io', label: 'y(t)', side: 'right' },
+    M: { x: 370, y: 140, label: 'F_M(p)' }
   },
   edges: [
-    ['w', 's', { sign: '+' }], ['s', 'R', { label: 'e' }], ['R', 'S', { label: 'u' }],
+    ['w', 's', { sign: '+' }], ['s', 'R', { label: 'e(t)' }], ['R', 'S', { label: 'u(t)' }],
     ['S', 'b'], ['b', 'y'],
-    ['b', 'M', { via: [[530, 150]] }], ['M', 's', { via: [[100, 150]], sign: '−' }]
+    ['b', 'M', { via: [[470, 140]] }], ['M', 's', { via: [[100, 140]], sign: '−' }]
   ]
-});''',demo='<div id="bl1"></div>',note='Uzly: <code>blk</code> (blok, výchozí), <code>sum</code> (součtový člen), <code>pt</code> (rozbočení), <code>io</code> (vstup/výstup). V popiscích funguje <code>F_R</code>, <code>x^2</code> a <code>\\omega</code>. Bez JavaScriptu: <code>&lt;div data-blocks=\'{…stejný objekt jako JSON…}\'&gt;&lt;/div&gt;</code>.')
+});''',demo='<div id="bl1"></div>',note='Uzly: <code>blk</code> (blok, výchozí), <code>sum</code> (součtový člen), <code>pt</code> (rozbočení), <code>io</code> (vstup/výstup). Odečítaný vstup součtového členu má černou výseč (jako v přednáškách), přičítaný nic; <code>signs: \'text\'</code> dá místo toho +/− vedle šipek. Všechny bloky jednoho schématu mají stejnou velikost, názvy signálů jsou nad čarou, vstup a výstup nad svou šipkou (<code>pos: \'side\'</code> je dá vedle). V popiscích funguje <code>F_R</code>, <code>x^2</code> a <code>\\omega</code>. Bez JavaScriptu: <code>&lt;div data-blocks=\'{…stejný objekt jako JSON…}\'&gt;&lt;/div&gt;</code>.')
 item('Blokové schéma – bloky jako v Simulinku',js=r'''
 Studovna.blocks(document.getElementById('bl2'), {
   w: 700, h: 210,
@@ -194,14 +195,14 @@ Studovna.blocks(document.getElementById('bl2'), {
     d:   { x: 475, y: 70, t: 'delay' },
     b:   { x: 545, y: 70, t: 'pt' },
     y:   { x: 625, y: 70, t: 'scope', label: 'y' },
-    M:   { x: 330, y: 165, t: 'gain', k: 'k_m', dir: 'left' }
+    M:   { x: 365, y: 165, t: 'gain', k: 'k_m' }
   },
   edges: [
     ['w', 's', { sign: '+' }], ['s', 'K', { label: 'e' }], ['K', 'u'], ['u', 'S', { label: 'u' }],
     ['S', 'd'], ['d', 'b'], ['b', 'y'],
     ['b', 'M', { via: [[545, 165]] }], ['M', 's', { via: [[105, 165]], sign: '−' }]
   ]
-});''',demo='<div id="bl2"></div>',note='Další typy uzlů: <code>int</code> integrátor 1/p, <code>der</code> derivace p, <code>tf</code> přenos (<code>num</code>, <code>den</code>), <code>gain</code> zesílení (<code>k</code>, <code>dir</code>: right/left/up/down), <code>sat</code> saturace, <code>dz</code> pásmo necitlivosti, <code>relay</code> relé s hysterezí, <code>step</code> skok, <code>const</code> konstanta (<code>text</code>), <code>scope</code> osciloskop, <code>mul</code> násobení, <code>delay</code> dopravní zpoždění (<code>text</code>, výchozí e<sup>−τp</sup>), <code>zoh</code> tvarovač 0. řádu. <code>label</code> je u nich popisek nad blokem. Rozměry jdou přepsat přes <code>w</code>, <code>h</code>.')
+});''',demo='<div id="bl2"></div>',note='Další typy uzlů: <code>int</code> integrátor 1/p, <code>der</code> derivace p, <code>tf</code> přenos (<code>num</code>, <code>den</code>), <code>gain</code> zesílení (<code>k</code>, ve čtverečku jako v přednáškách), <code>sat</code> saturace, <code>dz</code> pásmo necitlivosti, <code>relay</code> relé s hysterezí, <code>step</code> skok, <code>const</code> konstanta (<code>text</code>), <code>scope</code> osciloskop, <code>mul</code> násobení, <code>delay</code> dopravní zpoždění (<code>text</code>, výchozí e<sup>−τp</sup>), <code>zoh</code> tvarovač 0. řádu. <code>label</code> je u nich popisek nad blokem. Rozměry jdou přepsat přes <code>w</code>, <code>h</code>.')
 item('Paleta bloků',js=r'''
 const T = ['int', 'der', 'tf', 'gain', 'sat', 'dz', 'relay', 'step', 'const', 'scope', 'mul', 'delay', 'zoh'];
 const N = {};
@@ -244,7 +245,7 @@ item('Elektrické schéma – knihovna značek','''
 </svg>
 ''',note='<code>&lt;svg class="sch"&gt;</code> a značky <code>&lt;use href="#sch-…" x y&gt;</code> (ČSN EN 60617): každá je svislá, 40 jednotek dlouhá, horní vývod v bodě <code>x, y</code>, spodní o 40 níž; vodorovnou natoč přes <code>transform="rotate(90 x y)"</code>. Vodiče <code>sch-w</code> (<code>pe</code> čerchovaně, <code>bus</code> silněji, <code>sig</code> signál), uzly <code>sch-n</code>, těla přístrojů (motor, karta PLC) <code>sch-f</code>. Texty: <code>sch-tag</code> označení podle EN 81346 (-KM1), <code>sch-note</code> svorky a poznámky, <code>sch-ref</code> křížové odkazy, <code>sch-col</code> čísla sloupců. Zvýraznění dráhy: třída <code>hot</code> na <code>use</code> nebo <code>sch-w</code>. Zvyklosti: napájení nahoře, návrat dole, kontakty v klidovém stavu, popisky vpravo od značky.')
 item('Přehled značek','''
-<svg class="sch" viewBox="0 0 660 346" role="img" aria-label="Knihovna elektrotechnických značek">
+<svg class="sch" viewBox="0 0 660 600" role="img" aria-label="Knihovna elektrotechnických značek">
 <use href="#sch-no" x="50" y="24"/><text class="sch-note" x="50" y="86" text-anchor="middle">kontakt NO</text><text class="sch-pin" x="50" y="100" text-anchor="middle">sch-no</text>
 <use href="#sch-nc" x="142" y="24"/><text class="sch-note" x="142" y="86" text-anchor="middle">kontakt NC</text><text class="sch-pin" x="142" y="100" text-anchor="middle">sch-nc</text>
 <use href="#sch-btn-no" x="234" y="24"/><text class="sch-note" x="234" y="86" text-anchor="middle">tlačítko NO</text><text class="sch-pin" x="234" y="100" text-anchor="middle">sch-btn-no</text>
@@ -263,8 +264,22 @@ item('Přehled značek','''
 <use href="#sch-limit-no" x="142" y="244"/><text class="sch-note" x="142" y="306" text-anchor="middle">koncový sp. NO</text><text class="sch-pin" x="142" y="320" text-anchor="middle">sch-limit-no</text>
 <use href="#sch-limit-nc" x="234" y="244"/><text class="sch-note" x="234" y="306" text-anchor="middle">koncový sp. NC</text><text class="sch-pin" x="234" y="320" text-anchor="middle">sch-limit-nc</text>
 <use href="#sch-prox-no" x="336" y="244"/><text class="sch-note" x="326" y="306" text-anchor="middle">bezdotykový NO</text><text class="sch-pin" x="326" y="320" text-anchor="middle">sch-prox-no</text>
+<use href="#sch-vsrc" x="418" y="244"/><text class="sch-note" x="418" y="306" text-anchor="middle">zdroj napětí</text><text class="sch-pin" x="418" y="320" text-anchor="middle">sch-vsrc</text>
+<use href="#sch-isrc" x="510" y="244"/><text class="sch-note" x="510" y="306" text-anchor="middle">zdroj proudu</text><text class="sch-pin" x="510" y="320" text-anchor="middle">sch-isrc</text>
+<use href="#sch-acsrc" x="602" y="244"/><text class="sch-note" x="602" y="306" text-anchor="middle">střídavý zdroj</text><text class="sch-pin" x="602" y="320" text-anchor="middle">sch-acsrc</text>
+<use href="#sch-dvsrc" x="50" y="354"/><text class="sch-note" x="50" y="416" text-anchor="middle">řízený zdroj U</text><text class="sch-pin" x="50" y="430" text-anchor="middle">sch-dvsrc</text>
+<use href="#sch-disrc" x="142" y="354"/><text class="sch-note" x="142" y="416" text-anchor="middle">řízený zdroj I</text><text class="sch-pin" x="142" y="430" text-anchor="middle">sch-disrc</text>
+<use href="#sch-vsrc-h" x="214" y="374" transform="rotate(-90 214 374)"/><text class="sch-note" x="234" y="416" text-anchor="middle">zdroj U vodorovně</text><text class="sch-pin" x="234" y="430" text-anchor="middle">sch-vsrc-h</text>
+<use href="#sch-acsrc-h" x="316" y="374" transform="rotate(-90 316 374)"/><text class="sch-note" x="336" y="416" text-anchor="middle">~ vodorovně</text><text class="sch-pin" x="336" y="430" text-anchor="middle">sch-acsrc-h</text>
+<use href="#sch-dvsrc-h" x="418" y="374" transform="rotate(-90 418 374)"/><text class="sch-note" x="438" y="416" text-anchor="middle">řízený U vodorovně</text><text class="sch-pin" x="438" y="430" text-anchor="middle">sch-dvsrc-h</text>
+<use href="#sch-npn" x="50" y="504"/><text class="sch-note" x="50" y="566" text-anchor="middle">tranzistor NPN</text><text class="sch-pin" x="50" y="580" text-anchor="middle">sch-npn</text>
+<use href="#sch-pnp" x="142" y="504"/><text class="sch-note" x="142" y="566" text-anchor="middle">tranzistor PNP</text><text class="sch-pin" x="142" y="580" text-anchor="middle">sch-pnp</text>
+<use href="#sch-opamp" x="208" y="504"/><text class="sch-note" x="234" y="566" text-anchor="middle">OZ (− nahoře)</text><text class="sch-pin" x="234" y="580" text-anchor="middle">sch-opamp</text>
+<use href="#sch-opamp-p" x="300" y="504"/><text class="sch-note" x="326" y="566" text-anchor="middle">OZ (+ nahoře)</text><text class="sch-pin" x="326" y="580" text-anchor="middle">sch-opamp-p</text>
+<use href="#sch-ind" x="418" y="484"/><text class="sch-note" x="418" y="566" text-anchor="middle">cívka</text><text class="sch-pin" x="418" y="580" text-anchor="middle">sch-ind</text>
+<use href="#sch-zener" x="510" y="484"/><text class="sch-note" x="510" y="566" text-anchor="middle">Zenerova dioda</text><text class="sch-pin" x="510" y="580" text-anchor="middle">sch-zener</text>
 </svg>
-''',note='Chybí značka? Přidej ji do <code>SCH</code> v <code>engine/content.js</code> (stejná pravidla: svisle, vývody v 0 a 40, barvy z <code>&lt;use&gt;</code>) a sem do přehledu.')
+''',note='<b>Zdroje:</b> polarita je přímo ve značce: + (a šipka proudu) míří k vývodu <code>x, y</code>, takže směr nastavíš otočením. Nezávislý zdroj je kroužek, řízený kosočtverec. Svislé značky otáčej o 180°, pro vodorovné použij varianty <code>-h</code> s <code>rotate(±90)</code> (jejich − a ~ se nepřetočí). Každé pojmenované napětí (zdroj i svorky) má vedle šipku od + k −, proud šipku na vodiči.</p><p class="cmp-note"><b>Polovodiče a OZ</b> nemají dva vývody nad sebou, kotva <code>x, y</code> je proto jinde. Tranzistor: střed báze (svislá čárka), báze v <code>(−30, 0)</code>, kolektor a emitor v <code>(22, ∓40)</code>; šipka značí emitor, u NPN je dole, u PNP nahoře. OZ: střed levé strany, vstupy v <code>(0, ∓15)</code>, výstup v <code>(52, 0)</code>. Zrcadlí se přes <code>transform="matrix(-1 0 0 1 x y)"</code>.</p><p class="cmp-note">Chybí značka? Přidej ji do <code>SCH</code> v <code>engine/content.js</code> (stejná pravidla: svisle, vývody v 0 a 40, barvy z <code>&lt;use&gt;</code>) a sem do přehledu.')
 item('Pneumatické schéma – knihovna značek','''
 <svg class="sch" viewBox="0 0 520 300" role="img" aria-label="Dvojčinný válec ovládaný ventilem 5/2 se škrcením odtoku">
   <use href="#pn-cyl2" x="200" y="70"/><text class="sch-tag" x="330" y="48">1A1</text>
@@ -440,7 +455,7 @@ for s in sections:
 page=f'''<!DOCTYPE html>
 <!-- generated by tools/build_components.py – edit that file, not this one -->
 <!-- Live component examples. Update this page whenever a component in engine/ changes. -->
-<html lang="cs" data-page="components">
+<html lang="cs" data-page="components" data-repo-links>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -480,7 +495,7 @@ details.cmp-src>summary{{cursor:pointer;font-size:14px;font-weight:600;color:var
 <span class="brand"><i></i><b>UAMT studovna:</b></span>
 <div class="cside-t">Konvence a komponenty</div>
 <nav class="sec" aria-label="Kapitoly">{nav}</nav>
-<div class="cside-f"><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
+<div class="cside-f"><a class="theme-btn" data-repo-link></a><a class="theme-btn" data-issue-link></a><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
 </aside>
 <div class="cmain">
 <header id="top" class="band" style="padding-bottom:12px"><div class="in">
@@ -488,7 +503,7 @@ details.cmp-src>summary{{cursor:pointer;font-size:14px;font-weight:600;color:var
 <p style="font-size:18px;max-width:72ch">Živé ukázky všech komponent pro příručky a drill: matematika, kód, obrázky, schémata, grafy z teorie řízení, simulace a 3D. Pod každou ukázkou je kód ke zkopírování. Vyzkoušej i přepínač světlého a tmavého režimu.</p>
 </div></header>
 {''.join(body)}
-<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Pravidla jsou shrnutá i v CONTRIBUTING.md v kapitole „Konvence obsahu“. Knihovny: KaTeX (MIT), highlight.js (BSD-3-Clause), viz engine/vendor/README.txt.</p></div></footer>
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Pravidla jsou shrnutá i v <code>CONTRIBUTING.md</code> v kapitole „Konvence obsahu“. Knihovny: KaTeX (MIT), highlight.js (BSD-3-Clause), viz engine/vendor/README.txt.</p></div></footer>
 </div>
 <script src="content.js"></script>
 <script src="plot.js"></script>
