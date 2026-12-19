@@ -172,7 +172,12 @@ const start=()=>{const h=decodeURIComponent(location.hash.slice(1)),pos=S.store.
  /* formulas (KaTeX, async) and web fonts change heights: put the reader back on the same line once they are in,
     unless they have started scrolling */
  const again=()=>{if(!touched)place()};
- const up=()=>{again();requestAnimationFrame(()=>S.post('ready'))};
+ /* show the guide only once the chapters on screen have their formulas typeset (KaTeX runs in batches) and the web
+    fonts are in – otherwise the first frames flashed raw TeX and the fallback font. Capped, so a slow font never blocks. */
+ const hotTex=()=>[...document.querySelectorAll('.tex:not([data-done])')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>-innerHeight&&r.top<2*innerHeight});
+ const t1=performance.now(),fontsIn=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,700))]):Promise.resolve();
+ const wait=()=>{if(hotTex()&&performance.now()-t1<1500)return requestAnimationFrame(wait);fontsIn.then(()=>{again();requestAnimationFrame(()=>S.post('ready'))})};
+ const up=()=>wait();
  if(document.querySelector('.tex:not([data-done])'))S.need('katex').then(up,up);else up();
  if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(again));
  /* math is typeset in chunks: put the reader back each time a batch is done, for the first seconds only */
