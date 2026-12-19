@@ -499,6 +499,19 @@ S.load=(srcs,onError,onDone)=>{let left=srcs.length,stop=false;const end=()=>{if
  if(!left){if(onDone)onDone();return}
  for(const src of srcs){const s=document.createElement('script');s.src=src;s.async=false;s.onload=end;s.onerror=()=>{if(onError&&onError(src)===true)end();else stop=true};document.body.appendChild(s)}};
 S.afterLoad=fn=>{if(document.readyState==='complete')setTimeout(fn,0);else addEventListener('load',fn)};
-/* .stack tables: add cell labels on mobile */
-new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})
+/* Label only newly inserted table cells. Avoid scanning the entire guide on every DOM update. */
+{const label=c=>{if(c.hasAttribute('data-l'))return;const table=c.closest('table');if(!table||!table.rows.length)return;
+ let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=table.rows[0].cells[i]?.textContent||''};
+ const visit=n=>{if(n.nodeType!==1||n.namespaceURI!=='http://www.w3.org/1999/xhtml')return;
+  if(n.matches('.stack td'))label(n);
+  for(const c of n.querySelectorAll('.stack td:not([data-l])'))label(c);
+  if(n.matches('tr')&&n.closest('.stack'))for(const c of n.querySelectorAll('td:not([data-l])'))label(c);
+  if(n.matches('td')&&n.closest('.stack'))label(n)};
+ visit(document.documentElement);
+ new MutationObserver(ms=>{for(const m of ms){
+  const t=m.target.nodeType===1?m.target:m.target.parentElement;
+  if(t&&t.closest('.katex,svg,pre,code'))continue;
+  for(const n of m.addedNodes)visit(n)
+ }}).observe(document,{childList:true,subtree:true})
+}
 })();

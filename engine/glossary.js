@@ -11,7 +11,10 @@ const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
 const escR=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=new RegExp('(?<![\\p{L}\\p{N}_-])('+keys.map(escR).join('|')+')(?![\\p{L}\\p{N}_])','gu');
 /* empty glossary: the regex would match the empty string and loop forever */
-function run(root){if(!keys.length)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;return RX.test(n.nodeValue)?(RX.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP}});
+function run(root){if(!keys.length||!root||root.nodeType!==1||root.closest(SKIP))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  if(n.nodeType===1)return n.matches(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;
+  RX.lastIndex=0;return RX.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
  const list=[];while(w.nextNode())list.push(w.currentNode);
  for(const n of list){const t=n.nodeValue;RX.lastIndex=0;let m,last=0,frag=null;
   while((m=RX.exec(t))){const k=m[1];frag=frag||document.createDocumentFragment();frag.append(t.slice(last,m.index));const s=document.createElement('span');s.className='gl';s.dataset.k=k;s.textContent=k;frag.append(s);last=m.index+k.length}
@@ -33,10 +36,21 @@ run(document.body);
 /* later changes (outputs of demos, drill questions): only the changed parts are typeset and scanned, not the whole page –
    a full pass over a long guide took tens of ms per update (e.g. when a theme switch redraws all demos) */
 let pend=null;const opt={childList:true,subtree:true,characterData:true};
-const mo=new MutationObserver(recs=>{const first=!pend;pend=pend||new Set();for(const r of recs){const e=r.target.nodeType===1?r.target:r.target.parentElement;if(e)pend.add(e)}
- if(first)requestAnimationFrame(()=>{const set=pend;pend=null;mo.disconnect();mo.takeRecords();
-  const roots=[...set].filter(e=>e.isConnected);const top=roots.filter(e=>!roots.some(o=>o!==e&&o.contains(e)));
-  for(const e of top){if(S.typeset)S.typeset(e);run(e)}mo.takeRecords();mo.observe(document.body,opt)})});
+const mo=new MutationObserver(recs=>{
+ for(const r of recs){
+  const target=r.target.nodeType===1?r.target:r.target.parentElement;
+  if(!target||target.closest(SKIP))continue;
+  if(r.type==='characterData'){if(r.target.parentElement) (pend=pend||new Set()).add(r.target.parentElement);continue}
+  for(const n of r.addedNodes)if(n.nodeType===1&&!n.matches(SKIP))(pend=pend||new Set()).add(n);
+  else if(n.nodeType===3&&n.parentElement)(pend=pend||new Set()).add(n.parentElement);
+ }
+ if(!pend||pend.scheduled)return;
+ pend.scheduled=true;
+ requestAnimationFrame(()=>{const set=pend;pend=null;mo.disconnect();mo.takeRecords();
+  const roots=[...set].filter(e=>e.isConnected&&!e.closest(SKIP));
+  const top=roots.filter(e=>!roots.some(o=>o!==e&&o.contains(e)));
+  for(const e of top){if(S.typeset)S.typeset(e);run(e)}mo.takeRecords();mo.observe(document.body,opt)
+ })});
 mo.observe(document.body,opt);
 }
 }

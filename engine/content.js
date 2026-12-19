@@ -51,9 +51,20 @@ S.nv=(v,d=2,o={})=>{const t=S.num(v,d,o);return `<b class="nv" style="min-width:
 S.nvNone=(w=4)=>`<b class="nv" style="min-width:${w}ch">\u2012</b>`;
 /* Live results ([aria-live]) only grow: their height is kept at the largest seen until the width changes,
    so a line that wraps differently does not make the page below jump. */
-(()=>{if(typeof MutationObserver==='undefined')return;const grow=el=>{if(!el||el.id==='toast')return;const h=el.offsetHeight;if(h>160)return;if(h>(+el.dataset.mh||0)){el.dataset.mh=h;el.style.minHeight=h+'px'}};
- new MutationObserver(ms=>{for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;grow(t&&t.closest('[aria-live]'))}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
- let w=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w)<4)return;w=innerWidth;document.querySelectorAll('[aria-live][data-mh]').forEach(el=>{el.style.minHeight='';el.dataset.mh=0;grow(el)})})})();
+(()=>{if(typeof MutationObserver==='undefined')return;
+ const pending=new Set();let frame=0;
+ const flush=()=>{frame=0;
+  const sizes=[...pending].filter(el=>el.isConnected&&el.id!=='toast').map(el=>[el,el.offsetHeight]);pending.clear();
+  for(const [el,h] of sizes)if(h<=160&&h>(+el.dataset.mh||0)){el.dataset.mh=h;el.style.minHeight=h+'px'}
+ };
+ const queue=el=>{if(!el||el.id==='toast')return;pending.add(el);if(!frame)frame=requestAnimationFrame(flush)};
+ new MutationObserver(ms=>{for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;
+  if(t)queue(t.closest('[aria-live]'))}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+ let w=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w)<4)return;w=innerWidth;
+  const els=[...document.querySelectorAll('[aria-live][data-mh]')];
+  for(const el of els){el.style.minHeight='';el.dataset.mh=0;queue(el)}
+ })
+})();
 S.fmt=(v,dig=3)=>{if(typeof v!=='number'||isNaN(v))return '–';if(!isFinite(v))return (v<0?'−':'')+'∞';
  const a=Math.abs(v);let s;
  if(a!==0&&(a>=1e6||a<1e-3)){const e=Math.floor(Math.log10(a));let m=+(v/10**e).toPrecision(dig);s=String(m).replace('.',',')+' · 10^'+e}
@@ -90,14 +101,29 @@ function wrapMath(root){
    last=i=e+cl.length;hit=true}
   if(!hit)continue;if(last<t.length)frag.appendChild(D.createTextNode(t.slice(last)));n.parentNode.replaceChild(frag,n)}
 }
+/* Yield between formulas so the browser can paint and handle input. */
+const mathQueue=new Set();let mathScheduled=false;
+const scheduleMath=()=>setTimeout(flushMath,0);
+function flushMath(){
+ const start=performance.now(),macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
+ while(mathQueue.size){
+  const el=mathQueue.values().next().value;mathQueue.delete(el);
+  if(el.isConnected&&!el.dataset.done){
+   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:S.texTrust})}catch(e){el.textContent=el.dataset.tex}
+   el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',el.dataset.tex,err.title)}
+  }
+  if(performance.now()-start>4)break;
+ }
+ if(mathQueue.size)scheduleMath();
+ else{mathScheduled=false;D.dispatchEvent(new Event('studovna:chapter-ready'))}
+}
 function renderMath(root){
  const els=[...root.querySelectorAll('.tex:not([data-done])')];if(root.matches&&root.matches('.tex:not([data-done])'))els.push(root);
  if(!els.length){if(root.querySelector&&root.querySelector('.katex'))S.need('katex').catch(()=>{});return}
  for(const el of els)if(!el.dataset.tex)el.dataset.tex=el.textContent;
- S.need('katex').then(()=>{const macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
-  for(const el of els){if(el.dataset.done)continue;
-   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:S.texTrust})}catch(e){el.textContent=el.dataset.tex}
-   el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',el.dataset.tex,'–',err.title)}}
+ S.need('katex').then(()=>{
+  for(const el of els)if(!el.dataset.done)mathQueue.add(el);
+  if(!mathScheduled&&mathQueue.size){mathScheduled=true;scheduleMath()}
  }).catch(()=>{for(const el of els)el.classList.add('tex-raw')});
 }
 
@@ -138,7 +164,8 @@ D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.code
 /* ---------- images ---------- */
 let lb=null;
 function figs(root){for(const img of root.querySelectorAll('figure.fig img:not([data-done])')){img.dataset.done='1';
- if(!img.hasAttribute('loading'))img.loading='lazy';img.decoding='async';
+ if(/\/guide\.html$/.test(location.pathname))img.loading='eager';
+ else if(!img.hasAttribute('loading'))img.loading='lazy';img.decoding='async';
  if(!img.hasAttribute('alt'))console.warn('Obrázek bez alt:',img.getAttribute('src'));
  if(!img.closest('.nozoom')){img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Zvětšit: '+(img.alt||'obrázek'))}}}
 function zoom(img){if(!lb){lb=D.createElement('dialog');lb.className='lb';lb.innerHTML='<button type="button" class="lb-x" aria-label="Zavřít">×</button><img alt=""><p></p>';D.body.appendChild(lb);
@@ -307,22 +334,27 @@ S.typesetHooks.push(root=>{if(root.querySelector&&root.querySelector('svg.sch'))
 /* ---------- typeset ---------- */
 const core=root=>{wrapMath(root);renderMath(root);code(root);figs(root);
  for(const h of S.typesetHooks)try{h(root)}catch(e){console.warn(e)}};
-/* ---------- lazy chapters (guide pages) ----------
-   A guide is long: typesetting, the glossary, plots and simulations of every chapter at once held the page back
-   for a second or more. On a guide every chapter (body > section.band) starts cold and is skipped here;
-   Studovna.heat(section) brings it to life (typeset, waiting plots and simulations, glossary).
-   engine/guide.js heats the chapter being read first, then the ones near the screen, the rest when the browser is idle. */
-const COLD='section.band:not([data-hot])';
+/* Prepare all chapters before the guide is shown. Subject demos may register
+   callbacks before the guide script starts preparation. */
 const LAZY=/\/guide\.html$/.test(location.pathname)&&!!D.body&&D.querySelectorAll('body>section.band[id]').length>1;
+const COLD='section.band:not([data-hot])';
 S.lazy=LAZY;
 S.cold=el=>LAZY&&!!(el&&el.closest&&el.closest(COLD));
 const waitQ=new Map();
-/* run f now, or once the chapter holding el is heated */
-S.whenHot=(el,f)=>{const sec=LAZY&&el&&el.closest&&el.closest(COLD);if(!sec)return f();const q=waitQ.get(sec)||[];q.push(f);waitQ.set(sec,q)};
+S.whenHot=(el,f)=>{const sec=LAZY&&el&&el.closest&&el.closest(COLD);if(!sec)return f();
+ const q=waitQ.get(sec)||[];q.push(f);waitQ.set(sec,q)};
 S.heat=sec=>{if(!LAZY||!sec||sec.dataset.hot)return;sec.dataset.hot='1';core(sec);
  const q=waitQ.get(sec);if(q){waitQ.delete(sec);for(const f of q)try{f()}catch(e){console.warn(e)}}
- if(S.gloss)S.gloss(sec)};
+ if(S.gloss)S.gloss(sec)
+};
 S.heatAll=()=>{if(LAZY)for(const sec of D.querySelectorAll('body>'+COLD))S.heat(sec)};
+S.whenPrepared=async()=>{
+ if(needP.katex)await needP.katex.catch(()=>{});
+ if(needP.hljs)await needP.hljs.catch(()=>{});
+ while(mathScheduled||mathQueue.size)await new Promise(r=>setTimeout(r,16));
+ await Promise.all([...D.querySelectorAll('figure.fig img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+ if(D.fonts)await D.fonts.ready;
+};
 S.typeset=root=>{root=root||D.body;if(!root)return;
  if(LAZY){if(S.cold(root))return;
   /* a root holding cold chapters (the whole page): only the parts outside them */
