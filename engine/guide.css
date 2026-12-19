@@ -4,10 +4,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 Inter,system-
 h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
 h2{font-size:clamp(30px,4.2vw,46px)}h3{font-size:clamp(21px,2.4vw,26px);margin-top:1.4em}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
-/* html.cv (set by guide.js once the page has been fully laid out): off-screen chapters skip style, layout and paint,
-   so a theme switch on a long guide (tens of thousands of KaTeX nodes) does not restyle everything at once.
-   contain-intrinsic-size:auto remembers each chapter's real height from that first full layout, so anchors still land exactly. */
-section.band{contain-intrinsic-size:auto 1500px}html.cv section.band{content-visibility:auto}.in{max-width:1240px;margin:0 auto}
+/* html.cv (guide.js, once the whole guide is prepared and laid out): chapters off the screen skip style, layout, paint
+   and hit testing. Without it a long guide (tens of thousands of KaTeX nodes) made scrolling and moving the mouse over
+   buttons stutter. contain-intrinsic-size:auto keeps each chapter's real height from that full layout, so anchors land exactly. */
+section.band{contain-intrinsic-size:auto 1500px}html.cv section.band{content-visibility:auto}
+@media print{html.cv section.band{content-visibility:visible}}
+.in{max-width:1240px;margin:0 auto}
 p,li{max-width:72ch}a{color:var(--sl)}code,kbd{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 5px;border-radius:4px}
 pre,.scroll{overflow-x:auto}pre{background:var(--pan2);border:1px solid var(--line);padding:14px;border-radius:8px;font:14px/1.5 ui-monospace,Consolas,monospace}
 .g2,.g3{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}

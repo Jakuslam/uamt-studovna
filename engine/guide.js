@@ -50,24 +50,39 @@ $$('#qf button')[0].classList.add('on');cards();
 /* contents ribbon: highlight the section you are in and scroll it into view */
 {const nav=document.querySelector('nav.sec');if(nav){
  const L=[...nav.querySelectorAll('a[href^="#"]')].map(a=>[a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]).filter(x=>x[1]);
- let cur=null,raf=0;const INTRO=document.getElementById('top');/* page header = „Úvod“ in the side panel */
+ let cur=null,raf=0,measureRaf=0,positions=[],off=0,docEnd=0,vertical=false;const INTRO=document.getElementById('top');
  /* during an anchor jump the smooth scroll passes the chapters in between: keep the highlight on the target until the scroll settles */
  let lock=false,lockT=null;const unlock=()=>{clearTimeout(lockT);if(lock){lock=false;upd()}};
  S.spyLock=()=>{lock=true;clearTimeout(lockT);lockT=setTimeout(unlock,400)};
  addEventListener('scroll',()=>{if(lock){clearTimeout(lockT);lockT=setTimeout(unlock,150)}},{passive:true});
  for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,unlock,{passive:true});
- const upd=()=>{raf=0;if(lock||!L.length)return;const vert=getComputedStyle(nav).flexDirection==='column';
-  /* the line a section must cross to count as current: never above where an anchor jump lands it (scroll-padding-top), otherwise a jump shows the previous chapter */
-  const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,off=vert?Math.max(90,pad+24):Math.max(nav.getBoundingClientRect().bottom,pad)+24;let act=null;
-  for(const [a,el] of L){if(el.getBoundingClientRect().top<=off)act=a}
-  const last=L[L.length-1];if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&last[1].getBoundingClientRect().top<innerHeight)act=last[0];
+ const upd=()=>{raf=0;if(lock||!L.length)return;const y=scrollY+off;let lo=0,hi=positions.length;
+  while(lo<hi){const mid=(lo+hi)>>1;if(positions[mid].y<=y)lo=mid+1;else hi=mid}
+  let act=lo?positions[lo-1].a:null;
+  if(scrollY+innerHeight>=docEnd-4&&positions.length&&positions[positions.length-1].y<scrollY+innerHeight)act=positions[positions.length-1].a;
   if(act===cur)return;if(cur){cur.classList.remove('on');cur.removeAttribute('aria-current')}cur=act;
   if(act)S.post('tocActive',{a:decodeURIComponent(act.getAttribute('href').slice(1))});else if(INTRO)S.post('tocActive',{a:'top'});
   if(act){act.classList.add('on');act.setAttribute('aria-current','location');const r=act.getBoundingClientRect(),n=nav.getBoundingClientRect();
    /* keep the active link visible: vertical side list (components page) or horizontal ribbon */
-   if(vert){if(r.top<n.top+8||r.bottom>n.bottom-8)nav.scrollTo({top:act.offsetTop-(n.height-r.height)/2,behavior:'smooth'})}
-   else if(r.left<n.left+8||r.right>n.right-8)nav.scrollTo({left:act.offsetLeft-(n.width-r.width)/2,behavior:'smooth'})}};
- addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);S.afterLoad(upd);upd();
+   if(vertical){if(r.top<n.top+8||r.bottom>n.bottom-8)nav.scrollTo({top:act.offsetTop-(n.height-r.height)/2,behavior:'instant'})}
+   else if(r.left<n.left+8||r.right>n.right-8)nav.scrollTo({left:act.offsetLeft-(n.width-r.width)/2,behavior:'instant'})}};
+ const measure=()=>{measureRaf=0;vertical=getComputedStyle(nav).flexDirection==='column';
+  const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+  off=vertical?Math.max(90,pad+24):Math.max(nav.getBoundingClientRect().bottom,pad)+24;
+  const y=scrollY;positions=L.map(([a,el])=>({a,y:el.getBoundingClientRect().top+y})).sort((a,b)=>a.y-b.y);
+  docEnd=document.documentElement.scrollHeight;if(!raf)raf=requestAnimationFrame(upd)};
+ const queueMeasure=()=>{if(!measureRaf)measureRaf=requestAnimationFrame(measure)};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
+ addEventListener('resize',queueMeasure);S.afterLoad(queueMeasure);
+ /* Observe explicit chapter changes instead of every body resize. */
+ document.addEventListener('toggle',queueMeasure,true);
+ document.addEventListener('studovna:chapter-ready',queueMeasure);
+ if(window.ResizeObserver){
+  let resizeTimer;
+  const ro=new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(queueMeasure,120)});
+  for(const [,el] of L)ro.observe(el)
+ }
+ if(document.fonts)document.fonts.ready.then(queueMeasure);measure();
  /* inside the subject frame the chapter list lives in the frame's side panel */
  const toc=()=>{S.post('toc',{items:(INTRO?[{a:'top',t:'Úvod',req:false}]:[]).concat(L.map(([a])=>({a:decodeURIComponent(a.getAttribute('href').slice(1)),t:a.textContent.trim(),req:a.classList.contains('reql')}))),cur:cur?decodeURIComponent(cur.getAttribute('href').slice(1)):(INTRO?'top':'')})};
  S.onMessage('toc',toc);toc()}}
@@ -83,7 +98,9 @@ const heatKeep=sec=>{if(!S.heat||!sec||sec.dataset.hot)return;
  if(sec.getBoundingClientRect().top>LINE()){S.heat(sec);return}
  const a=secAt(LINE()),t0=a?a.getBoundingClientRect().top:0;S.heat(sec);if(!a)return;
  const fix=()=>{const d=a.getBoundingClientRect().top-t0;if(Math.abs(d)>.5)scrollBy({top:d,behavior:'instant'})};
- fix();S.need('katex').then(fix,fix);requestAnimationFrame(fix)};
+ fix();S.need('katex').then(fix,fix);requestAnimationFrame(fix);
+ /* formulas are typeset in chunks (content.js): correct again once that chapter's math is done */
+ document.addEventListener('studovna:chapter-ready',fix,{once:true})};
 /* after a smooth jump: chapters heated on the way may have moved the target, so check where it landed and correct
    (not when the reader has started scrolling meanwhile) */
 let settleT=null;const userMove=()=>{clearInterval(settleT);settleT=null};
@@ -157,7 +174,10 @@ const start=()=>{const h=decodeURIComponent(location.hash.slice(1)),pos=S.store.
  const again=()=>{if(!touched)place()};
  const up=()=>{again();requestAnimationFrame(()=>S.post('ready'))};
  if(document.querySelector('.tex:not([data-done])'))S.need('katex').then(up,up);else up();
- if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(again))};
+ if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(again));
+ /* math is typeset in chunks: put the reader back each time a batch is done, for the first seconds only */
+ const t0=Date.now(),ch=()=>{if(Date.now()-t0>6000||touched)return document.removeEventListener('studovna:chapter-ready',ch);again()};
+ document.addEventListener('studovna:chapter-ready',ch)};
 start();
 const idle=f=>'requestIdleCallback' in window?requestIdleCallback(f,{timeout:3000}):setTimeout(f,80);
 let allHot;const hotP=new Promise(r=>allHot=r);
