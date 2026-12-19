@@ -64,14 +64,14 @@ const palettes=[
  {name:'VUT',acc:['#0066cc','#0066cc'],acc2:['#e4002b','#e4002b']},
  /* Faculty colours from the VUT visual identity manual, chapter 02.02.
     The second accent is VUT red. Faculty palettes use the same brand colours in both modes. */
- {name:"FA · #7A99AC",brand:"#7a99ac",acc:["#7a99ac","#7a99ac"],acc2:["#e4002b","#e4002b"]},
- {name:"FAST · #658D1B",brand:"#658d1b",acc:["#658d1b","#658d1b"],acc2:["#e4002b","#e4002b"]},
- {name:"FEKT · #003DA5",brand:"#003da5",acc:["#003da5","#003da5"],acc2:["#e4002b","#e4002b"]},
- {name:"FSI · #004F71",brand:"#004f71",acc:["#004f71","#004f71"],acc2:["#e4002b","#e4002b"]},
- {name:"FCH · #00AB8E",brand:"#00ab8e",acc:["#00ab8e","#00ab8e"],acc2:["#e4002b","#e4002b"]},
- {name:"FaVU · #E782A9",brand:"#e782a9",acc:["#e782a9","#e782a9"],acc2:["#e4002b","#e4002b"]},
- {name:"FIT · #00A9E0",brand:"#00a9e0",acc:["#00a9e0","#00a9e0"],acc2:["#e4002b","#e4002b"]},
- {name:"FP · #8246AF",brand:"#8246af",acc:["#8246af","#8246af"],acc2:["#e4002b","#e4002b"]}
+ {name:"FA",brand:"#7a99ac",acc:["#7a99ac","#7a99ac"],acc2:["#e4002b","#e4002b"]},
+ {name:"FAST",brand:"#658d1b",acc:["#658d1b","#658d1b"],acc2:["#e4002b","#e4002b"]},
+ {name:"FEKT",brand:"#003da5",acc:["#003da5","#003da5"],acc2:["#e4002b","#e4002b"]},
+ {name:"FSI",brand:"#004f71",acc:["#004f71","#004f71"],acc2:["#e4002b","#e4002b"]},
+ {name:"FCH",brand:"#00ab8e",acc:["#00ab8e","#00ab8e"],acc2:["#e4002b","#e4002b"]},
+ {name:"FaVU",brand:"#e782a9",acc:["#e782a9","#e782a9"],acc2:["#e4002b","#e4002b"]},
+ {name:"FIT",brand:"#00a9e0",acc:["#00a9e0","#00a9e0"],acc2:["#e4002b","#e4002b"]},
+ {name:"FP",brand:"#8246af",acc:["#8246af","#8246af"],acc2:["#e4002b","#e4002b"]}
 ];
 const CUSTOM=palettes.length,defaultCustom={acc:['#673ab7','#c5a5ff'],acc2:['#ad354d','#ff91a4']};
 const validCustom=c=>!!c&&['acc','acc2'].every(k=>Array.isArray(c[k])&&c[k].length===2&&c[k].every(v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)));
