@@ -309,6 +309,15 @@ const SCH={
  'sch-dvsrc':'<path fill="none" d="M0 0V4M0 36V40"/><path d="M0 4L16 20L0 36L-16 20Z"/><path fill="none" stroke-width="1.5" d="M-3.5 12H3.5M0 8.5V15.5"/><path fill="none" stroke-width="1.5" d="M-3.5 28H3.5"/>',
  'sch-dvsrc-h':'<path fill="none" d="M0 0V4M0 36V40"/><path d="M0 4L16 20L0 36L-16 20Z"/><path fill="none" stroke-width="1.5" d="M-3.5 12H3.5M0 8.5V15.5"/><path fill="none" stroke-width="1.5" d="M0 24.5V31.5"/>',
  'sch-disrc':'<path fill="none" d="M0 0V4M0 36V40"/><path d="M0 4L16 20L0 36L-16 20Z"/><path fill="none" d="M0 30V15"/><path fill="currentColor" stroke-width="1" d="M0 9L-4.5 17H4.5Z"/>',
+ /* semiconductors and op amps. Not vertical two-pins: npn/pnp have the origin on the base bar, pins B (-30,0),
+    collector and emitter (22,∓40), the arrow marks the emitter (npn at the bottom, pnp at the top). Op amp: origin in the middle
+    of the left edge, inputs (0,-15) and (0,15), output (52,0); -p has + at the top. Mirror with transform="matrix(-1 0 0 1 x y)". */
+ 'sch-npn':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H0M0 -6L22 -22V-40M0 6L22 22V40"/><path fill="currentColor" stroke="none" d="M-1.5 -15H2V15H-1.5ZM20.2 20.7L10.6 18.7L15.3 12.2Z"/>',
+ 'sch-pnp':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H0M0 -6L22 -22V-40M0 6L22 22V40"/><path fill="currentColor" stroke="none" d="M-1.5 -15H2V15H-1.5ZM4 -8.9L8.9 -17.4L13.6 -10.9Z"/>',
+ 'sch-opamp':'<path d="M0 -30V30L52 0Z"/><path fill="none" stroke-width="1.5" d="M4.5 -15H11.5M4.5 15H11.5M8 11.5V18.5"/>',
+ 'sch-opamp-p':'<path d="M0 -30V30L52 0Z"/><path fill="none" stroke-width="1.5" d="M4.5 -15H11.5M8 -18.5V-11.5M4.5 15H11.5"/>',
+ 'sch-ind':'<path fill="none" d="M0 0V4a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8V40"/>',
+ 'sch-zener':'<path fill="none" d="M0 0V40M-8 31V26H8V21"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
  'sch-breaker':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-3.5 8.5L3.5 15.5M3.5 8.5L-3.5 15.5"/>',
  'sch-limit-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-6 19L-15 14V25Z"/>',
  'sch-limit-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10M5 20.5L14 16V25Z"/>',
