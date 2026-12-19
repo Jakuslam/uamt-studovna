@@ -51,9 +51,16 @@ main{position:relative;min-width:0;min-height:0}
 main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 main iframe[aria-hidden=true]{visibility:hidden;pointer-events:none}
 #err{padding:40px max(4vw,16px);font-size:17px}
-/* Keep the active frame mounted and visible when the calculator opens. */
-body.calculating{grid-template-columns:clamp(236px,22vw,272px) minmax(0,1fr) clamp(308px,27vw,374px)}
 #calculator{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-left:1px solid var(--line);background:var(--pan2)}
+.calc-collapse{display:none!important}
+@media(min-width:901px){
+ #calculator{position:fixed;z-index:12;right:18px;bottom:30px;width:min(354px,calc(100vw - 36px));max-height:calc(100vh - 48px);box-sizing:border-box;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px #0005,0 2px 8px #0003}
+ #calculator.has-position{left:clamp(0px,var(--calc-x),calc(100vw - min(354px,100vw - 36px)));top:clamp(0px,var(--calc-y),calc(100vh - min(var(--calc-h),100vh)));right:auto;bottom:auto}
+ #calculator .calc-head{cursor:move;touch-action:none;user-select:none}
+ #calculator .calc-collapse{display:inline-flex!important;width:34px;height:34px;flex:none;color:var(--mut)}
+ #calculator.calc-collapsed> :not(.calc-head){display:none}
+ #calculator.calc-collapsed .calc-head{margin-bottom:0}
+}
 /* --- mobile: top bar + drawer --- */
 #mbar,#scrim{display:none}
 @media(max-width:900px){
@@ -138,13 +145,47 @@ const calculator=S.calculator(panel,{
  close:()=>toggleCalculator(false),
  insert:value=>{if(tab==='drill'&&numeric)send('drill',{studovna:'calculatorResult',value})}
 });
+const desktopCalc=matchMedia('(min-width:901px)'),head=panel.querySelector('.calc-head');
+const collapse=document.createElement('button');collapse.type='button';collapse.className='calc-collapse';
+function setCollapsed(on){
+ panel.classList.toggle('calc-collapsed',on);
+ collapse.textContent=on?'▢':'−';collapse.title=on?'Rozbalit kalkulačku':'Sbalit kalkulačku';
+ collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!on));
+ if(desktopCalc.matches&&!panel.hidden&&panel.classList.contains('has-position')){
+  const r=panel.getBoundingClientRect();positionCalc(r.left,r.top);
+ }
+}
+setCollapsed(false);head.insertBefore(collapse,head.querySelector('.calc-close'));
+collapse.onclick=()=>{setCollapsed(!panel.classList.contains('calc-collapsed'));if(!panel.classList.contains('calc-collapsed'))calculator.focus()};
+let drag=null;
+function positionCalc(x,y){
+ const r=panel.getBoundingClientRect();
+ panel.style.setProperty('--calc-x',Math.max(0,Math.min(innerWidth-r.width,x))+'px');
+ panel.style.setProperty('--calc-y',Math.max(0,Math.min(innerHeight-r.height,y))+'px');
+ panel.style.setProperty('--calc-h',r.height+'px');panel.classList.add('has-position');
+}
+head.addEventListener('pointerdown',e=>{
+ if(!desktopCalc.matches||e.button!==0||e.target.closest('button'))return;
+ const r=panel.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+ head.setPointerCapture(e.pointerId);e.preventDefault();
+});
+head.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId)positionCalc(e.clientX-drag.x,e.clientY-drag.y)});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,()=>{drag=null});
+addEventListener('resize',()=>{if(desktopCalc.matches&&!panel.hidden&&panel.classList.contains('has-position')){
+ const r=panel.getBoundingClientRect();positionCalc(r.left,r.top);
+}});
+if(window.ResizeObserver)new ResizeObserver(()=>{
+ if(!desktopCalc.matches||panel.hidden||!panel.classList.contains('has-position'))return;
+ const r=panel.getBoundingClientRect();
+ if(r.height&&panel.style.getPropertyValue('--calc-h')!==r.height+'px')positionCalc(r.left,r.top);
+}).observe(panel);
 function toggleCalculator(open=panel.hidden){
  menu(false);
  panel.hidden=!open;
  document.body.classList.toggle('calculating',open);
  buttons.forEach(b=>b.setAttribute('aria-expanded',open));
  if(open){
-  calculator.focus();
+  if(desktopCalc.matches&&panel.classList.contains('calc-collapsed'))collapse.focus();else calculator.focus();
   if(tab==='drill')send('drill',{studovna:'calculatorOpen'});
  }else if(panel.contains(document.activeElement))F[tab].contentWindow.focus();
 }

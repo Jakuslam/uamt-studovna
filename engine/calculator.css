@@ -71,7 +71,8 @@
 .calc-log-head{font-weight:600;font-size:14px;color:var(--ink);min-height:28px;margin-bottom:6px}
 .calc-log-head svg.ic{width:16px;height:16px}
 .calc-log .calc-erase{color:var(--mut);margin-left:auto;font-size:12px;padding:4px 6px}
-.calc-list button{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;padding:9px 5px}
+.calc-list{--history-row:38px;height:calc(3 * var(--history-row));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.calc-list button{display:flex;width:100%;height:var(--history-row);box-sizing:border-box;justify-content:space-between;gap:8px;text-align:left;padding:4px 5px}
 .calc-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .calc-list b{color:var(--ink);flex:none;font-weight:600}
 @media (hover:hover){
