@@ -516,7 +516,7 @@ if($('#hgIm')){const si=$('#hgIm'),ca=$('#hgAcc'),ga=ca.getContext('2d'),W=120,H
   ga.strokeStyle=red;ga.lineWidth=2;for(const[t,r]of peaks){ga.beginPath();ga.arc(t,r*ky,7,0,7);ga.stroke()}
   $('#hgOut').innerHTML=peaks.length?peaks.map(([t,r,m],i)=>`přímka ${i+1}: θ = ${nv(t,0,{w:3})}°, r = ${nv(r,0,{w:3})} px (${nv(m,0,{w:2})} hlasů)`).join(' · '):'Akumulátor nemá výrazné maximum – přidej body.'}
  si.addEventListener('click',e=>{const p=si.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(si.getScreenCTM().inverse());pts.push([q.x/K,q.y/K]);draw()});
- draw();document.addEventListener('studovna:theme',draw)}
+ draw();document.addEventListener('studovna:theme',draw);S.onPaletteFrame(draw,si)}
 /* ---------- Active triangulation ---------- */
 const triL=(k,p)=>{const a=p.c*k/p.pxl,be=Math.atan((p.c/2-a)/p.f)+Math.PI/2,al=p.al*Math.PI/180,g=Math.PI-al-be;return g>0?p.b*Math.sin(al)*Math.sin(be)/Math.sin(g):NaN};
 if($('#trPlot')){
@@ -593,7 +593,7 @@ if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');/* canvas is N×N
   const rows=[['Plocha',nf(m00,0)+' px'],['Obvod',nf(P,1)+' px'],['Kompaktnost obvod²/plocha',nf(P*P/m00,2)],['Konvexnost',nf(m00/ha,3)],['Hlavní / vedlejší osa',nf(4*Math.sqrt(L1),1)+' / '+nf(4*Math.sqrt(Math.max(L2,0)),1)+' px'],
    ['Orientace',nf((th*180/Math.PI+180)%180,1)+'°'],['Výstřednost',nf(Math.sqrt(Math.max(0,1-L2/L1)),3)],['Eulerovo číslo',`${comp} − ${holes} = ${comp-holes}`],['Hu φ₁ / φ₂',nf(phi1,4)+' / '+nf(phi2,4)]];
   $('#shTab').innerHTML=`<table class="stack"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}
- draw();document.addEventListener('studovna:theme',draw)}
+ draw();document.addEventListener('studovna:theme',draw);S.onPaletteFrame(draw,$('#shOv'))}
 /* ---------- Classifier in a 2D feature space (vector regions: exact Voronoi, or a contoured grid for k-NN) ---------- */
 if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=12,PB=300,COL=['#3a66d9','#3a9b4a','#d9443a'],NPC=14;
  let NM,T,mean,sd,CH,U=[20,.85],kind='def',ver=0,cache={};

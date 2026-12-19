@@ -57,7 +57,7 @@ Studovna.defineSubject({
   | `year` | `1`–`3` | 2. ročník |
   | `semester` | `'winter'`, `'summer'` | zimní / letní semestr |
   | `kind` | `'required'`, `'elective-required'`, `'elective'` | povinný / povinně volitelný / volitelný |
-  | `state` | `true` | státnicový (zvýrazněný barvou předmětu) |
+  | `state` | `true` | státnicový (zvýrazněný společnou červenou VUT) |
 
   Pořadí štítků na dlaždici: státnicový, stupeň a ročník (jeden štítek), povinnost, skupina, semestr a nakonec volné `tags`. Dá se podle nich hledat, i podle celého názvu stupně. `tags` jsou pro témata (regulace, databáze…), ne pro údaje ze `study` nebo `group`. Piš je malými písmeny – rozcestník každému štítku sám dá velké první písmeno. Neplatnou hodnotu ohlásí `engine/check.html`. Štítky na dlaždici zaberou nejvýš 2 řádky: moc dlouhý štítek skončí „…“, štítky, které se nevejdou, nahradí bublina „…“ a po najetí na ni (na mobilu po ťuknutí) se ukážou všechny pod sebou. Hledání na rozcestníku je najde všechny, i ty schované. Volných `tags` proto stačí pár hlavních témat.
 - **Dlaždice na rozcestníku** má u všech předmětů stejnou kostru: kód, název, tlačítko, štítek rozsahu, text (pevně 7 řádků), řádek se statistikou drillu, štítky (`tags`) dole. Text = `exam.format`, `exam.note` a `description` pod sebou; co se do 7 řádků nevejde, skončí „…“. Piš je proto stručně: `format` = forma a body, `note` = jedna věc, kterou je dobré vědět (podmínky zápočtu a podobné detaily patří do příručky), `description` = jedna až dvě věty.
@@ -74,6 +74,10 @@ Studovna.defineSubject({
 
 - Celá studovna drží barvy VUT / FEKT a namodrale černé neutrální tóny z `engine/tokens.css`. Oficiální logo do repozitáře nedávej – jde o studentský projekt.
 - Výchozí je **tmavý režim**. Přepínač (sluníčko / měsíc) a celá obrazovka jsou na rozcestníku vlevo dole, v okně předmětu a na stránce komponent dole v levém panelu. Volba režimu platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
+- **Výběr akcentů** v levém panelu nabízí původní barvy předmětu, 12 společných palet a vlastní dvojici akcentů se samostatnými odstíny pro světlý a tmavý režim. Volba se ukládá v prohlížeči a platí pro celou studovnu. Barvy datových řad a neutrální tóny zůstávají společné.
+- Osm fakultních palet používá barvu fakulty a červenou VUT. Výchozí odstíny vycházejí z [manuálu vizuální identity VUT, kapitola 02.02](https://arc.fce.vutbr.cz/wp-content/uploads/sites/28/2023/07/manual_JVS_VUT.pdf#page=5), ve světlém i tmavém režimu mají stejné hodnoty.
+- Palety CEITEC, ÚSI a CESA používají zelenou CEITEC, fialovou ÚSI a tyrkysovou CESA s červenou VUT. Tmavá fialová ÚSI má pro tmavý režim světlejší odstín. Paleta VUT kombinuje červenou VUT s modrou `#0066CC`.
+- Výběr začíná původními barvami a paletou VUT. Následují fakulty, CESA, ÚSI, CEITEC a vlastní barvy.
 - **Přepnutí režimu nic nepřekresluje.** Grafy (`Studovna.plot`), schémata a výstupy ukázek mají barvy z CSS proměnných, takže se přebarví samy. Posluchač události `studovna:theme` piš jen pro kreslení do canvasu (`Studovna.color`); `Studovna.sim` to řeší sám a canvas mimo obrazovku překreslí, až k němu čtenář doscrolluje. Překreslování všech ukázek dlouhé příručky při kliknutí přepnutí viditelně zdržovalo.
 - Tlačítko kamkoli stačí označit `data-theme-toggle` (režim) nebo `data-fs-toggle` (celá obrazovka) – ikonku a funkci doplní `engine/core.js`. Stránka bez přepínače si ho vytvoří sama vpravo dole.
 - Předmět se z rozcestníku otevírá na stejné stránce (`index.html#<id>`), aby celá obrazovka vydržela návrat na výběr; `subject.html?p=<id>` funguje i samostatně.

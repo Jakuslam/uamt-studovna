@@ -34,6 +34,7 @@ S.color=name=>{if(cCache[name])return cCache[name];
  if(!probe){probe=D.createElement('span');probe.style.cssText='position:absolute;width:0;height:0;overflow:hidden;visibility:hidden';(D.body||D.documentElement).appendChild(probe)}
  probe.style.color=name.startsWith('#')||name.startsWith('rgb')?name:'var(--'+name+')';return cCache[name]=getComputedStyle(probe).color};
 D.addEventListener('studovna:theme',()=>{cCache={}});
+D.addEventListener('studovna:palette',()=>{cCache={}});
 
 /* ---------- numbers in Czech format ---------- */
 /* Stable numbers for live results: always d decimals, Czech comma, true minus, never "−0".

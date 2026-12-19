@@ -88,9 +88,27 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
  if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round(cv.clientWidth);if(w&&w!==W)paint()}).observe(cv);
  /* theme switch: repaint now only when on or near the screen, otherwise when it scrolls near
     (repainting every canvas of a long guide in the click made the switch lag) */
- let vis=true,dirty=false;
- D.addEventListener('studovna:theme',()=>{if(vis){paint();traceUpd(true)}else dirty=true});
- if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es){vis=e.isIntersecting;if(vis&&dirty){dirty=false;paint();traceUpd(true)}}},{rootMargin:'50% 0px'}).observe(cv);
+ let vis=true,dirty=false,paletteFrame=0,paletteTimer=0,lastPalettePaint=0;
+ function refresh(){if(!vis){dirty=true;return}if(!run)paint();traceUpd(true)}
+ function cancelPalette(){
+  if(paletteFrame){cancelAnimationFrame(paletteFrame);paletteFrame=0}
+  if(paletteTimer){clearTimeout(paletteTimer);paletteTimer=0}
+ }
+ function flushPalette(){paletteFrame=0;lastPalettePaint=performance.now();refresh()}
+ D.addEventListener('studovna:theme',()=>{
+  cancelPalette();
+  if(vis){paint();traceUpd(true)}else dirty=true;
+ });
+ D.addEventListener('studovna:palette',()=>{
+  if(!vis){dirty=true;return}
+  if(paletteFrame||paletteTimer)return;
+  /* Canvas redraws are expensive. Keep CSS live and cap palette-only
+     canvas work at 30 Hz, with a trailing redraw for the final colour. */
+  const delay=Math.max(0,1000/30-(performance.now()-lastPalettePaint));
+  if(delay)paletteTimer=setTimeout(()=>{paletteTimer=0;paletteFrame=requestAnimationFrame(flushPalette)},delay);
+  else paletteFrame=requestAnimationFrame(flushPalette);
+ });
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es){vis=e.isIntersecting;if(vis&&dirty){dirty=false;paint();traceUpd(true)}}}).observe(cv);
  /* stop when the simulation scrolls off screen */
  if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting&&run)stop()}).observe(cv);
  /* side:true – drawing on the left, controls and api.side (own buttons, text) on the right; one column when narrow */

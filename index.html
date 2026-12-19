@@ -65,13 +65,13 @@ header.band{border-bottom:1px solid var(--line);position:relative}
 body.app{overflow:hidden}
 /* brand mark in the spirit of the UAMT logo: red block, blue bar, outlined bars */
 .lock{display:flex;gap:10px;align-items:stretch;margin:8px 0 22px}
-.lock i{display:flex;flex-direction:column;justify-content:space-between;width:clamp(56px,8vw,88px);background:var(--vut)}
+.lock i{display:flex;flex-direction:column;justify-content:space-between;width:clamp(56px,8vw,88px);background:var(--logo-acc)}
 /* logo motif: graduation cap at the top, rising bars (steps) at the bottom; both scale with the block width */
-.lock i svg{display:block;width:100%;height:auto;fill:#fff}
+.lock i svg{display:block;width:100%;height:auto;fill:var(--logo-on-acc)}
 .lock>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 /* the two outlined lines share the width of the longer one */
 .lock .sub{display:grid;gap:6px}
-.lock h1{font:800 clamp(26px,4.4vw,46px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:var(--fekt);color:#fff;padding:.16em .3em}
+.lock h1{font:800 clamp(26px,4.4vw,46px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:var(--logo-acc2);color:var(--logo-on-acc2);padding:.16em .3em}
 .lock span{font:600 clamp(16px,2vw,21px)/1 Inter,system-ui,sans-serif;border:2px solid var(--ink);padding:.28em .45em}
 header p{max-width:72ch;font-size:18px;margin:0}
 #q:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -82,7 +82,7 @@ header p{max-width:72ch;font-size:18px;margin:0}
 .subj{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:12px;align-content:start;background:var(--pan2);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 12px 12px;padding:18px 20px}
 @supports not (grid-template-rows:subgrid){.subj{grid-template-rows:auto auto auto auto auto auto 1fr}}
 .subj .code{font:800 13px/1 Inter,sans-serif;color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
-.subj h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif}
+.subj h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif;margin:0;height:2.2em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .open{display:flex;flex-direction:column;gap:8px}
 /* one neutral button for all subjects (dark on light, light on dark); the subject colour is in the top border and the code */
 .open a.main{font:700 16px/1 Inter,sans-serif;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ink);color:var(--bg)}
@@ -115,9 +115,11 @@ header p{max-width:72ch;font-size:18px;margin:0}
 .tags .more:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #tagTip{position:fixed;z-index:60;display:none;flex-direction:column;align-items:flex-start;gap:6px;max-width:min(320px,calc(100vw - 24px));padding:10px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 #tagTip.on{display:flex}
-#tagTip span.state{border-color:var(--acc);color:var(--acc)}
-/* study attributes (subject.js → study) come first; a state-exam subject is marked with the subject accent */
-.tags span.state{border-color:var(--acc);color:var(--acc)}
+/* State-exam chips use a shared colour across subjects. */
+:root{--state-tag:light-dark(#e4002b,#ff5269)}
+.tags span.state,#tagTip span.state{border-color:var(--state-tag);color:var(--state-tag);background:color-mix(in srgb,var(--state-tag) 10%,var(--pan2))}
+/* study attributes (subject.js → study) come first; a state-exam subject uses a shared colour */
+
 .prog{font-size:14px;line-height:1.5;min-height:1.5em;color:var(--mut)}.prog b{color:var(--ink)}
 .none{color:var(--mut)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
@@ -167,9 +169,9 @@ function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};con
  const st=(m.status==='wip'||m.status==='empty')?m.status:'';
  const lines=[e.format?`<b>Zkouška:</b> ${esc(e.format)}`:'',e.note?`<span class="muted">${esc(e.note)}</span>`:'',m.description?esc(m.description):''].filter(Boolean);
  return `<div class="scope-row"><span class="scope ${sc}">${SCOPE[sc]}</span>${st?`<span class="status ${st}">${S.STATUS[st]}</span>`:''}</div><p class="txt">${lines.join('<br>')}</p>`}
-function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
+function tile(m){const st=S.colorDecls(S.subjectColors(m),['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
  const id=encodeURIComponent(m.id);
- return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
+ return `<article class="subj" data-subject-id="${esc(m.id)}"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
 <div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}"><span>Otevřít studovnu</span></a></div>
 ${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 /* ---------- filters in the left panel ----------
@@ -200,6 +202,16 @@ function updF(q){if(!$('#fClr'))return;const all=subs();
  document.querySelectorAll('#flt [data-d]').forEach(b=>{const d=DIM.find(x=>x.k===b.dataset.d),v=b.dataset.v,n=all.filter(m=>fits(m,q,d.k)&&d.v(m)===v).length;
   b.setAttribute('aria-pressed',String(F[d.k].includes(v)));b.querySelector('.pc').textContent=n;b.classList.toggle('zero',!n&&!F[d.k].includes(v))});
  const n=active();$('#fClr').style.visibility=n?'':'hidden';/* hidden but keeping its place: the column must not shift */const nf=$('#nf');nf.hidden=!n;nf.textContent=n}
+/* Palette changes only affect the four accent tokens. Keep tile DOM and
+   measured tag layout intact while the user drags a colour picker. */
+document.addEventListener('studovna:palette',()=>{
+ for(const tile of document.querySelectorAll('#grid .subj[data-subject-id]')){
+  const m=S.subjects[tile.dataset.subjectId];if(!m)continue;
+  for(const k of ['--acc','--acc2','--on-acc','--on-acc2'])tile.style.removeProperty(k);
+  for(const [k,v] of S.colorDecls(S.subjectColors(m),['acc','acc2','onAcc','onAcc2']))tile.style.setProperty(k,v);
+ }
+ if(tipFor){const tile=tipFor.closest('.subj');if(tile)tip.setAttribute('style',tile.getAttribute('style')||'')}
+});
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=subs().filter(m=>fits(m,q));updF(q);
  $('#grid').innerHTML=list.length?list.map(tile).join(''):`<p class="none">Žádný předmět neodpovídá ${q?'hledání a ':''}filtrům.${active()?'<button type="button" data-clr>Zrušit filtry</button>':''}</p>`;fitAll()}

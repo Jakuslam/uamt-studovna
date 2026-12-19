@@ -51,6 +51,100 @@ if(S.inFrame)root.classList.add('in-frame');
 S.onMessage('theme',d=>S.theme.set(d.v||readTheme(),false));
 addEventListener('storage',e=>{if(e.key===TK)S.theme.set(readTheme(),false)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-theme-toggle]');if(b){e.preventDefault();S.theme.toggle()}});
+/* ---------- shared subject accent palettes ----------
+   Each accent has light/dark shades. The default keeps the subject's own colours. */
+const PK='studovna:palette',CK='studovna:customPalette';
+/* Blue and warm hues follow the Okabe–Ito approach. Light-mode shades are
+   darkened for text on the shared light background. */
+const palettes=[
+ {name:'Původní barvy'},
+ {name:'CEITEC',acc:['#7ac143','#7ac143'],acc2:['#e4002b','#e4002b']},
+ {name:'ÚSI',acc:['#201547','#a598d7'],acc2:['#e4002b','#e4002b']},
+ {name:'CESA',acc:['#009ca6','#009ca6'],acc2:['#e4002b','#e4002b']},
+ {name:'VUT',acc:['#0066cc','#0066cc'],acc2:['#e4002b','#e4002b']},
+ /* Faculty colours from the VUT visual identity manual, chapter 02.02.
+    The second accent is VUT red. Faculty palettes use the same brand colours in both modes. */
+ {name:"FA · #7A99AC",brand:"#7a99ac",acc:["#7a99ac","#7a99ac"],acc2:["#e4002b","#e4002b"]},
+ {name:"FAST · #658D1B",brand:"#658d1b",acc:["#658d1b","#658d1b"],acc2:["#e4002b","#e4002b"]},
+ {name:"FEKT · #003DA5",brand:"#003da5",acc:["#003da5","#003da5"],acc2:["#e4002b","#e4002b"]},
+ {name:"FSI · #004F71",brand:"#004f71",acc:["#004f71","#004f71"],acc2:["#e4002b","#e4002b"]},
+ {name:"FCH · #00AB8E",brand:"#00ab8e",acc:["#00ab8e","#00ab8e"],acc2:["#e4002b","#e4002b"]},
+ {name:"FaVU · #E782A9",brand:"#e782a9",acc:["#e782a9","#e782a9"],acc2:["#e4002b","#e4002b"]},
+ {name:"FIT · #00A9E0",brand:"#00a9e0",acc:["#00a9e0","#00a9e0"],acc2:["#e4002b","#e4002b"]},
+ {name:"FP · #8246AF",brand:"#8246af",acc:["#8246af","#8246af"],acc2:["#e4002b","#e4002b"]}
+];
+const CUSTOM=palettes.length,defaultCustom={acc:['#673ab7','#c5a5ff'],acc2:['#ad354d','#ff91a4']};
+const validCustom=c=>!!c&&['acc','acc2'].every(k=>Array.isArray(c[k])&&c[k].length===2&&c[k].every(v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)));
+const validIndex=n=>Number.isInteger(n)&&n>=0&&n<=CUSTOM;
+const readCustom=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null');return validCustom(c)?c:defaultCustom}catch(e){return defaultCustom}};
+const readPalette=()=>{try{const n=Number(localStorage.getItem(PK)||0);return validIndex(n)?n:0}catch(e){return 0}};
+let paletteIndex=readPalette(),customPalette=readCustom();
+root.classList.toggle('custom-palette',!!paletteIndex);
+function luminance(hex){
+ const c=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function inkOn(c){return contrast(c,'#ffffff')>=contrast(c,'#10191e')?'#ffffff':'#10191e'}
+S.subjectColors=m=>{
+ const p=paletteIndex===CUSTOM?customPalette:palettes[paletteIndex];
+ return paletteIndex?{...(m&&m.colors||{}),acc:p.acc2,acc2:p.acc,onAcc:p.acc2.map(inkOn),onAcc2:p.acc.map(inkOn)}:(m&&m.colors||{});
+};
+function applyPalette(){
+ root.classList.toggle('custom-palette',!!paletteIndex);
+ if(S.meta){
+  for(const k of ['--acc','--acc2','--on-acc','--on-acc2'])root.style.removeProperty(k);
+  for(const [k,v] of S.colorDecls(S.subjectColors(S.meta),['acc','acc2','onAcc','onAcc2']))root.style.setProperty(k,v);
+ }
+ if(root.dataset.page==='hub'){
+  for(const k of ['--acc','--acc2','--on-acc','--on-acc2'])root.style.removeProperty(k);
+  if(paletteIndex)for(const [k,v] of S.colorDecls(S.subjectColors(null),['acc','acc2','onAcc','onAcc2']))root.style.setProperty(k,v);
+ }
+ document.dispatchEvent(new Event('studovna:palette'));
+}
+function forwardPalette(){
+ for(let i=0;i<window.frames.length;i++)try{window.frames[i].postMessage({studovna:'paletteUpdate',v:paletteIndex,c:customPalette},'*')}catch(e){}
+}
+function receivePalette(v,c){
+ if(!validIndex(v)||(v===CUSTOM&&!validCustom(c)))return;
+ const changed=v!==paletteIndex||(v===CUSTOM&&JSON.stringify(c)!==JSON.stringify(customPalette));
+ if(validCustom(c))customPalette=c;
+ if(!changed)return;
+ paletteIndex=v;applyPalette();forwardPalette();
+}
+function setPalette(v,c){
+ if(!validIndex(v)||(v===CUSTOM&&!validCustom(c)))return;
+ try{if(validCustom(c))localStorage.setItem(CK,JSON.stringify(c));localStorage.setItem(PK,String(v))}catch(e){}
+ receivePalette(v,c);
+}
+S.palette={get:()=>paletteIndex,set(v,c){
+ if(S.inFrame){S.post('paletteSet',{v,c});return}
+ setPalette(v,c)
+}};
+S.onMessage('paletteSet',(d,e)=>{
+ if(![...document.querySelectorAll('iframe')].some(f=>f.contentWindow===e.source))return;
+ S.palette.set(d.v,d.c)
+});
+S.onMessage('paletteUpdate',(d,e)=>{if(S.inFrame&&e.source===parent)receivePalette(d.v,d.c)});
+S.onMessage('paletteRequest',(d,e)=>{
+ if([...document.querySelectorAll('iframe')].some(f=>f.contentWindow===e.source))
+  try{e.source.postMessage({studovna:'paletteUpdate',v:paletteIndex,c:customPalette},'*')}catch(x){}
+});
+if(S.inFrame)S.post('paletteRequest');
+addEventListener('storage',e=>{if(e.key===PK||e.key===CK||e.key===null)receivePalette(readPalette(),readCustom())});
+/* Repaint custom canvas content at most once per frame on palette changes.
+   Offscreen content is refreshed when it approaches the viewport. */
+S.onPaletteFrame=(fn,element)=>{
+ let frame=0,dirty=false,visible=!element||!window.IntersectionObserver;
+ const schedule=()=>{
+  dirty=true;if(!visible||frame)return;
+  frame=requestAnimationFrame(()=>{frame=0;if(!visible||!dirty)return;dirty=false;fn()});
+ };
+ document.addEventListener('studovna:palette',schedule);
+ if(element&&window.IntersectionObserver)new IntersectionObserver(entries=>{
+  for(const e of entries){visible=e.isIntersecting;if(visible&&dirty)schedule()}
+ }).observe(element);
+};
 /* ---------- full screen: any [data-fs-toggle] button ---------- */
 const FS_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const FS_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
@@ -151,8 +245,203 @@ S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a
     Hover/focus only asks a framed guide/drill (file://) to describe itself, so the answer is ready by the click. */
  const go=e=>{if(e.type==='auxclick'&&e.button!==1)return;let u;try{u=S.issueUrl()}catch(x){return}e.preventDefault();window.open(u,'_blank','noopener')};
  ['pointerenter','focus'].forEach(ev=>a.addEventListener(ev,askFrame));a.addEventListener('click',go);a.addEventListener('auxclick',go)});
+const PALETTE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2.3 2.3 0 0 0 1.6-3.9 1.7 1.7 0 0 1 1.2-2.9h1.5A3.5 3.5 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>';
+function paletteControls(){
+ document.querySelectorAll('[data-theme-toggle]').forEach(theme=>{
+  const b=document.createElement('button');b.type='button';b.className=theme.className;b.dataset.paletteToggle='';
+  b.innerHTML=PALETTE_ICON;b.title='Výběr akcentových barev';b.setAttribute('aria-label',b.title);
+  b.setAttribute('aria-expanded','false');theme.before(b);
+  b.addEventListener('click',()=>openPalette(b));
+ });
+}
+let palettePanel=null,paletteButton=null;
+function closePalette(focus=false){
+ if(!palettePanel)return;
+ palettePanel.querySelector('.palette-editor')?.dispatchEvent(new Event('palette:dispose'));
+ palettePanel.remove();palettePanel=null;paletteButton.setAttribute('aria-expanded','false');
+ if(focus)paletteButton.focus();paletteButton=null;
+}
+function placePalette(){
+ if(!palettePanel||!paletteButton)return;
+ const r=paletteButton.getBoundingClientRect(),side=paletteButton.closest('#side,.foot')?.closest('#side');
+ const bounds=side?side.getBoundingClientRect():{left:0,right:innerWidth,top:0,bottom:innerHeight};
+ const left=Math.max(8,bounds.left+8),right=Math.min(innerWidth-8,bounds.right-8);
+ const top=Math.max(8,bounds.top+8),bottom=Math.min(innerHeight-8,r.top-8);
+ palettePanel.style.width=Math.max(0,Math.min(260,right-left))+'px';
+ palettePanel.style.maxHeight=Math.max(48,bottom-top)+'px';
+ const box=palettePanel.getBoundingClientRect();
+ palettePanel.style.left=Math.max(left,Math.min(right-box.width,r.left+(r.width-box.width)/2))+'px';
+ palettePanel.style.top=Math.max(top,bottom-box.height)+'px';
+}
+function markPalette(panel,index){
+ panel.querySelectorAll('.palette-option').forEach(b=>{
+  const selected=Number(b.dataset.index)===index;
+  b.setAttribute('aria-pressed',String(selected));b.querySelector('.palette-swatch').classList.toggle('chosen',selected);
+ });
+}
+function customEditor(panel){
+ panel.querySelector('.palette-editor')?.remove();
+ const editor=document.createElement('div');editor.className='palette-editor';
+ const header=document.createElement('div');header.className='palette-editor-row';
+ const heading=document.createElement('strong');heading.textContent='Vlastní akcenty';header.append(heading);
+ for(const [icon,label] of [[SUN,'Světlý režim'],[MOON,'Tmavý režim']]){
+  const cell=document.createElement('span');cell.className='palette-mode-icon';cell.innerHTML=icon;
+  cell.setAttribute('role','img');cell.setAttribute('aria-label',label);cell.title=label;header.append(cell);
+ }
+ editor.append(header);
+ const draft={acc:[...customPalette.acc],acc2:[...customPalette.acc2]},buttons=[];
+ let pending=0,picker=null;
+ function dismissPicker(e){
+  if(picker&&!picker.contains(e.target)){
+   picker.remove();picker=null;
+   buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+  }
+  if(editor.contains(e.target)){placePalette();return}
+  editor.dispatchEvent(new Event('palette:dispose'));editor.remove();placePalette();
+ }
+ document.addEventListener('click',dismissPicker,true);
+ editor.addEventListener('palette:dispose',()=>{
+  if(pending){cancelAnimationFrame(pending);pending=0}
+  document.removeEventListener('click',dismissPicker,true);
+ });
+ function applyDraft(){
+  if(pending){cancelAnimationFrame(pending);pending=0}
+  S.palette.set(CUSTOM,{acc:[...draft.acc],acc2:[...draft.acc2]});markPalette(panel,CUSTOM);
+ }
+ function queueDraft(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;applyDraft()})}
+ const toRGB=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+ function toHSV(hex){
+  const [r,g,b]=toRGB(hex).map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+  let h=0;
+  if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4}
+  return [(h*60+360)%360,max?d/max:0,max];
+ }
+ function toHex(h,s,v){
+  const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;
+  const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return '#'+rgb.map(n=>Math.round((n+m)*255).toString(16).padStart(2,'0')).join('');
+ }
+ function openRGB(k,i,button){
+  const mode=i?'dark':'light';if(S.theme.get()!==mode)S.theme.set(mode);
+  if(picker)picker.remove();
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+  picker=document.createElement('div');picker.className='palette-rgb';
+  let [h,s,v]=toHSV(draft[k][i]);
+  const area=document.createElement('div');area.className='palette-sv';area.tabIndex=0;
+  area.setAttribute('role','slider');area.setAttribute('aria-label','Sytost a jas barvy');
+  area.setAttribute('aria-valuemin','0');area.setAttribute('aria-valuemax','100');
+  const marker=document.createElement('span');marker.className='palette-sv-marker';area.append(marker);
+  const hue=document.createElement('input');hue.type='range';hue.className='palette-hue';
+  hue.min='0';hue.max='359';hue.value=h;hue.setAttribute('aria-label','Odstín');
+  const hex=document.createElement('input');hex.type='text';hex.className='palette-hex';
+  hex.maxLength=7;hex.setAttribute('aria-label','HEX barva');
+  function paint(apply){
+   const color=toHex(h,s,v);area.style.setProperty('--hue',String(h));
+   marker.style.left=(s*100)+'%';marker.style.top=((1-v)*100)+'%';
+   area.setAttribute('aria-valuenow',String(Math.round(v*100)));
+   area.setAttribute('aria-valuetext','Sytost '+Math.round(s*100)+' %, jas '+Math.round(v*100)+' %');
+   hue.value=Math.round(h);hex.value=color;
+   if(apply){draft[k][i]=color;button.style.backgroundColor=color;queueDraft()}
+  }
+  function point(e){
+   const r=area.getBoundingClientRect();
+   s=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+   v=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));paint(true);
+  }
+  area.addEventListener('pointerdown',e=>{e.preventDefault();area.setPointerCapture(e.pointerId);point(e)});
+  area.addEventListener('pointermove',e=>{if(area.hasPointerCapture(e.pointerId))point(e)});
+  area.addEventListener('keydown',e=>{
+   const step=e.shiftKey?.1:.01;
+   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+   e.preventDefault();s=Math.max(0,Math.min(1,s+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0)));
+   v=Math.max(0,Math.min(1,v+(e.key==='ArrowUp'?step:e.key==='ArrowDown'?-step:0)));paint(true);
+  });
+  hue.oninput=()=>{h=Number(hue.value);paint(true)};hue.onchange=applyDraft;
+  hex.onchange=()=>{
+   let value=hex.value.trim();if(!value.startsWith('#'))value='#'+value;
+   if(/^#[0-9a-f]{6}$/i.test(value)){[h,s,v]=toHSV(value);paint(true);applyDraft()}else paint(false);
+  };
+  picker.append(area,hue,hex);editor.prepend(picker);paint(false);placePalette();panel.scrollTop=0;
+ }
+ for(const [k,label] of [['acc2','První akcent'],['acc','Druhý akcent']]){
+  const row=document.createElement('div');row.className='palette-editor-row';
+  const name=document.createElement('span');name.textContent=label;row.append(name);
+  for(let i=0;i<2;i++){
+   const button=document.createElement('button');button.type='button';button.className='palette-color-field';
+   button.style.backgroundColor=draft[k][i];button.setAttribute('aria-label',label+(i?' v tmavém režimu':' ve světlém režimu'));
+   button.setAttribute('aria-pressed','false');button.onclick=()=>openRGB(k,i,button);
+   buttons.push(button);row.append(button);
+  }
+  editor.append(row);
+ }
+ panel.prepend(editor);placePalette();panel.scrollTop=0;
+}
+function openPalette(button){
+ if(paletteButton===button){closePalette();return}
+ closePalette();paletteButton=button;
+ const panel=document.createElement('div');palettePanel=panel;panel.className='palette-panel';
+ panel.setAttribute('role','group');panel.setAttribute('aria-label','Akcentové barvy');
+ /* Keep stored palette indices stable while ordering the choices by prominence. */
+ const order=[0,4,...Array.from({length:CUSTOM-5},(_,i)=>i+5),3,2,1,CUSTOM];
+ order.forEach(i=>{
+  const p=i===CUSTOM?{...customPalette,name:'Vlastní barvy'}:palettes[i];
+  const b=document.createElement('button');b.type='button';b.className='palette-option';
+  b.dataset.index=String(i);
+  b.title=p.name;b.setAttribute('aria-label',p.name);b.setAttribute('aria-pressed',String(i===paletteIndex));
+  const swatch=document.createElement('span');swatch.className='palette-swatch';
+  const dark=S.theme.get()==='dark'?1:0;
+  swatch.style.background=p.brand?'linear-gradient(135deg,#e4002b 50%,'+p.brand+' 50%)':i?'linear-gradient(135deg,'+p.acc2[dark]+' 50%,'+p.acc[dark]+' 50%)':
+   'conic-gradient(var(--vut),var(--fekt),#009e73,#e69f00,var(--vut))';
+  if(i>0&&i!==CUSTOM&&!p.brand)swatch.dataset.paletteIndex=String(i);
+  if(i===0||i===CUSTOM){
+   swatch.classList.add('palette-action');
+   swatch.innerHTML=i===0
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6V4h12v12h-2"/><rect x="4" y="8" width="12" height="12" rx="1.5"/><path d="M7 16h6"/></svg>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+  }
+  if(i===paletteIndex)swatch.classList.add('chosen');
+  b.append(swatch);panel.append(b);
+  b.onclick=()=>{
+   if(i===CUSTOM){
+    S.palette.set(CUSTOM,customPalette);markPalette(panel,CUSTOM);
+    if(!panel.querySelector('.palette-editor'))customEditor(panel);
+    return;
+   }
+   const editor=panel.querySelector('.palette-editor');
+   if(editor){editor.dispatchEvent(new Event('palette:dispose'));editor.remove();placePalette()}
+   S.palette.set(i);markPalette(panel,i);
+  };
+ });
+ panel.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!e.target.matches('.palette-option'))return;
+  e.preventDefault();const opts=[...panel.querySelectorAll('.palette-option')],i=opts.indexOf(e.target);
+  opts[e.key==='Home'?0:e.key==='End'?opts.length-1:(i+(e.key==='ArrowRight'?1:-1)+opts.length)%opts.length].focus();
+ });
+ document.body.append(panel);button.setAttribute('aria-expanded','true');placePalette();
+ panel.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+function dismissPaletteOutside(e){
+ if(e.target.closest?.('[data-theme-toggle]'))return;
+ if(palettePanel&&!palettePanel.contains(e.target)&&!paletteButton.contains(e.target))closePalette();
+}
+document.addEventListener('studovna:theme',()=>{
+ if(!palettePanel)return;
+ const dark=S.theme.get()==='dark'?1:0;
+ palettePanel.querySelectorAll('[data-palette-index]').forEach(swatch=>{
+  const p=palettes[Number(swatch.dataset.paletteIndex)];
+  if(p)swatch.style.background='linear-gradient(135deg,'+p.acc2[dark]+' 50%,'+p.acc[dark]+' 50%)';
+ });
+});
+document.addEventListener('pointerdown',dismissPaletteOutside,true);
+document.addEventListener('click',dismissPaletteOutside,true);
+document.addEventListener('focusin',dismissPaletteOutside,true);
+window.addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement?.matches('input[type=color]'))closePalette()},0));
+document.addEventListener('keydown',e=>{if(palettePanel&&e.key==='Escape'){e.preventDefault();e.stopPropagation();closePalette(true)}},true);
+addEventListener('resize',placePalette);
+addEventListener('scroll',e=>{if(palettePanel&&e.target!==palettePanel&&!palettePanel.contains(e.target))placePalette()},true);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',placePalette);
 const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
-  w.innerHTML='<a class="theme-btn" data-repo-link></a><a class="theme-btn" data-issue-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
+  w.innerHTML='<a class="theme-btn" data-repo-link></a><a class="theme-btn" data-issue-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paletteControls();paint();S.repoLinks();S.issueLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);
@@ -169,6 +458,7 @@ S.colorVars={acc:'--acc',acc2:'--acc2',onAcc:'--on-acc',onAcc2:'--on-acc2',bg:'-
 const okHex=v=>(Array.isArray(v)&&v.length===2?v:[v]).every(x=>typeof x==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(x));
 const cv=v=>Array.isArray(v)?'light-dark('+v[0]+','+v[1]+')':v;
 S.colorDecls=(c,only)=>Object.entries(c||{}).filter(([k,v])=>S.colorVars[k]&&(!only||only.includes(k))&&okHex(v)).map(([k,v])=>[S.colorVars[k],cv(v)]);
+if(root.dataset.page==='hub'&&paletteIndex)applyPalette();
 /* study attributes of a subject (subject.js → study:{…}); keys are code, labels are what the hub shows.
    Every field is optional; S.studyChips gives the labels in a fixed order, S.studyErrors lists invalid values. */
 S.STUDY={
@@ -198,7 +488,7 @@ S.studyChips=m=>{const s=(m&&m.study)||{},c=[],lv=S.STUDY.level[s.level],yr=Numb
 S.req=()=>{if(S.meta&&S.meta.required===false)return {none:true,name:'',tag:'',only:'',dot:''};/* required:false = no highlighted set */const r=(S.meta&&S.meta.required)||{};const name=r.name||'Penzum',tag=r.tag||name.toLowerCase();
  return {name,tag,only:'Jen '+name.charAt(0).toLowerCase()+name.slice(1),dot:'obsahuje '+(r.dotTitle||tag)}};
 S.defineSubject=m=>{S.subjects[m.id]=m;for(const e of S.studyErrors(m))console.warn(m.id+': '+e);if(m.id!==S.subject)return;S.meta=m;
- for(const [k,v] of S.colorDecls(m.colors))root.style.setProperty(k,v);
+ for(const [k,v] of S.colorDecls(S.subjectColors(m)))root.style.setProperty(k,v);
  if(m.colors)document.dispatchEvent(new Event('studovna:theme'));
  const pg=root.dataset.page;if(pg&&pg!=='hub')document.title='UAMT studovna: '+m.name+(pg==='drill'?' – drill':pg==='check'?' – kontrola':'');
  if(pg==='shell')S.post('title',{t:document.title})};
