@@ -14,7 +14,7 @@ const eR=(lo=2,hi=4)=>{const d=lo+R(hi-lo+1);return sig(pick(E12)*10**d,3)}; /* 
 const rT=r=>r>=1e6?`${tx(r/1e6,3)}\\unit{M\\Omega}`:r>=1000?`${tx(r/1000,3)}\\unit{k\\Omega}`:`${tx(r,3)}\\unit{\\Omega}`; /* resistor value in TeX */
 const par=(a,b)=>a*b/(a+b);
 
-topics({zaklady:'Opakování obvodů',pasivni:'Pasivní součástky',chlazeni:'Chlazení',pn:'Přechod PN',diody:'Diody',usmernovace:'Usměrňovače',bjt:'Bipolární tranzistor',bjtmodel:'Model BJT',fet:'Unipolární tranzistor'});
+topics({zaklady:'Opakování obvodů',pasivni:'Pasivní součástky',chlazeni:'Chlazení',pn:'Přechod PN',diody:'Diody',usmernovace:'Usměrňovače',bjt:'Bipolární tranzistor',bjtmodel:'Model BJT',fet:'Unipolární tranzistor',zesilovace:'Zesilovače',spinace:'Spínače a zdroje proudu',zv:'Zpětná vazba',oz:'Reálný operační zesilovač',ozlin:'Lineární zapojení s OZ',oznelin:'Nelineární zapojení s OZ',zdroje:'Zdroje a stabilizátory',oscilatory:'Oscilátory',klopne:'Klopné obvody a generátory',filtry:'Kmitočtové filtry',opto:'Optoelektronika',specialni:'Speciální součástky'});
 sections({zaklady:'Opakování obvodů',delic:'Dělič napětí a proudu','delic-mer':'Bočník a předřadník',nahradni:'Náhradní zdroj','nahradni-postup':'Postup: náhradní zdroj',
  nelin:'Nelineární prvky',primka:'Zatěžovací přímka',linearizace:'Linearizace',zjednodus:'Obvod s více diodami',dvojbrany:'Dvojbrany a řízené zdroje',razitka:'Malosignálové schéma',
  prubehy:'Střední a efektivní hodnota','prubehy-sinus':'Odvození pro sinus',spektrum:'Průběh a spektrum',rc:'Článek RC a CR','rc-zatez':'Zátěž na výstupu článku',
@@ -26,7 +26,19 @@ sections({zaklady:'Opakování obvodů',delic:'Dělič napětí a proudu','delic
  usmernovace:'Usměrňovače',jednopulzni:'Jednopulzní usměrňovač',dvoupulzni:'Dvoupulzní uzlový usměrňovač',mustek:'Můstkový usměrňovač',kondenzator:'Sběrný kondenzátor',vyhlazeni:'Vyhlazovací filtry',nasobic:'Násobič napětí','nasobic-dalsi':'Další zapojení s diodami',dspinac:'Diodový spínač',tvarovace:'Ořezávače a upínače',zener:'Stabilizátor se ZD',
  bjt:'Bipolární tranzistor',princip:'Tranzistorový jev','zapojeni-bjt':'Zapojení SE, SB, SC',rezimy:'Pracovní režimy BJT',charakteristiky:'Charakteristiky BJT',early:'Earlyho jev',darlington:'Darlington a Sziklai','pruraz-bjt':'Průrazy BJT',mezni:'Mezní parametry a SOA',zbytkove:'Zbytkové proudy',ft:'Mezní a tranzitní kmitočet',
  bjtmodel:'Model BJT',hparam:'h-parametry',pimodel:'Π- a T-model',giacoletto:'Giacolettův model',ebers:'Ebersův–Mollův model',prepocty:'Přepočty parametrů','prepocty-sb':'Přepočet na SB a SC',
- fet:'Unipolární tranzistor',jfet:'JFET',mosfet:'MOSFET',fetchar:'Charakteristiky a režimy FET',fetbod:'Pracovní bod FET',fetmodel:'Malosignálový model FET',mospruraz:'Průrazy MOS',soa:'SOA MOSFET a BJT',srovnani:'FET proti BJT',igbt:'IGBT'});
+ fet:'Unipolární tranzistor',jfet:'JFET',mosfet:'MOSFET',fetchar:'Charakteristiky a režimy FET',fetbod:'Pracovní bod FET',fetmodel:'Malosignálový model FET',mospruraz:'Průrazy MOS',soa:'SOA MOSFET a BJT',srovnani:'FET proti BJT',igbt:'IGBT',
+ zesilovace:'Zesilovače',pracbod:'Pracovní bod BJT',vypocet:'Výpočet zesilovače SE',fdolni:'Dolní mezní kmitočet',zapojeni:'Zapojení SE, SC, SB','zes-fet':'Zesilovače s FET',tridy:'Třídy zesilovačů',aktivni:'Aktivní zátěž',miller:'Millerův jev',kaskoda:'Kaskoda',vicestupnove:'Vícestupňové zesilovače',
+ spinace:'Spínače a zdroje proudu',bjtspinac:'Spínač s BJT',induktivni:'Spínání cívky',fetspinac:'Spínač s MOSFET',signalspinac:'Analogový spínač',zdrojproudu:'Stabilizátor proudu','zdrojproudu-dalsi':'Další zdroje proudu',nasobickap:'Násobič kapacity',schmitt:'Schmittův obvod',
+ zv:'Zpětná vazba',blackuv:'Blackův vztah',vlivzv:'Vliv záporné vazby',druhyzv:'Druhy zpětné vazby',kladnazv:'Kladná zpětná vazba',
+ oz:'Reálný operační zesilovač',idealni:'Ideální a reálný OZ',realny:'Offset a klidové proudy',cmr:'CMR a PSR',gbw:'Šířka pásma a GBW',sr:'Rychlost přeběhu',kategorie:'Kategorie OZ',ochrany:'Ochrana a napájení OZ',
+ ozlin:'Lineární zapojení s OZ',ozpravidla:'Pravidla ideálního OZ',invertujici:'Invertující zesilovač',neinvertujici:'Neinvertující zesilovač',sumator:'Sumátor',diferencni:'Rozdílový zesilovač',pristrojovy:'Přístrojový zesilovač',prevodnik:'Převodník proud/napětí',integrator:'Integrátor',derivator:'Derivátor',pid:'PID regulátor',gyrator:'Gyrátor',
+ oznelin:'Nelineární zapojení s OZ',ozusmer:'Jednocestný usměrňovač s OZ',ozusmer2:'Dvoucestný usměrňovač s OZ',komparator:'Komparátor s hysterezí',detektor:'Vrcholový detektor',logexp:'Logaritmický zesilovač',tvarovac:'Omezovač a tvarovač',
+ zdroje:'Zdroje a stabilizátory',blokove:'Blokové schéma zdroje',parametricky:'Stabilizátor se ZD a sledovačem',tl431:'TL431',zpetnovazebni:'Zpětnovazební stabilizátor','stab-oz':'Stabilizátor s OZ',ochrana:'Proudová pojistka',trisvorkove:'78xx a 317',posileni:'Proudové posílení 78xx',sledovaci:'Sledovací zdroj',sitovy:'Zdroj bez transformátoru',reference:'Napěťové reference',spinane:'Spínané zdroje',
+ oscilatory:'Oscilátory',podminky:'Podmínky kmitů',regenerativni:'Regenerativní oscilátor',lc:'Tříbodové oscilátory LC',wien:'Wienův oscilátor',amplituda:'Stabilizace amplitudy',rcfaz:'Oscilátor s fázovacím článkem',krystal:'Krystal',srovnaniosc:'Srovnání oscilátorů',
+ klopne:'Klopné obvody a generátory',tvarove:'Generátor se dvěma OZ',ko:'Klopné obvody',ako:'Multivibrátor s tranzistory',c555:'Vnitřek časovače 555',c555ako:'555 jako generátor',c555mko:'555 jako časovač',
+ filtry:'Kmitočtové filtry',typyfiltru:'Typy filtrů',pole:'Toleranční pole',aproximace:'Aproximační funkce',rad:'Řád filtru',realizace:'Realizace filtrů',
+ opto:'Optoelektronika',svetlo:'Foton a fotoefekt',detektory:'Detektory záření',fotodioda:'Fotodioda a její režimy',pin:'PIN a lavinová fotodioda',led:'LED',optron:'Optron',ssr:'Polovodičové relé SSR',
+ specialni:'Speciální součástky',tyristor:'Tyristor',triak:'Triak a diak',fazove:'Fázové řízení',ujt:'Tranzistor UJT',termistory:'Termistory',polyswitch:'Vratná pojistka',varistor:'Varistor',tvs:'Transil',peltier:'Peltierův článek'});
 
 /* ===== divider ===== */
 add('zaklady',0,3,'delic',()=>{const U=pick([5,9,12,15,24,30]),R1=eR(2,4),R2=eR(2,4),U2=U*R2/(R1+R2);
@@ -703,4 +715,631 @@ add('fet',1,1,'soa',()=>tfPool([
  ['Pro krátké impulzy je dovolený výkon v SOA menší než pro trvalý provoz.',0,'Větší – tepelná kapacita přechodu krátký impulz pohltí.'],
  ['Bipolární tranzistory lze řadit paralelně bez emitorových odporů, protože se proud rozdělí sám.',0,'BJT mají kladný teplotní součinitel – teplejší převezme proud. Bez obtíží se řadí paralelně MOSFET.'],
  ['Katalogová SOA platí pro pouzdro na 25 °C; při vyšší teplotě se meze snižují (derating).',1,'Stejně jako u výkonu v kap. chlazení.']]));
+
+/* ===== 10. amplifiers (VP-BJT, VP-FET) – exam topics Q21, Q22, Q24, Q25 and exam examples ===== */
+add('zesilovace',1,3,'pracbod',()=>{const U=pick([9,10,12,15,20,24]),b=pick([80,100,120,150,200,250]),RC=pick([1,1.5,2.2,3.3,4.7])*1e3,IC=U/2/RC,t=R(3);
+ if(t===0){const RB=(U-0.7)/(IC/b);return NU(String.raw`Zesilovač SE s jediným odporem \( R_B \) z napájení do báze: \( U_{CC} = ${U}\unit{V} \), \( R_C = ${rT(RC)} \), \( \beta = ${b} \), emitor na zemi. Jaký \( R_B \) nastaví \( U_{CE} = U_{CC}/2 \)? (v kΩ)`,sig(RB/1e3,3),tol(RB/1e3,0.02),'kΩ',
+  String.raw`\( I_C = \dfrac{U_{CC}/2}{R_C} = ${tx(IC*1e3,3)}\unit{mA} \), \( I_B = I_C/\beta = ${tx(IC/b*1e6,3)}\unit{µA} \), \( R_B = \dfrac{U_{CC} - 0{,}7}{I_B} = ${tx(RB/1e3,3)}\unit{k\Omega} \).`)}
+ const RB=sig(b*RC*pick([0.5,1,1.5,2]),2),IB=(U-0.7)/(RB+(b+1)*RC),UCE=U-(b+1)*IB*RC;
+ return NU(String.raw`Pracovní bod nastavuje \( R_B = ${rT(RB)} \) zapojený <b>z kolektoru</b> do báze. \( U_{CC} = ${U}\unit{V} \), \( R_C = ${rT(RC)} \), \( \beta = ${b} \), emitor na zemi. Jaké je napětí \( U_{CE} \)?`,sig(UCE,3),tol(UCE,0.02),'V',
+  String.raw`Odporem \( R_C \) teče \( I_C + I_B = (\beta+1)I_B \): \( I_B = \dfrac{U_{CC} - U_{BE}}{R_B + (\beta+1)R_C} = ${tx(IB*1e6,3)}\unit{µA} \), \( U_{CE} = U_{CC} - (\beta+1)I_B R_C = ${tx(UCE,3)}\unit{V} \).`)});
+
+/* divider-biased CE stage with a sensible operating point */
+const seStage=()=>{for(;;){const U=pick([12,15,18,24]),b=pick([80,100,150,200]),RB1=pick([33,47,56,68])*1e3,RB2=pick([6.8,10,12,15])*1e3,RC=pick([1,1.5,2.2,3.3,4.7])*1e3,RE=pick([330,470,680,1000]);
+ const Ui=U*RB2/(RB1+RB2),Ri=par(RB1,RB2),IB=(Ui-0.7)/(Ri+(b+1)*RE),IC=b*IB,IE=IC+IB,UCE=U-RC*IC-RE*IE;
+ if(UCE>2&&UCE<0.75*U)return {U,b,RB1,RB2,RC,RE,Ui,Ri,IB,IC,IE,UCE}}};
+const seTxt=s=>String.raw`\( U_{CC} = ${s.U}\unit{V} \), \( R_{B1} = ${rT(s.RB1)} \), \( R_{B2} = ${rT(s.RB2)} \), \( R_C = ${rT(s.RC)} \), \( R_E = ${rT(s.RE)} \), \( \beta = ${s.b} \)`;
+const seDC=s=>String.raw`\( U_i = ${tx(s.Ui)}\unit{V} \), \( R_i = ${tx(s.Ri/1e3)}\unit{k\Omega} \), \( I_B = \dfrac{U_i - 0{,}7}{R_i + (\beta+1)R_E} = ${tx(s.IB*1e6)}\unit{µA} \), \( I_E = ${tx(s.IE*1e3)}\unit{mA} \)`;
+add('zesilovace',1,4,'vypocet',()=>{const s=seStage();
+ if(R(2))return NU(`Zesilovač SE s děličem v bázi: ${seTxt(s)}. Jaké je napětí \\( U_{CE} \\) v pracovním bodě?`,sig(s.UCE,3),tol(s.U,0.02),'V',
+  seDC(s)+String.raw`, \( U_{CE} = U_{CC} - R_C I_C - R_E I_E = ${tx(s.UCE,3)}\unit{V} \). Rychlý odhad s nezatíženým děličem: \( I_E \approx (U_i - 0{,}7)/R_E \).`);
+ return NU(`Zesilovač SE s děličem v bázi: ${seTxt(s)}. Jaký klidový proud teče kolektorem?`,sig(s.IC*1e3,3),tol(s.IC*1e3,0.02),'mA',seDC(s)+String.raw`, \( I_C = \beta I_B = ${tx(s.IC*1e3,3)}\unit{mA} \). Odpor \( R_C \) proud neurčuje.`)});
+
+add('zesilovace',1,4,'vypocet',()=>{const IC=pick([0.5,1,1.5,2,3,5]),b=pick([100,150,200,300]),URC=pick([4,5,6,7]),RC=sig(URC/IC,2)*1e3,RE=pick([220,330,470,680]),RB=pick([4.7,6.8,8.2,10,15])*1e3,RZ=pick([2.2,4.7,10,22])*1e3,IE=IC*(b+1)/b,rE=26/IE,rB=26/(IC/b),t=R(4);
+ const z=String.raw`Zesilovač SE má v pracovním bodě \( I_C = ${tx(IC)}\unit{mA} \), \( \beta = ${b} \), \( R_C = ${rT(RC)} \), \( R_E = ${rT(RE)} \), dělič v bázi \( R_{B1} \parallel R_{B2} = ${rT(RB)} \), zátěž \( R_Z = ${rT(RZ)} \) za vazebním kondenzátorem. \( r_{CE} \) zanedbej. `,ce='\\( R_E \\) je přemostěný kondenzátorem \\( C_E \\). ';
+ if(t<2){const A=-par(RC,RZ)/rE;return NU(z+ce+'Jaké je napěťové zesílení se zátěží? (se znaménkem)',sig(A,3),tol(A,0.02),'',
+  String.raw`\( r_E = U_T/I_E = ${tx(rE,3)}\unit{\Omega} \), \( R_C \parallel R_Z = ${tx(par(RC,RZ),3)}\unit{\Omega} \), \( A_U = -\dfrac{R_C \parallel R_Z}{r_E} = ${tx(A,3)} \). \( R_E \) se s \( C_E \) neuplatní.`)}
+ if(t===2){const A=-par(RC,RZ)/(RE+rE);return NU(z+'Kondenzátor \\( C_E \\) <b>chybí</b>. Jaké je napěťové zesílení se zátěží? (se znaménkem)',sig(A,3),tol(A,0.02),'',
+  String.raw`\( A_U \approx -\dfrac{R_C \parallel R_Z}{R_E + r_E} = -\dfrac{${tx(par(RC,RZ),3)}}{${RE} + ${tx(rE,3)}} = ${tx(A,3)} \).`)}
+ const r=par(RB,rB);return NU(z+ce+'Jaký je vstupní odpor zesilovače? (v Ω)',sig(r,3),tol(r,0.02),'Ω',
+  String.raw`\( r_B = U_T/I_B = ${tx(rB,3)}\unit{\Omega} \), \( r_{vst} = R_{B1} \parallel R_{B2} \parallel r_B = ${tx(r,3)}\unit{\Omega} \). \( R_C \) ani zátěž vstupní odpor neovlivní.`)});
+
+add('zesilovace',1,3,'zapojeni',()=>{const IE=pick([0.5,1,2,5,10]),b=pick([80,100,150,200]),RE=pick([470,680,1000,2200]),RC=pick([1,2.2,3.3])*1e3,RB=pick([22,33,47,100])*1e3,rE=26/IE;
+ if(R(2)){const r=par(RB,(b+1)*(RE+rE));return NU(String.raw`Emitorový sledovač (SC): \( I_E = ${tx(IE)}\unit{mA} \), \( \beta = ${b} \), \( R_E = ${rT(RE)} \), dělič v bázi \( R_{B1} \parallel R_{B2} = ${rT(RB)} \), bez zátěže. Jaký je vstupní odpor? (v kΩ)`,sig(r/1e3,3),tol(r/1e3,0.03),'kΩ',
+  String.raw`Odpor v emitoru se z báze jeví \( (\beta+1) \)-krát větší: \( (\beta+1)(R_E + r_E) = ${tx((b+1)*(RE+rE)/1e3,3)}\unit{k\Omega} \). Paralelně je dělič: \( r_{vst} = ${tx(r/1e3,3)}\unit{k\Omega} \).`)}
+ const r=par(RE,rE);return NU(String.raw`Zesilovač SB: \( I_E = ${tx(IE)}\unit{mA} \), \( \beta = ${b} \), \( R_E = ${rT(RE)} \), \( R_C = ${rT(RC)} \), báze je pro signál uzemněná. Jaký je vstupní odpor? (v Ω)`,sig(r,3),tol(r,0.02),'Ω',
+  String.raw`Vstup je do emitoru: \( r_E = U_T/I_E = ${tx(rE,3)}\unit{\Omega} \), \( r_{vst} \approx R_E \parallel r_E = ${tx(r,3)}\unit{\Omega} \). \( \beta \) ani \( R_C \) se nepoužijí.`)});
+
+add('zesilovace',1,3,'zes-fet',()=>{const U=pick([12,15,18]),UP=pick([1.5,2,2.5,3]),K=pick([5,10,20,25]),ov=pick([0.4,0.5,0.6,0.8]),RG2=pick([100,220,330,470]),RG1=sig(RG2*(U/(UP+ov)-1),3),UG=U*RG2/(RG1+RG2),o=UG-UP,ID=K*o*o,RD=sig(U/2/ID,2)*1e3,gm=2*K*o,A=-gm*RD/1e3;
+ const z=String.raw`Zesilovač SS s MOSFET (source na zemi): \( U_{DD} = ${U}\unit{V} \), \( R_{G1} = ${tx(RG1)}\unit{k\Omega} \) (k napájení), \( R_{G2} = ${RG2}\unit{k\Omega} \) (k zemi), \( R_D = ${rT(RD)} \), \( K = ${K}\unit{mA/V^2} \), \( U_P = ${tx(UP)}\unit{V} \), \( g_{DS} \) zanedbej. `;
+ const dc=String.raw`\( U_{GS} = U_{DD}\dfrac{R_{G2}}{R_{G1}+R_{G2}} = ${tx(UG)}\unit{V} \)`;
+ if(R(3))return NU(z+'Jaké je napěťové zesílení naprázdno? (se znaménkem)',sig(A,3),tol(A,0.04),'',dc+String.raw`, \( g_m = 2K(U_{GS} - U_P) = ${tx(gm,3)}\unit{mS} \), \( A_U \approx -g_m R_D = ${tx(A,3)} \).`);
+ const UDS=U-ID*RD/1e3;return NU(z+'Jaké je napětí \\( U_{DS} \\) v pracovním bodě?',sig(UDS,3),tol(U,0.03),'V',dc+String.raw`, \( I_D = K(U_{GS} - U_P)^2 = ${tx(ID,3)}\unit{mA} \), \( U_{DS} = U_{DD} - R_D I_D = ${tx(UDS,3)}\unit{V} \).`)});
+
+add('zesilovace',1,2,'zapojeni',()=>{const P=[['SE','velké napěťové i proudové zesílení, fáze 180°'],['SC','napěťové zesílení asi 1, velký vstupní a malý výstupní odpor'],['SB','velké napěťové zesílení bez otočení fáze, malý vstupní odpor'],['SS','otáčí fázi, vstupní odpor určí dělič v hradle']];
+ return MT('Přiřaď k zapojení zesilovače jeho vlastnosti.',P,P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('zesilovace',1,3,'tridy',()=>{if(R(2)){const P=[['A','klidový proud teče stále, účinnost pod 30 %'],['B','klidový proud nulový, přechodové zkreslení'],['AB','malý klidový proud, potlačené přechodové zkreslení'],['C','tranzistor vede méně než půl periody, zátěž LC']];
+  return MT('Přiřaď ke třídě zesilovače její vlastnost.',P,P.map(x=>x.join(' – ')).join('<br>'))}
+ return tfPool([
+ ['Ve třídě A odebírá zesilovač výkon ze zdroje i bez vstupního signálu.',1,'Klidový proud teče stále, proto je účinnost pod 30 %.'],
+ ['Ve třídě B leží pracovní bod uprostřed lineární části charakteristiky.',0,'To je třída A. Ve třídě B je bod na hranici otevření a klidový proud je nulový.'],
+ ['Přechodové zkreslení dvojčinného stupně se odstraní malým předpětím bází (třída AB).',1,'Např. dvěma diodami mezi bázemi – oba tranzistory jsou v klidu pootevřené.'],
+ ['Jediný tranzistor ve třídě B zesílí celou periodu sinusového signálu.',0,'Jen jednu půlvlnu, proto se třída B používá dvojčinně.'],
+ ['Třída AB má menší klidový proud než třída A.',1,'Bod je jen těsně nad otevřením.'],
+ ['Třída C se hodí pro nízkofrekvenční zesilovače zvuku.',0,'Signál silně zkresluje; používá se s rezonanční zátěží u vysílačů.'],
+ ['Teoretická účinnost třídy B je větší než třídy A.',1,'Asi 75–78 % proti méně než 30 %.']])});
+
+add('zesilovace',1,3,'aktivni',()=>{const I=pick([0.1,0.2,0.5,1,2]),UA=pick([50,80,100,120]),UC=pick([5,8,10]),rc=(UA+UC)/I,gm=I/0.026;
+ if(R(3)){const RZ=pick([0,10,22,47,100]),r=RZ?par(rc/2,RZ):rc/2,A=-gm*r;
+ return NU(String.raw`Stupeň SE má v kolektoru aktivní zátěž. Oba tranzistory mají \( I_C = ${tx(I)}\unit{mA} \), \( U_A = ${UA}\unit{V} \) a \( U_{CE} = ${UC}\unit{V} \), ${RZ?String.raw`na výstupu je zátěž \( ${RZ}\unit{k\Omega} \)`:'výstup je naprázdno'}. Jaké je napěťové zesílení? (se znaménkem)`,sig(A,3),tol(A,0.02),'',
+  String.raw`\( r_{CE} = (U_A + U_{CE})/I_C = ${tx(rc,3)}\unit{k\Omega} \) u obou tranzistorů, paralelně ${RZ?'i se zátěží ':''}\( ${tx(r,3)}\unit{k\Omega} \). \( g_m = I_C/U_T = ${tx(gm,3)}\unit{mS} \), \( A_U = -g_m r = ${tx(A,3)} \).`)}
+ return S('Proč aktivní zátěž v kolektoru zvětší zesílení zapojení SE?',['má velký dynamický odpor, ale jen malý stejnosměrný úbytek','pro signál se chová jako velký odpor, i když na ní zůstává jen pár voltů'],
+  ['má menší odpor než běžný R_C, takže teče větší proud','zvětší proudové zesílení β tranzistoru','zvýší napájecí napětí stupně','zmenší emitorový odpor r_E na nulu','zkratuje střídavý signál na zem'],
+  'Zesílení je −g_m krát odpor v kolektoru pro signál. Zdroj proudu (zrcadlo) má odpor r_CE řádu 10–100 kΩ bez velkého úbytku napětí.')});
+
+add('zesilovace',1,3,'miller',()=>{const A=pick([20,50,80,100,150,200]),Cb=pick([2,3,4,5,8]),Ce=pick([10,15,20,30,50]),Rr=pick([300,470,600,1000,2000]),CM=Cb*(1+A),C=Ce+CM;
+ if(R(2))return NU(String.raw`Zesilovač SE má zesílení \( -${A} \), \( C_{CB} = ${Cb}\unit{pF} \), \( C_{BE} = ${Ce}\unit{pF} \). Jaká celková kapacita se jeví mezi bází a emitorem? (v pF)`,sig(C,4),tol(C),'pF',
+  String.raw`\( C_M = C_{CB}(1 + |A_U|) = ${Cb}\cdot${1+A} = ${CM}\unit{pF} \), k ní se přičte \( C_{BE} \): \( ${C}\unit{pF} \).`);
+ const k=R(2),Ck=k?Ce+2*Cb:C,f=1/(2*Math.PI*Rr*Ck*1e-12)/1e6;
+ return NU(String.raw`${k?'Kaskoda':'Zesilovač SE'} má celkové zesílení \( -${A} \), vstupní tranzistor \( C_{CB} = ${Cb}\unit{pF} \), \( C_{BE} = ${Ce}\unit{pF} \), kapacity se nabíjejí z odporu \( ${rT(Rr)} \). Jaký je horní mezní kmitočet vstupního obvodu? (v MHz)`,sig(f,3),tol(f,0.02),'MHz',
+  (k?String.raw`Spodní tranzistor kaskody má zesílení jen asi −1, \( C_{CB} \) se násobí dvěma: \( C = ${Ce} + 2\cdot${Cb} = ${Ck}\unit{pF} \). `:String.raw`Millerova kapacita \( ${Cb}\cdot${1+A} = ${CM}\unit{pF} \), celkem \( ${Ck}\unit{pF} \). `)+String.raw`\( f_h = \dfrac{1}{2\pi RC} = ${tx(f,3)}\unit{MHz} \).`)});
+
+add('zesilovace',1,2,'kaskoda',()=>tfPool([
+ ['V kaskodě SE–SB má spodní tranzistor napěťové zesílení přibližně −1.',1,'Jeho zátěží je jen vstupní odpor r_E horního tranzistoru, proto se C_CB nenásobí.'],
+ ['Kaskoda má mnohem větší napěťové zesílení než samotný stupeň SE se stejným R_C.',0,'Zesílení je stejné, −R_C/r_E. Větší je šířka pásma.'],
+ ['Báze horního tranzistoru kaskody je pro signál uzemněná.',1,'Je v zapojení SB; stálé napětí drží dělič a kondenzátor.'],
+ ['Kaskoda potlačuje Millerův jev tím, že kolektor spodního tranzistoru drží na téměř stálém napětí.',1,'Na C_CB se pak mění jen napětí báze.'],
+ ['V kaskodě teče oběma tranzistory přibližně stejný proud.',1,'Jsou v sérii, horní proud jen předá (α ≈ 1).'],
+ ['Kaskoda vystačí s menším napájecím napětím než stupeň SE.',0,'Naopak – na obou tranzistorech v sérii musí zůstat U_CE.'],
+ ['V kaskodě SE–SB je spodní tranzistor v zapojení se společnou bází.',0,'Spodní je SE, horní SB.']]));
+
+/* ===== 11. switches and current sources – theory only, exam topics Q26, Q31, Q32 ===== */
+add('spinace',1,3,'bjtspinac',()=>{const P=[['odpor R_B','nastaví proud báze v sepnutém stavu'],['kondenzátor C_B paralelně k R_B','při hraně rychle přivede a odvede náboj báze'],['Schottkyho dioda z báze do kolektoru','nepustí tranzistor hluboko do saturace'],['dioda paralelně k cívce','převezme proud zátěže po vypnutí'],['dioda mezi emitorem a bází','chrání přechod B–E před záporným napětím'],['článek RC mezi kolektorem a emitorem','zpomalí nárůst napětí po vypnutí']];
+ return MT('Spínač s BJT a indukční zátěží: přiřaď k součástce její význam.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('spinace',1,3,'induktivni',()=>tfPool([
+ ['Při vypnutí cívky bez ochrany vzroste napětí na kolektoru nad napájecí napětí.',1,'Cívka udržuje proud, napětí na ní se otočí a přičte se k napájecímu.'],
+ ['Nulová dioda je v sepnutém stavu spínače polarizovaná propustně.',0,'Závěrně, katodou ke kladnému pólu. Vede až po vypnutí tranzistoru.'],
+ ['Zenerova dioda v sérii s nulovou diodou zkrátí dobu doběhu proudu cívkou.',1,'Na cívce je větší opačné napětí, proud klesá rychleji. Tranzistor ale musí snést napětí vyšší o U_Z.'],
+ ['Nulová dioda zrychlí odpadnutí relé.',0,'Naopak – proud dobíhá přes diodu pomalu, s časovou konstantou L/R cívky.'],
+ ['Hlavní příčinou dlouhého vypínání nasyceného BJT je přebytečný náboj v bázi.',1,'Dokud se neodvede (saturační zpoždění), kolektorový proud neklesá.'],
+ ['Větší přebuzení báze zkrátí vypnutí tranzistoru.',0,'Zrychlí zapnutí, ale zvětší náboj v bázi, a tím prodlouží saturační zpoždění.'],
+ ['Desaturační dioda musí mít menší úbytek než přechod báze–kolektor.',1,'Jinak by se otevřel dřív přechod B–C; proto se používá Schottkyho dioda.']]));
+
+add('spinace',1,2,'nasobickap',()=>M('Co platí pro násobič kapacity s tranzistorem?',
+ ['kondenzátor je zapojený mezi bází a zemí','tranzistor pracuje jako emitorový sledovač','na výstupu působí jako kondenzátor přibližně β-krát větší','slouží k potlačení zvlnění napájecího napětí','výstupní napětí je nižší nejméně o U_BE','filtrem RC teče jen malý proud báze'],
+ ['stabilizuje výstup i při pomalých změnách vstupního napětí','kondenzátorem teče celý proud zátěže','tranzistor pracuje v saturaci','účinek nezávisí na proudovém zesílení tranzistoru','výstupní napětí je vyšší než vstupní','kondenzátor je zapojený mezi kolektorem a emitorem'],
+ 'Filtr RC vyhladí napětí báze a sledovač ho zopakuje s velkým proudem, proto C působí jako βC. Bez Zenerovy diody ale výstup sleduje pomalé změny vstupu.',{n:5}));
+
+add('spinace',1,3,'zdrojproudu',()=>{const why=String.raw`Na \( R_E \) je stálé napětí \( U_Z - U_{BE} \), proto \( I \approx (U_Z - U_{BE})/R_E \). Na tranzistor zbývá \( U_{CE} = U_{CC} - R_Z I - (U_Z - U_{BE}) \) a \( P = U_{CE} I \).`;
+ return R(2)?S('Stabilizátor proudu s BJT, Zenerovou diodou v bázi a zátěží v kolektoru: jaký proud teče zátěží?',String.raw`\( I \approx \dfrac{U_Z - U_{BE}}{R_E} \)`,
+  [String.raw`\( I \approx \dfrac{U_Z + U_{BE}}{R_E} \)`,String.raw`\( I \approx \dfrac{U_{CC} - U_Z}{R_E} \)`,String.raw`\( I \approx \dfrac{U_Z - U_{BE}}{R_Z} \)`,String.raw`\( I \approx \beta\,\dfrac{U_Z - U_{BE}}{R_E} \)`,String.raw`\( I \approx \dfrac{U_{CC} - U_{BE}}{R_E + R_Z} \)`],why)
+ :S('Stabilizátor proudu s BJT a Zenerovou diodou dodává proud I do zátěže v kolektoru. Jaký je ztrátový výkon tranzistoru?',String.raw`\( (U_{CC} - R_Z I - R_E I)\,I \)`,
+  [String.raw`\( (U_{CC} - R_Z I)\,I \)`,String.raw`\( R_Z I^2 \)`,String.raw`\( (U_{CC} - U_Z)\,I \)`,String.raw`\( U_Z\,I \)`,String.raw`\( (U_{CC} + R_Z I - R_E I)\,I \)`],why)});
+
+add('spinace',1,2,'zdrojproudu',()=>tfPool([
+ ['Proud stabilizátoru s BJT a ZD se při zvětšení napájecího napětí téměř nezmění.',1,'Určuje ho napětí na R_E; přebytek napětí zůstane na tranzistoru.'],
+ ['Tranzistor stabilizátoru proudu je nejvíc tepelně namáhaný při zkratu zátěže.',1,'Proud je stejný, ale na tranzistoru zůstane i napětí, které jinak bylo na zátěži.'],
+ ['Stabilizátor proudu s BJT pracuje správně, jen když je tranzistor v saturaci.',0,'Musí být v aktivním režimu. V saturaci už proud určuje odpor zátěže.'],
+ ['Když odpor zátěže stabilizátoru proudu roste, napětí U_CE klesá.',1,'Úbytek na zátěži roste při stejném proudu, na tranzistor zbývá méně.'],
+ ['Odpor R_E ve stabilizátoru proudu zavádí kladnou zpětnou vazbu.',0,'Zápornou: větší proud zvětší U_E, zmenší U_BE a tranzistor se přivře.'],
+ ['Zenerova dioda ve stabilizátoru proudu udržuje stálé napětí na zátěži.',0,'Drží napětí báze, a tím napětí na R_E. Napětí zátěže se mění podle jejího odporu.']]));
+
+/* ===== 12. feedback – theory only, exam topic Q81 ===== */
+add('zv',1,3,'blackuv',()=>S('Blackův vztah: zesilovač má přenos \\( A \\), zpětnovazební blok \\( \\beta \\) a vracený signál se na vstupu <b>přičítá</b>. Jaké je výsledné zesílení?',String.raw`\( A' = \dfrac{A}{1 - \beta A} \)`,
+ [String.raw`\( A' = \dfrac{A}{1 + \beta A} \)`,String.raw`\( A' = \dfrac{\beta A}{1 - A} \)`,String.raw`\( A' = \dfrac{\beta}{1 - \beta A} \)`,String.raw`\( A' = A\,(1 - \beta A) \)`,String.raw`\( A' = \dfrac{1 - \beta A}{A} \)`],
+ String.raw`\( u_2 = A(u_1 + \beta u_2) \), odtud \( A' = A/(1 - \beta A) \). Záporná vazba má \( \beta A \lt 0 \). Kdyby se signál odečítal, bylo by ve jmenovateli plus.`));
+
+add('zv',1,3,'vlivzv',()=>M('Co způsobí záporná zpětná vazba u zesilovače?',
+ ['zmenší zesílení','rozšíří kmitočtové pásmo','zmenší nelineární zkreslení','zmenší vliv teploty a stárnutí součástek na zesílení','změní vstupní a výstupní odpor','zmenší závislost zesílení na rozptylu parametrů tranzistoru'],
+ ['zvětší zesílení','zúží kmitočtové pásmo','zvětší rozsah výstupního napětí nad napájecí','zvětší nelineární zkreslení','zvětší citlivost zesílení na teplotu','vždy zvětší vstupní odpor'],
+ 'Zesílení klesne (1 + |βA|)-krát a ve stejném poměru se zlepší stálost, pásmo i zkreslení. Vstupní odpor roste jen u sériové vazby, u paralelní klesá.',{n:5}));
+
+add('zv',1,2,'druhyzv',()=>{const P=[['sériová napěťová','vstupní odpor roste, výstupní klesá'],['paralelní napěťová','vstupní i výstupní odpor klesá'],['sériová proudová','vstupní i výstupní odpor roste'],['paralelní proudová','vstupní odpor klesá, výstupní roste']];
+ return MT('Přiřaď k druhu záporné zpětné vazby její vliv na odpory zesilovače.',P,P.map(x=>x.join(': ')).join('<br>')+'<br>Sériové připojení odpor zvětšuje, paralelní zmenšuje. Napěťová vazba je k výstupu připojená paralelně, proudová sériově.')});
+
+add('zv',1,2,'kladnazv',()=>tfPool([
+ ['Při zesílení smyčky βA = 1 se obvod rozkmitá.',1,'Jmenovatel 1 − βA je nulový, výstup trvá i bez vstupního signálu.'],
+ ['Kladná zpětná vazba s 0 < βA < 1 zesílení zmenší.',0,'Zvětší ho, jmenovatel 1 − βA je menší než 1.'],
+ ['Při silné záporné zpětné vazbě závisí zesílení hlavně na zpětnovazebním bloku.',1,'|A′| ≈ 1/|β|, vlastní zesílení zesilovače se neuplatní.'],
+ ['Vracený signál je u záporné zpětné vazby v protifázi se vstupním.',1,'Odečítá se od něj, proto zesílení klesá.'],
+ ['Silnější záporná zpětná vazba zvětší vliv změn zesílení A na výsledek.',0,'Naopak, relativní změna se zmenší (1 + |βA|)-krát.'],
+ ['Záporná zpětná vazba zmenší horní mezní kmitočet zesilovače.',0,'Zvýší ho, zhruba tolikrát, kolikrát klesne zesílení.']]));
+
+/* ===== 13. real operational amplifier – theory only, exam topics Q38–Q43 ===== */
+add('oz',1,3,'idealni',()=>{const P=[['zesílení bez zpětné vazby','10⁵ až 5·10⁶'],['výstupní odpor','desítky až stovky ohmů'],['vstupní napěťová nesymetrie','0,01 až 10 mV'],['klidový proud vstupu FET','desítky pikoampérů a méně'],['klidový proud bipolárního vstupu','jednotky až stovky nanoampérů'],['CMR','85 až 140 dB'],['rychlost přeběhu','0,01 až 300 V/µs']];
+ return MT('Přiřaď k parametru reálného OZ typickou hodnotu.',sample(P,4),P.map(x=>x.join(': ')).join('<br>'))});
+
+add('oz',1,2,'realny',()=>{const P=[['vstupní napěťová nesymetrie (offset)','napětí mezi vstupy potřebné k nulovému výstupu'],['vstupní klidový proud','průměr proudů obou vstupů'],['vstupní proudová nesymetrie','rozdíl proudů obou vstupů'],['drift','změna offsetu s teplotou nebo stárnutím'],['tranzitní kmitočet','kmitočet, na kterém má OZ zesílení 1'],['rychlost přeběhu','největší strmost výstupního napětí']];
+ return MT('Přiřaď k parametru OZ jeho význam.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('oz',1,2,'cmr',()=>tfPool([
+ ['CMR vyjadřuje, kolikrát víc OZ zesílí rozdílový signál než souhlasný.',1,'CMRR = A_d/A_CM, v decibelech 20·log. Čím větší, tím lépe.'],
+ ['Malá hodnota CMR znamená dobré potlačení souhlasného napětí.',0,'Naopak, dobrý OZ má CMR velké, typicky 85–140 dB.'],
+ ['PSR udává potlačení vlivu změn napájecího napětí na výstup.',1,'Typicky 100–140 dB.'],
+ ['CMR 100 dB odpovídá poměru zesílení 1000.',0,'20·log(CMRR) = 100 dB dává 10⁵.'],
+ ['Ideální OZ má nekonečné CMR.',1,'Souhlasné napětí se na jeho výstupu vůbec neprojeví.'],
+ ['PSR popisuje, jak se výstup mění se zátěží.',0,'To je výstupní odpor. PSR se týká napájecího napětí.']]));
+
+add('oz',1,3,'gbw',()=>{const P=[['1','1 MHz'],['10','100 kHz'],['100','10 kHz'],['1000','1 kHz']];
+ if(R(2))return MT('Neinvertující zesilovač má OZ s tranzitním kmitočtem 1 MHz. Přiřaď k zesílení šířku pásma.',P,'Součin zesílení a šířky pásma je stálý: BW = f<sub>T</sub>/A<sub>U</sub>.');
+ return tfPool([
+ ['Větší nastavené zesílení znamená menší šířku pásma zapojení s OZ.',1,'Součin GBW je stálý.'],
+ ['Na tranzitním kmitočtu má OZ bez zpětné vazby zesílení 1.',1,'Je to průsečík charakteristiky s 0 dB.'],
+ ['Zesílení kompenzovaného OZ bez vazby klesá o 20 dB na dekádu.',1,'Způsobuje to jediný převládající pól od kompenzační kapacity.'],
+ ['Šířka pásma se udává do kmitočtu, kde zesílení klesne na nulu.',0,'Do poklesu o 3 dB, tedy asi na 71 %.'],
+ ['Sledovač má ze všech neinvertujících zapojení nejmenší šířku pásma.',0,'Má největší, protože jeho zesílení je 1.']])});
+
+add('oz',1,3,'sr',()=>R(2)?S('Jakou podmínku musí splnit rychlost přeběhu SR, aby OZ přenesl sinus s amplitudou \\( U_m \\) na výstupu a kmitočtem \\( f \\) bez zkreslení?',String.raw`\( SR \ge 2\pi f U_m \)`,
+ [String.raw`\( SR \ge \dfrac{U_m}{2\pi f} \)`,String.raw`\( SR \ge \dfrac{2\pi f}{U_m} \)`,String.raw`\( SR \le 2\pi f U_m \)`,String.raw`\( SR \ge \dfrac{f}{2\pi U_m} \)`,String.raw`\( SR \ge f U_m^2 \)`],
+ String.raw`Sinus je nejstrmější při průchodu nulou, kde má derivace velikost \( 2\pi f U_m \).`)
+ :tfPool([
+ ['Při velkém překročení rychlosti přeběhu se sinusový výstup změní v trojúhelníkový.',1,'Výstup stoupá a klesá stálou největší strmostí.'],
+ ['Kmitočet omezený rychlostí přeběhu nezávisí na amplitudě výstupu.',0,'f_max = SR/(2πU_m), pro větší amplitudu je menší.'],
+ ['Rychlost přeběhu se udává ve voltech za mikrosekundu.',1,'Běžně 0,01–300 V/µs.'],
+ ['Rychlost přeběhu omezuje hlavně malé signály.',0,'Velké, protože mají větší strmost. Malé signály omezuje GBW.']]));
+
+add('oz',1,3,'kategorie',()=>{const P=[['precizní','malý offset a drift'],['s velkou vstupní impedancí','nepatrný vstupní klidový proud'],['rychlé','velké GBW a rychlost přeběhu'],['nízkošumové','malé šumové napětí'],['rail-to-rail','rozkmit až k napájecímu napětí'],['s malou spotřebou','malý napájecí proud'],['výkonové','velký výstupní proud']];
+ return MT('Přiřaď ke kategorii OZ určující parametr.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))});
+
+/* ===== 14. linear op-amp circuits – theory only, exam topics Q44–Q50 ===== */
+add('ozlin',1,3,'ozlin',()=>{const P=[['invertující zesilovač','−R₂/R₁'],['neinvertující zesilovač','1 + R₂/R₁'],['sledovač napětí','1'],['integrátor','−1/(pRC)'],['derivátor','−pRC']];
+ return MT('Přiřaď k zapojení s ideálním OZ jeho napěťový přenos (R₁ na vstupu nebo k zemi, R₂ ve zpětné vazbě).',sample(P,4),P.map(x=>x.join(': ')).join('<br>'))});
+
+add('ozlin',1,3,'neinvertujici',()=>{const P=[['invertující zesilovač','odpor R₁ – jeho druhý konec leží na virtuální zemi'],['neinvertující zesilovač','ideálně nekonečný – signál vede jen do vstupu OZ'],['převodník proud/napětí','ideálně nulový – vstupem je přímo virtuální zem']];
+ return MT('Přiřaď k zapojení s ideálním OZ jeho vstupní odpor.',P,P.map(x=>x.join(': ')).join('<br>'))});
+
+add('ozlin',1,2,'ozpravidla',()=>tfPool([
+ ['Virtuální zem znamená, že je invertující vstup vodivě spojený se zemí.',0,'Napětí 0 V na něm udržuje zpětná vazba, spojení tam není.'],
+ ['Rovnost napětí obou vstupů OZ platí i při výstupu v saturaci.',0,'V saturaci výstup nemůže dál růst a zpětná vazba vstupy nevyrovná.'],
+ ['Pravidlo stejných napětí na vstupech vyžaduje zápornou zpětnou vazbu.',1,'Bez ní by výstup podle znaménka rozdílu hned přešel do saturace (komparátor).'],
+ ['Zesílení zapojení se zpětnou vazbou určují hlavně vnější odpory.',1,'Vlastní zesílení OZ je tak velké, že jeho přesná hodnota skoro nevadí.'],
+ ['Neinvertující zesilovač může mít zesílení menší než 1.',0,'A = 1 + R₂/R₁, nejméně 1 u sledovače.'],
+ ['Sledovač napětí se používá k oddělení zdroje s velkým vnitřním odporem od zátěže.',1,'Má velký vstupní a malý výstupní odpor.']]));
+
+add('ozlin',1,2,'sumator',()=>S('Invertující sumátor má vstupy \\( U_{11} \\), \\( U_{12} \\) přes odpory \\( R_{11} \\), \\( R_{12} \\) a ve zpětné vazbě \\( R_2 \\). Jaké je výstupní napětí?',String.raw`\( -R_2\left(\dfrac{U_{11}}{R_{11}} + \dfrac{U_{12}}{R_{12}}\right) \)`,
+ [String.raw`\( -R_2\,\dfrac{U_{11} + U_{12}}{R_{11} + R_{12}} \)`,String.raw`\( R_2\left(\dfrac{U_{11}}{R_{11}} - \dfrac{U_{12}}{R_{12}}\right) \)`,String.raw`\( -\dfrac{1}{R_2}\left(U_{11}R_{11} + U_{12}R_{12}\right) \)`,String.raw`\( \left(1 + \dfrac{R_2}{R_{11}}\right)U_{11} + \left(1 + \dfrac{R_2}{R_{12}}\right)U_{12} \)`],
+ 'Invertující vstup je virtuální zem. Proudy obou vstupů se v něm sečtou a tečou dál odporem ve zpětné vazbě.'));
+
+add('ozlin',1,2,'diferencni',()=>S('Rozdílový zesilovač: \\( U_A \\) jde přes dělič \\( R_1 \\), \\( R_2 \\) na neinvertující vstup, \\( U_B \\) přes \\( R_3 \\) na invertující, \\( R_4 \\) je ve zpětné vazbě. Kdy se potlačí souhlasné napětí?',[String.raw`\( \dfrac{R_2}{R_1} = \dfrac{R_4}{R_3} \)`,String.raw`\( \dfrac{R_2}{R_1 + R_2} = \dfrac{R_4}{R_3 + R_4} \)`],
+ [String.raw`\( \dfrac{R_1}{R_2} = \dfrac{R_4}{R_3} \)`,String.raw`\( R_1 + R_2 = R_3 + R_4 \)`,String.raw`\( R_1R_2 = R_3R_4 \)`,String.raw`\( \dfrac{R_2}{R_1} = 1 + \dfrac{R_4}{R_3} \)`],
+ String.raw`Při stejných poměrech je přenos obou vstupů stejně velký a \( U_2 = \dfrac{R_4}{R_3}(U_A - U_B) \). Společná část se odečte.`));
+
+add('ozlin',1,3,'pristrojovy',()=>M('Co platí pro přístrojový zesilovač se třemi OZ?',
+ ['oba vstupy mají velmi velký vstupní odpor','zesílení se nastavuje jediným odporem','první stupeň přenáší souhlasné napětí s přenosem 1','druhý stupeň je rozdílový zesilovač','hodí se pro malý signál na velkém souhlasném napětí','vstupní zesilovače jsou v neinvertujícím zapojení'],
+ ['vstupní odpor určuje odpor rozdílového stupně','zesílení se mění dvěma přesně shodnými odpory','první stupeň zesiluje souhlasné napětí stejně jako rozdílové','pracuje bez zpětné vazby','vstupní zesilovače jsou v invertujícím zapojení','má menší potlačení souhlasného napětí než jednoduchý rozdílový zesilovač'],
+ 'Dva neinvertující zesilovače se společným odporem zesílí jen rozdíl vstupů, třetí OZ odečte souhlasné napětí.',{n:5}));
+
+add('ozlin',1,2,'integrator',()=>tfPool([
+ ['Invertující integrátor má ve zpětné vazbě kondenzátor a na vstupu odpor.',1,'Proud u₁/R teče do virtuální země a nabíjí C. Prohozením vznikne derivátor.'],
+ ['Na stálé kladné vstupní napětí odpoví invertující integrátor stálým záporným napětím.',0,'Výstup lineárně klesá, dokud nenarazí na saturaci.'],
+ ['Zesílení integrátoru klesá s rostoucím kmitočtem.',1,'|F| = 1/(ωRC), pokles 20 dB na dekádu.'],
+ ['Větší časová konstanta RC zrychlí růst výstupu integrátoru.',0,'Přenos je −1/(pRC), větší RC růst zpomalí.'],
+ ['Z obdélníkového vstupu udělá integrátor trojúhelníkový průběh.',1,'Integrál stálého napětí je přímka, její směr se mění se znaménkem vstupu.']]));
+
+/* ===== op-amp non-linear circuits: theory only, official topics Q51–Q52 ===== */
+add('oznelin',1,3,'ozusmer',()=>tfPool([
+ ['Jednocestný usměrňovač s OZ usměrní i signál menší než prahové napětí diody.',1,'Dioda je uvnitř zpětné vazby. OZ zvedne svůj výstup o úbytek diody a na výstupu obvodu se úbytek neprojeví.'],
+ ['V jednoduchém zapojení se zpětná vazba odebírá přímo z výstupu OZ, před diodou.',0,'Odebírá se za diodou. Před ní by se úbytek diody nevyrovnal.'],
+ ['V jednoduchém jednocestném usměrňovači přejde OZ v nepropouštěné půlvlně do saturace.',1,'Dioda nevede, zpětná vazba je rozpojená a výstup OZ spadne k zápornému napájení.'],
+ ['Ve vylepšeném zapojení se dvěma diodami je v jedné půlvlně zpětná vazba rozpojená.',0,'Vždy vede jedna z diod, takže vazba je uzavřená v obou půlvlnách.'],
+ ['Vylepšený jednocestný usměrňovač má u propuštěné půlvlny opačné znaménko než vstup.',1,'Je to invertující zesilovač: pro záporný vstup je výstup −u₁.'],
+ ['Saturace OZ zhoršuje chování jednoduchého usměrňovače na vyšších kmitočtech.',1,'Návrat ze saturace trvá podle rychlosti přeběhu a začátek půlvlny chybí.']]));
+
+add('oznelin',1,3,'ozusmer',()=>{const j=R(2),P=j?
+  [['kladná půlvlna: výstup obvodu','sleduje vstup'],['kladná půlvlna: výstup OZ','o úbytek diody výš než vstup'],['záporná půlvlna: výstup obvodu','nulový'],['záporná půlvlna: výstup OZ','v záporné saturaci']]:
+  [['kladná půlvlna: výstup obvodu','nulový'],['kladná půlvlna: výstup OZ','o úbytek diody pod nulou'],['záporná půlvlna: výstup obvodu','−u₁'],['záporná půlvlna: výstup OZ','−u₁ zvětšené o úbytek diody']];
+ return MT(`Jednocestný usměrňovač s OZ, ${j?'jednoduché zapojení (sledovač s jednou diodou propouštějící kladnou půlvlnu)':'vylepšené zapojení (invertující zesilovač se dvěma diodami, D₁ z invertujícího vstupu na výstup OZ)'}. Přiřaď napětí v uzlech.`,shuf(P),P.map(x=>x.join(': ')).join('<br>'))});
+
+add('oznelin',1,2,'ozusmer',()=>S('Proč má vylepšený jednocestný usměrňovač s OZ dvě diody?',
+ ['aby byla zpětná vazba uzavřená v obou půlvlnách a OZ nešel do saturace','aby se výstup OZ při změně polarity nemusel vracet ze saturace'],
+ ['aby propustil obě půlvlny vstupního napětí','aby se úbytky obou diod na výstupu odečetly','aby obvod měl velký vstupní odpor','aby se zmenšila vstupní napěťová nesymetrie OZ','aby měl při poruše jedné diody zálohu'],
+ 'V nepropouštěné půlvlně vede D₁ a drží výstup OZ na −0,7 V. Jednoduché zapojení v ní jde do saturace a vrací se z ní pomalu.'));
+
+add('oznelin',1,3,'ozusmer2',()=>{const k=R(2),P=k?[['uzel C mezi odpory R','u₁'],['výstup prvního OZ','u₁ zvětšené o úbytek diody'],['dioda D₁','vede'],['dioda D₂','nevede']]:
+  [['uzel C mezi odpory R','2u₁'],['výstup druhého OZ','−u₁'],['dioda D₁','nevede'],['dioda D₂','vede']];
+ return MT(`Dvoucestný usměrňovač se dvěma OZ a odpory R, R, R, 2R (vstup na neinvertujících vstupech obou OZ, D₁ z výstupu prvního OZ na jeho invertující vstup, D₂ z uzlu C na výstup prvního OZ). Co platí v ${k?'kladné':'záporné'} půlvlně?`,shuf(P),
+ k?'D₁ uzavře vazbu prvního OZ. Mezi dvěma uzly s napětím u₁ neteče proud, proto u_C = u₁ a u₂ = u₁.':'První OZ zesiluje dvakrát, u_C = 2u₁. Proud odporem 2R zvedne výstup na u₁ − 2u₁ = −u₁, tedy kladně.')});
+
+add('oznelin',1,2,'ozusmer2',()=>M('Co platí pro dvoucestný usměrňovač se dvěma OZ (vstup na neinvertujících vstupech)?',
+ ['výstup je absolutní hodnota vstupního napětí','vstupní odpor je velký','usměrní i signál menší než úbytek diody','v záporné půlvlně se výsledné znaménko otočí','stejná výška obou půlvln závisí na přesnosti odporů'],
+ ['výstup je o dva úbytky diody menší než vstup, jako u můstku','vstupní odpor je roven R','potřebuje transformátor s dvojitým vinutím','na výstupu je jen kladná půlvlna, záporná chybí','oba OZ pracují bez zpětné vazby'],
+ 'V kladné půlvlně je u₂ = u₁, v záporné u₂ = −u₁. Úbytky diod vyrovná zpětná vazba.',{n:5}));
+
+/* ===== 16. power supplies and regulators (exercise 11, VP-*) – exam topics Q53, Q77–Q80 and exam examples ===== */
+add('zdroje',1,4,'parametricky',()=>{const UZ=pick([5.6,6.8,9.1,10,12,15]),U1=sig(UZ+pick([4,5,6,8,10]),3),I2=pick([0.1,0.2,0.3,0.5,0.8,1]),b=pick([40,50,80,100,150]),IZ=pick([3,5,8,10]);
+ const IB=I2/(b+1)*1000,RR=(U1-UZ)/(IZ+IB)*1000,U2=UZ-0.7,P=(U1-U2)*I2,t=R(3);
+ const z=String.raw`Sériový stabilizátor: \( U_1 = ${tx(U1)}\unit{V} \), v bázi tranzistoru NPN (\( \beta = ${b} \)) je Zenerova dioda \( U_Z = ${tx(UZ)}\unit{V} \) napájená odporem \( R \) ze vstupu. Zátěž odebírá \( ${tx(I2)}\unit{A} \), diodou má přitom téct \( ${IZ}\unit{mA} \). `;
+ if(t<2)return NU(z+String.raw`Jaký má být odpor \( R \)?`,sig(RR,3),tol(RR,0.03),'Ω',
+  String.raw`Odporem teče proud diody i proud báze: \( I_B = \dfrac{I_2}{\beta+1} = ${tx(IB,3)}\unit{mA} \), \( R = \dfrac{U_1 - U_Z}{I_Z + I_B} = \dfrac{${tx(U1-UZ)}}{(${IZ} + ${tx(IB,3)})\cdot10^{-3}} = ${tx(RR,3)}\unit{\Omega} \).`);
+ return NU(z+String.raw`Jaký výkon se přibližně ztrácí na tranzistoru? (\( U_{BE} = 0{,}7\unit{V} \))`,sig(P,3),tol(P,0.03),'W',
+  String.raw`Výstup je o \( U_{BE} \) pod diodou: \( U_2 = ${tx(UZ)} - 0{,}7 = ${tx(U2)}\unit{V} \). \( P_T \approx (U_1 - U_2)I_2 = ${tx(U1-U2)}\cdot${tx(I2)} = ${tx(P,3)}\unit{W} \). Proud diodou se tu nepoužije.`)});
+
+add('zdroje',1,4,'zpetnovazebni',()=>{const U2=pick([9,10,12,15]),U1=U2+pick([4,5,6,8,10]),UZ=pick([3.3,5.1,5.6,6.8]),I2=pick([0.5,0.8,1,1.5,2]),b=pick([40,50,80,100]),IZ=pick([5,8,10]);
+ const IB=I2/b*1000,UR=U2-UZ,R1=UR/(IZ+IB)*1000,UCE=U1-0.7-UR,P2=UCE*IB/1000,ub=UR+0.7,t=R(3);
+ const z=String.raw`Zpětnovazební stabilizátor podle cvičení: T₁ (PNP, \( \beta_1 = ${b} \)) v sérii, T₂ (NPN) má kolektor na bázi T₁, Zenerova dioda \( ${tx(UZ)}\unit{V} \) je mezi výstupem a emitorem T₂, \( R_1 \) mezi emitorem T₂ a zemí. \( U_1 = ${U1}\unit{V} \), \( U_2 = ${U2}\unit{V} \), \( I_2 = ${tx(I2)}\unit{A} \), \( I_Z = ${IZ}\unit{mA} \). `;
+ if(t===0)return NU(z+String.raw`Jaký má být odpor \( R_1 \)?`,sig(R1,3),tol(R1,0.03),'Ω',
+  String.raw`Na \( R_1 \) je \( U_2 - U_Z = ${tx(UR)}\unit{V} \) a teče jím proud diody i proud báze T₁ (přes T₂): \( I_{B1} = I_2/\beta_1 = ${tx(IB,3)}\unit{mA} \). \( R_1 = \dfrac{${tx(UR)}}{(${IZ} + ${tx(IB,3)})\cdot10^{-3}} = ${tx(R1,3)}\unit{\Omega} \).`);
+ if(t===1)return NU(z+String.raw`Jaký výkon se ztrácí na tranzistoru T₂?`,sig(P2,3),tol(P2,0.03),'W',
+  String.raw`\( U_{CE2} = U_1 - U_{EB1} - (U_2 - U_Z) = ${U1} - 0{,}7 - ${tx(UR)} = ${tx(UCE)}\unit{V} \), \( I_{C2} = I_{B1} = ${tx(IB,3)}\unit{mA} \), \( P_{C2} = ${tx(P2,3)}\unit{W} \). (Na T₁ se ztrácí \( ${tx((U1-U2)*I2,3)}\unit{W} \).)`);
+ return NU(z+String.raw`Jaké napětí proti zemi musí být na běžci děliče (na bázi T₂)?`,sig(ub,3),tol(ub,0.01),'V',
+  String.raw`Emitor T₂ je na \( U_2 - U_Z = ${tx(UR)}\unit{V} \), báze o \( U_{BE2} \) výš: \( ${tx(UR)} + 0{,}7 = ${tx(ub)}\unit{V} \).`)});
+
+add('zdroje',1,3,'stab-oz',()=>{const UZ=pick([2.5,5.1,5.6,6.2]),R5=pick([2.2,3.3,4.7,5.1,10]),R4=pick([3.3,4.7,6.8,8.2,10]),U2=UZ*(1+R4/R5),I=pick([0.2,0.5,0.8,1,1.5,2]),U1=Math.ceil(U2+pick([4,5,6]));
+ if(R(2))return NU(String.raw`Stabilizátor s OZ: na neinvertujícím vstupu je reference \( ${tx(UZ)}\unit{V} \), na invertujícím střed děliče \( R_4 = ${tx(R4)}\unit{k\Omega} \) (k výstupu) a \( R_5 = ${tx(R5)}\unit{k\Omega} \) (k zemi). Tranzistor NPN na výstupu OZ má \( U_{BE} = 0{,}7\unit{V} \), vstup je \( ${U1}\unit{V} \). Jaké je výstupní napětí?`,sig(U2,3),tol(U2),'V',
+  String.raw`OZ vyrovná napětí vstupů: \( U_2 = U_Z\left(1 + \dfrac{R_4}{R_5}\right) = ${tx(UZ)}\cdot\left(1 + \dfrac{${tx(R4)}}{${tx(R5)}}\right) = ${tx(U2,3)}\unit{V} \). \( U_{BE} \) se neodečítá – tranzistor je uvnitř smyčky.`);
+ const P=U1*I,r=0.7/I,o=pick([9,10,12]);
+ if(R(2))return NU(String.raw`Stabilizátor \( ${U1}\unit{V} \) → \( ${tx(sig(U2,2))}\unit{V} \) má proudovou pojistku nastavenou na \( ${tx(I)}\unit{A} \). Jaký výkon se ztrácí na regulačním tranzistoru při zkratu výstupu? (úbytek na snímacím odporu zanedbej)`,sig(P,3),tol(P),'W',
+  String.raw`Při zkratu je výstup na nule, na tranzistoru je celé \( U_1 \): \( P = ${U1}\cdot${tx(I)} = ${tx(P,3)}\unit{W} \). Provozní výstupní napětí se nepoužije – proto je zkrat horší než plné zatížení.`);
+ return NU(String.raw`Zdroj \( ${o}\unit{V} \) má mít proudovou pojistku s tranzistorem (\( U_{BE} = 0{,}7\unit{V} \)) nastavenou na \( ${tx(I)}\unit{A} \). Jaký snímací odpor \( R_S \) zvolíš?`,sig(r,3),tol(r,0.02),'Ω',
+  String.raw`Ochranný tranzistor se otevře při úbytku 0,7 V: \( R_S = 0{,}7/${tx(I)} = ${tx(r,3)}\unit{\Omega} \). Výstupní napětí na tom nic nemění.`)});
+
+add('zdroje',1,3,'trisvorkove',()=>{const r1=pick([120,220,240,270]),U2=pick([3.3,5,6,9,12,15,18,24]),r2=r1*(U2/1.25-1);
+ if(R(2))return NU(String.raw`Stabilizátor LM317 má mezi výstupem a svorkou ADJ odpor \( R_1 = ${r1}\unit{\Omega} \). Jaký odpor \( R_2 \) mezi ADJ a zemí nastaví výstup \( ${tx(U2)}\unit{V} \)? (proud \( I_{ADJ} \) zanedbej)`,sig(r2,4),tol(r2),'Ω',
+  String.raw`Na \( R_1 \) drží obvod 1,25 V: \( U_2 = 1{,}25(1 + R_2/R_1) \), \( R_2 = R_1\left(\dfrac{U_2}{1{,}25} - 1\right) = ${r1}\cdot\left(\dfrac{${tx(U2)}}{1{,}25} - 1\right) = ${tx(r2)}\unit{\Omega} \).`);
+ const r=pick([470,680,1000,1500,2200,3300]),U=1.25*(1+r/r1);
+ return NU(String.raw`LM317 má \( R_1 = ${r1}\unit{\Omega} \) (výstup–ADJ) a \( R_2 = ${rT(r)} \) (ADJ–zem), vstup je \( ${Math.ceil(U+5)}\unit{V} \). Jaké je výstupní napětí? (\( I_{ADJ} \) zanedbej)`,sig(U,3),tol(U),'V',
+  String.raw`\( U_2 = 1{,}25\left(1 + \dfrac{R_2}{R_1}\right) = 1{,}25\left(1 + \dfrac{${r}}{${r1}}\right) = ${tx(U,3)}\unit{V} \). Vstup jen musí být aspoň o 3 V vyšší.`)});
+
+add('zdroje',1,2,'trisvorkove',()=>{const U2=pick([5,9,12,15]),U1=U2+pick([4,5,6,8,10]),Ta=pick([25,30,40]),Rth=pick([50,55,60,65]),Tj=125,I=(Tj-Ta)/Rth/(U1-U2)*1000;
+ return NU(String.raw`Stabilizátor \( ${U2}\unit{V} \) v pouzdře TO-220 bez chladiče má \( R_{th\,ja} = ${Rth}\unit{K/W} \), vstup \( ${U1}\unit{V} \), okolí \( ${Ta}\unit{°C} \), největší teplota čipu je \( 125\unit{°C} \). Jaký největší proud smí dodávat? (v mA)`,sig(I,3),tol(I,0.02),'mA',
+  String.raw`Dovolená ztráta \( P = \dfrac{125 - ${Ta}}{${Rth}} = ${tx((Tj-Ta)/Rth,3)}\unit{W} \). Ta vzniká na rozdílu napětí: \( I_2 = \dfrac{P}{U_1 - U_2} = \dfrac{${tx((Tj-Ta)/Rth,3)}}{${U1-U2}} = ${tx(I,3)}\unit{mA} \) – mnohem míň než katalogový 1 A.`)});
+
+add('zdroje',1,2,'trisvorkove',()=>M('Které zásady platí pro třísvorkové stabilizátory (78xx, 79xx, 317, 337)?',
+ ['vstup musí být asi o 3 V vyšší než výstup i v minimu zvlnění','kondenzátory se umisťují co nejblíž vývodům obvodu','dioda z výstupu na vstup chrání obvod při zkratu na vstupu','ztráta je rozdíl vstupního a výstupního napětí krát proud','u 317 má být proud děličem mnohem větší než proud svorky ADJ','napětí 78xx lze zvýšit Zenerovou diodou ve společné svorce','vstupní napětí nesmí překročit katalogové maximum (obvykle 35 V)'],
+ ['vstup stačí stejně velký jako výstup','napětí 78xx se nejlépe zvyšuje odporem ve společné svorce','výstupní kondenzátor stačí kdekoli na desce','317 drží 1,25 V mezi svorkou ADJ a zemí','ztrátový výkon nezávisí na vstupním napětí','79xx stabilizuje kladné napětí s větším proudem'],
+ 'Úbytek (dropout) musí být zajištěný i v minimu zvlnění. Proud společnou svorkou 78xx se mění (až 5 mA), proto tam patří zdroj napětí (ZD), ne odpor. LM317 drží 1,25 V mezi výstupem a ADJ.',{n:5}));
+
+add('zdroje',1,3,'posileni',()=>{const I2=pick([3,4,5,6]),I7=pick([0.6,0.7,0.8,0.9]),b=pick([20,25,40,50]),IC=I2-I7,IB=IC/b,r=0.7/(I7-IB);
+ if(R(3))return NU(String.raw`Proudové posílení 78xx tranzistorem PNP (\( \beta = ${b} \), \( U_{EB} = 0{,}7\unit{V} \)): zátěž odebírá \( ${I2}\unit{A} \), stabilizátorem má téct \( ${tx(I7)}\unit{A} \). Jaký má být odpor \( R_1 \) mezi emitorem a bází tranzistoru? (bez omezovacího odporu \( R_S \))`,sig(r,3),tol(r,0.03),'Ω',
+  String.raw`Tranzistor vede \( I_C = ${I2} - ${tx(I7)} = ${tx(IC)}\unit{A} \), proud báze \( I_B = ${tx(IB,3)}\unit{A} \) teče také do stabilizátoru. Na \( R_1 \) zbývá \( ${tx(I7)} - ${tx(IB,3)} = ${tx(I7-IB,3)}\unit{A} \), \( R_1 = 0{,}7/${tx(I7-IB,3)} = ${tx(r,3)}\unit{\Omega} \).`);
+ return OR('78xx s proudovým posílením tranzistorem PNP: odběr z výstupu se zvětší. Seřaď, co se stane.',
+  ['výstupní napětí nepatrně klesne','stabilizátor 78xx zvětší svůj proud','vzroste úbytek na odporu R₁','tranzistor se víc otevře','většinu přidaného proudu dodá tranzistor'],
+  'Napětí stále hlídá 78xx, tranzistor jen následuje úbytek na R₁ (přibližně 0,7 V).')});
+
+add('zdroje',1,2,'blokove',()=>{const P=[['transformátor','sníží napětí a oddělí zátěž od sítě'],['usměrňovač','ze střídavého napětí udělá pulzující jedné polarity'],['sběrný kondenzátor','napájí zátěž mezi špičkami, zmenší zvlnění'],['reference','dává stálé napětí pro porovnání'],['snímací dělič','přivádí část výstupního napětí k porovnání'],['zesilovač odchylky','zesílí rozdíl skutečného a žádaného napětí'],['regulační tranzistor','nechá na sobě přebytečné napětí']],s=sample(P,4);
+ return MT('Přiřaď k bloku stabilizovaného lineárního zdroje jeho funkci.',s,P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('zdroje',1,3,'sitovy',()=>{const K=0.45*2*Math.PI*50*230;
+ if(R(2)){const P=[['srážecí kondenzátor C₁','svou reaktancí určuje proud'],['odpor paralelně k C₁','vybije kondenzátor po odpojení od sítě'],['sériový odpor R₁','omezí proudový náraz po zapnutí'],['dioda D₁ proti zemi','vede zápornou půlvlnu, aby proud kondenzátorem neustal'],['Zenerova dioda','pohltí proud, který zátěž neodebere'],['elektrolytický C₂','vyhladí usměrněné napětí']];
+  return MT('Zdroj z 230 V bez transformátoru: přiřaď k součástce její význam.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))}
+ const I=pick([5,8,10,15,20,25,30]),z=pick([3,5]),UZ=pick([5.1,12,15]),C=(I+z)*1e-3/K*1e6;
+ return NU(String.raw`Zdroj přímo ze sítě 230 V / 50 Hz se srážecím kondenzátorem a jednopulzním usměrňovačem má dodat \( ${I}\unit{mA} \) při \( ${tx(UZ)}\unit{V} \), Zenerovou diodou přitom má ještě téct \( ${z}\unit{mA} \). Jaká nejmenší kapacita stačí? (v µF, výstupní napětí proti síťovému zanedbej)`,sig(C,3),tol(C,0.03),'µF',
+  String.raw`Usměrněný proud je střední hodnota jedné půlvlny: \( I = \dfrac{\sqrt{2}}{\pi}2\pi f C U \approx 0{,}45\cdot2\pi f C U \). \( C = \dfrac{${tx((I+z)/1000)}}{0{,}45\cdot2\pi\cdot50\cdot230} = ${tx(C,3)}\unit{µF} \). Výstupní napětí proud skoro neovlivní – kondenzátor se chová jako zdroj proudu.`)});
+
+add('zdroje',1,1,'sledovaci',()=>tfPool([
+ ['Ve sledovacím zdroji drží OZ střed děliče mezi kladným a záporným výstupem na nule.',1,'Při stejných odporech to nastane právě tehdy, když mají obě napětí stejnou velikost.'],
+ ['Klesne-li ve sledovacím zdroji kladný výstup při přetížení, zůstane záporný beze změny.',0,'Záporná větev kopíruje kladnou, klesne také. Beze změny by zůstala u dvou nezávislých stabilizátorů.'],
+ ['Přesnost shody obou napětí sledovacího zdroje určuje shoda dvou odporů děliče.',1,'Dělič porovnává napětí; OZ jen drží jeho střed na nule.'],
+ ['Záporná větev sledovacího zdroje má vlastní nezávislou referenci.',0,'Referencí je kladný výstup, proto se napětí mění společně.'],
+ ['Stane-li se střed děliče sledovacího zdroje kladným, je záporné napětí v absolutní hodnotě příliš malé.',1,'Střed = průměr obou napětí; OZ pak víc otevře tranzistor v záporné větvi.']]));
+
+/* ===== oscillators: theory only, official topics Q54–Q56, Q58–Q59 ===== */
+add('oscilatory',1,3,'podminky',()=>tfPool([
+ ['Zpětnovazební oscilátor se skládá ze zesilovače a z obvodu zpětné vazby.',1,'Zesilovač A hradí ztráty, obvod β určuje kmitočet a vrací signál na vstup.'],
+ ['Pro trvalé kmity stačí splnit amplitudovou podmínku, fáze může být libovolná.',0,'Obě podmínky musí platit současně. Se špatnou fází se signál po oběhu smyčky nesečte.'],
+ ['Celkový fázový posun smyčky oscilátoru musí být celočíselný násobek 2π.',1,'Signál se pak vrátí na vstup ve fázi, vazba je kladná.'],
+ ['Aby se oscilátor rozběhl, musí být zesílení smyčky zpočátku větší než 1.',1,'Při větším než 1 kmity narůstají ze šumu. V ustáleném stavu pak klesne na 1.'],
+ ['V ustáleném stavu je součin |β|·|A| výrazně větší než 1.',0,'Při stálé amplitudě je přesně 1, jinak by kmity dál rostly.'],
+ ['Oscilátor potřebuje k trvalým kmitům vstupní střídavý signál.',0,'Je to autonomní obvod. Energii bere ze stejnosměrného napájení, první podnět dá šum nebo zapnutí.'],
+ ['Strmější závislost fáze na kmitočtu zlepšuje stabilitu kmitočtu oscilátoru.',1,'Změnu fáze zesilovače pak vyrovná jen nepatrný posun kmitočtu.']]));
+
+add('oscilatory',1,2,'podminky',()=>{const P=[['amplitudová podmínka','|β|·|A| = 1'],['fázová podmínka','φ_A + φ_β = k·2π'],['rozběh kmitů','|β|·|A| > 1'],['zánik kmitů','|β|·|A| < 1']];
+ return MT('Přiřaď vztahy ke smyčce oscilátoru (A je přenos zesilovače, β přenos zpětné vazby).',shuf(P),P.map(x=>x.join(': ').replace('<','&lt;')).join('<br>'),['φ_A + φ_β = 90°'])});
+
+add('oscilatory',1,3,'lc',()=>{const P=[['Hartleyův','dvě cívky, mezi vstupem a výstupem kondenzátor'],['Colpittsův','dva kondenzátory, mezi vstupem a výstupem cívka'],['Clappův','dva kondenzátory, mezi vstupem a výstupem cívka v sérii s kondenzátorem']];
+ return MT('Přiřaď k tříbodovému oscilátoru prvky jeho rezonančního obvodu.',shuf(P),'Reaktance mezi vstupem a výstupem má vždy opačný charakter než dvě zbývající. Clappův oscilátor je Colpittsův s kondenzátorem navíc.',['tři rezistory a tři kondenzátory'])});
+
+add('oscilatory',1,2,'lc',()=>M('Co platí pro tříbodové oscilátory?',
+ ['rezonanční obvod je s aktivním prvkem spojený ve třech bodech','reaktance mezi vstupem a výstupem má opačný charakter než dvě zbývající','kmitočet určuje rezonance obvodu LC','patří k nim Hartleyův a Colpittsův oscilátor','aktivním prvkem může být BJT, FET i OZ'],
+ ['všechny tři reaktance mají stejný charakter','kmitočet určují tři články RC','patří k nim oscilátor s Wienovým článkem','potřebují prvek se záporným diferenciálním odporem','kmitají na třech různých kmitočtech současně'],
+ 'Dvě reaktance stejného druhu tvoří dělič, třetí je opačná, aby byl obvod v rezonanci a otočil fázi o 180°.',{n:5}));
+
+add('oscilatory',1,2,'lc',()=>S('K čemu je v Clappově oscilátoru kondenzátor C₃ v sérii s cívkou?',
+ ['zmenší vliv kapacit tranzistoru na kmitočet','kmitočet pak méně závisí na parazitních kapacitách zesilovače'],
+ ['odděluje stejnosměrné napájení od výstupu','otáčí fázi zpětné vazby o 180°','zvětšuje zesílení tranzistoru','omezuje amplitudu kmitů','nahrazuje odbočku na cívce'],
+ 'Malý C₃ v sérii rozhoduje o výsledné kapacitě, takže změny kapacit připojených paralelně k C₁ a C₂ se téměř neprojeví.'));
+
+add('oscilatory',1,3,'wien',()=>tfPool([
+ ['Wienův článek má na kmitočtu f₀ nulový fázový posun a přenos 1/3.',1,'Proto potřebuje neinvertující zesilovač se zesílením 3.'],
+ ['Wienův článek je v oscilátoru zapojený v záporné zpětné vazbě na invertující vstup.',0,'Vede z výstupu na neinvertující vstup, je to kladná vazba. Záporná vazba z odporů nastavuje zesílení.'],
+ ['Pro spolehlivý rozběh musí být zesílení zesilovače ve Wienově oscilátoru zpočátku o něco větší než 3.',1,'Pak kmity rostou, dokud stabilizace zesílení nezmenší na 3.'],
+ ['Při zesílení zesilovače 2,8 kmity Wienova oscilátoru zaniknou.',1,'Zesílení smyčky je 2,8/3, tedy menší než 1.'],
+ ['Při zesílení trvale větším než 3 bez stabilizace zůstane výstup čistě sinusový.',0,'Amplituda roste až do saturace OZ a vrcholy jsou useknuté.'],
+ ['Wienův článek se chová jako pásmová propust.',1,'Nízké kmitočty zadrží sériový kondenzátor, vysoké zkratuje paralelní.'],
+ ['Wienův oscilátor se používá hlavně pro kmitočty stovek MHz.',0,'Hodí se přibližně do 100 kHz, výš se používají LC a krystaly.']]));
+
+add('oscilatory',1,2,'amplituda',()=>S('Jak se ve Wienově oscilátoru s OZ udrží stálá amplituda bez velkého zkreslení?',
+ ['nelineárním prvkem v záporné zpětné vazbě, který s rostoucí amplitudou zmenší zesílení','diodami nebo termistorem v záporné vazbě, takže zesílení s amplitudou klesá'],
+ ['přesným nastavením zesílení na 2 pevnými odpory','tím, že OZ pracuje trvale v saturaci','zvětšením kapacit Wienova článku','vypuštěním záporné zpětné vazby','nelineárním prvkem, který s rostoucí amplitudou zesílení zvětší'],
+ 'Při malém signálu je zesílení větší než 3, takže se kmity rozběhnou. S amplitudou klesne na 3 a výstup se ustálí dřív, než dojde do saturace.'));
+
+add('oscilatory',1,3,'regenerativni',()=>tfPool([
+ ['Regenerativní oscilátor využívá prvek se záporným diferenciálním odporem.',1,'Ten vyrovná ztráty rezonančního obvodu, například tunelová nebo Gunnova dioda.'],
+ ['Regenerativní oscilátor potřebuje obvod zpětné vazby, který otočí fázi o 180°.',0,'Zpětnovazební smyčku nemá. Záporný odpor se připojí přímo k rezonančnímu obvodu.'],
+ ['Záporný diferenciální odpor znamená, že s rostoucím napětím proud klesá.',1,'Platí to jen v části charakteristiky, tam se nastaví pracovní bod.'],
+ ['Regenerativní oscilátory se používají hlavně ve vysokofrekvenční a mikrovlnné technice.',1,'Řádově 10 GHz až 1 THz, místo cívky a kondenzátoru se použije vlnovod.'],
+ ['Prvek se záporným diferenciálním odporem dodává energii sám, bez stejnosměrného napájení.',0,'Jen mění stejnosměrný výkon z napájení na střídavý.'],
+ ['Tunelová dioda má charakteristiku tvaru N, tyristor tvaru S.',1,'Tvar N se spojuje s paralelním, tvar S se sériovým rezonančním obvodem.'],
+ ['Ke vzniku kmitů musí být ztráty rezonančního obvodu větší než účinek záporného odporu.',0,'Naopak: záporný odpor musí ztráty převážit, celková reálná část imitance je záporná.']]));
+
+add('oscilatory',1,3,'krystal',()=>M('Co platí pro oscilátor řízený krystalem?',
+ ['má velkou přesnost a stabilitu kmitočtu','činitel jakosti krystalu je asi 10⁴ až 10⁶','krystal využívá piezoelektrický jev','sériová a paralelní rezonance krystalu leží těsně vedle sebe','krystal snese jen malý výkon','kmitočet se dá měnit jen nepatrně'],
+ ['činitel jakosti krystalu je asi 10 až 100','dá se snadno přeladit v poměru 1 : 1000','krystal má jen jednu rezonanci, paralelní','je méně stabilní než oscilátor s Wienovým článkem','krystal kmitá jen díky indukčnosti přívodů','krystal snese výkon desítek wattů'],
+ 'Strmá fáze kolem rezonance (velké Q) drží kmitočet. Krystal se ale nedá přeladit a snese nejvýš asi 10 mW.',{n:5}));
+
+add('oscilatory',1,2,'krystal',()=>S('Jaké je náhradní schéma krystalu?',
+ 'sériový obvod L, C, R a k němu paralelně kapacita C₀',
+ ['paralelní obvod L, C, R a k němu sériově kapacita C₀','jen sériový obvod L, C, R','odpor R a kapacita C₀ v sérii','cívka L paralelně ke kapacitě C₀','dva sériové obvody R, C zapojené paralelně'],
+ 'L, C, R popisují mechanické kmity, C₀ je kapacita elektrod a pouzdra. Proto má krystal sériovou i paralelní rezonanci.'));
+
+/* ===== flip-flops and generators: theory only, official topics Q57, Q60–Q61 ===== */
+add('klopne',1,3,'tvarove',()=>tfPool([
+ ['Generátor obdélníku a trojúhelníku se dvěma OZ se skládá z integrátoru a komparátoru s hysterezí.',1,'Integrátor vytváří trojúhelník, komparátor obdélník. Každý řídí druhého.'],
+ ['Trojúhelníkový průběh je na výstupu komparátoru.',0,'Komparátor má výstup jen v kladné nebo záporné saturaci, dává obdélník. Trojúhelník dává integrátor.'],
+ ['Amplitudu trojúhelníku určují překlápěcí úrovně komparátoru.',1,'Trojúhelník kmitá mezi oběma prahy, na nich se mění jeho směr.'],
+ ['Generátor se dvěma OZ potřebuje ke kmitání vnější spouštěcí signál.',0,'Výstup komparátoru se vrací na vstup integrátoru, obvod se překlápí sám.'],
+ ['Zvětšením kapacity integrátoru se zmenší amplituda trojúhelníku.',0,'Amplitudu drží prahy komparátoru. Větší kapacita jen zpomalí změnu a sníží kmitočet.'],
+ ['Strany trojúhelníku jsou přímé, protože se kondenzátor nabíjí stálým proudem.',1,'Integrátor drží na vstupu − virtuální nulu, proud je tedy stálý, dokud se obdélník nepřeklopí.'],
+ ['Když je výstup komparátoru kladný, výstup invertujícího integrátoru klesá.',1,'Integrátor obrací znaménko: kladný vstup znamená klesající výstup.']]));
+
+add('klopne',1,2,'tvarove',()=>OR('Seřaď děj v generátoru se dvěma OZ (invertující integrátor a komparátor s hysterezí). Začni v okamžiku, kdy komparátor skočí do kladné saturace.',
+ ['výstup komparátoru je v kladné saturaci','výstup integrátoru rovnoměrně klesá','trojúhelník dosáhne dolního prahu komparátoru','komparátor se překlopí do záporné saturace','výstup integrátoru rovnoměrně stoupá','trojúhelník dosáhne horního prahu komparátoru'],
+ 'Integrátor obrací znaménko, proto při kladném obdélníku klesá. Na horním prahu se komparátor překlopí zpět a děj se opakuje.'));
+
+add('klopne',1,3,'ko',()=>{const P=[['astabilní','žádný stabilní stav'],['monostabilní','jeden stabilní a jeden nestabilní stav'],['bistabilní','dva stabilní stavy']];
+ return MT('Přiřaď ke klopnému obvodu počet stabilních stavů.',shuf(P),'Název říká počet stabilních stavů: a- žádný, mono- jeden, bi- dva.',['tři stabilní stavy'])});
+
+add('klopne',1,3,'ko',()=>{const P=[['astabilní',pick(['generátor obdélníkového průběhu','blikač'])],['monostabilní',pick(['časovač, impuls dané délky','zpoždění po spouštěcím impulsu'])],['bistabilní',pick(['paměť jednoho bitu','uchování stavu do dalšího povelu'])]];
+ return MT('K čemu se klopné obvody používají?',shuf(P),'Astabilní se překlápí sám, monostabilní se po čase vrátí, bistabilní drží stav do dalšího povelu.',['zesílení malého střídavého napětí'])});
+
+add('klopne',1,2,'ko',()=>{const [x,a,w]=pick([
+ ['se po spouštěcím impulsu překlopí a po určité době se sám vrátí','monostabilní',['astabilní','bistabilní','Schmittův']],
+ ['se bez vnějšího signálu neustále překlápí','astabilní',['monostabilní','bistabilní','Schmittův']],
+ ['zůstane v každém z obou stavů, dokud nepřijde další povel','bistabilní',['astabilní','monostabilní','Schmittův']]]);
+ return S(`Který klopný obvod ${x}?`,a,w,'Astabilní nemá stabilní stav, monostabilní má jeden a bistabilní dva. Schmittův obvod se překlápí podle úrovně vstupního napětí.')});
+
+add('klopne',1,3,'c555',()=>{const P=[['dělič ze tří stejných odporů','vytváří srovnávací napětí 1/3 a 2/3 napájení'],['komparátor na vstupu THRES','vynuluje klopný obvod při překročení 2/3 napájení'],['komparátor na vstupu TRIG','nastaví klopný obvod při poklesu pod 1/3 napájení'],['klopný obvod RS','pamatuje si poslední povel'],['tranzistor na vývodu DISCH','vybíjí vnější kondenzátor'],['výstupní zesilovač','posílí signál pro výstup OUT']],s=sample(P,4);
+ return MT('Přiřaď k části časovače 555 její funkci.',s,P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('klopne',1,3,'c555',()=>tfPool([
+ ['Časovač 555 obsahuje dva komparátory a klopný obvod RS.',1,'K tomu ještě odporový dělič, výstupní zesilovač a vybíjecí tranzistor.'],
+ ['Srovnávací úrovně časovače 555 jsou bez zásahu na vývodu CONT 1/3 a 2/3 napájecího napětí.',1,'Dělič tvoří tři stejné odpory, u bipolární verze 5 kΩ.'],
+ ['Vybíjecí tranzistor časovače 555 je otevřený, když je výstup v nízké úrovni.',1,'Řídí ho negovaný výstup klopného obvodu, v nízké úrovni vybíjí kondenzátor.'],
+ ['Napětí mezi oběma prahy klopný obvod v časovači 555 vynuluje.',0,'Mezi prahy nedává povel žádný z komparátorů a klopný obvod drží předchozí stav.'],
+ ['Napětí na vstupu TRIG pod 1/3 napájení překlopí výstup do vysoké úrovně.',1,'Komparátor TRIG dá povel S (nastavení).'],
+ ['Vývodem CONT se vybíjí časovací kondenzátor.',0,'K vybíjení slouží DISCH. Vývodem CONT se dají posunout srovnávací úrovně.'],
+ ['Vývod RESET nastaví výstup časovače 555 do vysoké úrovně.',0,'RESET klopný obvod vynuluje, výstup je v nízké úrovni.']]));
+
+add('klopne',1,2,'c555',()=>M('Které části má vnitřní struktura časovače 555?',
+ ['odporový dělič ze tří stejných odporů','dva komparátory','klopný obvod RS','vybíjecí tranzistor','výstupní zesilovač'],
+ ['krystal určující kmitočet','vnitřní časovací kondenzátor','Wienův článek','integrátor s operačním zesilovačem','stabilizátor 5 V','dva klopné obvody JK'],
+ 'Čas určují vnější odpory a kondenzátor. Uvnitř je dělič, dva komparátory, klopný obvod RS, výstupní zesilovač a vybíjecí tranzistor.',{n:5}));
+
+/* ===== frequency filters: theory only, official topics Q62–Q64 ===== */
+add('filtry',1,3,'pole',()=>{const P=[['propustné pásmo','kmitočty pod mezním kmitočtem, přenos smí klesnout jen o přípustné zvlnění'],['přechodné pásmo','oblast mezi mezním kmitočtem a kmitočtem potlačení'],['nepropustné pásmo','kmitočty nad kmitočtem potlačení, přenos je pod požadovanou hodnotou'],['přípustné zvlnění','dovolený pokles přenosu v propustném pásmu'],['potlačení přenosu','největší přenos dovolený v nepropustném pásmu']];
+ return MT('Přiřaď pojmy z tolerančního pole dolní propusti k jejich významu.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('filtry',1,3,'pole',()=>tfPool([
+ ['Toleranční pole vymezuje přípustnou oblast pro modulovou kmitočtovou charakteristiku filtru.',1,'Je to zadání, do kterého se výsledná charakteristika musí vejít.'],
+ ['Podle tolerančního pole se volí aproximace a nejnižší vyhovující řád filtru.',1,'K tomu toleranční pole slouží: je východiskem návrhu.'],
+ ['Přechodné pásmo dolní propusti leží mezi mezním kmitočtem a kmitočtem potlačení.',1,'Přenos v něm klesá z propustného do nepropustného pásma.'],
+ ['Přípustné zvlnění se zadává pro nepropustné pásmo dolní propusti.',0,'Přípustné zvlnění platí v propustném pásmu. Pro nepropustné se zadává potlačení.'],
+ ['Užší přechodné pásmo znamená při stejném potlačení nižší řád filtru.',0,'Naopak: užší přechod potřebuje strmější charakteristiku, tedy vyšší řád nebo strmější aproximaci.'],
+ ['Toleranční pole popisuje rozptyl hodnot rezistorů a kondenzátorů ve filtru.',0,'Popisuje dovolené meze přenosu podle kmitočtu. Tolerance součástek je jiný pojem.'],
+ ['V nepropustném pásmu dolní propusti musí být přenos menší než zadané potlačení.',1,'Charakteristika tam smí vést jen pod hodnotou K<sub>pot</sub>.']]));
+
+add('filtry',1,2,'pole',()=>OR('Seřaď pojmy tolerančního pole dolní propusti podle kmitočtu, od nejnižšího k nejvyššímu.',
+ ['propustné pásmo','mezní kmitočet','přechodné pásmo','kmitočet potlačení','nepropustné pásmo'],
+ 'Mezní kmitočet ukončuje propustné pásmo, kmitočet potlačení začíná nepropustné. Mezi nimi je přechodné pásmo.'));
+
+add('filtry',1,3,'aproximace',()=>{const P=[['Besselova','lineární fázová charakteristika'],['Butterworthova','nejplošší modul v propustném pásmu'],['Čebyševova','zvlnění jen v propustném pásmu'],['inverzní Čebyševova','zvlnění jen v nepropustném pásmu'],['Cauerova','zvlnění v obou pásmech a největší strmost']];
+ return MT('Přiřaď k aproximaci kmitočtového filtru její typickou vlastnost.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))});
+
+add('filtry',1,3,'aproximace',()=>{const A=['Besselova','Butterworthova','Čebyševova','inverzní Čebyševova','Cauerova'],[q,a,e,skip=[]]=pick([
+ ['Kterou aproximaci zvolíš, když má filtr zachovat tvar časového průběhu signálu?','Besselova','Má lineární fázi, všechny složky signálu zpozdí stejně.'],
+ ['Která aproximace splní dané toleranční pole s nejnižším řádem?','Cauerova','Má nejstrmější přechod, zaplatí se za něj nejhorší fází a složitějším zapojením.'],
+ ['Která aproximace má nejplošší modul v propustném pásmu?','Butterworthova','Často se proto používá v měřicí technice.',['inverzní Čebyševova']],
+ ['Která aproximace má nejmenší strmost v přechodném pásmu?','Besselova','Malá strmost je cena za lineární fázi.'],
+ ['Která aproximace má nejhorší (nejméně lineární) fázovou charakteristiku?','Cauerova','Je nejstrmější ze všech a její fáze je nejvíc zkreslená.'],
+ ['Která aproximace má zvlněné propustné pásmo a v nepropustném její útlum stále roste?','Čebyševova','Cauerova je zvlněná v obou pásmech, inverzní Čebyševova jen v nepropustném.']]);
+ return S(q,a,A.filter(x=>x!==a&&!skip.includes(x)),e)});
+
+add('filtry',1,2,'aproximace',()=>{return R(2)
+ ?M('Které aproximace mají v nepropustném pásmu nuly přenosu?',['inverzní Čebyševova','Cauerova'],['Besselova','Butterworthova','Čebyševova'],'Nuly přenosu mají inverzní Čebyševova a Cauerova. Jejich potlačení s kmitočtem dál neroste, vrací se na K<sub>pot</sub>.')
+ :M('U kterých aproximací roste v nepropustném pásmu útlum s kmitočtem trvale?',['Besselova','Butterworthova','Čebyševova'],['inverzní Čebyševova','Cauerova'],'Besselova, Butterworthova a Čebyševova nemají nuly přenosu. Zbylé dvě mají nepropustné pásmo zvlněné.')});
+
+add('filtry',1,3,'rad',()=>tfPool([
+ ['Řád filtru je nejvyšší mocnina jω ve jmenovateli přenosové funkce.',1,'Čitatel určuje hlavně typ filtru, jeho stupeň nebývá vyšší než stupeň jmenovatele.'],
+ ['Řád filtru určuje nejvyšší mocnina jω v čitateli přenosové funkce.',0,'Rozhoduje jmenovatel.'],
+ ['Se stoupajícím řádem se charakteristika blíží ideálnímu filtru.',1,'Roste strmost v přechodném pásmu i potlačení v nepropustném.'],
+ ['Řád filtru obvykle udává nejmenší počet akumulačních prvků L a C.',1,'Proto je filtr vyššího řádu složitější.'],
+ ['Při návrhu se volí co nejvyšší řád, aby byla charakteristika strmá.',0,'Volí se nejnižší řád, který splní toleranční pole. Vyšší řád jen zvětší složitost.'],
+ ['Všechny aproximace potřebují pro stejné toleranční pole stejný řád.',0,'Cauerova vystačí s nejnižším, Besselova potřebuje nejvyšší.'],
+ ['Dolní propust vyššího řádu má při stejné aproximaci užší přechodné pásmo.',1,'Strmější pokles se do nepropustného pásma dostane dřív.']]));
+
+add('filtry',1,3,'rad',()=>{const n=1+R(5),sl=k=>`${20*k} dB/dek`;return R(2)
+ ?S(`Jakou strmost má za mezním kmitočtem Butterworthova dolní propust ${n}. řádu?`,sl(n),[1,2,3,4,5,6].filter(k=>k!==n).map(sl),'Každý řád přidá 20 dB na dekádu.')
+ :S(`Charakteristika dolní propusti bez nul přenosu klesá daleko za mezním kmitočtem strmostí ${sl(n)}. Jakého je řádu?`,`${n}. řádu`,[1,2,3,4,5,6].filter(k=>k!==n).map(k=>`${k}. řádu`),'Strmost je počet řádů krát 20 dB na dekádu.')});
+
+add('filtry',1,2,'rad',()=>M('Co přinese zvýšení řádu filtru při stejné aproximaci?',
+ ['strmější pokles v přechodném pásmu','větší potlačení v nepropustném pásmu','charakteristiku bližší ideálnímu filtru','složitější zapojení','vyšší mocninu ve jmenovateli přenosu'],
+ ['širší přechodné pásmo','menší počet akumulačních prvků','menší potlačení v nepropustném pásmu','přechod z dolní propusti na horní','jednodušší realizaci'],
+ 'Vyšší řád znamená strmější filtr a větší potlačení, ale také víc součástek.',{n:5}));
+
+/* ===== optoelectronics: theory only, official topics Q65–Q69 ===== */
+add('opto',1,3,'detektory',()=>{const P=[['fotorezistor','záření zmenšuje odpor vrstvy polovodiče bez přechodu PN'],['fotodioda','páry elektron–díra rozdělí pole přechodu PN a vznikne fotoproud'],['fototranzistor','fotoproud nahrazuje proud báze a je zesílen'],['fototyristor','záření vyvolá sepnutí, součástka pak zůstane sepnutá']];
+ return MT('Přiřaď k polovodičovému detektoru záření jeho princip.',shuf(P),P.map(x=>x.join(' – ')).join('<br>'),['záření vyrazí elektron z katody ven do vakua'])});
+
+add('opto',1,3,'detektory',()=>tfPool([
+ ['Polovodičové detektory záření využívají vnitřní fotoefekt.',1,'Elektron přejde do vodivostního pásu, ale zůstane v látce.'],
+ ['Při vnitřním fotoefektu opouští elektron povrch látky.',0,'To je vnější fotoefekt, využívá ho vakuová fotonka a fotonásobič.'],
+ ['Odpor fotorezistoru s rostoucím osvětlením klesá.',1,'Záření vytváří nosiče a vodivost roste.'],
+ ['Fotorezistor je vhodný pro rychlý optický přenos dat.',0,'Je pomalý, po zatemnění musí nosiče nejdřív zrekombinovat.'],
+ ['Fototranzistor je citlivější než fotodioda, protože fotoproud zesiluje.',1,'Fotoproud působí jako proud báze.'],
+ ['Fototranzistor je rychlejší než fotodioda.',0,'Je pomalejší, má velkou plochu a kapacitu přechodu B–C.'],
+ ['Foton s energií menší než šířka zakázaného pásu vytvoří v polovodiči pár elektron–díra.',0,'Musí platit hf ≥ E<sub>g</sub>, delší vlnové délky detektor nezachytí.']]));
+
+add('opto',1,2,'detektory',()=>{const A=['fotorezistor','fotodioda','fototranzistor','fototyristor'],[q,a,e]=pick([
+ ['Který detektor nemá přechod PN a jeho odpor nezávisí na polaritě napětí?','fotorezistor','Je to jen vrstva polovodiče se dvěma kontakty.'],
+ ['Který detektor má proud úměrný osvětlení a hodí se pro rychlý přenos dat?','fotodioda','Nosiče z přechodu rychle odtáhne elektrické pole.'],
+ ['Který detektor fotoproud zesílí β-krát?','fototranzistor','Fotoproud přechodu báze–kolektor působí jako proud báze.'],
+ ['Který detektor se po osvětlení chová jako sepnutý spínač a zůstane sepnutý?','fototyristor','Záření nahradí proud řídicí elektrody.'],
+ ['Který detektor je nejpomalejší, s odezvou až stovky milisekund?','fotorezistor','Například CdS reaguje asi za 100 ms.']]);
+ return SA(q,a,A,e)});
+
+add('opto',1,3,'fotodioda',()=>{const P=[['hradlový',pick(['bez vnějšího zdroje, dioda dodává výkon','IV. kvadrant, kladné napětí a záporný proud'])],['odporový',pick(['závěrné předpětí, proud úměrný osvětlení','III. kvadrant daleko od průrazu'])],['lavinový',pick(['závěrné napětí těsně pod průrazem, nosiče se násobí','největší citlivost, ale také větší šum'])]];
+ return MT('Přiřaď k režimu fotodiody jeho popis.',shuf(P),'Hradlový: bez zdroje, IV. kvadrant. Odporový: závěrné předpětí, III. kvadrant. Lavinový: III. kvadrant těsně před průrazem.',['propustný směr, dioda vyzařuje světlo'])});
+
+add('opto',1,3,'fotodioda',()=>tfPool([
+ ['Ozáření posune VA charakteristiku fotodiody směrem k záporným proudům.',1,'Fotoproud teče v závěrném směru, charakteristika se posune o I<sub>f</sub> dolů.'],
+ ['V hradlovém režimu potřebuje fotodioda vnější zdroj napětí.',0,'Pracuje bez předpětí a sama je zdrojem, jako solární článek.'],
+ ['V odporovém režimu je fotodioda polarizovaná v závěrném směru.',1,'Předpětí odsává nosiče z přechodu, dioda je proto rychlejší než v hradlovém režimu.'],
+ ['Bez ozáření teče fotodiodou v závěrném směru malý proud za tmy.',1,'Je to zbytkový proud přechodu, silně závisí na teplotě.'],
+ ['V odporovém režimu proud fotodiody silně závisí na závěrném napětí.',0,'Závisí hlavně na osvětlení, na napětí skoro ne. Až u průrazu začne růst.'],
+ ['Lavinový režim má proti odporovému větší citlivost i šum.',1,'Nosiče se lavinově násobí, s nimi i šum.'],
+ ['Hradlový režim je rychlejší než odporový.',0,'Naopak: v hradlovém režimu nosiče neodsává vnější pole, kmitočet je jen do desítek kHz.']]));
+
+add('opto',1,2,'fotodioda',()=>{const [m,a]=pick([['hradlovém','ve IV. kvadrantu'],['odporovém','ve III. kvadrantu'],['lavinovém','ve III. kvadrantu']]);
+ return SA(`Ve které části VA charakteristiky pracuje fotodioda v ${m} režimu?`,a,['v I. kvadrantu','ve II. kvadrantu','ve III. kvadrantu','ve IV. kvadrantu'],'Hradlový režim: IV. kvadrant (kladné napětí, záporný proud). Odporový a lavinový: III. kvadrant, lavinový těsně před průrazem.')});
+
+add('opto',1,3,'led',()=>S(pick(['Na čem závisí vlnová délka záření LED?','Co určuje barvu světla LED?']),'na šířce zakázaného pásu použitého polovodiče',['na velikosti proudu v propustném směru','na velikosti sériového odporu','na barvě pouzdra','na velikosti závěrného napětí','na ploše čipu'],'Energie fotonu se rovná šířce zakázaného pásu, proto λ = hc/E<sub>g</sub>. Proud mění hlavně svítivost.'));
+
+add('opto',1,3,'led',()=>tfPool([
+ ['LED vyzařuje světlo při rekombinaci elektronů a děr.',1,'Uvolněná energie odejde u zářivé rekombinace jako foton.'],
+ ['LED pracuje v závěrném směru.',0,'Pracuje v propustném směru. V závěrném snese jen několik voltů.'],
+ ['Polovodič se širším zakázaným pásem vyzařuje kratší vlnovou délku.',1,'λ = hc/E<sub>g</sub>: větší energie fotonu znamená kratší vlnu.'],
+ ['Modrá LED má větší napětí v propustném směru než červená.',1,'Má širší zakázaný pás, asi 3–4 V proti 2 V.'],
+ ['Jediný přechod PN může přímo vyzařovat bílé světlo.',0,'Přechod dává úzké pásmo vlnových délek. Bílá vzniká luminoforem nebo složením barev.'],
+ ['Záření LED je koherentní jako záření laserové diody.',0,'LED vyzařuje spontánně, fotony nejsou koherentní. Laserová dioda využívá stimulovanou emisi.'],
+ ['Každá rekombinace v LED vyzáří foton.',0,'Část rekombinací je nezářivá a změní se v teplo.']]));
+
+add('opto',1,3,'led',()=>M('Jak se realizuje LED s bílým světlem?',
+ ['modrá LED s luminoforem','ultrafialová LED s luminoforem','složení červeného, zeleného a modrého čipu'],
+ ['polovodič se zakázaným pásem pro bílou barvu','zvětšení proudu červenou LED','infračervená LED v průhledném pouzdře','zapojení LED v závěrném směru','bílé barvivo v pouzdře červené LED'],
+ 'Bílou nelze vyzářit jedním přechodem. Používá se luminofor (s modrou nebo UV LED), nebo tři barvy dohromady.',{n:5}));
+
+add('opto',1,3,'optron',()=>tfPool([
+ ['Optron spojuje zdroj záření a fotodetektor v jednom pouzdře.',1,'Nejčastěji je to infračervená LED a fototranzistor.'],
+ ['Hlavním účelem optronu je galvanické oddělení obvodů.',1,'Signál se přenáší světlem, vstup a výstup nejsou vodivě spojené.'],
+ ['CTR optronu je poměr výstupního proudu ke vstupnímu proudu v procentech.',1,'CTR = I<sub>C</sub>/I<sub>F</sub> · 100 %.'],
+ ['CTR udává nejvyšší napětí, které snese izolace optronu.',0,'To je elektrická pevnost. CTR je proudový převodní součinitel.'],
+ ['Optron s Darlingtonovou dvojicí má větší CTR a je pomalejší než optron s fototranzistorem.',1,'Druhý tranzistor zesílí proud, ale prodlouží vypínání.'],
+ ['Rychlost optronu určuje hlavně jeho přijímač.',1,'Nejrychlejší je fotodioda, pomalejší fototranzistor a Darlington.'],
+ ['Optron přenáší signál vzájemnou indukčností dvou vinutí.',0,'Tak pracuje transformátor. Optron přenáší signál světlem.']]));
+
+add('opto',1,2,'optron',()=>R(2)
+ ?M('Které parametry optronu patří mezi statické?',['vstupní proud LED','největší výstupní proud','proudový převodní součinitel CTR','elektrická pevnost'],['doba zapnutí','doba vypnutí','doba náběhu','mezní kmitočet'],'Statické: proudy, CTR a elektrická pevnost. Dynamické: spínací doby a mezní kmitočet.',{n:5})
+ :M('Které parametry optronu patří mezi dynamické?',['doba zapnutí','doba vypnutí','doba náběhu a doběhu','mezní kmitočet'],['proudový převodní součinitel CTR','elektrická pevnost','největší výstupní proud','vstupní proud LED'],'Dynamické: spínací doby a mezní kmitočet. Statické: proudy, CTR a elektrická pevnost.',{n:5}));
+
+add('opto',1,2,'optron',()=>M('Který prvek může být přijímačem v optronu?',['fotodioda','fototranzistor','fotorezistor','fototyristor','fototranzistor v Darlingtonově zapojení'],['LED','Zenerova dioda','varikap','termistor','laserová dioda'],'Přijímač musí reagovat na světlo. LED je v optronu zdrojem záření.',{n:5}));
+
+add('opto',1,3,'ssr',()=>M('Jaké výhody má SSR proti mechanickému relé?',
+ ['rychlejší sepnutí a vypnutí','větší počet sepnutí za život','nevzniká jiskra','možnost spínat v nule napětí'],
+ ['nulový úbytek napětí v sepnutém stavu','bezpečné odpojení zátěže ve vypnutém stavu','nulový svodový proud','nižší cena','úplná odolnost proti falešnému sepnutí'],
+ 'SSR nemá kontakty: je rychlé, trvanlivé a nejiskří. Má ale úbytek napětí, svodový proud, vyšší cenu a obvod bezpečně neodpojí.',{n:5}));
+
+add('opto',1,3,'ssr',()=>tfPool([
+ ['SSR je polovodičová náhrada elektromechanického relé.',1,'Zkratka znamená solid state relay.'],
+ ['Řídicí vstup SSR je od spínané zátěže galvanicky oddělený.',1,'Vstup rozsvítí LED a signál se přenese světlem.'],
+ ['Na výstupu SSR pro střídavou zátěž bývá triak nebo dva tyristory.',1,'Pro stejnosměrnou zátěž se používá MOSFET.'],
+ ['Vypnuté SSR zátěž bezpečně odpojí od sítě.',0,'Zůstává svodový proud a chybí rozpojený kontakt.'],
+ ['Spínání v nule u SSR omezuje rušení a proudový náraz.',1,'Obvod počká, až napětí sítě projde nulou.'],
+ ['SSR v sepnutém stavu nemá žádné ztráty.',0,'Na polovodiči je úbytek napětí, větší typy potřebují chladič.']]));
+
+add('opto',1,2,'ssr',()=>OR('Seřaď děj při sepnutí SSR pro střídavou zátěž se spínáním v nule.',
+ ['do vstupu teče řídicí proud','LED se rozsvítí','světlo dopadne na fotodetektor','obvod počká na průchod napětí nulou','sepne výkonový triak','zátěží teče proud'],
+ 'Signál projde přes světlo, obvod spínání v nule pak vybere okamžik a triak připojí zátěž.'));
+
+/* ===== special components: theory only, official topics Q70–Q76 ===== */
+add('specialni',1,3,'tyristor',()=>tfPool([
+ ['Tyristor má čtyřvrstvou strukturu PNPN a vývody anoda, katoda a hradlo.',1,'Dá se nahradit dvojicí tranzistorů PNP a NPN.'],
+ ['Tyristor zůstane sepnutý i po skončení impulsu do hradla.',1,'Drží ho kladná zpětná vazba, dokud teče proud větší než přídržný.'],
+ ['Běžný tyristor se vypne odpojením proudu hradla.',0,'Vypne, až proud anodou klesne pod přídržný proud.'],
+ ['V blokovacím stavu je napětí mezi anodou a katodou kladné, ale tyristor nevede.',1,'Prostřední přechod je v závěrném směru, čeká se na impuls do hradla.'],
+ ['Tyristor může sepnout i příliš rychlým nárůstem napětí mezi anodou a katodou.',1,'Kapacitou prostředního přechodu projde proud, který působí jako proud hradla. Je to nežádoucí.'],
+ ['Tyristor má stejně jako tranzistor aktivní pracovní oblast.',0,'Pracuje jen ve stavu vede nebo nevede.'],
+ ['Větší proud hradla zmenší napětí, při kterém tyristor sepne.',1,'Kladná vazba se uzavře dřív.']]));
+
+add('specialni',1,3,'tyristor',()=>S(pick(['Kdy běžný tyristor přestane vést?','Jaká je podmínka vypnutí běžného tyristoru?']),'když proud anodou klesne pod přídržný proud',['když skončí impuls do hradla','když napětí hradla klesne pod 0,6 V','když napětí na anodě překročí blokovací napětí','když se zvětší proud zátěží','když se tyristor zahřeje'],'U střídavého napětí k tomu dojde při průchodu proudu nulou. Hradlem umí vypnout jen typ GTO.'));
+
+add('specialni',1,2,'tyristor',()=>M('Čím může tyristor v blokovacím stavu sepnout?',['impulsem proudu do hradla','překročením spínacího napětí mezi anodou a katodou','příliš strmým nárůstem napětí','zvýšením teploty'],['poklesem proudu pod přídržný proud','záporným napětím mezi anodou a katodou','odpojením hradla','zmenšením napětí na anodě','zvětšením odporu zátěže'],'Žádoucí je jen impuls do hradla, ostatní způsoby jsou nežádoucí.',{n:5}));
+
+add('specialni',1,2,'tyristor',()=>OR('Seřaď děj při sepnutí a vypnutí tyristoru ve střídavém obvodu.',
+ ['napětí na anodě je kladné a tyristor blokuje','do hradla přijde impuls proudu','kladná zpětná vazba otevře oba náhradní tranzistory','tyristor vede i bez proudu hradla','proud klesne pod přídržný proud','tyristor se vrátí do blokovacího stavu'],
+ 'Sepnutí zajistí impuls, vypnutí pokles proudu na konci půlvlny.'));
+
+add('specialni',1,3,'triak',()=>tfPool([
+ ['Triak vede po sepnutí v obou polaritách napětí.',1,'Chová se jako dva tyristory zapojené proti sobě.'],
+ ['Diak se spíná impulsem do hradla.',0,'Diak hradlo nemá, sepne překročením spínacího napětí.'],
+ ['VA charakteristika triaku i diaku je souměrná podle počátku.',1,'Obě součástky se chovají stejně v obou polaritách.'],
+ ['Diak se používá hlavně jako výkonový spínač velkých proudů.',0,'Po sepnutí na něm zůstane velké napětí. Slouží ke spouštění triaků a tyristorů.'],
+ ['Triak vypne, když proud klesne pod přídržný proud.',1,'Ve střídavém obvodu se to stane v každé půlvlně při průchodu nulou.'],
+ ['Triak má proti tyristoru lepší parametry: větší napětí i proud.',0,'Naopak, triaky se vyrábějí asi do 1 kV a 100 A a hůř snášejí strmé napětí.'],
+ ['Triak lze sepnout kladným i záporným proudem hradla.',1,'Rozhoduje velikost proudu, ne jeho polarita. Některé kombinace ale potřebují větší proud.']]));
+
+add('specialni',1,3,'triak',()=>{const P=[['tyristor','vede jedním směrem, spíná ho hradlo'],['triak','vede oběma směry, spíná ho hradlo'],['diak','vede oběma směry, sepne překročením napětí a nemá hradlo']];
+ return MT('Přiřaď ke spínací součástce její chování.',shuf(P),P.map(x=>x.join(' – ')).join('<br>'),['vede jedním směrem bez řízení'])});
+
+add('specialni',1,2,'fazove',()=>tfPool([
+ ['Při fázovém řízení se výkon mění okamžikem sepnutí v každé půlvlně.',1,'Čím později spínač sepne, tím kratší část půlvlny projde.'],
+ ['Větší úhel otevření znamená větší výkon v zátěži.',0,'Naopak: spínač sepne později a výkon je menší.'],
+ ['Triak při fázovém řízení pracuje jen ve stavech zapnuto a vypnuto.',1,'Proto má malé ztráty.'],
+ ['Fázově řízený triak se na konci půlvlny musí vypnout zvláštním impulsem.',0,'Vypne sám, když proud klesne pod přídržný proud.'],
+ ['Diak ve stmívači vytváří spouštěcí impuls pro hradlo triaku.',1,'Sepne, když se kondenzátor nabije na jeho spínací napětí.']]));
+
+add('specialni',1,3,'polyswitch',()=>tfPool([
+ ['Vratná pojistka polyswitch při nadproudu prudce zvětší svůj odpor.',1,'Ohřeje se, polymer se roztáhne a vodivé řetězce uhlíku se rozpojí.'],
+ ['Polyswitch se po každém zapůsobení musí vyměnit.',0,'Po vychladnutí se sám vrátí do vodivého stavu.'],
+ ['Polyswitch se zapojuje paralelně k chráněnému obvodu.',0,'Je to pojistka, zapojuje se do série.'],
+ ['Po vybavení teče polyswitchem dál malý proud.',1,'Ten ho udržuje zahřátý a ve stavu s velkým odporem.'],
+ ['Polyswitch chrání hlavně před krátkými napěťovými špičkami.',0,'Chrání před nadproudem a reaguje pomalu. Na přepětí je transil nebo varistor.'],
+ ['Vratná pojistka je tvořená polymerem plněným uhlíkem.',1,'Uhlíkové částice zastudena tvoří vodivé řetězce.']]));
+
+add('specialni',1,2,'polyswitch',()=>OR('Seřaď, co se děje s vratnou pojistkou polyswitch při poruše.',
+ ['obvodem teče nadproud','pojistka se ohřívá','polymer se roztáhne a rozpojí uhlíkové řetězce','odpor prudce vzroste a proud klesne','porucha se odstraní','pojistka vychladne a znovu vede'],
+ 'Pojistka reaguje na vlastní ohřátí proudem, po vychladnutí se vrátí sama.'));
+
+add('specialni',1,3,'varistor',()=>tfPool([
+ ['Odpor varistoru závisí na přiloženém napětí.',1,'Nad jmenovitým napětím prudce klesne.'],
+ ['Varistor se používá k ochraně proti přepětí.',1,'Zapojuje se paralelně k chráněnému obvodu.'],
+ ['Varistor se zapojuje do série s chráněným obvodem.',0,'Zapojuje se paralelně, aby přepětí svedl mimo obvod.'],
+ ['VA charakteristika varistoru je souměrná, hodí se i pro střídavé napětí.',1,'Na polaritě napětí nezáleží.'],
+ ['Při běžném napětí má varistor velmi malý odpor.',0,'Má velmi velký odpor a teče jím jen nepatrný proud.'],
+ ['Varistor omezuje přepětí na nižší napětí a rychleji než transil.',0,'Nižší omezovací napětí a rychlejší odezvu má transil. Varistor zase pohltí víc energie.']]));
+
+add('specialni',1,3,'termistory',()=>tfPool([
+ ['Odpor termistoru NTC s rostoucí teplotou klesá.',1,'Teplo uvolní víc nosičů náboje.'],
+ ['Odpor termistoru PTC nad Curieovou teplotou prudce vzroste.',1,'Proto se používá jako teplotní ochrana.'],
+ ['Termistor PTC omezí nárazový proud při zapnutí zdroje tím, že má zastudena velký odpor.',0,'Zastudena má velký odpor NTC, po ohřátí se jeho odpor zmenší.'],
+ ['Závislost odporu termistoru NTC na teplotě je lineární.',0,'Je exponenciální: R = R<sub>0</sub>·exp(B(1/T − 1/T<sub>0</sub>)).'],
+ ['Do vztahu pro odpor NTC se teplota dosazuje v kelvinech.',1,'Vztah obsahuje převrácenou hodnotu absolutní teploty.'],
+ ['Termistor PTC se vyrábí z feroelektrické keramiky.',1,'Používá se BaTiO₃, odpor skočí nad Curieovou teplotou.']]));
+
+add('specialni',1,3,'termistory',()=>{const P=[['měření teploty s velkou citlivostí','NTC'],['omezení proudového nárazu při zapnutí zdroje','NTC'],['teplotní stabilizace pracovního bodu tranzistoru','NTC'],['ochrana motoru proti přetížení','PTC'],['odpojení při překročení určité teploty','PTC'],['vratné omezení nadproudu','PTC']],[q,a]=pick(P);
+ return SA(`Který termistor se typicky použije na ${q.replace('ochrana','ochranu').replace('teplotní stabilizace','teplotní stabilizaci')}?`,a,['NTC','PTC'],a==='NTC'?'NTC: odpor s teplotou plynule klesá. Zastudena je velký, po ohřátí malý.':'PTC: nad určitou teplotou odpor prudce vzroste a proud omezí.',{keep:true})});
+
+add('specialni',1,3,'peltier',()=>tfPool([
+ ['Peltierův článek při průchodu proudu přenáší teplo z jedné strany na druhou.',1,'Je to tepelné čerpadlo bez pohyblivých částí.'],
+ ['Obrácením směru proudu se prohodí studená a teplá strana Peltierova článku.',1,'Snadno se tak přepne chlazení na ohřev.'],
+ ['Na teplé straně Peltierova článku se odvádí jen teplo odebrané na studené straně.',0,'Odvádí se i elektrický příkon: Q<sub>C</sub> + P.'],
+ ['Peltierův článek má větší účinnost než kompresorové chlazení.',0,'Účinnost je malá, výhodou je malý rozměr, ticho a snadné řízení.'],
+ ['Rozdílem teplot na stranách Peltierova článku vzniká napětí.',1,'Článek pak pracuje jako termoelektrický generátor.'],
+ ['Peltierův článek dokáže chladit pod teplotu okolí.',1,'Tím se liší od obyčejného chladiče.']]));
+
+add('specialni',1,2,'peltier',()=>M('K čemu se hodí Peltierův článek?',['chlazení laserové diody','malá přenosná chladnička','přesná stabilizace teploty snímače','výroba napětí z rozdílu teplot'],['ochrana vstupu proti přepětí','spínání střídavé zátěže','omezení nadproudu v napájení','úsporné chlazení velkých místností','stabilizace napětí'],'Přečerpává teplo proudem, obráceně z rozdílu teplot vyrábí napětí. Pro velké výkony je málo účinný.',{n:5}));
+
+add('specialni',1,3,'tvs',()=>tfPool([
+ ['Transil je v běžném provozu nevodivý a vede jen při přepětí.',1,'Po odeznění impulsu se vrátí do nevodivého stavu.'],
+ ['Transil je určený k trvalé stabilizaci napětí.',0,'K tomu slouží Zenerova dioda. Transil snese velký výkon jen krátce.'],
+ ['Transil se zapojuje paralelně k chráněnému obvodu.',1,'Při přepětí svede proud mimo obvod.'],
+ ['Při zničení velkou energií se transil zkratuje, a tím obvod ochrání.',1,'Je tak konstruovaný, zkrat pak přeruší například pojistka.'],
+ ['Transil reaguje pomaleji než Zenerova dioda.',0,'Je rychlejší, reaguje až v řádu pikosekund.'],
+ ['Pro střídavé obvody se vyrábí obousměrný transil.',1,'Omezí přepětí obou polarit.']]));
+
+add('specialni',1,2,'tvs',()=>M('Čím se transil liší od Zenerovy diody?',['v běžném provozu nevede','snese krátké impulsy o velkém výkonu','má rychlejší odezvu','je určený k ochraně před přepětím'],['pracuje trvale v oblasti průrazu','slouží jako zdroj referenčního napětí','zapojuje se do série s obvodem','má úplně jiný tvar VA charakteristiky','je určený pro velký trvalý výkon'],'Tvar charakteristiky je stejný, liší se určením, rychlostí a impulsní zatížitelností.',{n:5}));
+
+add('specialni',1,3,'tvs',()=>{const P=[['transil','omezení rychlých přepětí na vstupu'],['varistor','svedení přepětí ze sítě s velkou energií'],['polyswitch','vratné omezení nadproudu'],['termistor NTC','měření teploty'],['Peltierův článek','chlazení proudem'],['triak','řízení výkonu střídavé zátěže'],['diak','spouštění triaku']];
+ return MT('Přiřaď k součástce její typické použití.',sample(P,4),P.map(x=>x.join(' – ')).join('<br>'))});
 }
