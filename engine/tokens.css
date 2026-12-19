@@ -63,8 +63,7 @@ a.repo-file{text-decoration:none}a.repo-file code{text-decoration:underline dott
 [data-palette-toggle] svg{width:20px;height:20px}
 
 .palette-swatch{position:relative}
-.palette-swatch.chosen::after{content:"";position:absolute;left:8px;top:5px;width:6px;height:11px;
- border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);filter:drop-shadow(0 1px 1px #000)}
+/* the chosen palette is marked by the outline of its option only (no tick on the swatch) */
 .palette-editor{grid-column:1/-1;display:grid;gap:7px;padding:2px 3px 8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
 .palette-editor-row{display:grid;grid-template-columns:minmax(0,1fr) 30px 30px;align-items:center;gap:6px}
 .palette-mode-icon{display:grid;place-items:center;color:var(--mut)}
@@ -75,7 +74,6 @@ a.repo-file{text-decoration:none}a.repo-file code{text-decoration:underline dott
 
 .palette-swatch.palette-action{display:grid;place-items:center;background:transparent!important;color:var(--ink);border:1px solid var(--mut);border-radius:5px}
 .palette-action svg{width:22px;height:22px}
-.palette-action.chosen::after{display:none}
 
 .palette-editor .palette-color-field{width:30px;height:26px;padding:0;border:1px solid var(--mut);border-radius:4px;cursor:pointer}
 .palette-color-field[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
