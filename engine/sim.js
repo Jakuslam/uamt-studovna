@@ -172,27 +172,109 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
  const g={line:(a,b,o)=>push('l',[a,b],o),poly:(pts,o)=>push('p',pts,o),point:(a,o)=>push('d',[a],o),text:(a,s,o={})=>push('t',[a],{...o,s,bias:-.01}),
   arrow(a,b,o={}){push('l',[a,b],o);push('h',[a,b],o)},
   frame(T,len=.3,label,o={}){const p=M.pos(T);for(const [k,c] of [[0,'x'],[1,'y'],[2,'z']]){const e=[T[k],T[4+k],T[8+k]];g.arrow(p,[p[0]+e[0]*len,p[1]+e[1]*len,p[2]+e[2]*len],{c,w:o.w||2.5,bias:o.bias})}if(label)g.text(p,label,{c:'mut',dx:6,dy:-6,size:12,bias:o.bias})},
-  /* opaque box: only the faces turned to the camera, all at the depth of the box centre – boxes that touch (wing on a fuselage)
-     sort as whole bodies and do not flicker; do not let boxes intersect. Translucent box (alpha) keeps all faces. */
+  /* Opaque boxes cull rear faces; the renderer depth-tests their faces and edges per pixel. */
   box(T,sx,sy,sz,o={}){const h=[sx/2,sy/2,sz/2],V=[];for(const i of [-1,1])for(const j of [-1,1])for(const k of [-1,1])V.push(M.apply(T,[i*h[0],j*h[1],k*h[2]]));
    const F=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],st={fill:o.fill||'pan',c:o.c||'ink',w:o.w||1.3,alpha:o.alpha,bias:o.bias};
    if(o.alpha!=null&&o.alpha<1){for(const f of F)g.poly(f.map(i=>V[i]),st);return}
-   const C=M.pos(T),cz=proj(C)[2],E=camPos();
+   const E=camPos();
    for(const f of F){const [a,b,c]=f.map(i=>V[i]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-b[0],c[1]-b[1],c[2]-b[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-    const m=f.reduce((s,i)=>s.map((x,k)=>x+V[i][k]/4),[0,0,0]);if(n[0]*(E[0]-m[0])+n[1]*(E[1]-m[1])+n[2]*(E[2]-m[2])<=0)continue;g.poly(f.map(i=>V[i]),{...st,z:cz})}},
+    const m=f.reduce((s,i)=>s.map((x,k)=>x+V[i][k]/4),[0,0,0]);if(n[0]*(E[0]-m[0])+n[1]*(E[1]-m[1])+n[2]*(E[2]-m[2])<=0)continue;g.poly(f.map(i=>V[i]),st)}},
   cyl(T,r,h,o={}){const n=o.n||18,a=[],b=[];for(let i=0;i<n;i++){const t=2*Math.PI*i/n;a.push(M.apply(T,[r*Math.cos(t),r*Math.sin(t),0]));b.push(M.apply(T,[r*Math.cos(t),r*Math.sin(t),h]))}
    for(let i=0;i<n;i++){const j=(i+1)%n;g.poly([a[i],a[j],b[j],b[i]],{fill:o.fill||'pan',c:o.fill||'pan',w:.5,alpha:o.alpha})}g.poly(a,{fill:o.fill||'pan',c:o.c||'ink',w:1.2});g.poly(b,{fill:o.fill||'pan',c:o.c||'ink',w:1.2})},
   color:col};
  const draw=()=>{prims=[];
   if(spec.grid!==0){const n=spec.grid||1,st=n/4;for(let i=-4;i<=4;i++){g.line([i*st,-n,0],[i*st,n,0],{c:'line',w:1,bias:50});g.line([-n,i*st,0],[n,i*st,0],{c:'line',w:1,bias:50})}}
   if(spec.axes!==0){const L=spec.axes||.5;for(const [k,c] of [[0,'x'],[1,'y'],[2,'z']]){const e=[0,0,0];e[k]=L;g.arrow([0,0,0],e,{c,w:2});g.text(e,c,{c,bold:true,dx:4,dy:-4})}}
-  spec.draw(g,A.p,A.st,A.t);prims.sort((a,b)=>b.z-a.z);
-  for(const q of prims){const o=q.o;ctx.strokeStyle=col(o.c);ctx.lineWidth=o.w||2;ctx.setLineDash(o.dash||[]);ctx.lineCap='round';ctx.lineJoin='round';
-   if(q.kind==='l'){ctx.beginPath();ctx.moveTo(q.P[0][0],q.P[0][1]);ctx.lineTo(q.P[1][0],q.P[1][1]);ctx.stroke()}
-   else if(q.kind==='h'){const [a,b]=q.P,an=Math.atan2(b[1]-a[1],b[0]-a[0]),hl=o.head||9;ctx.fillStyle=col(o.c);ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-hl*Math.cos(an-.4),b[1]-hl*Math.sin(an-.4));ctx.lineTo(b[0]-hl*Math.cos(an+.4),b[1]-hl*Math.sin(an+.4));ctx.closePath();ctx.fill()}
-   else if(q.kind==='p'){ctx.beginPath();q.P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(o.fill){ctx.globalAlpha=o.alpha||1;ctx.fillStyle=col(o.fill);ctx.fill();ctx.globalAlpha=1}if(o.w!==0)ctx.stroke()}
-   else if(q.kind==='d'){ctx.fillStyle=col(o.c);ctx.beginPath();ctx.arc(q.P[0][0],q.P[0][1],o.size||4,0,2*Math.PI);ctx.fill()}
-   else if(q.kind==='t'){ctx.fillStyle=col(o.c);ctx.font=`${o.bold?'700 ':''}${o.size||13}px Inter,system-ui,sans-serif`;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';halo(ctx,o.s,q.P[0][0]+(o.dx||0),q.P[0][1]+(o.dy||0));ctx.fillText(o.s,q.P[0][0]+(o.dx||0),q.P[0][1]+(o.dy||0))}}};
+  spec.draw(g,A.p,A.st,A.t);
+  const scale=Math.max(A.dpr,Math.min(1.5,Math.sqrt(2000000/(A.W*A.H))));
+  const rw=Math.max(1,Math.ceil(A.W*scale)),rh=Math.max(1,Math.ceil(A.H*scale));
+  if(!draw.buffer||draw.buffer.width!==rw||draw.buffer.height!==rh){
+   draw.buffer=D.createElement('canvas');draw.buffer.width=rw;draw.buffer.height=rh;draw.bufferCtx=draw.buffer.getContext('2d');
+   draw.image=draw.bufferCtx.createImageData(rw,rh);draw.depth=new Float32Array(rw*rh);draw.transDepth=new Float32Array(rw*rh)}
+  const {buffer,bufferCtx,image,depth,transDepth}=draw,data=image.data;
+  depth.fill(Infinity);transDepth.fill(Infinity);data.fill(0);
+  const colors=new Map(),transLayers=new Map(),rgba=name=>{const key=String(name||'ink');if(colors.has(key))return colors.get(key);
+   ctx.fillStyle=col(key);const s=ctx.fillStyle;let c;
+   if(s[0]==='#'){let h=s.slice(1);if(h.length===3)h=h.split('').map(x=>x+x).join('');c=[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),1]}
+   else{const m=s.match(/rgba?\(([^)]+)\)/i),v=m?m[1].split(/[\s,\/]+/).filter(Boolean).map(Number):[];c=[v[0]||0,v[1]||0,v[2]||0,v[3]==null?1:v[3]]}
+   colors.set(key,c);return c};
+  const alpha=o=>Math.max(0,Math.min(1,o.alpha==null?1:o.alpha));
+  const tolerance=z=>Math.max(1e-5,Math.abs(z)*1e-6);
+  const pixel=(x,y,z,c,a,mode='all',write=true)=>{
+   if(x<0||x>=rw||y<0||y>=rh||a<=0)return;const i=y*rw+x,eps=tolerance(z);
+   if(z>depth[i]+eps)return;
+   if(mode==='capture'){const sa=Math.min(1,a*c[3]);if(sa<=0)return;let layers=transLayers.get(i);if(!layers)transLayers.set(i,layers=[]);
+    layers.push({z,c,a});if(z<transDepth[i])transDepth[i]=z;return}
+   if(mode==='behind'&&z<transDepth[i]-eps)return;
+   if(mode==='front'&&z>=transDepth[i]-eps)return;
+   const k=i*4,da=data[k+3]/255,sa=Math.min(1,a*c[3]),oa=sa+da*(1-sa);
+   if(oa<=0)return;
+   data[k]=(c[0]*sa+data[k]*da*(1-sa))/oa;data[k+1]=(c[1]*sa+data[k+1]*da*(1-sa))/oa;
+   data[k+2]=(c[2]*sa+data[k+2]*da*(1-sa))/oa;data[k+3]=oa*255;
+   if(write&&sa>=.999)dataDepth(i,z)};
+  const dataDepth=(i,z)=>{if(z<depth[i])depth[i]=z};
+  const triangle=(a,b,c,color,op,mode='all',write=true)=>{
+   const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<1e-9)return;
+   const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(rw-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+   const y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),y1=Math.min(rh-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+   const eps=1e-7;
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5;
+    const u=((b[0]-px)*(c[1]-py)-(b[1]-py)*(c[0]-px))/area;
+    const v=((c[0]-px)*(a[1]-py)-(c[1]-py)*(a[0]-px))/area,w=1-u-v;
+    if(u< -eps||v< -eps||w< -eps)continue;
+    const iz=u/a[2]+v/b[2]+w/c[2];if(iz<=0)continue;
+    const z=1/iz+(op.bias||0);pixel(x,y,z,color,op.alpha==null?1:op.alpha,mode,write)}
+  };
+  const tris=points=>{if(points.length<3)return[];if(points.length===3)return[[points[0],points[1],points[2]]];
+   let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1]}
+   const sign=area>=0?1:-1,ids=points.map((_,i)=>i),out=[],cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+   const inside=(p,a,b,c)=>{const x=cross(a,b,p)*sign,y=cross(b,c,p)*sign,z=cross(c,a,p)*sign;return x>=-1e-8&&y>=-1e-8&&z>=-1e-8};
+   let guard=ids.length*ids.length;
+   while(ids.length>3&&guard--){let cut=false;for(let j=0;j<ids.length;j++){const ia=ids[(j+ids.length-1)%ids.length],ib=ids[j],ic=ids[(j+1)%ids.length],a=points[ia],b=points[ib],c=points[ic];
+     if(cross(a,b,c)*sign<=1e-8)continue;let contains=false;
+     for(const k of ids)if(k!==ia&&k!==ib&&k!==ic&&inside(points[k],a,b,c)){contains=true;break}
+     if(!contains){out.push([a,b,c]);ids.splice(j,1);cut=true;break}}
+    if(!cut)return points.slice(1,-1).map((p,i)=>[points[0],p,points[i+2]])}
+   if(ids.length===3)out.push(ids.map(i=>points[i]));return out};
+  const projected=q=>q.P.map(p=>[p[0]*scale,p[1]*scale,p[2]]);
+  const polyFill=(q,mode='all',write=true)=>{const o=q.o,fill=o.fill===true?o.c:o.fill;if(!fill)return;
+   const c=rgba(fill),P=projected(q);for(const t of tris(P))triangle(t[0],t[1],t[2],c,{...o,alpha:alpha(o)},mode,write)};
+  const line=(a,b,o,mode='all',write=true,colorName=o.c)=>{
+   const x=a[0]*scale,y=a[1]*scale,dx=(b[0]-a[0])*scale,dy=(b[1]-a[1])*scale,len2=dx*dx+dy*dy,len=Math.sqrt(len2),r=Math.max(.5,(o.w||2)*scale/2);
+   const x0=Math.max(0,Math.floor(Math.min(x,x+dx)-r-1)),x1=Math.min(rw-1,Math.ceil(Math.max(x,x+dx)+r+1));
+   const y0=Math.max(0,Math.floor(Math.min(y,y+dy)-r-1)),y1=Math.min(rh-1,Math.ceil(Math.max(y,y+dy)+r+1));
+   const c=rgba(colorName),dash=o.dash||[],period=dash.reduce((s,v)=>s+v,0),bias=o.bias||0,al=alpha(o);
+   for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){const t=len2?Math.max(0,Math.min(1,((px+.5-x)*dx+(py+.5-y)*dy)/len2)):0;
+    const dist=Math.hypot(px+.5-(x+t*dx),py+.5-(y+t*dy));if(dist>r+.5)continue;
+    const along=len*t/scale;if(period){let d=along%period,on=false;for(let i=0;i<dash.length;i++){if(d<dash[i]){on=i%2===0;break}d-=dash[i]}if(!on)continue}
+    const iz=(1-t)/a[2]+t/b[2],z=1/iz+bias,coverage=Math.min(1,r+.5-dist);
+    pixel(px,py,z,c,al*coverage,mode,write)}
+  };
+  const strokePoly=(q,mode='all',write=true)=>{const P=q.P,o=q.o;if(o.w===0||o.stroke===false)return;
+   for(let i=0;i<P.length;i++)line(P[i],P[(i+1)%P.length],o,mode,write)};
+  const point=(q,mode='all',write=true)=>{const p=q.P[0],r=Math.max(.5,(q.o.size||4)*scale),c=rgba(q.o.c),o=q.o;
+   const x=p[0]*scale,y=p[1]*scale,x0=Math.max(0,Math.floor(x-r-1)),x1=Math.min(rw-1,Math.ceil(x+r+1)),y0=Math.max(0,Math.floor(y-r-1)),y1=Math.min(rh-1,Math.ceil(y+r+1)),z=p[2]+(o.bias||0);
+   for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){const d=Math.hypot(px+.5-x,py+.5-y);if(d<=r+.5)pixel(px,py,z,c,alpha(o)*Math.min(1,r+.5-d),mode,write)}};
+  const head=(q,mode='all',write=true)=>{const [a,b]=q.P,dx=b[0]-a[0],dy=b[1]-a[1],an=Math.atan2(dy,dx),h=(q.o.head||9),p=[b,[b[0]-h*Math.cos(an-.4),b[1]-h*Math.sin(an-.4),b[2]],[b[0]-h*Math.cos(an+.4),b[1]-h*Math.sin(an+.4),b[2]]].map(v=>[v[0]*scale,v[1]*scale,v[2]]);
+   triangle(p[0],p[1],p[2],rgba(q.o.c),{...q.o,alpha:alpha(q.o)},mode,write)};
+  const drawEdges=(q,mode,write)=>{if(q.kind==='p')strokePoly(q,mode,write);
+   else if(q.kind==='l')line(q.P[0],q.P[1],q.o,mode,write);
+   else if(q.kind==='h'){line(q.P[0],q.P[1],q.o,mode,write);head(q,mode,write)}
+   else if(q.kind==='d')point(q,mode,write)};
+  const fillPrims=prims.filter(q=>q.kind==='p'&&q.o.fill&&alpha(q.o)>=1&&!(q.o.bias<0));
+  for(const q of fillPrims)polyFill(q);
+  const translucent=prims.filter(q=>q.kind==='p'&&q.o.fill&&alpha(q.o)<1&&!(q.o.bias<0));
+  for(const q of translucent){polyFill(q,'capture',false);strokePoly(q,'capture',false)}
+  const opaqueEdges=prims.filter(q=>q.kind!=='t'&&!(q.kind==='p'&&q.o.fill&&alpha(q.o)<1)&&!(q.o.bias<0));
+  for(const q of opaqueEdges)drawEdges(q,'behind');
+  for(const [i,layers] of transLayers){layers.sort((a,b)=>b.z-a.z);const x=i%rw,y=Math.floor(i/rw);
+   for(const q of layers)pixel(x,y,q.z,q.c,q.a,'all',false)}
+  for(const q of opaqueEdges)drawEdges(q,'front');
+  for(const q of prims)if(q.o.bias<0&&q.kind!=='t')drawEdges(q,'all',false);
+  bufferCtx.putImageData(image,0,0);ctx.drawImage(buffer,0,0,A.W,A.H);
+  ctx.globalAlpha=1;
+  for(const q of prims)if(q.kind==='t'){const o=q.o,x=q.P[0][0]+(o.dx||0),y=q.P[0][1]+(o.dy||0);ctx.fillStyle=col(o.c);ctx.font=`${o.bold?'700 ':''}${o.size||13}px Inter,system-ui,sans-serif`;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';halo(ctx,o.s,x,y);ctx.fillText(o.s,x,y)}
+ };
  A.setPaint(draw);
  /* rotation and zoom */
  const cv=A.cv,pts=new Map();let pinch=0;
