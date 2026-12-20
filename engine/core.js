@@ -292,6 +292,7 @@ function customEditor(panel){
  const draft={acc:[...customPalette.acc],acc2:[...customPalette.acc2]},buttons=[];
  let pending=0,picker=null;
  function dismissPicker(e){
+  if(e.target.closest?.('[data-theme-toggle]'))return;
   if(picker&&!picker.contains(e.target)){
    picker.remove();picker=null;
    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
