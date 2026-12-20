@@ -122,12 +122,15 @@ Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\
 
 **Bloková schémata** (`Studovna.blocks`) kresli jako v přednáškách FEKT (např. Teorie dynamických systémů, bloková algebra):
 - **Jedna osa, pravidelné rozestupy.** Hlavní větev leží na jedné výšce `y`. Mezery mezi bloky jsou stejné a musí se do nich vejít popisek signálu. Bloky jednoho schématu mají automaticky stejnou velikost, takže je stačí rozmístit na pravidelnou mřížku.
+- **Text uvnitř bloků stojatě.** Názvy, přenosové funkce i parametry uvnitř bloků piš bez kurzivy.
 - **Zpětná vazba pod hlavní větví,** o jeden řádek níž (typicky +80 až +90), s blokem pod některým blokem hlavní větve nebo uprostřed smyčky. Vedení jsou jen vodorovná a svislá (`via`), rozbočení je tečka (`pt`).
 - **Součtový člen** je ⊗. Odečítaný vstup má černou výseč na své straně, přičítaný nic (`sign: '−'` / `'+'`). Na schématech s více vstupy z různých stran to drží přehled bez znamének u šipek.
 - **Názvy signálů** (`label` hrany) jsou nad čarou uprostřed úseku, s časem nebo bez něj, ale jednotně v celém schématu: `u(t)`, `y(t)`, nebo `u`, `y`. Vstup a výstup (`io`) mají název nad svou šipkou. Šipka vstupu začíná u levého okraje, výstup končí u pravého.
 - **Symetrie:** smyčka je souměrná kolem hlavní větve, levý a pravý okraj mají stejnou rezervu a nic nepřečnívá z `viewBox`.
 
 **Popisky v obrázcích:** text se vejde do svého tvaru s okrajem, neleží na čáře ani na šipce a nevyčnívá z `viewBox` (raději ho zvětši). Čáry končí přesně na hraně tvaru. Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u grafů, blokových schémat a simulací je automaticky; na jiném pozadí než `--bg` nastav proměnnou `--halo`). Překryv s čarou kontrola nepozná – obrázek si prohlédni zvětšený.
+
+**3D tělesa:** renderer hloubkově testuje plochy, hrany, body i osy po pixelech; hrany válce se tak skryjí za tělesem nezávisle na natočení. `g.box()` vykresluje obrysy samo (`c`, `w`), proto nekresli přes jeho hrany další koplanární čáry. Průhledné boxy vykreslují všechny stěny, včetně zadních, a jejich úrovně skládají podle hloubky v každém pixelu. `bias` použij jen pro záměrné překrytí (záporné hodnoty kreslí navrch), ne jako náhradu správné geometrie.
 
 ## Příručka (`guide.html`)
 
@@ -202,7 +205,7 @@ Zásady dobrých otázek:
 - **Variabilita**: jeden typ otázky by měl umět desítky různých zadání. Pool položek, náhodná čísla, náhodný výběr špatných odpovědí.
 - **Přebytek možností**: u výběrových otázek dej správných i špatných možností víc, než se zobrazí. Opakovaná otázka (i ta, která se po chybě vrací – generuje se znovu) pak vypadá pokaždé trochu jinak a nutí přemýšlet, ne si pamatovat. Klidně ať se občas nějaká správná neukáže, pokud není to hlavní, na co se otázka ptá.
 - **Matice a masky jako matice**, ne `[−1 0 1; −2 0 2; …]` v textu: pojmenuj je (maska M, výřez F) a vysázej pod otázku přes `mtx()`.
-- **Číselné matice a vektory: čísla na středu buněk, minus nic neposune** (příručka i drill). Ve sloupci, kde je záporné číslo, dostane každé číslo vpravo neviditelné `\phantom{-}` a nezáporná i vlevo – číslice pak zůstanou na středu pod sebou a minus jen přibude vedle: `\begin{bmatrix}\phantom{-}0\phantom{-}\\-1\phantom{-}\\\phantom{-}2\phantom{-}\end{bmatrix}`. V drillu to dělá `mtx()` sama. Symbolické matice (cos α, r₁₁…) nech, jak jsou.
+- **V buňkách drž obsah vycentrovaný a zarovnávej znaménka** (příručka i drill). V každém sloupci, kde některý člen začíná záporným znaménkem, přidej za každý člen neviditelné `\phantom{-}`; před nezáporné členy přidej další `\phantom{-}`. Platí pro čísla, zlomky i symboly, např. `\begin{bmatrix}\phantom{-}\frac{a}{b}\phantom{-}\\-\frac{b}{c}\phantom{-}\end{bmatrix}` nebo `\begin{bmatrix}\phantom{-}\cos\alpha\phantom{-}\\-\cos\alpha\phantom{-}\end{bmatrix}`. V drillu to pro číselné matice a vektory dělá `mtx()` sama; u symbolických členů doplň `\phantom{-}` ručně.
 - **Žádné dosazovačky**: výpočet typu „správně 87 z 140, jaká je přesnost?“ nic nenaučí. Přidej k tématu další věrohodná čísla, ze kterých musí student vybrat ta správná (trénovací vs. testovací sada, obvod i plocha obalu, časy i délka objektu…), a ve vysvětlení řekni, proč se ostatní nepoužijí. Vzorec do zadání nepiš, stačí postrčení (název metody, nutná konstanta).
 - **Počet**: aspoň **100 typů otázek** na předmět (číslo ukáže `engine/check.html`), pokud je z čeho se ptát. Každá podkapitola příručky aspoň 2–3 typy ve dvou různých druzích (např. vyber + výpočet), okruhy ke zkoušce aspoň 3–5 typů.
 - **Vysvětlení** u každé otázky – drill je k učení, ne k testování.

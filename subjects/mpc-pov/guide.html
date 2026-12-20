@@ -711,7 +711,7 @@ Velikost říká, jak moc je pík nesouměrný, znaménko na kterou stranu.</li>
 <tr><td>Laplacián h₄, h₈</td><td>2. derivace</td><td>jedna maska, <b>invariantní vůči rotaci</b>, hrana = průchod nulou, velmi citlivý na šum</td></tr>
 <tr><td>LoG (Marr–Hildreth), DoG</td><td>Laplacián Gaussovky</td><td>nejdřív vyhladí, pak derivuje; DoG = rozdíl dvou Gaussovek aproximuje LoG</td></tr>
 <tr><td>Canny</td><td>gradient po Gaussovi + ztenčení + hystereze</td><td>splňuje všechna tři kritéria</td></tr></tbody></table>
-\[\text{Sobel}_x=\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}\quad h_4=\begin{bmatrix}0&\phantom{-}1\phantom{-}&0\\1&-4\phantom{-}&1\\0&\phantom{-}1\phantom{-}&0\end{bmatrix}\]</div>
+\[\text{Sobel}_x=\begin{bmatrix}-1\phantom{-}&0&1\\-2\phantom{-}&0&2\\-1\phantom{-}&0&1\end{bmatrix}\quad h_4=\begin{bmatrix}0&\phantom{-}1\phantom{-}&0\\1&-4\phantom{-}&1\\0&\phantom{-}1\phantom{-}&0\end{bmatrix}\]</div>
 </div>
 
 <h3 id="konvoluce-rucne">Ruční výpočet konvoluce a pojmenování směru hrany</h3>
@@ -719,7 +719,7 @@ Velikost říká, jak moc je pík nesouměrný, znaménko na kterou stranu.</li>
 <div class="card">
 <p>Maska se přiloží na okolí pixelu, odpovídající prvky se vynásobí a vše se sečte. Přesně vzato je <b>konvoluce</b> s maskou <b>otočenou o 180°</b>; přiložení bez otočení je <b>korelace</b>. U symetrických masek (průměr, Gauss, Laplacián) je to totéž, u Sobela se liší jen <b>znaménko</b> – a pro hranu se stejně bere absolutní hodnota nebo velikost gradientu \(\sqrt{G_x^2+G_y^2}\).</p>
 <p><b>Pozor na název směru:</b> <b>horizontální (vodorovná) hrana</b> = jas se mění ve <b>svislém</b> směru y → maska s řádky [−1 −2 −1], [0 0 0], [1 2 1]. <b>Vertikální (svislá) hrana</b> = jas se mění ve vodorovném směru x → transponovaná maska (Sobel<sub>x</sub> výše).</p>
-\[h_{horiz}=\begin{bmatrix}-1\phantom{-}&-2\phantom{-}&-1\phantom{-}\\\phantom{-}0\phantom{-}&\phantom{-}0\phantom{-}&\phantom{-}0\phantom{-}\\\phantom{-}1\phantom{-}&\phantom{-}2\phantom{-}&\phantom{-}1\phantom{-}\end{bmatrix}\qquad h_{vert}=\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}\]
+\[h_{horiz}=\begin{bmatrix}-1\phantom{-}&-2\phantom{-}&-1\phantom{-}\\\phantom{-}0\phantom{-}&\phantom{-}0\phantom{-}&\phantom{-}0\phantom{-}\\\phantom{-}1\phantom{-}&\phantom{-}2\phantom{-}&\phantom{-}1\phantom{-}\end{bmatrix}\qquad h_{vert}=\begin{bmatrix}-1\phantom{-}&0&1\\-2\phantom{-}&0&2\\-1\phantom{-}&0&1\end{bmatrix}\]
 <p>Okrajové pixely nemají celé okolí: doplní se nulami, zrcadlením, nebo se vynechají.</p></div>
 <div class="card"><h4>Rozměr výsledku</h4><p>Maska 3 × 3 se dá celá přiložit jen tam, kde má pixel všech 8 sousedů. Z obrazu 5 × 5 tak bez doplňování okrajů vznikne výsledek <b>3 × 3</b> (obecně N − 2 na každé straně, tzv. <i>valid</i>). Každá buňka výsledku je jeden součet devíti součinů.</p>
 <p>Když se okraje doplní (nulami, zrcadlením), má výsledek stejný rozměr jako vstup (<i>same</i>).</p></div>
@@ -1120,7 +1120,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <p>Prvek t₂₂ je volitelné měřítko, proto = 1. Po vynásobení jmenovatelem je rovnice <b>lineární</b> v neznámých:</p>
 \[k\,t_1+t_2-l\,k\,t_3=l\]
 <p>Každý kalibrační bod (k<sub>i</sub>, l<sub>i</sub>) dá jeden řádek soustavy \(B\,t=L\):</p>
-\[\begin{bmatrix}k_1&1&-l_1k_1\\ \vdots&\vdots&\vdots\\ k_N&1&-l_Nk_N\end{bmatrix}\begin{bmatrix}t_1\\t_2\\t_3\end{bmatrix}=\begin{bmatrix}l_1\\ \vdots\\ l_N\end{bmatrix}\qquad t=B^+L=(B^\top B)^{-1}B^\top L\]
+\[\begin{bmatrix}k_1&1&-l_1k_1\phantom{-}\\ \vdots&\vdots&\phantom{-}\vdots\phantom{-}\\ k_N&1&-l_Nk_N\phantom{-}\end{bmatrix}\begin{bmatrix}t_1\\t_2\\t_3\end{bmatrix}=\begin{bmatrix}l_1\\ \vdots\\ l_N\end{bmatrix}\qquad t=B^+L=(B^\top B)^{-1}B^\top L\]
 <p>Tři neznámé → aspoň <b>3 body</b>; víc bodů potlačí chyby měření.</p></div>
 <div class="card"><h4>Interaktivně: kalibrace se šumem</h4><div id="clCtl"></div><div id="clPlot"></div><p class="out" id="clOut" aria-live="polite"></p></div>
 </div>

@@ -235,9 +235,9 @@ ol.err>li{margin:.45em 0}
 
 <h3 id="rotace-matice">Rotační matice: jak je výchozí báze natočená v cílové</h3>
 <p>Rotace „přelévá“ hodnoty mezi složkami vektoru – proto maticové násobení \( \vb{p}_2 = \mat{R}_{21}\vb{p}_1 \). Matice \( \mat{R}_{21} \) udává, <b>jak je orientovaná výchozí báze 1 v cílové bázi 2</b>; ekvivalentně: jak musím otočit cílovou bázi 2, aby splynula s bází 1. Její <b>sloupce jsou osy báze 1 zapsané v bázi 2</b> (doplněno – užitečné pro kontrolu). Elementární rotace kolem os jsou tabelované:</p>
-\[ \mat{R}_x(\alpha)=\begin{bmatrix}1&0&0\\0&\cos\alpha&-\sin\alpha\\0&\sin\alpha&\cos\alpha\end{bmatrix}\quad
-\mat{R}_y(\alpha)=\begin{bmatrix}\cos\alpha&0&\sin\alpha\\0&1&0\\-\sin\alpha&0&\cos\alpha\end{bmatrix}\quad
-\mat{R}_z(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha&0\\\sin\alpha&\cos\alpha&0\\0&0&1\end{bmatrix} \]
+\[ \mat{R}_x(\alpha)=\begin{bmatrix}1&0&\phantom{-}0\phantom{-}\\0&\cos\alpha&-\sin\alpha\phantom{-}\\0&\sin\alpha&\phantom{-}\cos\alpha\phantom{-}\end{bmatrix}\quad
+\mat{R}_y(\alpha)=\begin{bmatrix}\phantom{-}\cos\alpha\phantom{-}&0&\sin\alpha\\\phantom{-}0\phantom{-}&1&0\\-\sin\alpha\phantom{-}&0&\cos\alpha\end{bmatrix}\quad
+\mat{R}_z(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha\phantom{-}&0\\\sin\alpha&\phantom{-}\cos\alpha\phantom{-}&0\\0&\phantom{-}0\phantom{-}&1\end{bmatrix} \]
 <div class="g2">
 <div class="card"><h4>Kladný směr úhlu</h4><p>V pravotočivé soustavě podle pravé ruky: palec ve směru osy, prsty ukazují kladné otáčení (při pohledu proti ose proti směru hodinových ručiček). Všimni si, že u \( \mat{R}_y \) je mínus <b>dole</b> – to není překlep, plyne z cyklického pořadí z → x.</p></div>
 <div class="card"><h4>Vlastnosti</h4><ul><li>ortonormální: \( \mat{R}^{-1} = \mat{R}^\mathsf{T} \), \( \det\mat{R} = +1 \),</li><li>zpětná rotace: \( \mat{R}_{12} = \mat{R}_{21}^\mathsf{T} \), u elementárních \( \mat{R}_x(\alpha)^{-1} = \mat{R}_x(-\alpha) \),</li><li>skládání není komutativní: \( \mat{R}_x\mat{R}_z \ne \mat{R}_z\mat{R}_x \).</li></ul></div>
@@ -555,7 +555,7 @@ ol.err>li{margin:.45em 0}
 <div class="g3">
 <div class="card"><h4>Výhody</h4><ul class="pros"><li>matice čísel → běžná inverze,</li><li>singularitu poznám hned: J je singulární (det J = 0) a iteraci zastavím,</li><li>„zadarmo“ kartézské rychlosti a z inverze žádané rychlosti kloubů.</li></ul></div>
 <div class="card"><h4>Pozor</h4><p>Je to lokální linearizace – stabilní jen pro <b>malá ΔP</b>. Pro velký krok iterace nemusí konvergovat; proto se jde po malých krocích.</p></div>
-<div class="card"><h4>2R ramen (doplněno)</h4>\[ \mat{J} = \begin{bmatrix} -l_1s_1-l_2s_{12} & -l_2s_{12}\\ l_1c_1+l_2c_{12} & l_2c_{12}\end{bmatrix} \]<p>\( \det\mat{J} = l_1l_2\sin\theta_2 \).</p></div>
+<div class="card"><h4>2R ramen (doplněno)</h4>\[ \mat{J} = \begin{bmatrix} -l_1s_1-l_2s_{12}\phantom{-} & -l_2s_{12}\phantom{-}\\ \phantom{-}l_1c_1+l_2c_{12}\phantom{-} & \phantom{-}l_2c_{12}\phantom{-}\end{bmatrix} \]<p>\( \det\mat{J} = l_1l_2\sin\theta_2 \).</p></div>
 </div>
 </div>
 </section>

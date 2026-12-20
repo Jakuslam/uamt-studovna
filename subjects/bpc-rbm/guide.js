@@ -242,7 +242,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
  S.view3d(host,{grid:1.2,axes:0,view:{az:-45,el:20,zoom:.95},target:[0,0,.2],
   controls:[{id:'y',label:'yaw ψ (kolem z)',min:-180,max:180,step:1,value:30,unit:'°'},{id:'p',label:'pitch θ (kolem y)',min:-90,max:90,step:1,value:20,unit:'°'},{id:'r',label:'roll φ (kolem x)',min:-180,max:180,step:1,value:0,unit:'°'}],
   draw(g,p){const Rz=M.rotZ(p.y*d2r),Ry=M.rotY(p.p*d2r),Rx=M.rotX(p.r*d2r),T=M.mul(Rz,Ry,Rx),lock=Math.abs(Math.cos(p.p*d2r))<.02;
-   /* plane from boxes that only touch (fuselage, two wing halves, fin) – the 3D view sorts them as whole bodies */
+   /* Fuselage, wing halves and fin meet at their shared edges. */
    g.box(T,1.1,.18,.12,{fill:'pan',c:'ink'});for(const sy of [-1,1])g.box(M.mul(T,M.trans(-.05,sy*.32,.02)),.3,.46,.04,{fill:'pan2',c:'ink'});g.box(M.mul(T,M.trans(-.45,0,.185)),.15,.04,.25,{fill:'pan2',c:'ink'});
    g.frame(T,.75,null,{bias:-100});
    const ax=(R,k,c,l)=>{const e=[R[k],R[4+k],R[8+k]];g.line(e.map(v=>-1.15*v),e.map(v=>1.15*v),{c,w:2,dash:[6,4],bias:-90});if(l)g.text(e.map(v=>1.22*v),l,{c,size:12,bias:-110})};
