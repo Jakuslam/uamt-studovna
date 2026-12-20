@@ -284,6 +284,8 @@ S.wave=(host,spec)=>{const sig=spec.signals||[],n=Math.max(...sig.map(s=>s.d.len
    One shared set for every <svg class="sch">: <use href="#sch-no" x="400" y="116"/> puts the symbol with its upper pin at (400,116).
    Every symbol is drawn vertically, 40 units long, pins at y = 0 and y = 40 (except sch-gnd and sch-term); rotate the <use> for horizontal ones.
    Colours come from the <use> (CSS in content.css), so symbols follow the light / dark mode. */
+/* the two light arrows of LED, photodiode and phototransistor: start point, direction in degrees */
+const schLight=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path fill="none" stroke-width="1.5" d="M0 -4H7M0 4H7"/><path fill="currentColor" stroke="none" d="M13 -4L6 -6.8V-1.2ZM13 4L6 1.2V6.8Z"/></g>`;
 const SCH={
  'sch-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13"/>',
  'sch-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10"/>',
@@ -318,6 +320,30 @@ const SCH={
  'sch-opamp-p':'<path d="M0 -30V30L52 0Z"/><path fill="none" stroke-width="1.5" d="M4.5 -15H11.5M8 -18.5V-11.5M4.5 15H11.5"/>',
  'sch-ind':'<path fill="none" d="M0 0V4a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8V40"/>',
  'sch-zener':'<path fill="none" d="M0 0V40M-8 31V26H8V21"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
+ /* thyristors, diodes: vertical two-pins like sch-diode (anode at the top); the gate pin of scr and triac is (-20,35), triac A2 at the top, A1 at the bottom */
+ 'sch-scr':'<path fill="none" d="M0 0V40M-8 26H8M-4 26L-13 35H-20"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
+ 'sch-triac':'<path fill="none" d="M0 0V14M0 26V40M-14 14H14M-14 26H14M-7 26L-16 35H-20"/><path fill="currentColor" d="M-14 14H0L-7 26ZM0 26H14L7 14Z"/>',
+ 'sch-diac':'<path fill="none" d="M0 0V14M0 26V40M-14 14H14M-14 26H14"/><path fill="currentColor" d="M-14 14H0L-7 26ZM0 26H14L7 14Z"/>',
+ 'sch-led':'<path fill="none" d="M0 0V40M-8 26H8"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>'+schLight(13,19,-45),
+ 'sch-photodiode':'<path fill="none" d="M0 0V40M-8 26H8"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>'+schLight(23,9,135),
+ 'sch-schottky':'<path fill="none" d="M0 0V40M-7 31H-10V26H10V21H7"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
+ 'sch-varicap':'<path fill="none" d="M0 0V26M0 30V40M-8 26H8M-8 30H8"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
+ 'sch-tvs':'<path fill="none" d="M0 0V40M-12 30L-8 26H8L12 22"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
+ 'sch-tvs-bi':'<path fill="none" d="M0 0V40M-12 24L-8 20H8L12 16"/><path fill="currentColor" d="M-8 8H8L0 20ZM-8 32H8L0 20Z"/>',
+ /* field-effect transistors, IGBT, phototransistor: origin and pins as npn/pnp, gate (-30,0), the other two (22,∓40);
+    source (emitter) at the bottom, for the P types at the top. sch-phototr has no base pin. */
+ 'sch-njfet':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H0M0 -10H22V-40M0 10H22V40"/><path fill="currentColor" stroke="none" d="M-1.5 -15H2V15H-1.5ZM-2.5 0L-11.5 -4V4Z"/>',
+ 'sch-pjfet':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H0M0 -10H22V-40M0 10H22V40"/><path fill="currentColor" stroke="none" d="M-1.5 -15H2V15H-1.5ZM-12 0L-3 -4V4Z"/>',
+ 'sch-nmos':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H-6M-6 -12V12M0 -12H22V-40M0 12H22V40M0 0H22V12"/><path fill="currentColor" stroke="none" d="M-1.5 -16H2V-7.7H-1.5ZM-1.5 -4.2H2V4.2H-1.5ZM-1.5 7.7H2V16H-1.5ZM3 0L12 -4V4Z"/><circle cx="22" cy="12" r="2.6" fill="currentColor" stroke="none"/>',
+ 'sch-nmos-dep':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H-6M-6 -12V12M0 -12H22V-40M0 12H22V40M0 0H22V12"/><path fill="currentColor" stroke="none" d="M-1.5 -16H2V16H-1.5ZM3 0L12 -4V4Z"/><circle cx="22" cy="12" r="2.6" fill="currentColor" stroke="none"/>',
+ 'sch-pmos':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H-6M-6 -12V12M0 -12H22V-40M0 12H22V40M0 0H22V-12"/><path fill="currentColor" stroke="none" d="M-1.5 -16H2V-7.7H-1.5ZM-1.5 -4.2H2V4.2H-1.5ZM-1.5 7.7H2V16H-1.5ZM17 0L8 -4V4Z"/><circle cx="22" cy="-12" r="2.6" fill="currentColor" stroke="none"/>',
+ 'sch-igbt':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M-30 0H-6M-6 -12V12M0 -6L22 -22V-40M0 6L22 22V40"/><path fill="currentColor" stroke="none" d="M-1.5 -15H2V15H-1.5ZM20.2 20.7L10.6 18.7L15.3 12.2Z"/>',
+ 'sch-phototr':'<circle fill="none" cx="9" r="23"/><path fill="none" d="M0 -6L22 -22V-40M0 6L22 22V40"/><path fill="currentColor" stroke="none" d="M-1.5 -15H2V15H-1.5ZM20.2 20.7L10.6 18.7L15.3 12.2Z"/>'+schLight(-19,-28,45),
+ /* passive: wiper of sch-pot (-20,20); sch-xfmr primary (0,0) (0,40), secondary (30,0) (30,40) */
+ 'sch-pot':'<path fill="none" d="M0 0V8M0 32V40M-20 20H-12"/><rect x="-5" y="8" width="10" height="24"/><path fill="currentColor" stroke="none" d="M-6 20L-15 16V24Z"/>',
+ 'sch-varistor':'<path fill="none" d="M0 0V8M0 32V40"/><rect x="-5" y="8" width="10" height="24"/><path fill="none" d="M-14 31H-9L10 9"/>',
+ 'sch-xfmr':'<path fill="none" d="M0 0V4a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8V40M30 0V4a4 4 0 0 0 0 8a4 4 0 0 0 0 8a4 4 0 0 0 0 8a4 4 0 0 0 0 8V40M12.5 4V36M17.5 4V36"/>',
+ 'sch-crystal':'<path fill="none" d="M0 0V11M0 29V40M-8 11H8M-8 29H8"/><rect x="-10" y="15.5" width="20" height="9"/>',
  'sch-breaker':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-3.5 8.5L3.5 15.5M3.5 8.5L-3.5 15.5"/>',
  'sch-limit-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-6 19L-15 14V25Z"/>',
  'sch-limit-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10M5 20.5L14 16V25Z"/>',
