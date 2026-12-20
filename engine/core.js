@@ -54,24 +54,23 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ---------- shared subject accent palettes ----------
    Each accent has light/dark shades. The default keeps the subject's own colours. */
 const PK='studovna:palette',CK='studovna:customPalette';
-/* Blue and warm hues follow the Okabe–Ito approach. Light-mode shades are
-   darkened for text on the shared light background. */
+/* Keep the brand hues in light mode; lift dark variants only when needed
+   for contrast against the shared dark background. */
 const palettes=[
  {name:'Původní barvy'},
  {name:'CEITEC',acc:['#7ac143','#7ac143'],acc2:['#e4002b','#e4002b']},
  {name:'ÚSI',acc:['#201547','#a598d7'],acc2:['#e4002b','#e4002b']},
  {name:'CESA',acc:['#009ca6','#009ca6'],acc2:['#e4002b','#e4002b']},
- {name:'VUT',acc:['#0066cc','#0066cc'],acc2:['#e4002b','#e4002b']},
- /* Faculty colours from the VUT visual identity manual, chapter 02.02.
-    The second accent is VUT red. Faculty palettes use the same brand colours in both modes. */
- {name:"FA",brand:"#7a99ac",acc:["#7a99ac","#7a99ac"],acc2:["#e4002b","#e4002b"]},
- {name:"FAST",brand:"#658d1b",acc:["#658d1b","#658d1b"],acc2:["#e4002b","#e4002b"]},
- {name:"FEKT",brand:"#003da5",acc:["#003da5","#003da5"],acc2:["#e4002b","#e4002b"]},
- {name:"FSI",brand:"#004f71",acc:["#004f71","#004f71"],acc2:["#e4002b","#e4002b"]},
- {name:"FCH",brand:"#00ab8e",acc:["#00ab8e","#00ab8e"],acc2:["#e4002b","#e4002b"]},
- {name:"FaVU",brand:"#e782a9",acc:["#e782a9","#e782a9"],acc2:["#e4002b","#e4002b"]},
- {name:"FIT",brand:"#00a9e0",acc:["#00a9e0","#00a9e0"],acc2:["#e4002b","#e4002b"]},
- {name:"FP",brand:"#8246af",acc:["#8246af","#8246af"],acc2:["#e4002b","#e4002b"]}
+ {name:'VUT',acc:['#0066cc','#0e87ff'],acc2:['#e4002b','#e4002b']},
+ /* Faculty light shades follow the VUT visual identity manual, chapter 02.02. */
+ {name:"FA",acc:["#7a99ac","#7a99ac"],acc2:["#e4002b","#e4002b"]},
+ {name:"FAST",acc:["#658d1b","#6b951c"],acc2:["#e4002b","#e4002b"]},
+ {name:"FEKT",acc:["#003da5","#3b84ff"],acc2:["#e4002b","#e4002b"]},
+ {name:"FSI",acc:["#004f71","#0091cf"],acc2:["#e4002b","#e4002b"]},
+ {name:"FCH",acc:["#00ab8e","#00ab8e"],acc2:["#e4002b","#e4002b"]},
+ {name:"FaVU",acc:["#e782a9","#e782a9"],acc2:["#e4002b","#e4002b"]},
+ {name:"FIT",acc:["#00a9e0","#00a9e0"],acc2:["#e4002b","#e4002b"]},
+ {name:"FP",acc:["#8246af","#a474c7"],acc2:["#e4002b","#e4002b"]}
 ];
 const CUSTOM=palettes.length,defaultCustom={acc:['#673ab7','#c5a5ff'],acc2:['#ad354d','#ff91a4']};
 const validCustom=c=>!!c&&['acc','acc2'].every(k=>Array.isArray(c[k])&&c[k].length===2&&c[k].every(v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)));
@@ -391,9 +390,9 @@ function openPalette(button){
   b.title=p.name;b.setAttribute('aria-label',p.name);b.setAttribute('aria-pressed',String(i===paletteIndex));
   const swatch=document.createElement('span');swatch.className='palette-swatch';
   const dark=S.theme.get()==='dark'?1:0;
-  swatch.style.background=p.brand?'linear-gradient(135deg,#e4002b 50%,'+p.brand+' 50%)':i?'linear-gradient(135deg,'+p.acc2[dark]+' 50%,'+p.acc[dark]+' 50%)':
+  swatch.style.background=i?'linear-gradient(135deg,'+p.acc2[dark]+' 50%,'+p.acc[dark]+' 50%)':
    'conic-gradient(var(--vut),var(--fekt),#009e73,#e69f00,var(--vut))';
-  if(i>0&&i!==CUSTOM&&!p.brand)swatch.dataset.paletteIndex=String(i);
+  if(i>0&&i!==CUSTOM)swatch.dataset.paletteIndex=String(i);
   if(i===0||i===CUSTOM){
    swatch.classList.add('palette-action');
    swatch.innerHTML=i===0
