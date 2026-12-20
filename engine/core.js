@@ -177,7 +177,7 @@ const repoPath=t=>{if(/[<>*\s]|&lt;/.test(t))return null;if(ROOTF.has(t))return 
  if(root.dataset.page==='components'&&ENGF.has(t))return 'engine/'+t;return null};
 S.repoLinks=(r=document)=>{r.querySelectorAll('[data-repo-link]').forEach(a=>{a.href=S.repo;a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=GH;a.setAttribute('aria-label','Repozitář na GitHubu');a.title='Repozitář na GitHubu'});
  if(!root.hasAttribute('data-repo-links'))return;
- r.querySelectorAll('code').forEach(c=>{if(c.closest('a,pre'))return;const p=repoPath(c.textContent.trim());if(!p)return;const a=document.createElement('a');a.href=S.repoFile(p);a.className='repo-file';a.title='Otevřít '+p+' na GitHubu';c.replaceWith(a);a.appendChild(c)})};
+ r.querySelectorAll('code').forEach(c=>{if(c.closest('a,pre'))return;const p=repoPath(c.textContent.trim());if(!p)return;const a=document.createElement('a');a.href=S.repoFile(p);a.target='_blank';a.rel='noopener';a.className='repo-file';a.title='Otevřít '+p+' na GitHubu';c.replaceWith(a);a.appendChild(c)})};
 /* ---------- report an issue ----------
    <a data-issue-link></a> becomes a round button that opens a new GitHub issue pre-filled with the page, the section the reader is looking at
    (in the subject shell: the visible guide/drill frame) and a short template – the reader only describes the problem. */
