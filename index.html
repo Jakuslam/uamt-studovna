@@ -17,7 +17,9 @@ addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.pro
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-columns:272px minmax(0,1fr)}
 /* --- left panel: the same look as the subject's panel (subject.html) – filters instead of chapters --- */
 #side{position:sticky;top:0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 12px 10px;background:var(--pan2);border-right:1px solid var(--line)}
-#q{font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:38px;width:100%;box-sizing:border-box}
+.hub-search{max-width:560px;margin-top:18px}
+.hub-search label{display:block;font:600 13px/1.3 Inter,sans-serif;color:var(--mut);margin-bottom:6px}
+#q{font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:42px;width:100%;box-sizing:border-box}
 #flt{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -4px;padding:0 4px 4px;display:flex;flex-direction:column;gap:6px}
 .lh{display:flex;align-items:center;gap:8px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:8px 4px 0}
 .lh:first-child{margin-top:2px}
@@ -128,11 +130,10 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px
 </head>
 <body>
 <div id="mbar">
-<button type="button" class="ibtn" id="menuBtn" aria-label="Filtry a hledání" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><span class="nf" id="nf" hidden></span>
+<button type="button" class="ibtn" id="menuBtn" aria-label="Filtry" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><span class="nf" id="nf" hidden></span>
 <span class="t">UAMT studovna</span>
 </div>
 <aside id="side" aria-label="Filtry předmětů">
-<input id="q" type="search" placeholder="Hledat předmět – Ctrl+K" aria-label="Hledat předmět (kód, název, téma)" autocomplete="off">
 <div id="flt" role="group" aria-label="Filtry"></div>
 <div class="foot"><a class="ibtn" data-repo-link></a><a class="ibtn" data-issue-link></a><button type="button" class="ibtn" data-theme-toggle></button><button type="button" class="ibtn" data-fs-toggle></button></div>
 </aside>
@@ -143,6 +144,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px
 <div class="in">
 <div class="lock"><i aria-hidden="true"><svg viewBox="0 0 88 70"><path d="M28 34 L28 52 Q44 60 60 52 L60 34" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 34 L44 22 L74 34 L44 46 Z"/><path d="M70 35 L70 50" stroke="#fff" stroke-width="3"/></svg><svg viewBox="0 88 88 58"><rect x="14" y="96" width="24" height="10"/><rect x="14" y="112" width="44" height="10"/><rect x="14" y="128" width="64" height="10"/></svg></i><div><h1>UAMT studovna</h1><div class="sub"><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div></div>
 <p>U každého předmětu je přehled, co se máš naučit a co je dobré znát ke zkoušce. K tomu interaktivní příručka a drill s otázkami. Mezi příručkou a drillem se dá plynule přepínat a všechno pokračuje tam, kde to naposledy zůstalo.</p>
+<div class="hub-search"><label for="q">Hledat předmět</label><input id="q" type="search" placeholder="Kód, název nebo téma · Ctrl+K" aria-label="Hledat předmět podle kódu, názvu nebo tématu" autocomplete="off"></div>
 </div>
 </header>
 <main class="band">
@@ -183,8 +185,9 @@ const DIM=[
  {k:'level',t:'Studium',v:m=>(m.study||{}).level,o:()=>[['bc','Bakalářské (Bc.)'],['mgr','Navazující (Ing.)']]},
  {k:'year',t:'Ročník',v:m=>String((m.study||{}).year),o:()=>[['1','1. ročník'],['2','2. ročník'],['3','3. ročník']]},
  {k:'semester',t:'Semestr',v:m=>(m.study||{}).semester,o:()=>[['winter','Zimní'],['summer','Letní']]},
- {k:'group',t:'Skupina',v:m=>m.group,o:()=>Object.keys(S.GROUPS).filter(g=>ids.some(id=>S.subjects[id]&&S.subjects[id].group===g)).map(g=>[g,S.GROUPS[g]])},
- {k:'state',t:'Státnice',v:m=>(m.study||{}).state===true?'yes':'no',o:()=>[['yes','Jen státnicové']]}];
+ {k:'kind',t:'Povinnost',v:m=>(m.study||{}).kind,o:()=>[['required','Povinný'],['elective-required','Povinně volitelný'],['elective','Volitelný']]},
+ {k:'state',t:'Státnice',v:m=>(m.study||{}).state===true?'yes':'no',o:()=>[['yes','Jen státnicové']]},
+ {k:'group',t:'Skupina',v:m=>m.group,o:()=>Object.keys(S.GROUPS).filter(g=>ids.some(id=>S.subjects[id]&&S.subjects[id].group===g)).map(g=>[g,S.GROUPS[g]])}];
 let F={};try{F=JSON.parse(localStorage.getItem(FK)||'null')||DEF}catch(e){F=DEF}
 F=Object.fromEntries(DIM.map(d=>[d.k,Array.isArray(F[d.k])?F[d.k].map(String):[]]));
 const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(F))}catch(e){}};
@@ -216,11 +219,50 @@ function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=subs().filter(m=>fits(m,q));updF(q);
  $('#grid').innerHTML=list.length?list.map(tile).join(''):`<p class="none">Žádný předmět neodpovídá ${q?'hledání a ':''}filtrům.${active()?'<button type="button" data-clr>Zrušit filtry</button>':''}</p>`;fitAll()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-clr]')){for(const d of DIM)F[d.k]=[];saveF();draw()}});
-/* phone: the panel is a drawer behind the ☰ button */
-const menu=on=>{document.body.classList.toggle('menu',on);$('#menuBtn').setAttribute('aria-expanded',String(on))};
-$('#menuBtn').addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
+/* phone: keep the drawer modal to keyboard and touch users while it is open */
+const menuBtn=$('#menuBtn'),side=$('#side'),mbar=$('#mbar'),page=$('#page'),narrow=matchMedia('(max-width:900px)');
+let menuScrollY=0,menuBodyStyle=null;
+function syncMenuA11y(){
+ const mobile=narrow.matches,open=document.body.classList.contains('menu');
+ side.inert=mobile&&!open;
+ if(mobile&&!open)side.setAttribute('aria-hidden','true');else side.removeAttribute('aria-hidden');
+ mbar.inert=mobile&&open;page.inert=mobile&&open;
+}
+function menu(on,restoreFocus=true){
+ if(on&&!narrow.matches)return;
+ const open=document.body.classList.contains('menu');
+ if(open===on)return;
+ if(on){
+  menuScrollY=window.scrollY;menuBodyStyle=document.body.getAttribute('style');
+  document.body.style.position='fixed';document.body.style.top=`-${menuScrollY}px`;
+  document.body.style.left='0';document.body.style.right='0';document.body.style.overflow='hidden';
+  document.body.classList.add('menu');
+ }else{
+  document.body.classList.remove('menu');
+  if(menuBodyStyle===null)document.body.removeAttribute('style');else document.body.setAttribute('style',menuBodyStyle);
+  menuBodyStyle=null;window.scrollTo(0,menuScrollY);
+ }
+ menuBtn.setAttribute('aria-expanded',String(on));syncMenuA11y();
+ if(on)requestAnimationFrame(()=>{if(document.body.classList.contains('menu'))$('#flt [data-d]')?.focus({preventScroll:true})});
+ else if(restoreFocus&&narrow.matches)menuBtn.focus({preventScroll:true});
+}
+const syncMenuMode=()=>{if(!narrow.matches&&document.body.classList.contains('menu'))menu(false,false);else syncMenuA11y()};
+syncMenuMode();addEventListener('resize',syncMenuMode);
+menuBtn.addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
 $('#scrim').addEventListener('click',()=>menu(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu'))menu(false)});
+const drawerStops=()=>[...document.querySelectorAll(
+ '#side a[href],#side button:not(:disabled),#side input:not(:disabled),#side select:not(:disabled),#side textarea:not(:disabled),#side [tabindex]:not([tabindex="-1"]),'+
+ '.palette-panel a[href],.palette-panel button:not(:disabled),.palette-panel input:not(:disabled),.palette-panel select:not(:disabled),.palette-panel textarea:not(:disabled),.palette-panel [tabindex]:not([tabindex="-1"])'
+)].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+document.addEventListener('keydown',e=>{
+ if(!document.body.classList.contains('menu'))return;
+ if(e.key==='Escape'){menu(false);return}
+ if(e.key!=='Tab')return;
+ const stops=drawerStops(),first=stops[0],last=stops[stops.length-1],active=stops.includes(document.activeElement);
+ if(!first){e.preventDefault();menuBtn.focus();return}
+ if(e.shiftKey&&(!active||document.activeElement===first)){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&(!active||document.activeElement===last)){e.preventDefault();first.focus()}
+});
 /* ---------- tags: 2 lines at most, the rest behind a „…“ bubble ---------- */
 const lineOf=(c,f)=>Math.round((c.offsetTop-f.offsetTop)/(f.offsetHeight+3));
 function fitTags(t){t.querySelector('.more')?.remove();const ch=[...t.querySelectorAll(':scope>span')];ch.forEach(c=>{c.hidden=false;c.classList.remove('cut')});if(!ch.length)return;
@@ -254,7 +296,7 @@ document.fonts?.ready.then(fitAll);
  if(h)g.style.minHeight=h+'px';
  S.hubSettle=()=>{g.style.minHeight='';if($('#q').value.trim())return;requestAnimationFrame(()=>{try{localStorage.setItem(K,JSON.stringify({w:innerWidth,f:sig(),h:Math.round(g.getBoundingClientRect().height)}))}catch(e){}})}}
 $('#q').addEventListener('input',draw);
-S.openSearch=()=>{if(app&&!app.hidden){app.contentWindow.postMessage({studovna:'search'},'*');return}if(matchMedia('(max-width:900px)').matches)menu(true);$('#q').focus();$('#q').select()};
+S.openSearch=()=>{if(app&&!app.hidden){app.contentWindow.postMessage({studovna:'search'},'*');return}if(narrow.matches&&document.body.classList.contains('menu'))menu(false,false);$('#q').focus();$('#q').select()};
 /* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
 let app=null,openT=0;const HUB_TITLE=document.title;
 /* the subject page has loaded (its guide and drill frames included) – or it takes too long: show it */
@@ -264,7 +306,7 @@ function mkApp(id){const f=document.createElement('iframe');f.id='app';f.title='
  f.addEventListener('load',()=>{if(f!==app)return;try{if(f.contentWindow.location.href==='about:blank')return}catch(e){}try{f.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');f.contentWindow.focus()}catch(e){}});
  f.src='subject.html?p='+encodeURIComponent(id);return f}
 let want=null;
-function openApp(id){if(!ids.includes(id))return;menu(false);
+function openApp(id){if(!ids.includes(id))return;menu(false,false);
  /* the same subject as last time: it is only hidden, show it at once */
  if(app&&app.dataset.p===id&&!document.body.classList.contains('opening')){app.hidden=false;shown();try{app.contentWindow.focus()}catch(e){}return}
  document.body.classList.add('opening');busy(id);clearTimeout(openT);want=id;
