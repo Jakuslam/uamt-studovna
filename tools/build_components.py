@@ -47,7 +47,7 @@ item('Odvození na více řádků (zarovnání)',r'''
 ''')
 item('Matice, vektory, stavový popis',r'''
 \[ \dot{\vb{x}} = \mat{A}\vb{x} + \mat{B}u, \qquad
-   \mat{A} = \begin{bmatrix} 0 & 1 \\ -\frac{k}{m} & -\frac{b}{m} \end{bmatrix}, \quad
+   \mat{A} = \begin{bmatrix} \phantom{-}0\phantom{-} & \phantom{-}1\phantom{-} \\ -\frac{k}{m}\phantom{-} & -\frac{b}{m}\phantom{-} \end{bmatrix}, \quad
    \vb{x} = \begin{bmatrix} x \\ \dot x \end{bmatrix} \]
 ''')
 item('Chemie (mhchem) a jednotky',r'''

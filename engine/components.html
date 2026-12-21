@@ -77,9 +77,9 @@ details.cmp-src>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(
  m p^2 X(p) + b p X(p) + k X(p) &amp;= U(p) \\
  F(p) = \frac{X(p)}{U(p)} &amp;= \frac{1}{m p^2 + b p + k}
 \end{aligned} \]</code></pre></details></div><div class="cmp"><h3>Matice, vektory, stavový popis</h3><div class="cmp-demo">\[ \dot{\vb{x}} = \mat{A}\vb{x} + \mat{B}u, \qquad
-   \mat{A} = \begin{bmatrix} 0 & 1 \\ -\frac{k}{m} & -\frac{b}{m} \end{bmatrix}, \quad
+   \mat{A} = \begin{bmatrix} \phantom{-}0\phantom{-} & \phantom{-}1\phantom{-} \\ -\frac{k}{m}\phantom{-} & -\frac{b}{m}\phantom{-} \end{bmatrix}, \quad
    \vb{x} = \begin{bmatrix} x \\ \dot x \end{bmatrix} \]</div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">\[ \dot{\vb{x}} = \mat{A}\vb{x} + \mat{B}u, \qquad
-   \mat{A} = \begin{bmatrix} 0 &amp; 1 \\ -\frac{k}{m} &amp; -\frac{b}{m} \end{bmatrix}, \quad
+   \mat{A} = \begin{bmatrix} \phantom{-}0\phantom{-} &amp; \phantom{-}1\phantom{-} \\ -\frac{k}{m}\phantom{-} &amp; -\frac{b}{m}\phantom{-} \end{bmatrix}, \quad
    \vb{x} = \begin{bmatrix} x \\ \dot x \end{bmatrix} \]</code></pre></details></div><div class="cmp"><h3>Chemie (mhchem) a jednotky</h3><div class="cmp-demo"><p>\( \ce{2H2 + O2 -> 2H2O} \), tlak \( p = 101{,}3 \unit{kPa} \), útlum \( -20 \dB/\text{dek} \).</p></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;p&gt;\( \ce{2H2 + O2 -&gt; 2H2O} \), tlak \( p = 101{,}3 \unit{kPa} \), útlum \( -20 \dB/\text{dek} \).&lt;/p&gt;</code></pre></details></div><div class="cmp"><h3>Společná makra</h3><div class="cmp-demo"><table class="formulas"><thead><tr><th>Zápis</th><th>Výsledek</th><th>Použití</th></tr></thead><tbody>
 <tr><td><code>\j \e \dd</code></td><td>\( \j\ \e\ \dd t \)</td><td>imaginární jednotka, Eulerovo číslo, diferenciál (kolmo)</td></tr>
 <tr><td><code>\Lap \Ztr \Fou</code></td><td>\( \Lap\{f\}\ \Ztr\{f\}\ \Fou\{f\} \)</td><td>Laplaceova, Z a Fourierova transformace</td></tr>
