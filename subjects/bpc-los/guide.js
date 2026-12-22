@@ -120,7 +120,8 @@ Studovna.guide = {
       ['Proces, signál a proměnná', 'procesy-prirazeni'],
       ['Od kódu ke klopnému obvodu a zpět', 'procesy-sablony'],
       ['Funkce, procedury a balíky', 'procesy-funkce'],
-      ['Automat popsaný třemi, dvěma nebo jedním procesem', 'automaty-vhdl']
+      ['Automat popsaný třemi, dvěma nebo jedním procesem', 'automaty-vhdl'],
+      ['Pochopit a upravit hotový kód většího obvodu', 'projekt-vhdl']
     ]]
   ],
   cardTopics: { funkce: 'Logické funkce', minimalizace: 'Minimalizace', bloky: 'Kombinační bloky', aritmetika: 'Aritmetika', sbernice: 'Výstupy a sběrnice', hazardy: 'Hazardy', pld: 'Programovatelné obvody', vhdl: 'Základy VHDL', popis: 'Popis obvodů ve VHDL', klopne: 'Klopné obvody', procesy: 'Procesy ve VHDL', registry: 'Posuvné registry', citace: 'Čítače', automaty: 'Konečné automaty', upravy: 'Úpravy automatů' },
@@ -1582,6 +1583,40 @@ const autFig = (h, A, hot = []) => { h.classList.add('scroll'); S.fsm(h, { w: A.
       P[1].innerHTML = `<table class="truth"><thead><tr><th>priorita</th><th>podmínka</th><th class="sep">co se stane</th><th>příští q</th></tr></thead><tbody>${R.map((r, i) => `<tr${i === k ? ' class="hi"' : ''}><td>${i + 1}</td><td>${r[0]}</td><td class="sep">${r[1]}</td><td>${S.nv(r[2], 0, { w: 2 })}</td></tr>`).join('')}</tbody></table>`;
       P[2].innerHTML = `q teď ${S.nv(v.q, 0, { w: 2 })} · po příští hraně ${S.nv(R[k][2], 0, { w: 2 })}` };
     draw(S.ui.controls(P[0], [chk('srst', 'srst'), chk('load', 'load'), chk('ce', 'ce', true), chk('dir', 'dir', true), { id: 'q', label: 'Současný stav q', min: 0, max: 9, step: 1, value: 9 }, { id: 'd', label: 'Vstup d', min: 0, max: 9, step: 1, value: 4 }], draw));
+  }
+}
+
+/* ---------- project: block diagram ---------- */
+{ const h = $('#pjMap'), U = 'ˍ';
+  if (h) S.logic(h, { w: 1000, h: 270, alt: 'Blokové schéma parkoviště: čidla, automat směru, počet aut, komparátor, odčítačka a závora', nodes: {
+    sa: { t: 'in', x: 70, y: 60, label: `sens${U}a` }, sb: { t: 'in', x: 70, y: 160, label: `sens${U}b` },
+    A: { t: 'box', x: 120, y: 32, w: 90, title: 'Sensor', l: ['raw'], r: ['clean'] }, B: { t: 'box', x: 120, y: 132, w: 90, title: 'Sensor', l: ['raw'], r: ['clean'] },
+    D: { t: 'box', x: 280, y: 32, w: 110, title: 'Direction', l: ['a', 'b'], r: ['enter', 'leave', 'leaving'] },
+    N: { t: 'box', x: 460, y: 32, w: 90, title: 'Počet', l: ['+1', '−1'], r: ['n'] }, p: { t: 'pt', x: 590, y: 60 },
+    K: { t: 'box', x: 630, y: 32, w: 70, title: '= 12', l: ['n'], r: ['p'] }, F: { t: 'box', x: 630, y: 207, w: 70, title: '12 − n', l: ['n'], r: ['m'] }, q: { t: 'pt', x: 730, y: 60 },
+    a: { t: 'in', x: 780, y: 158, label: 'a' }, b: { t: 'in', x: 780, y: 178, label: 'b' }, l: { t: 'in', x: 780, y: 138, label: 'leaving' },
+    Z: { t: 'box', x: 820, y: 90, w: 80, title: 'Závora', l: ['p', 'leaving', 'a', 'b'], r: ['z'] },
+    full: { t: 'out', x: 940, y: 60 }, gate: { t: 'out', x: 940, y: 118 }, free: { t: 'out', x: 940, y: 235 }, lv: { t: 'out', x: 430, y: 170, label: 'leaving' } },
+    wires: [['sa', 'A.raw'], ['sb', 'B.raw'], ['A.clean', 'D.a'], ['B.clean', 'D.b'], ['D.enter', 'N.+1'], ['D.leave', 'N.−1'], ['D.leaving', 'lv'], ['N.n', 'p'], ['p', 'K.n'], ['p', 'F.n', { via: [[590, 235]] }], ['K.p', 'q'], ['q', 'full'], ['q', 'Z.p', { via: [[730, 118]] }], ['l', 'Z.leaving'], ['a', 'Z.a'], ['b', 'Z.b'], ['Z.z', 'gate'], ['F.m', 'free']] });
+}
+
+/* ---------- project: direction automaton driven by the two sensors ---------- */
+{ const P = parts('#pjSim', 5);
+  if (P) { P[1].className = P[2].className = 'scroll'; P[4].className = 'pr-msg src'; P[4].setAttribute('aria-live', 'polite'); let v;
+    const NX = { Idle: { 10: 'In1', '01': 'Out1' }, In1: { 10: 'In1', 11: 'In2' }, In2: { 11: 'In2', '01': 'In3', 10: 'In1' }, In3: { '01': 'In3', 11: 'In2' }, Out1: { '01': 'Out1', 11: 'Out2' }, Out2: { 11: 'Out2', 10: 'Out3', '01': 'Out1' }, Out3: { 10: 'Out3', 11: 'Out2' } };
+    const E = [['Idle', 'In1', '10'], ['In1', 'In2', '11'], ['In2', 'In1', '10'], ['In2', 'In3', '01'], ['In3', 'In2', '11'], ['In1', 'Idle', '00', { bend: .06 }], ['In3', 'Idle', '00/+1'], ['Idle', 'Out1', '01'], ['Out1', 'Out2', '11'], ['Out2', 'Out1', '01'], ['Out2', 'Out3', '10'], ['Out3', 'Out2', '11'], ['Out1', 'Idle', '00', { bend: .06 }], ['Out3', 'Idle', '00/−1']];
+    const SC = { vjezd: ['00', '10', '11', '01', '00'], couvnuti: ['00', '10', '11', '10', '00'], vyjezd: ['00', '01', '11', '10', '00'] };
+    const lane = (ab, side) => { const x = ab === '10' ? 105 : ab === '11' ? 170 : ab === '01' ? 235 : side ? 350 : 5;
+      return `<svg class="dg pj-lane" viewBox="0 0 460 130" width="460" role="img" aria-label="Auto nad čidly a = ${ab[0]}, b = ${ab[1]}"><rect x="0" y="22" width="460" height="58" style="fill:color-mix(in srgb,var(--mut) 12%,var(--bg))"/>${[['a', 180], ['b', 270]].map(([n, q], i) => `<rect x="${q - 7}" y="22" width="14" height="58" style="fill:${+ab[i] ? 'var(--acc)' : 'var(--line)'}"/><text x="${q}" y="100" text-anchor="middle">${n} = ${ab[i]}</text>`).join('')}<rect x="${x}" y="34" width="105" height="34" rx="9" style="fill:color-mix(in srgb,var(--c2) 45%,var(--bg));stroke:var(--ink)" stroke-width="1.4"/><text x="40" y="122" text-anchor="middle">venku</text><text x="420" y="122" text-anchor="middle">uvnitř</text></svg>` };
+    const draw = i => { const full = v.s === 'plno', w = SC[full ? 'vyjezd' : v.s]; let s = 'Idle', from = null, n = full ? 12 : 5, d = 0;
+      for (let k = 1; k <= i; k++) { from = s; d = w[k] === '00' ? (s === 'In3' ? 1 : s === 'Out3' ? -1 : 0) : 0; n += d; s = NX[s][w[k]] || 'Idle' }
+      const ab = w[i], a = ab[0] === '1', b = ab[1] === '1', pl = n === 12, lv = s.startsWith('Out'), z1 = a && !pl || b, z2 = z1 || lv, start = w[1] === '01', gone = i === w.length - 1;
+      P[1].innerHTML = lane(ab, v.s === 'couvnuti' ? 0 : gone ? !start : start);
+      S.fsm(P[2], { w: 640, h: 470, r: 30, init: 'Idle', states: { Idle: { x: 320, y: 235 }, In1: { x: 110, y: 60 }, In2: { x: 320, y: 60 }, In3: { x: 530, y: 60 }, Out1: { x: 530, y: 410 }, Out2: { x: 320, y: 410 }, Out3: { x: 110, y: 410 } }, edges: E, hot: s, hotEdge: from ? E.findIndex(e => e[0] === from && e[1] === s) : -1, alt: 'Stavový diagram směru průjezdu' });
+      P[3].innerHTML = `<div class="out">Stav ${nvs(s)}, obsazeno ${S.nv(n, 0, { w: 2 })}, volno ${S.nv(12 - n, 0, { w: 2 })}. Závora podle a·p̄ + b: ${nvb(z1)}, i se signálem <i>vyjíždí</i>: ${nvb(z2)}</div>`;
+      P[4].textContent = i === 0 ? 'Před závorou ani za ní nikdo není.' : d ? (d > 0 ? 'Auto prošlo celou řadu 10, 11, 01, 00. Teprve teď se počet zvětší.' : 'Auto prošlo celou řadu 01, 11, 10, 00. Počet se zmenší.') : gone ? 'Auto vycouvalo. Řada nebyla celá, počet se nezměnil.' : z1 !== z2 ? 'Tady jednoduché pravidlo selže: čidla vypadají jako auto, které chce dovnitř na plné parkoviště. Závoru drží nahoře jen to, že si automat pamatuje výjezd.' : ab === '11' ? 'Auto zakrývá obě čidla. Vstupy jsou stejné při vjezdu i výjezdu, směr drží stav.' : 'Automat se posunul o jeden krok v řadě.' };
+    const go = stepper(P[4].parentNode.insertBefore(document.createElement('div'), P[1]), () => 4, i => draw(i));
+    v = S.ui.controls(P[0], [{ id: 's', label: 'Situace', value: 'vjezd', options: [['vjezd', 'vjezd'], ['couvnuti', 'couvnutí při vjezdu'], ['vyjezd', 'výjezd'], ['plno', 'výjezd z plného']] }], q => { v = q; go(0) }); go(0);
   }
 }
 }

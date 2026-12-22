@@ -23,6 +23,9 @@ sections({
 });
 
 /* ---------- helpers ---------- */
+/* Czech plural: 1 bit, 2 bity, 5 bitů */
+const pl = (n, one, few, many) => `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`;
+const plB = n => pl(n, 'bit', 'bity', 'bitů'), plK = n => pl(n, 'klopný obvod', 'klopné obvody', 'klopných obvodů'), plS = n => pl(n, 'stav', 'stavy', 'stavů');
 const T = s => `\\(${s}\\)`, N = (s, n) => n ? `\\overline{${s}}` : s;
 const bits = (s, n) => [...Array(n)].map((_, i) => s >> (n - 1 - i) & 1);
 const odd = a => a.filter(Boolean).length % 2 === 1;
@@ -47,8 +50,8 @@ add('funkce', 1, 2, 'funkce-hradla', () => { const g = pick(Object.keys(GATE)), 
 /* 3 – number of states and functions */
 add('funkce', 1, 2, 'funkce-hradla', () => { const k = R(3);
   if (k === 0) { const n = 3 + R(5); return NU(`Kombinační obvod: počet vstupů ${n}, počet výstupů ${2 + R(3)}. Kolik řádků má jeho pravdivostní tabulka?`, 2 ** n, 0.01, '', `Počet řádků určují jen vstupy: 2<sup>${n}</sup> = <b>${2 ** n}</b>. Výstupy přidávají sloupce, ne řádky.`) }
-  if (k === 1) { const n = 1 + R(4); return NU(`Kolik různých logických funkcí lze definovat pro ${n === 1 ? '1 proměnnou' : n + ' proměnné'}?`, 2 ** 2 ** n, 0.01, '', `Tabulka má 2<sup>${n}</sup> = ${2 ** n} řádků a každý může mít výstup 0 nebo 1: 2<sup>${2 ** n}</sup> = <b>${2 ** 2 ** n}</b>.`) }
-  const n = 3 + R(2), d = 2 + R(4); return NU(`Funkce ${n} proměnných je neúplně zadaná, neurčených stavů je ${d}. Kolik různých úplně zadaných funkcí zadání vyhoví?`, 2 ** d, 0.01, '', `Volit lze jen hodnoty v neurčených stavech, ostatních ${2 ** n - d} řádků je daných: 2<sup>${d}</sup> = <b>${2 ** d}</b>.`) });
+  if (k === 1) { const n = 1 + R(4); return NU(`Kolik různých logických funkcí lze definovat pro ${n === 1 ? '1 proměnnou' : n + ' proměnné'}?`, 2 ** 2 ** n, 0.01, '', `Tabulka má 2<sup>${n}</sup> = ${pl(2 ** n, 'řádek', 'řádky', 'řádků')} a každý může mít výstup 0 nebo 1: 2<sup>${2 ** n}</sup> = <b>${2 ** 2 ** n}</b>.`) }
+  const n = 3 + R(2), d = 2 + R(4); return NU(`Funkce ${n} proměnných je neúplně zadaná, neurčených stavů je ${d}. Kolik různých úplně zadaných funkcí zadání vyhoví?`, 2 ** d, 0.01, '', `Volit lze jen hodnoty v neurčených stavech, ostatní řádky (${2 ** n - d}) jsou dané: 2<sup>${d}</sup> = <b>${2 ** d}</b>.`) });
 
 /* 4 – laws */
 const LAWS = [['a+a\\cdot b', 'a', ['b', 'a+b', 'a\\cdot b', '1'], 'absorpce'], ['a\\cdot(a+b)', 'a', ['b', 'a+b', 'a\\cdot b', '0'], 'absorpce'],
@@ -149,7 +152,7 @@ const loopsTxt = (s, knf) => s.map(c => `${cellsOf(c, 4).join(', ')} → ${T(ter
 
 /* 1 – neighbouring cells */
 add('minimalizace', 1, 2, 'minimalizace-mapa', () => { const n = pick([4, 5]), m = R(1 << n), nb = [...Array(n).keys()].map(b => m ^ 1 << b), near = [m + 1, m - 1, m + 2, m - 2, m + 5, m - 5, m + 3, m - 3, m ^ 3, m ^ 5, m ^ 6, m ^ 10].filter(x => x >= 0 && x < 1 << n && !nb.includes(x) && x !== m);
-  return M(`Která pole mapy ${n} proměnných sousedí s polem ${m}?`, nb.map(String), [...new Set(near)].map(String), `Sousední pole se liší v jediném bitu. ${m} = ${bits(m, n).join('')}, sousedé jsou ${nb.sort(num).join(', ')}. Sousedí i protější okraje mapy.`, { n: 5, fig: mapFig({ vars: XS(n), values: '0'.repeat(1 << n) }) }) });
+  return M(`Mapa má proměnné v počtu ${n}. Která její pole sousedí s polem ${m}?`, nb.map(String), [...new Set(near)].map(String), `Sousední pole se liší v jediném bitu. ${m} = ${bits(m, n).join('')}, sousedé jsou ${nb.sort(num).join(', ')}. Sousedí i protější okraje mapy.`, { n: 5, fig: mapFig({ vars: XS(n), values: '0'.repeat(1 << n) }) }) });
 
 /* 2 – valid loops */
 add('minimalizace', 1, 3, 'minimalizace-smycky', () => { const good = cellsOf(cube(4, pick([1, 2, 2, 3])), 4), isCube = a => { const d = a.reduce((x, m) => x | (m ^ a[0]), 0); return 1 << pc(d) === a.length }, bad = [], str = a => [...a].sort(num).join(', ');
@@ -160,7 +163,7 @@ const n4 = a => { const d = a.reduce((x, m) => x | (m ^ a[0]), 0); return XS(4).
 
 /* 3 – size of a loop × number of variables */
 add('minimalizace', 1, 1, 'minimalizace-smycky', () => { const n = 4 + R(3), k = 1 + R(n - 1), z = n - k;
-  return R(2) ? NU(`Funkce má ${n} proměnných. V mapě jsou dvě smyčky a větší z nich má ${1 << k} polí. Kolik proměnných zůstane v jejím termu?`, z, 0.01, '', `${1 << k} = 2<sup>${k}</sup> polí vyloučí ${k} z ${n} proměnných, zbude <b>${z}</b>. Druhá smyčka na to nemá vliv.`)
+  return R(2) ? NU(`Funkce má ${pl(n, 'proměnnou', 'proměnné', 'proměnných')}. V mapě jsou dvě smyčky a větší z nich má ${pl(1 << k, 'pole', 'pole', 'polí')}. Kolik proměnných zůstane v jejím termu?`, z, 0.01, '', `${1 << k} = 2<sup>${k}</sup> polí vyloučí proměnné v počtu ${k}, celkem jich je ${n}, zbude <b>${z}</b>. Druhá smyčka na to nemá vliv.`)
     : NU(`Term funkce ${n} proměnných obsahuje právě ${z} z nich. Kolik polí mapy pokrývá jeho smyčka?`, 1 << k, 0.01, '', `Chybějících proměnných je ${n} − ${z} = ${k} a každá smyčku zdvojnásobí: 2<sup>${k}</sup> = <b>${1 << k}</b>.`) });
 
 /* 4 – term of a drawn loop */
@@ -226,11 +229,11 @@ add('bloky', 1, 2, 'bloky-mux', () => { const d = pick([...Array(256).keys()].fi
 /* 4 – sizes */
 add('bloky', 1, 2, 'bloky-mux', () => { const k = 2 + R(3), N = 1 << k, w = pick([4, 8, 16]), n = 4 + R(3);
   return pick([
-    () => NU(`Skupinový multiplexor vybírá z ${N} zdrojů, každý má ${w} bitů. Kolik má datových vstupních vodičů?`, N * w, 0.01, '', `${N} zdrojů po ${w} vodičích: <b>${N * w}</b>. Adresové vodiče (${k}) mezi datové nepatří.`),
-    () => NU(`Skupinový multiplexor vybírá z ${N} zdrojů, každý má ${w} bitů. Kolik adresových vodičů potřebuje?`, k, 0.01, '', `Vybírá se z ${N} = 2<sup>${k}</sup> zdrojů, stačí <b>${k}</b> adresy. Šířka ${w} bitů je nemění, všechny bity mají adresu společnou.`),
+    () => NU(`Skupinový multiplexor vybírá z ${N} zdrojů, každý má ${plB(w)}. Kolik má datových vstupních vodičů?`, N * w, 0.01, '', `${N} zdrojů po ${w} vodičích: <b>${N * w}</b>. Adresové vodiče (${k}) mezi datové nepatří.`),
+    () => NU(`Skupinový multiplexor vybírá z ${N} zdrojů, každý má ${plB(w)}. Kolik adresových vodičů potřebuje?`, k, 0.01, '', `Vybírá se z ${N} = 2<sup>${k}</sup> zdrojů, stačí <b>${k}</b> adresy. Šířka dat (${w}) je nemění, všechny bity mají adresu společnou.`),
     () => NU(`Dekodér 1 z ${N} je povolený. Kolik jeho výstupů je neaktivních?`, N - 1, 0.01, '', `Aktivní je právě jeden z ${N} výstupů, neaktivních je <b>${N - 1}</b>.`),
-    () => NU(`Funkci ${n} proměnných máš realizovat jedním multiplexorem a k dispozici je i negace jedné proměnné. Kolik datových vstupů musí mít nejmenší MUX, který stačí pro každou takovou funkci?`, 1 << n - 1, 0.01, '', `Na adresy půjde ${n - 1} proměnných, zbylá se připojí na data: 2<sup>${n - 1}</sup> = <b>${1 << n - 1}</b>.`),
-    () => NU(`Prioritní kodér má ${N} vstupů. Kolik má výstupů i s výstupem platnosti?`, k + 1, 0.01, '', `Číslo vstupu má ${k} bity a k tomu jeden výstup platnosti: <b>${k + 1}</b>.`)
+    () => NU(`Funkci ${n} proměnných máš realizovat jedním multiplexorem a k dispozici je i negace jedné proměnné. Kolik datových vstupů musí mít nejmenší MUX, který stačí pro každou takovou funkci?`, 1 << n - 1, 0.01, '', `Na adresy půjdou všechny kromě jedné, tedy ${n - 1}, zbylá se připojí na data: 2<sup>${n - 1}</sup> = <b>${1 << n - 1}</b>.`),
+    () => NU(`Prioritní kodér má ${pl(N, 'vstup', 'vstupy', 'vstupů')}. Kolik má výstupů i s výstupem platnosti?`, k + 1, 0.01, '', `Číslo vstupu má ${plB(k)} a k tomu jeden výstup platnosti: <b>${k + 1}</b>.`)
   ])() });
 
 /* 5 – priority encoder */
@@ -287,7 +290,7 @@ const wrong3 = (ok, typ, v, n) => [...new Set([...typ, ...flips(v, n)])].filter(
 
 /* 1 – number → two's complement and back */
 const toC = () => { const n = pick([4, 5, 6, 8]), v = 2 + R((1 << n - 1) - 2), ok = bn(-v, n);
-  return S(`Zapiš číslo −${v} v dvojkovém doplňku na ${n} bitů.`, ok, wrong3(ok, [bn(~v, n), bn(v | 1 << n - 1, n), bn(v, n)], -v, n), `${v} = ${bn(v, n)}, po negaci ${bn(~v, n)}, po přičtení jedničky <b>${ok}</b>. Jen negace nestačí a pouhé nastavení znaménkového bitu dává jiné číslo.`) };
+  return S(`Zapiš číslo −${v} v dvojkovém doplňku na ${plB(n)}.`, ok, wrong3(ok, [bn(~v, n), bn(v | 1 << n - 1, n), bn(v, n)], -v, n), `${v} = ${bn(v, n)}, po negaci ${bn(~v, n)}, po přičtení jedničky <b>${ok}</b>. Jen negace nestačí a pouhé nastavení znaménkového bitu dává jiné číslo.`) };
 const fromC = () => { const n = pick([4, 5, 6]), v = (1 << n - 1) + 1 + R((1 << n - 1) - 2), w = sg(v, n), un = R(4) === 0, all = [v, w, -w, -(v - (1 << n - 1)), w + 1, w - 1];
   return S(`Jakou hodnotu má ${b2(v, n)}, když je to ${n}bitové číslo ${un ? 'bez znaménka' : 'v dvojkovém doplňku'}?`, mi(un ? v : w), all.map(mi), un ? `Všechny váhy jsou kladné: <b>${v}</b>. V dvojkovém doplňku by to bylo ${mi(w)}.` : `Nejvyšší bit má váhu −${1 << n - 1}, zbytek dá ${v - (1 << n - 1)}: −${1 << n - 1} + ${v - (1 << n - 1)} = <b>${mi(w)}</b>.`) };
 add('aritmetika', 1, 4, 'aritmetika-doplnek', () => pick([toC, fromC])());
@@ -508,7 +511,7 @@ const LF = [['x_2x_1+x_0', (c, b, a) => c & b | a], ['x_2\\oplus x_0', (c, b, a)
 add('pld', 0, 3, 'pld-lut', () => { const k = R(4);
   if (k < 2) { const str = f => [...Array(8).keys()].map(m => f(m >> 2 & 1, m >> 1 & 1, m & 1)).join(''), [t, f] = pick(LF), ok = str(f), c = s => `<code>${s}</code>`, inv = [...ok].map(q => 1 - q).join(''), rev = [...ok].reverse().join('');
     return S(`Jaké bity se uloží do LUT pro funkci ${T('y=' + t)}? Adresa je ${T('x_2x_1x_0')}, bity jsou zapsané od adresy 0 (vlevo) do 7.`, c(ok), [inv, rev, ...LF.map(q => str(q[1]))].filter(s => s !== ok).map(c), `LUT je uložená pravdivostní tabulka: pro adresy 000 až 111 vyjde ${c(ok)}.`) }
-  if (k === 2) { const n = 3 + R(4), q = 2 + R(6); return NU(`Logický blok FPGA má ${q} ${q < 5 ? 'tabulky' : 'tabulek'} LUT s ${n} vstupy a ${2 * q} klopných obvodů. Kolik konfiguračních bitů zabere obsah těchto LUT?`, q * 2 ** n, 0.01, 'bitů', `Jedna LUT má 2<sup>${n}</sup> = ${2 ** n} bitů, celkem ${q} · ${2 ** n} = <b>${q * 2 ** n}</b>. Klopné obvody do obsahu tabulek nepatří.`) }
+  if (k === 2) { const n = 3 + R(4), q = 2 + R(6); return NU(`Logický blok FPGA má ${q} ${q < 5 ? 'tabulky' : 'tabulek'} LUT s ${n} vstupy a ${plK(2 * q)}. Kolik konfiguračních bitů zabere obsah těchto LUT?`, q * 2 ** n, 0.01, 'bitů', `Jedna LUT má 2<sup>${n}</sup> = ${2 ** n} bitů, celkem ${q} · ${2 ** n} = <b>${q * 2 ** n}</b>. Klopné obvody do obsahu tabulek nepatří.`) }
   const a = 4 + R(6), m = pick([4, 8]); return NU(`Paměť PROM: počet adresových vstupů ${a}, počet datových výstupů ${m}. Realizuje kombinační obvod. O kolik bitů bude větší, když obvodu přidáš jeden vstup?`, 2 ** a * m, 0.01, 'bitů', `Původně 2<sup>${a}</sup> · ${m} = ${2 ** a * m} bitů. Každý vstup navíc velikost zdvojnásobí, přibude tedy dalších <b>${2 ** a * m}</b>.`) });
 
 /* 5 – order of the design flow, products of the steps */
@@ -787,7 +790,7 @@ add('registry', 1, 4, 'registry-posuvny', () => { const n = pick([4, 5, 6]), k =
   return S(`Registr ${cd(`q_i(${n - 1} DOWNTO 0)`)} má obsah ${cd(rB(q, n))}. Na každé hraně se provede ${cd(l ? `q_i <= q_i(${n - 2} DOWNTO 0) & sd;` : `q_i <= sd & q_i(${n - 1} DOWNTO 1);`)} Vstup ${cd('sd')} je na po sobě jdoucích hranách ${sd.join(', ')}. Jaký je obsah potom?`, cd(rB(ok, n)), rBad(ok, n, [run(!l, sd), run(l, [...sd].reverse()), run(l, sd.slice(0, -1))]), `Posun ${l ? 'doleva: sd přichází na nejnižší bit a nejvyšší vypadává' : 'doprava: sd přichází na nejvyšší bit a nejnižší vypadává'}. Postupně ${sd.map((_, i) => rB(run(l, sd.slice(0, i + 1)), n)).join(', ')}.`) });
 
 /* 2 – highest clock frequency */
-add('registry', 1, 3, 'registry-cas', () => { let pd, su, h; do { pd = 2 + R(7); su = 1 + R(4); h = 1 + R(2) } while (h > pd || 1000 % (pd + su)); const n = pick([4, 8, 16, 32]); return NU(`Posuvný registr má ${n} klopných obvodů. Každý má zpoždění ${pd} ns, předstih ${su} ns a přesah ${h} ns. Jaký nejvyšší kmitočet hodin snese?`, 1000 / (pd + su), 0.6, 'MHz', `Perioda musí pokrýt zpoždění a předstih: ${pd} + ${su} = ${pd + su} ns, tedy <b>${1000 / (pd + su)}</b> MHz. Přesah na periodě nezávisí a délka registru nerozhoduje, protože každý bit jde za takt jen k sousedovi.`) });
+add('registry', 1, 3, 'registry-cas', () => { let pd, su, h; do { pd = 2 + R(7); su = 1 + R(4); h = 1 + R(2) } while (h > pd || 1000 % (pd + su)); const n = pick([4, 8, 16, 32]); return NU(`Posuvný registr má ${plK(n)}. Každý má zpoždění ${pd} ns, předstih ${su} ns a přesah ${h} ns. Jaký nejvyšší kmitočet hodin snese?`, 1000 / (pd + su), 0.6, 'MHz', `Perioda musí pokrýt zpoždění a předstih: ${pd} + ${su} = ${pd + su} ns, tedy <b>${1000 / (pd + su)}</b> MHz. Přesah na periodě nezávisí a délka registru nerozhoduje, protože každý bit jde za takt jen k sousedovi.`) });
 
 /* 3 – hold condition */
 add('registry', 1, 2, 'registry-cas', () => { if (R(2)) return tfPool([['Dvakrát delší posuvný registr musí mít dvakrát pomalejší hodiny.', 0, 'Bit jde za takt jen do sousedního obvodu, délka nerozhoduje.'], ['Posuvný registr lze složit z latchů D se společným povolením.', 0, 'Všechny by byly naráz průhledné a bit by proběhl až na konec.'], ['Když je zpoždění klopného obvodu kratší než přesah, pomůže snížit kmitočet hodin.', 0, 'V podmínce pro přesah perioda není.'], ['Druhý klopný obvod v řadě uloží hodnotu, kterou měl první těsně před hranou.', 1, 'První ji přepíše až po svém zpoždění a to je delší než přesah.']]);
@@ -795,9 +798,9 @@ add('registry', 1, 2, 'registry-cas', () => { if (R(2)) return tfPool([['Dvakrá
 
 /* 4 – number of states and flip-flops */
 add('registry', 1, 4, 'registry-zpetna', () => { const n = 3 + R(6), T3 = [['Kruhový registr s jedinou obíhající jedničkou', x => x, 'N'], ['Johnsonův čítač', x => 2 * x, '2N'], ['LFSR s největší možnou periodou', x => 2 ** x - 1, '2<sup>N</sup> − 1']], k = R(3), [nm, f, t] = T3[k];
-  if (R(2)) return NU(`${nm} má ${n} klopných obvodů. Kolik stavů má jeho pracovní cyklus?`, f(n), 0.01, '', `Počet stavů je ${t}, tedy <b>${f(n)}</b>. Kruhový má N, Johnsonův 2N, LFSR 2<sup>N</sup> − 1.`);
-  if (R(2)) return NU(`${nm} má ${n} klopných obvodů. Kolik je nepracovních stavů?`, 2 ** n - f(n), 0.01, '', `Všech stavů je 2<sup>${n}</sup> = ${2 ** n}, v pracovním cyklu ${f(n)}. Zbývá <b>${2 ** n - f(n)}</b>.`);
-  const m = [6, 8, 10, 12, 14][R(5)]; return NU(`Kolik klopných obvodů potřebuje ${k === 1 ? 'Johnsonův čítač' : 'kruhový registr s jednou obíhající jedničkou'}, který má ${m} stavů?`, k === 1 ? m / 2 : m, 0.01, '', `Kruhový registr má N stavů, Johnsonův 2N. Potřeba je <b>${k === 1 ? m / 2 : m}</b>.`) });
+  if (R(2)) return NU(`${nm} má ${plK(n)}. Kolik stavů má jeho pracovní cyklus?`, f(n), 0.01, '', `Počet stavů je ${t}, tedy <b>${f(n)}</b>. Kruhový má N, Johnsonův 2N, LFSR 2<sup>N</sup> − 1.`);
+  if (R(2)) return NU(`${nm} má ${plK(n)}. Kolik je nepracovních stavů?`, 2 ** n - f(n), 0.01, '', `Všech stavů je 2<sup>${n}</sup> = ${2 ** n}, v pracovním cyklu ${f(n)}. Zbývá <b>${2 ** n - f(n)}</b>.`);
+  const m = [6, 8, 10, 12, 14][R(5)]; return NU(`Kolik klopných obvodů potřebuje ${k === 1 ? 'Johnsonův čítač' : 'kruhový registr s jednou obíhající jedničkou'}, který má ${plS(m)}?`, k === 1 ? m / 2 : m, 0.01, '', `Kruhový registr má N stavů, Johnsonův 2N. Potřeba je <b>${k === 1 ? m / 2 : m}</b>.`) });
 
 /* 5 – Johnson counter and ring: next states */
 add('registry', 1, 3, 'registry-johnson', () => { const n = pick([3, 4, 5]), s = rIt(x => rJ(x, n), 0, R(2 * n)), k = 1 + R(3), j = x => rJ(x, n), r = x => (x << 1 | x >> n - 1) & rMask(n), ok = rIt(j, s, k);
@@ -873,7 +876,7 @@ add('citace', 1, 3, 'citace-gray', () => { const k = R(3); if (k === 0) return M
 /* 10 – PWM */
 add('citace', 1, 3, 'citace-pwm', () => { const k = R(4); if (k === 0) return tfPool([['Větší modulo čítače zvýší kmitočet PWM.', 0, 'Kmitočet je f_clk / M, takže klesne. Zjemní se krok střídy.'], ['Registr za komparátorem změní střídu.', 0, 'Jen posune celý průběh o jeden takt a odstraní falešné impulsy.'], ['Čítač počítá 0 až 255 a výstup je 1, dokud je stav menší než d. Osmibitové d dokáže nastavit trvalou jedničku.', 0, 'Největší d je 255, takže ve stavu 255 je výstup 0. Střída je nejvýš 255/256.'], ['Když se d změní uprostřed periody, může v ní vzniknout druhý impuls.', 1, 'Proto se nové d přebírá záchytným registrem až na začátku periody.']]);
   if (k === 1) { const n = 4 + R(5), f = pick([16, 32, 64]); return NU(`PWM používá volně běžící ${n}bitový čítač s hodinami ${f} MHz. Vstup d má právě hodnotu ${1 + R(2 ** n - 1)}. Jaký je kmitočet výstupu?`, f * 1000 / 2 ** n, 0.6, 'kHz', `Perioda je celý cyklus čítače, na d nezávisí: ${f * 1000} kHz / 2<sup>${n}</sup> = <b>${cNum(f * 1000 / 2 ** n)} kHz</b>.`) }
-  const m = pick([5, 8, 10, 20, 25]), d = 1 + R(m - 1); return NU(`Čítač PWM počítá 0 až ${m - 1}. Výstup je 1, dokud je stav čítače ${k === 2 ? 'menší než' : 'menší nebo roven'} ${d - (k === 2 ? 0 : 1)}. Jaká je střída?`, 100 * d / m, 0.06, '%', `Perioda má ${m} taktů. Podmínku splní stavy 0 až ${d - 1}, tedy ${d}. Střída = ${d}/${m} = <b>${cNum(100 * d / m)} %</b>.`) });
+  const m = pick([5, 8, 10, 20, 25]), d = 1 + R(m - 1); return NU(`Čítač PWM počítá 0 až ${m - 1}. Výstup je 1, dokud je stav čítače ${k === 2 ? 'menší než' : 'menší nebo roven'} ${d - (k === 2 ? 0 : 1)}. Jaká je střída?`, 100 * d / m, 0.06, '%', `Perioda trvá takty v počtu ${m}. Podmínku splní stavy 0 až ${d - 1}, tedy ${d}. Střída = ${d}/${m} = <b>${cNum(100 * d / m)} %</b>.`) });
 
 /* ==================== 14. Konečné automaty ==================== */
 /* random automaton with 3 states and one input: nx[state][x]; out = by state (Moore) or by state and x (Mealy) */
@@ -924,7 +927,7 @@ add('automaty', 1, 4, 'automaty-navrh', () => { const k = pick(['D', 'T', 'JK'])
   return S(`Stavy jsou kódované v pořadí q₁q₀: ${[0, 1, 2, 3].map(i => `${aS(i)} = ${b2(code[i], 2)}`).join(', ')}. Automat má klopné obvody ${k} a má přejít z ${aS(a)} do ${aS(b)}. Jaké jsou budicí signály?`, ok, bad, `Přechod kódu je ${b2(p, 2)} → ${b2(q, 2)}. ${{ D: 'D je přímo příští stav.', T: 'T je 1 u bitu, který se mění.', JK: 'Při q = 0 rozhoduje jen J, při q = 1 jen K.' }[k]}`) });
 
 /* 8 – size of the design */
-add('automaty', 1, 3, 'automaty-navrh', () => { const m = pick([3, 5, 6, 7, 9, 10, 12, 17, 20]), i = 1 + R(3), y = 1 + R(4), n = Math.ceil(Math.log2(m)), k = R(3), txt = `Automat má ${m} stavů, vstupní signály: ${i}, výstupní signály: ${y}. Stavy jsou kódované binárně s nejmenším počtem bitů.`;
+add('automaty', 1, 3, 'automaty-navrh', () => { const m = pick([3, 5, 6, 7, 9, 10, 12, 17, 20]), i = 1 + R(3), y = 1 + R(4), n = Math.ceil(Math.log2(m)), k = R(3), txt = `Automat má ${plS(m)}, vstupní signály: ${i}, výstupní signály: ${y}. Stavy jsou kódované binárně s nejmenším počtem bitů.`;
   if (k === 0) return NU(`${txt} Kolik klopných obvodů potřebuje?`, n, 0.01, '', `Rozhoduje jen počet stavů: 2<sup>${n - 1}</sup> = ${2 ** (n - 1)} nestačí, 2<sup>${n}</sup> = ${2 ** n} ano. Vstupy ani výstupy se do stavu neukládají.`);
   if (k === 1) return NU(`${txt} Kolik řádků má úplná návrhová tabulka?`, 2 ** (n + i), 0.01, '', `Vlevo jsou všechny kombinace bitů stavu (${n}) a vstupů (${i}), tedy 2<sup>${n + i}</sup> = ${2 ** (n + i)}. Výstupy jsou jen další sloupce.`);
   return NU(`${txt} Kolik kódů stavového registru zůstane nevyužitých?`, 2 ** n - m, 0.01, '', `Počet bitů registru je ${n}, tedy ${2 ** n} kódů. Nevyužitých je ${2 ** n} − ${m} = ${2 ** n - m}. V mapách jsou to neurčené stavy.`) });
@@ -980,7 +983,7 @@ add('upravy', 0, 4, 'upravy-prevody', () => { let A, I; do { A = aGen(1); I = [0
 
 /* 6 – number of flip-flops for a code */
 add('upravy', 0, 3, 'upravy-kodovani', () => { const m = pick([5, 6, 7, 9, 10, 11, 12, 14]), y = 2 + R(3), k = pick(['bin', 'gray', 'hot', 'hot', 'two', 'two']), lg = Math.ceil(Math.log2(m)); let t = 2; while (t * (t - 1) / 2 < m) t++; const n = { bin: lg, gray: lg, hot: m, two: t }[k], nm = { bin: 'binárně', gray: 'Grayovým kódem', hot: 'kódem 1 z N', two: 'kódem 2 z N' }[k], why = { bin: `Rozhoduje 2<sup>n</sup> ≥ ${m}.`, gray: `Grayův kód je stejně dlouhý jako binární, 2<sup>n</sup> ≥ ${m}.`, hot: 'Každý stav má svůj klopný obvod.', two: `Dvojic z n bitů je n(n − 1)/2. Pro ${t - 1} je to ${(t - 1) * (t - 2) / 2}, pro ${t} už ${t * (t - 1) / 2}.` }[k];
-  const txt = `Automat má ${m} stavů a ${y} výstupní signály. Stavy zakóduješ ${nm} s nejmenším možným počtem bitů.`; return R(3) ? NU(`${txt} Kolik klopných obvodů potřebuje stavový registr?`, n, 0.01, '', `${why} Vychází <b>${n}</b>, výstupy se nepočítají.`) : NU(`${txt} Kolik kombinací registru zůstane nepracovních?`, 2 ** n - m, 0.01, '', `${why} Registr má ${n} bitů, tedy ${2 ** n} kombinací. Nepracovních je ${2 ** n} − ${m} = <b>${2 ** n - m}</b>.`) });
+  const txt = `Automat má ${plS(m)} a ${y} výstupní signály. Stavy zakóduješ ${nm} s nejmenším možným počtem bitů.`; return R(3) ? NU(`${txt} Kolik klopných obvodů potřebuje stavový registr?`, n, 0.01, '', `${why} Vychází <b>${n}</b>, výstupy se nepočítají.`) : NU(`${txt} Kolik kombinací registru zůstane nepracovních?`, 2 ** n - m, 0.01, '', `${why} Registr má ${plB(n)}, tedy ${2 ** n} kombinací. Nepracovních je ${2 ** n} − ${m} = <b>${2 ** n - m}</b>.`) });
 
 /* 7 – properties of the codes */
 const UKO = [['binární', ['"00 01 10 11"'], ['vystačí s nejmenším počtem klopných obvodů a stavy čísluje popořadě']], ['Grayův', ['"00 01 11 10"'], ['mezi sousedními stavy mění jediný bit']], ['1 z N', ['"0001 0010 0100 1000"', '"1000 0100 0010 0001"'], ['potřebuje klopný obvod na každý stav', 'pozná stav z jediného bitu']], ['2 z N', ['"0011 0101 0110 1001"', '"1100 1010 1001 0110"'], ['má v každém stavu právě dvě jedničky']]];
@@ -994,4 +997,129 @@ const UPI = [['Mooreův automat bez výstupního registru', 1, 0], ['Mooreův au
 add('upravy', 0, 4, 'upravy-pipeline', () => { if (R(3) === 0) return tfPool([['Výstup čte jen obvod se stejnými hodinami. Registr kvůli hazardům není potřeba.', 1, 'Čte se až na další hraně, kdy je logika ustálená.'], ['Registr na výstupu Mooreova automatu ho zpozdí o takt.', 1, 'Výstup se spočítá až z nového stavu a registr ho vezme na další hraně.'], ['Mealyho automat s výstupním registrem je o takt pomalejší než Mooreův bez registru.', 0, 'Oba ukážou odpověď po stejné hraně. Mealyho výstup je hotový už před ní.'], ['Mooreův výstup nemůže mít falešné impulsy, protože nezávisí na vstupu.', 0, 'Může. Při změně víc stavových bitů projde výstupní logika mezistavem.'], ['Registr na výstupu Mealyho automatu potlačí krátké zakolísání vstupu mezi hranami.', 1, 'Vzorkuje jen na hraně.'], ['S výstupním registrem na synchronizaci asynchronního vstupu nezáleží.', 0, 'Vstup vede i do stavového registru. Bez předstihu a přesahu hrozí metastabilita.']]);
   const e = 3 + R(20), [nm, d, me] = pick(UPI), o = [`ještě před hranou ${e}`, `po hraně ${e}`, `po hraně ${e + 1}`, `po hraně ${e + 2}`];
   return SA(`Detektor posloupnosti je ${nm}. Poslední hledaný symbol je na vstupu ustálený před hranou číslo ${e}. Kdy se poprvé objeví platná odpověď na výstupu?`, o[d], o, `${me ? 'Mealyho výstup reaguje na vstup hned.' : `Mooreův automat přejde do nového stavu na hraně ${e} a teprve pak změní výstup.`}${nm.includes(' s ') ? ` Registr hodnotu převezme na hraně ${me ? e : e + 1}.` : ''}`, { keep: true }) });
+
+/* ---------- one wrong line among four: pool of [true version, false version, why] ---------- */
+const wrongLine = (topic, req, pool) => add(topic, req, 3, topic, () => { const it = sample(pool, 4).map(p => typeof p === 'function' ? p() : p), k = R(4), L = ['A', 'B', 'C', 'D'];
+  return SA(`Spolužák si zapsal čtyři tvrzení. Jedno je chybně. Které?<br>${it.map((p, i) => `<br><b>${L[i]}.</b> ${p[i === k ? 1 : 0]}`).join('')}`, L[k], L, `${it[k][2]} Správně: ${it[k][0]}`, { keep: true }) });
+const b4 = n => bits(n & 15, 4).join('');
+wrongLine('funkce', 1, [
+  () => { const n = 2 + R(3); return [`Tabulka funkce ${n} proměnných má ${2 ** n} řádků.`, `Tabulka funkce ${n} proměnných má ${2 * n + (n === 2 ? 1 : 0)} řádků.`, 'Každá proměnná počet řádků zdvojnásobí.'] },
+  [T('\\overline{a+b}=\\overline{a}\\cdot\\overline{b}'), T('\\overline{a+b}=\\overline{a}+\\overline{b}'), 'Při rozdělení negace se součet mění na součin.'],
+  [T('a+a\\cdot b=a'), T('a+a\\cdot b=b'), 'Je to absorpce: když je a = 0, je nula i součin.'],
+  [T('a+\\overline{a}\\cdot b=a+b'), T('a+\\overline{a}\\cdot b=a'), 'Pro a = 0, b = 1 vyjde vlevo 1.'],
+  () => { const s = 1 + R(6), x = minterm(s, 3), y = maxterm(s, 3); return [`Minterm řádku ${s} je ${T(x)}.`, `Minterm řádku ${s} je ${T(minterm(7 - s, 3))}.`, 'V mintermu se neguje proměnná, která má v řádku hodnotu 0.'] },
+  ['ÚKNF se sestavuje z řádků, kde je funkce 0.', 'ÚKNF se sestavuje z řádků, kde je funkce 1.', 'Každý maxterm hlídá jeden řádek s nulou.'],
+  ['Pro převod na samé NAND se začíná součtovým tvarem.', 'Pro převod na samé NAND se začíná součinovým tvarem.', 'Součinový tvar je výchozí pro NOR.']]);
+wrongLine('minimalizace', 1, [
+  () => { const k = 1 + R(3); return [`Smyčka o velikosti ${2 ** k} vyloučí proměnné v počtu ${k}.`, `Smyčka o velikosti ${2 ** k} vyloučí proměnné v počtu ${k + 1}.`, `${2 ** k} = 2<sup>${k}</sup>.`] },
+  () => { const m = pick([0, 2, 8, 10]), o = { 0: [2, 8], 2: [0, 10], 8: [0, 10], 10: [2, 8] }[m]; return [`V mapě 4 × 4 sousedí pole ${m} s polem ${pick(o)}.`, `V mapě 4 × 4 sousedí pole ${m} s polem ${10 - m}.`, 'Sousedé se liší v jediném bitu, protilehlé rohy ve dvou.'] },
+  ['Smyčky se smějí překrývat.', 'Smyčky se nesmějí překrývat.', 'Překrytí dovoluje idempotence a často smyčku zvětší.'],
+  ['Neurčené pole se do smyčky bere, jen když ji zvětší.', 'Každé neurčené pole musí být v některé smyčce.', 'Pokrýt se musí jen zadané jedničky (u MKNF nuly).'],
+  ['U smyčky z nul se neguje proměnná se stálou hodnotou 1.', 'U smyčky z nul se neguje proměnná se stálou hodnotou 0.', 'Součet musí být ve všech polích smyčky 0.'],
+  ['Nesporný implikant pokrývá aspoň jednu jedničku, kterou nepokrývá žádný jiný přímý implikant.', 'Nesporný implikant je ten, který pokrývá nejvíc jedniček.', 'Nerozhoduje velikost, ale to, že ho nejde nahradit.'],
+  ['V tabulce pokrytí metody Quine–McCluskey nejsou sloupce pro neurčené stavy.', 'V tabulce pokrytí metody Quine–McCluskey mají sloupec i neurčené stavy.', 'Neurčené stavy pomáhají jen při slučování, pokrývat se nemusí.']]);
+wrongLine('bloky', 1, [
+  () => { const k = 2 + R(3); return [`Multiplexor s ${2 ** k} datovými vstupy má adresové vstupy v počtu ${k}.`, `Multiplexor s ${2 ** k} datovými vstupy má adresové vstupy v počtu ${2 ** (k - 1) + (k === 2 ? 1 : 0)}.`, `${2 ** k} = 2<sup>${k}</sup>.`] },
+  ['Z dekodéru je demultiplexor, když data přivedeš na povolovací vstup E.', 'Z dekodéru je demultiplexor, když data přivedeš na adresové vstupy.', 'Adresa vybírá výstup, data na něj pustí E.'],
+  ['Funkci lze složit hradlem OR z výstupů dekodéru aktivních v jedničce.', 'Funkci lze složit hradlem OR z výstupů dekodéru aktivních v nule.', 'U výstupů aktivních v nule patří místo OR hradlo NAND.'],
+  () => { const x = 1 + R(7), k = Math.floor(Math.log2(x)); return [`Prioritní kodér se vstupy x₃x₂x₁x₀ = ${b4(x)} dá číslo ${k}.`, `Prioritní kodér se vstupy x₃x₂x₁x₀ = ${b4(x)} dá číslo ${k + 1}.`, 'Vyhrává aktivní vstup s nejvyšším indexem.'] },
+  () => { const a = 9 + R(6), b = a - 8; return [`Při porovnání ${b4(a)} a ${b4(b)} rozhodne nejvyšší bit.`, `Při porovnání ${b4(a)} a ${b4(b)} rozhodne nejnižší bit.`, 'Rozhoduje první rozdílný bit zleva.'] },
+  ['Segment displeje se společnou anodou svítí při 0 na katodě.', 'Segment displeje se společnou anodou svítí při 1 na katodě.', 'Anoda je na napájení, proud teče jen při nízké úrovni na katodě.'],
+  ['Analogový multiplexor přenáší signál oběma směry.', 'Číslicový multiplexor přenáší signál oběma směry.', 'Obousměrný je jen spínač v analogovém multiplexoru.']]);
+wrongLine('aritmetika', 1, [
+  () => { const v = 1 + R(7); return [`−${v} je ve čtyřech bitech ${b4(-v)}.`, `−${v} je ve čtyřech bitech ${b4(~v)}.`, 'Po negaci bitů se ještě přičítá 1.'] },
+  () => { const n = 4 + R(5); return [`Rozsah dvojkového doplňku pro ${plB(n)} začíná číslem −${2 ** (n - 1)}.`, `Rozsah dvojkového doplňku pro ${plB(n)} začíná číslem −${2 ** (n - 1) - 1}.`, 'Záporných čísel je o jedno víc než kladných.'] },
+  ['Při sčítání čísel s různými znaménky přetečení nenastane.', 'Při sčítání čísel s různými znaménky může nastat přetečení.', 'Výsledek leží mezi oběma čísly, do rozsahu se vejde.'],
+  ['Přetečení je XOR posledních dvou přenosů.', 'Přetečení je totéž co přenos z nejvyššího řádu.', 'Přenos se týká čísel bez znaménka, přetečení čísel se znaménkem.'],
+  ['Při odčítání znamená C<sub>n</sub> = 0 výpůjčku.', 'Při odčítání znamená C<sub>n</sub> = 1 výpůjčku.', 'Pro A ≥ B vyjde přenos 1.'],
+  () => { const n = pick([4, 8, 16]); return [`Přenos v ${n}bitové sčítačce s postupným přenosem projde nejdelší cestou přes ${2 * n + 1} hradel.`, `Přenos v ${n}bitové sčítačce s postupným přenosem projde nejdelší cestou přes ${pl(n, 'hradlo', 'hradla', 'hradel')}.`, 'První stupeň mají 3 hradla, každý další 2.'] },
+  ['V generátoru přenosů znamená P = 1, že bit přenos zdola pustí dál.', 'V generátoru přenosů znamená P = 1, že bit přenos sám vyrobí.', 'Přenos vyrábí G = A · B.']]);
+wrongLine('sbernice', 1, [
+  ['V hradle CMOS vede P-MOS při 0 na svém vstupu.', 'V hradle CMOS vede P-MOS při 1 na svém vstupu.', 'Při 1 vede N-MOS a táhne výstup k zemi.'],
+  ['NAND v CMOS má tranzistory N-MOS v sérii.', 'NAND v CMOS má tranzistory N-MOS paralelně.', 'Výstup má být 0 jen při obou jedničkách, cesta k zemi je proto sériová.'],
+  ['Výstupy s otevřeným kolektorem se spojit smějí.', 'Běžné výstupy CMOS se spojit smějí, když mají stejné napájení.', 'Při různých hodnotách by vznikla cesta z napájení na zem.'],
+  ['Menší pull-up rezistor zrychlí náběžnou hranu.', 'Větší pull-up rezistor zrychlí náběžnou hranu.', 'Kapacita vodiče se přes větší rezistor nabíjí pomaleji.'],
+  ['Stav Z znamená, že výstup je od vodiče odpojený.', 'Stav Z znamená napětí uprostřed mezi 0 a 1.', 'O napětí rozhodne jiný budič nebo pull-up.'],
+  ['Na sběrnici I²C je dominantní úroveň 0.', 'Na sběrnici I²C je dominantní úroveň 1.', 'Nulu stáhne jediné zařízení, jedničku musí pustit všechna.'],
+  ['START na I²C je sestupná hrana SDA při SCL = 1.', 'START na I²C je sestupná hrana SDA při SCL = 0.', 'Při SCL = 0 se SDA mění běžně kvůli datům.']]);
+wrongLine('hazardy', 1, [
+  ['Statický hazard vzniká při změně jediného vstupu.', 'Statický hazard vzniká při současné změně dvou vstupů.', 'Současná změna víc vstupů je souběhový hazard.'],
+  ['Při dynamickém hazardu se výstup místo jednou změní aspoň třikrát.', 'Při dynamickém hazardu se výstup místo jednou změní dvakrát.', 'Po sudém počtu změn by výstup skončil na původní hodnotě.'],
+  ['Přidaný konsensuální term nemění pravdivostní tabulku.', 'Přidaný konsensuální term změní jeden řádek pravdivostní tabulky.', 'Term pokrývá jen pole, kde už jednička je.'],
+  ['Statický hazard v mapě hrozí mezi sousedními jedničkami, které nemají společnou smyčku.', 'Statický hazard v mapě hrozí tam, kde se dvě smyčky překrývají.', 'V překrytí drží výstup aspoň jedno hradlo.'],
+  ['Setrvačné zpoždění pohltí impuls kratší než je samo.', 'Dopravní zpoždění pohltí impuls kratší než je samo.', 'Dopravní zpoždění průběh jen posune.'],
+  ['Souběhový hazard odstraní registr na výstupu.', 'Souběhový hazard odstraní konsensuální term.', 'Mezistav je skutečný řádek tabulky, term by změnil funkci.'],
+  ['Glitch na datovém vstupu registru nevadí, když se do hrany ustálí.', 'Glitch na asynchronním resetu nevadí, když se do hrany ustálí.', 'Asynchronní reset působí hned, na hranu nečeká.']]);
+wrongLine('pld', 0, [
+  ['PAL má programovatelné pole AND a pevné pole OR.', 'PAL má pevné pole AND a programovatelné pole OR.', 'Pevné AND a programovatelné OR má PROM.'],
+  ['V PLA mohou dva výstupy sdílet jeden term.', 'V PAL mohou dva výstupy sdílet jeden term.', 'PAL má pole OR pevné, každý výstup má vlastní termy.'],
+  () => { const k = 3 + R(4); return [`LUT s ${k} vstupy uchovává ${2 ** k} bitů.`, `LUT s ${k} vstupy uchovává ${2 * k + (k === 3 ? 1 : 0)} bitů.`, 'Pro každou kombinaci vstupů jeden bit.'] },
+  ['Zpoždění LUT nezávisí na tom, jak složitou funkci počítá.', 'Zpoždění LUT roste s počtem jedniček v její tabulce.', 'Je to vždy jediné čtení z paměti.'],
+  ['FPGA s konfigurací v SRAM se musí po zapnutí znovu nakonfigurovat.', 'CPLD se musí po zapnutí znovu nakonfigurovat.', 'CPLD má konfiguraci v paměti, která zůstává i bez napájení.'],
+  ['Časová simulace zná skutečná zpoždění čipu.', 'Funkční simulace zná skutečná zpoždění čipu.', 'Zpoždění jsou známá až po implementaci.'],
+  ['Přiřazení portu k vývodu pouzdra patří do souboru .xdc.', 'Přiřazení portu k vývodu pouzdra patří do entity.', 'Entita určuje jen jméno, směr a typ portu.']]);
+wrongLine('vhdl', 0, [
+  () => { const n = 4 + R(5); return [`Vektor ${cd(`(${n - 1} DOWNTO 0)`)} má ${plB(n)}.`, `Vektor ${cd(`(${n - 1} DOWNTO 0)`)} má ${plB(n - 1)}.`, 'Počítá se i index 0.'] },
+  [`${cd('a AND b OR c')} bez závorek překladač odmítne.`, `${cd('a AND b OR c')} se vyhodnotí jako ${cd('(a AND b) OR c')}.`, 'AND a OR mají ve VHDL stejnou prioritu.'],
+  [`${cd("'Z'")} je vysoká impedance.`, `${cd("'X'")} je vysoká impedance.`, "'X' je neznámá hodnota, třeba při konfliktu."],
+  [`Signály ${cd('Clk')} a ${cd('CLK')} jsou totéž.`, `Signály ${cd('Clk')} a ${cd('CLK')} jsou dva různé.`, 'Velikost písmen se v základních jménech nerozlišuje.'],
+  [`Mezi ${cd('integer')} a ${cd('std_logic_vector')} vede převod přes ${cd('unsigned')} nebo ${cd('signed')}.`, `Mezi ${cd('integer')} a ${cd('std_logic_vector')} převádí přímo ${cd('to_integer')}.`, 'Vektor bitů nemá číselný význam, musí ho dodat unsigned nebo signed.'],
+  [`Součet dvou ${cd('unsigned')} po 4 bitech má 4 bity.`, `Součet dvou ${cd('unsigned')} po 4 bitech má 5 bitů.`, 'Přenos se ztratí, operandy je potřeba předem rozšířit.'],
+  [`Operátor ${cd('&')} spojuje vektory.`, `Operátor ${cd('&')} je logický součin.`, 'Logický součin je AND.']]);
+wrongLine('popis', 0, [
+  ['Na pořadí souběžných příkazů nezáleží.', 'Souběžné příkazy se provádějí shora dolů.', 'Každý z nich je kus obvodu, který pracuje pořád.'],
+  ['WHEN–ELSE vybírá podle první splněné podmínky.', 'WITH–SELECT vybírá podle první splněné podmínky.', 'WITH–SELECT je tabulka podle jednoho výrazu, bez priority.'],
+  ['V PORT MAP je vlevo od šipky port součástky.', 'V PORT MAP je vlevo od šipky signál obvodu.', 'Vpravo je to, na co se port připojí.'],
+  ['Meze cyklu FOR–GENERATE musí být známé při syntéze.', 'Meze cyklu FOR–GENERATE může určit signál.', 'Cyklus se rozbalí na hradla dřív, než obvod vůbec pracuje.'],
+  ['Testbench nemá žádné porty.', 'Testbench má stejné porty jako testovaný obvod.', 'Signály si vytváří sám uvnitř.'],
+  () => { const n = 4 + R(5); return [`${cd(`FOR i IN 1 TO ${n} GENERATE`)} vytvoří ${n} kopií.`, `${cd(`FOR i IN 0 TO ${n} GENERATE`)} vytvoří ${n} kopií.`, `Od nuly je kopií o jednu víc.`].map((s, i) => i < 2 && n < 5 ? s.replace('kopií', 'kopie') : s) },
+  [`Přiřazení ${cd("y <= a WHEN en = '1';")} bez ELSE vytvoří paměť.`, `Přiřazení ${cd("y <= a WHEN en = '1';")} bez ELSE dá při en = 0 nulu.`, 'Co se nepřiřadí, to si obvod pamatuje.']]);
+wrongLine('klopne', 1, [
+  ['Latch D je při aktivním povolení průhledný.', 'Registr D je při hodinách v jedničce průhledný.', 'Registr čte vstup jen na hraně.'],
+  ['JK s oběma vstupy v 1 se na hraně překlopí.', 'JK s oběma vstupy v 1 je v zakázaném stavu.', 'Zakázanou kombinaci má jen RS.'],
+  ['Předstih je doba před hranou, po kterou už musí být D stálé.', 'Přesah je doba před hranou, po kterou už musí být D stálé.', 'Přesah je až po hraně.'],
+  ['Nesplněný přesah zpomalení hodin neopraví.', 'Nesplněný předstih zpomalení hodin neopraví.', 'Předstih na periodě závisí, přesah ne.'],
+  ['Trojúhelník u hodin ve značce znamená řízení hranou.', 'Kroužek u hodin ve značce sám o sobě znamená řízení hranou.', 'Kroužek jen obrací aktivní úroveň nebo hranu.'],
+  () => { const q = R(2), n = R(2); return [`Pro přechod ${q} → ${n} musí být T = ${q ^ n}.`, `Pro přechod ${q} → ${n} musí být T = ${1 - (q ^ n)}.`, 'T je 1, jen když se stav mění.'] },
+  ['Dvojitý vzorkovač pravděpodobnost metastability na výstupu jen zmenší.', 'Dvojitý vzorkovač metastabilitu na výstupu vyloučí.', 'Doba ustálení nemá pevnou horní mez.']]);
+wrongLine('procesy', 1, [
+  ['Signál se po přiřazení změní, až když se proces zastaví.', 'Proměnná se po přiřazení změní, až když se proces zastaví.', 'Proměnná se mění okamžitě.'],
+  ['Když proces do signálu přiřadí dvakrát, platí poslední přiřazení.', 'Když proces do signálu přiřadí dvakrát, vznikne konflikt.', 'Konflikt udělají až dva různé procesy.'],
+  ['V citlivostním seznamu registru se synchronním resetem stačí hodiny.', 'V citlivostním seznamu registru s asynchronním resetem stačí hodiny.', 'Asynchronní reset musí proces spustit i bez hrany.'],
+  ['Kombinační proces musí každému výstupu přiřadit hodnotu při každém průchodu.', 'Registr musí mít u podmínky s hranou větev ELSE.', 'U registru je pamatování záměr, větev ELSE tam nepatří.'],
+  ['Cyklus s osmi průchody vytvoří osm kopií logiky.', 'Cyklus s osmi průchody trvá osm taktů.', 'Cyklus se rozbalí v prostoru, ne v čase.'],
+  ['Funkce vrací jedinou hodnotu a nesmí obsahovat WAIT.', 'Procedura vrací jedinou hodnotu příkazem RETURN.', 'Procedura předává výsledky přes parametry OUT a INOUT.'],
+  () => { const n = 2 + R(4); return [`Na hraně se přiřazuje do jednobitových signálů, je jich ${n}. Vznikne stejný počet klopných obvodů: ${n}.`, `Na hraně se přiřazuje do jednobitových signálů, je jich ${n}. Klopný obvod vznikne jen pro poslední z nich.`, 'Každý signál přiřazený na hraně je klopný obvod.'] }]);
+wrongLine('registry', 1, [
+  () => { const n = 3 + R(4); return [`Johnsonův čítač délky ${n} má ${2 * n} pracovních stavů.`, `Kruhový registr délky ${n} s jedinou jedničkou má ${2 * n} pracovních stavů.`, 'Kruhový registr má tolik stavů, kolik má bitů.'] },
+  () => { const n = 3 + R(4); return [`LFSR délky ${n} má nejvýš ${2 ** n - 1} stavů v cyklu.`, `LFSR délky ${n} má nejvýš ${2 ** n} stavů v cyklu.`, 'Samé nuly do cyklu nepatří.'] },
+  ['Johnsonův čítač může začít ze samých nul.', 'Kruhový registr s jedinou jedničkou může začít ze samých nul.', 'Ze samých nul by obíhaly jen nuly.'],
+  ['Nejvyšší kmitočet posuvného registru nezávisí na jeho délce.', 'Nejvyšší kmitočet posuvného registru klesá s jeho délkou.', 'Za takt jde každý bit jen k sousedovi.'],
+  ['Posun o jedno místo k vyšším bitům násobí dvěma.', 'Posun o jedno místo k vyšším bitům dělí dvěma.', 'Každý bit dostane dvojnásobnou váhu.'],
+  ['LFSR typu Galois má hradla XOR mezi klopnými obvody.', 'LFSR typu Fibonacci má hradla XOR mezi klopnými obvody.', 'Fibonacci je má ve zpětné vazbě.'],
+  ['V Johnsonově čítači se při každém kroku mění jediný bit.', 'V kruhovém registru s jedinou jedničkou se při každém kroku mění jediný bit.', 'Jednička z jednoho místa zmizí a na jiném se objeví, mění se dva bity.']]);
+wrongLine('citace', 1, [
+  () => { const m = pick([5, 6, 7, 9, 10, 12, 20, 60]), n = Math.ceil(Math.log2(m)); return [`Čítač modulo ${m} potřebuje klopné obvody v počtu aspoň ${n}.`, `Čítač modulo ${m} potřebuje klopné obvody v počtu aspoň ${n - 1}.`, `2<sup>${n - 1}</sup> = ${2 ** (n - 1)} nestačí.`] },
+  ['V asynchronním čítači se bity mění postupně.', 'V synchronním čítači se bity mění postupně od nejnižšího.', 'Synchronní čítač má společné hodiny, bity se mění téměř naráz.'],
+  ['TC závisí jen na stavu čítače.', 'CEO závisí jen na stavu čítače.', 'CEO = TC · CE.'],
+  ['V kaskádě mají oba čítače stejné hodiny.', 'V kaskádě je hodinami druhého čítače CEO prvního.', 'CEO se připojuje na povolení CE.'],
+  () => { const m = pick([10, 16, 50]); return [`Pro dělení ${m} čítá čítač od 0 do ${m - 1}.`, `Pro dělení ${m} čítá čítač od 0 do ${m}.`, 'Nula je také stav.'] },
+  ['Cyklus se zkracuje synchronně, nulou na vstupech D.', 'Cyklus se nejspolehlivěji zkracuje asynchronním resetem z dekódovaného stavu.', 'Stav by se na chvíli objevil a délka nulovacího impulsu by závisela na zpožděních.'],
+  ['Grayův čítač mění v každém kroku jediný bit.', 'Synchronní binární čítač mění v každém kroku jediný bit.', 'Třeba při 011 → 100 se mění všechny tři.']]);
+wrongLine('automaty', 1, [
+  ['Výstup Mooreova automatu závisí jen na stavu.', 'Výstup Mealyho automatu závisí jen na stavu.', 'Mealy k výstupu používá i vstup.'],
+  ['Z každého stavu vede pro každý vstupní symbol právě jeden přechod.', 'Do každého stavu vede pro každý vstupní symbol právě jeden přechod.', 'Příchozích šipek může být libovolný počet.'],
+  ['U obvodů D je budicí funkce totožná se zakódovanou přechodovou.', 'U obvodů T je budicí funkce totožná se zakódovanou přechodovou.', 'T říká, jestli se bit má změnit, ne jakou má mít hodnotu.'],
+  () => { const m = pick([5, 6, 7, 9, 12]), n = Math.ceil(Math.log2(m)); return [`Automat s počtem stavů ${m} potřebuje při binárním kódu ${n} klopné obvody.`, `Automat s počtem stavů ${m} potřebuje při binárním kódu ${m} klopných obvodů.`, 'Tolik jich potřebuje kód 1 z N.'] },
+  ['Autonomní automat nemá vstupy, hodiny se nepočítají.', 'Autonomní automat nemá hodiny.', 'Bez hodin by to byl asynchronní automat.'],
+  [`V citlivostním seznamu procesu pro příští stav je stav i vstup.`, 'V citlivostním seznamu procesu pro příští stav jsou jen hodiny.', 'Je to kombinační logika, hodiny patří do registru.'],
+  ['Se dvěma vstupními vodiči má abeceda čtyři symboly.', 'Se dvěma vstupními vodiči má abeceda dva symboly.', 'Symbol je kombinace hodnot všech vstupů.']]);
+wrongLine('upravy', 0, [
+  ['Stavy s různým výstupem ekvivalentní nejsou.', 'Stavy se stejnými příštími stavy jsou ekvivalentní vždy.', 'Musí se shodovat i výstupy.'],
+  ['Při převodu Moore → Mealy dostane šipka výstup stavu, do kterého vede.', 'Při převodu Moore → Mealy dostane šipka výstup stavu, ze kterého vychází.', 'Mealyho odpověď odpovídá stavu, do kterého se automat dostane.'],
+  ['Stav Mealyho automatu se štěpí, když do něj vedou šipky s různými výstupy.', 'Stav Mealyho automatu se štěpí, když z něj vedou šipky s různými výstupy.', 'Moorův výstup patří stavu, rozhodují proto příchozí šipky.'],
+  () => { const n = 4 + R(9); return [`Pro ${plS(n)} (kód 1 z N) je počet klopných obvodů ${n}.`, `Pro ${plS(n)} (kód 1 z N) je počet klopných obvodů ${Math.ceil(Math.log2(n))}.`, 'Tolik stačí binárnímu kódu.'] },
+  ['Kódování stavů nemění chování automatu.', 'Kódování stavů mění počet stavů automatu.', 'Mění se jen kódy a s nimi logika.'],
+  ['Registr na výstupu zpozdí odpověď o takt.', 'Registr na výstupu zmenší počet stavů automatu.', 'Registr jen odstraní falešné impulsy a posune výstup na hranu.'],
+  ['Pseudoekvivalence se mezi stavy nepřenáší.', 'Když je P pseudoekvivalentní s Q a Q s R, je vždy i P s R.', 'Pomlčka se s každým stavem doplní jinak.']]);
 }

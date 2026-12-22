@@ -1,6 +1,8 @@
 /* Glossary: key = exact form in the text. */
 {
 const G = {
+  'mezosynchronní': 'Signál se stejným kmitočtem jako naše hodiny, ale s neznámým fázovým posunem.',
+  'Mezosynchronní': 'Signál se stejným kmitočtem jako naše hodiny, ale s neznámým fázovým posunem.',
   'IEC': 'Mezinárodní elektrotechnická komise – její norma 60617 kreslí hradla jako obdélníky se symbolem (&, ≥1, =1).',
   'ANSI': 'Americký normalizační institut – značky hradel s různým tvarem těla.',
   'TTL': 'Transistor–transistor logic – logické obvody s bipolárními tranzistory, napájení 5 V.',

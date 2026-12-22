@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-LOS 1–13 a laboratorní úlohy 1–7 (2026, UAMT FEKT VUT). Výklad a příklady jsou vlastní, doplnění mimo podklady je označené u kapitoly.</p>
 </div>
 <div>
-<div class="card"><h4>Jak s příručkou pracovat</h4><p>Kapitoly na sebe navazují, prvních šest je o kombinačních obvodech, od klopných obvodů dál o sekvenčních. Napoprvé stačí hlavní myšlenky a ukázky, rozbalovací detaily nech na druhé čtení. Potom kartičky a drill.</p></div>
+<div class="card"><h4>Jak s příručkou pracovat</h4><p>Kapitoly na sebe navazují, prvních šest je o kombinačních obvodech, od klopných obvodů dál o sekvenčních. Napoprvé stačí hlavní myšlenky a ukázky, rozbalovací detaily nech na druhé čtení. Na konci každé kapitoly jsou dvě úlohy, jedna chyba k nalezení a díl průběžného příkladu. Potom kartičky a drill.</p><p>Chodíš na přednášky? Pomůže ti <a href="#prednasky">mapa přednášek</a>. Celý návrh pohromadě ukazuje <a href="#projekt">závěrečný projekt</a>.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#okruhy" class="reql">Okruhy</a><a href="#otazky">Otázky</a><a href="#funkce" class="reql">Logické funkce</a><a href="#minimalizace" class="reql">Minimalizace</a><a href="#bloky" class="reql">Kombinační bloky</a><a href="#aritmetika" class="reql">Aritmetika</a><a href="#sbernice" class="reql">Výstupy a sběrnice</a><a href="#hazardy" class="reql">Hazardy</a><a href="#pld">Programovatelné obvody</a><a href="#vhdl">Základy VHDL</a><a href="#popis">Popis obvodů ve VHDL</a><a href="#klopne" class="reql">Klopné obvody</a><a href="#procesy" class="reql">Procesy ve VHDL</a><a href="#registry" class="reql">Posuvné registry</a><a href="#citace" class="reql">Čítače</a><a href="#automaty" class="reql">Konečné automaty</a><a href="#upravy">Úpravy automatů</a><a href="#kviz">Kartičky</a>
+<a href="#okruhy" class="reql">Okruhy</a><a href="#otazky">Otázky</a><a href="#funkce" class="reql">Logické funkce</a><a href="#minimalizace" class="reql">Minimalizace</a><a href="#bloky" class="reql">Kombinační bloky</a><a href="#aritmetika" class="reql">Aritmetika</a><a href="#sbernice" class="reql">Výstupy a sběrnice</a><a href="#hazardy" class="reql">Hazardy</a><a href="#pld">Programovatelné obvody</a><a href="#vhdl">Základy VHDL</a><a href="#popis">Popis obvodů ve VHDL</a><a href="#klopne" class="reql">Klopné obvody</a><a href="#procesy" class="reql">Procesy ve VHDL</a><a href="#registry" class="reql">Posuvné registry</a><a href="#citace" class="reql">Čítače</a><a href="#automaty" class="reql">Konečné automaty</a><a href="#upravy">Úpravy automatů</a><a href="#projekt">Od zadání k desce</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- STATE EXAM TOPICS (highlighted set): rendered from guide.js (Studovna.guide.required) -->
@@ -50,9 +50,32 @@
 <h2>Oblasti písemné zkoušky a kde je najdeš</h2>
 <p>Oblasti vyjmenované na závěrečné přednášce, vlastními slovy. Odkazy vedou do kapitol.</p>
 <div class="q" id="qList"></div>
+<h3 id="prednasky">Mapa přednášek</h3>
+<p>Příručka je seřazená podle témat, přednášky se k nim občas vracejí. Tady najdeš, co si přečíst ke které z nich.</p>
+<div class="scroll"><table><thead><tr><th>Přednáška</th><th>Kde to je v příručce</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td><a href="#funkce-algebra">Booleova algebra</a>, <a href="#funkce-udnf">normální formy</a>, <a href="#funkce-nand">NAND a NOR</a>, <a href="#minimalizace">minimalizace a mapa</a></td></tr>
+<tr><td><b>2</b></td><td><a href="#minimalizace-mapa">mapa pro víc proměnných</a>, <a href="#hazardy">hazardy</a>, <a href="#bloky">kombinační bloky</a>, <a href="#aritmetika-scitacka">sčítačka</a></td></tr>
+<tr><td><b>3</b></td><td><a href="#minimalizace-qm">Quine–McCluskey</a>, <a href="#pld">programovatelné obvody</a>, <a href="#vhdl-stavba">úvod do VHDL</a></td></tr>
+<tr><td><b>4</b></td><td><a href="#vhdl-typy">typy a operátory</a>, <a href="#popis-soubezne">souběžné příkazy</a></td></tr>
+<tr><td><b>5</b></td><td><a href="#vhdl-atributy">atributy</a>, <a href="#vhdl-konverze">převody typů</a>, <a href="#popis-soubezne">WITH–SELECT</a>, <a href="#bloky-koder">prioritní kodér</a></td></tr>
+<tr><td><b>6</b></td><td><a href="#aritmetika-odcitacka">odčítačka</a>, <a href="#aritmetika-cla">generátor přenosů</a>, <a href="#popis-styly">styly popisu</a>, <a href="#popis-hierarchie">hierarchie</a>, <a href="#popis-testbench">testbench</a></td></tr>
+<tr><td><b>7</b></td><td><a href="#sbernice-cmos">vnitřní zapojení hradel</a>, <a href="#klopne">klopné obvody</a></td></tr>
+<tr><td><b>8</b></td><td><a href="#klopne-budici">budicí tabulky</a>, <a href="#klopne-metastabilita">metastabilita</a>, <a href="#procesy">procesy</a></td></tr>
+<tr><td><b>9</b></td><td><a href="#registry">posuvné registry</a>, <a href="#citace">čítače</a></td></tr>
+<tr><td><b>10</b></td><td><a href="#citace-gray">Grayův čítač</a>, <a href="#sbernice-tristav">třetí stav a sběrnice</a>, <a href="#sbernice-i2c">I²C</a>, <a href="#klopne-hrany">detekce hran</a>, <a href="#popis-testbench">testbench</a></td></tr>
+<tr><td><b>11</b></td><td><a href="#klopne-vzorkovac">dvojitý vzorkovač</a>, <a href="#citace-kaskada">kaskáda čítačů</a>, <a href="#automaty">konečné automaty</a></td></tr>
+<tr><td><b>12</b></td><td><a href="#upravy-ekvivalence">ekvivalence stavů</a>, <a href="#upravy-prevody">převody Moore a Mealy</a>, <a href="#upravy-citac">čítač jako automat</a></td></tr>
+<tr><td><b>13</b></td><td><a href="#upravy-kodovani">kódování stavů</a>, <a href="#upravy-pipeline">registr na výstupu</a></td></tr>
+</tbody></table></div>
 </div>
 </section>
 
+<style>
+.los-pre{font-size:15px;color:var(--mut)}.los-pre b{color:var(--ink)}
+.los-try>li{margin:0 0 1em}.los-try details,.los-err details{margin:8px 0}.los-try details>div,.los-err details>div{overflow-x:auto}
+.box.los-err::before{content:"Najdi chybu"}.box.los-park::before{content:"Průběžný příklad: parkoviště"}
+.box.los-err pre,.box.los-park pre{margin:.4em 0}
+</style>
 <!-- ===================== 1. LOGICKÉ FUNKCE ===================== -->
 <style>
 .los-tg{min-height:30px;min-width:40px;padding:2px 10px}
@@ -66,7 +89,21 @@
 <div class="in">
 <div class="sh"><span class="req">Okruh 1</span><span class="src">Zdroje: přednáška 1 (Booleova algebra, logické funkce, normální formy, NAND a NOR), laboratoř 1 (značky hradel). Číselné úrovně TTL a příklad hlasování jsou doplněné mimo podklady.</span></div>
 <h2>Každý kombinační obvod je logická funkce a stačí na něj jediný typ hradla</h2>
-<div class="big"><b class="k">Hlavní myšlenka.</b> Logická funkce přiřazuje každé kombinaci nul a jedniček na vstupu jednu hodnotu na výstupu. Z tabulky ji lze vždy přečíst jako součet mintermů nebo součin maxtermů, Booleovou algebrou ji upravit a De Morganovým zákonem převést na samé NANDy nebo samé NORy.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Slovní zadání typu „zapni, když…“ jde vždy přepsat na tabulku nul a jedniček. Z tabulky se dá mechanicky vyčíst výraz a z výrazu nakreslit obvod. Výraz navíc jde upravovat podobně jako v běžné algebře, takže tentýž obvod postavíš z menšího počtu hradel, nebo dokonce z jediného typu.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 15 minut čtení bez ukázek, přednáška 1. Stačí umět přečíst dvojkové číslo.</p>
+
+<h3 id="funkce-zacatek">Začni ventilátorem</h3>
+<p>Ventilátor má běžet, když je zapnutá automatika a zároveň je horko, nebo když někdo drží ruční tlačítko. Obvod takové větě nerozumí, zná jen 0 a 1. Přepis má čtyři kroky:</p>
+<div class="g2">
+<ol class="steps">
+<li><b>Pojmenuj signály</b> a urči, co znamená 1: automatika \(x_2\), horko \(x_1\), tlačítko \(x_0\) a běžící ventilátor \(y\).</li>
+<li><b>Přepiš spojky.</b> „A zároveň“ je součin, „nebo“ je součet: \(y=x_2x_1+x_0\).</li>
+<li><b>Vyplň tabulku</b> pro všech osm kombinací vstupů.</li>
+<li><b>Zkontroluj krajní případy.</b> Nikdo nic nechce (000): stojí. Automatika bez horka (100): stojí. Samotné tlačítko (001): běží.</li>
+</ol>
+<div class="scroll"><table class="truth"><thead><tr><th>\(x_2\)</th><th>\(x_1\)</th><th>\(x_0\)</th><th class="sep">\(y\)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td class="sep">0</td></tr><tr><td>0</td><td>0</td><td>1</td><td class="sep">1</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="sep">0</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="sep">1</td></tr><tr><td>1</td><td>0</td><td>0</td><td class="sep">0</td></tr><tr><td>1</td><td>0</td><td>1</td><td class="sep">1</td></tr><tr><td>1</td><td>1</td><td>0</td><td class="sep">1</td></tr><tr><td>1</td><td>1</td><td>1</td><td class="sep">1</td></tr></tbody></table></div>
+</div>
+<p>Tím je hotová celá logická funkce. Zbytek kapitoly řeší tři otázky: co jsou 0 a 1 ve skutečném obvodu, jak výraz upravit a jak ho získat z libovolné tabulky, i když ho ze zadání nevidíš.</p>
 
 <h3 id="funkce-urovne">Hodnoty 0 a 1 jsou pásma napětí</h3>
 <p>Logický signál nabývá dvou hodnot. V <b>pozitivní logice</b> znamená vyšší napětí (pásmo H) hodnotu 1 a nižší (pásmo L) hodnotu 0. V <b>negativní logice</b> je to obráceně. Dál platí pozitivní logika.</p>
@@ -189,21 +226,16 @@
 <h3 id="funkce-zapis">Jak funkci zapsat</h3>
 <p>Stejnou funkci lze popsat slovy, pravdivostní tabulkou, algebraickým výrazem, mapou (Karnaughovou nebo Svobodovou) nebo na vrcholech krychle. Řádky tabulky se číslují <b>stavovým indexem</b> \(s\): kombinace vstupů přečtená jako binární číslo, \(x_0\) je nejnižší řád.</p>
 <p>Každý zápis se hodí na něco jiného. Tabulka je úplná a jednoznačná, ale rychle roste. Z výrazu přímo nakreslíš schéma, ale stejná funkce jich má nekonečně mnoho. Mapa a krychle ukazují, které řádky sousedí, a proto se podle nich zjednodušuje.</p>
+<details id="funkce-krychle"><summary>Funkce na krychli</summary><div>
 <div class="g2">
 <div>
-<h4 id="funkce-krychle">Funkce na krychli</h4>
 <p>Tři proměnné jsou tři směry v prostoru. Každý vrchol je jedna kombinace \(x_2x_1x_0\) a <b>hrana spojuje kombinace, které se liší v jediném bitu</b>. Vybarvené vrcholy mají \(y=1\). Na obrázku je hlasování dva ze tří: tři zvýrazněné hrany jsou tři dvojice jedniček, které se dají spojit do kratšího součinu. Celá stěna by vyloučila dvě proměnné.</p>
 <p>Karnaughova mapa z další kapitoly je tatáž krychle rozvinutá do roviny.</p>
 </div>
 <div><svg class="dg los-cube" viewBox="0 0 300 250" width="300" role="img" aria-label="Krychle kombinací tří proměnných s funkcí hlasování dva ze tří"><path class="dg-wire thin" d="M60,215L190,215"/><path class="dg-wire thin" d="M60,90L190,90"/><path class="dg-wire thin" d="M135,165L265,165"/><path class="dg-acc" d="M135,40L265,40"/><path class="dg-wire thin" d="M60,215L60,90"/><path class="dg-wire thin" d="M190,215L190,90"/><path class="dg-wire thin" d="M135,165L135,40"/><path class="dg-acc" d="M265,165L265,40"/><path class="dg-wire thin" d="M60,215L135,165"/><path class="dg-wire thin" d="M190,215L265,165"/><path class="dg-wire thin" d="M60,90L135,40"/><path class="dg-acc" d="M190,90L265,40"/><circle class="off" cx="60" cy="215" r="17"/><text x="60" y="219.5" text-anchor="middle">000</text><circle class="off" cx="190" cy="215" r="17"/><text x="190" y="219.5" text-anchor="middle">001</text><circle class="off" cx="60" cy="90" r="17"/><text x="60" y="94.5" text-anchor="middle">010</text><circle class="on" cx="190" cy="90" r="17"/><text x="190" y="94.5" text-anchor="middle">011</text><circle class="off" cx="135" cy="165" r="17"/><text x="135" y="169.5" text-anchor="middle">100</text><circle class="on" cx="265" cy="165" r="17"/><text x="265" y="169.5" text-anchor="middle">101</text><circle class="on" cx="135" cy="40" r="17"/><text x="135" y="44.5" text-anchor="middle">110</text><circle class="on" cx="265" cy="40" r="17"/><text x="265" y="44.5" text-anchor="middle">111</text></svg></div>
 </div>
-<div class="box example" data-t="od slov k tabulce a výrazu"><p>Ventilátor má běžet (\(y=1\)), když je zapnutá automatika (\(x_2\)) a zároveň je horko (\(x_1\)), nebo když někdo drží ruční tlačítko (\(x_0\)).</p></div>
-<ol class="steps">
-<li><b>Přiřaď proměnné</b> a urči, co znamená 1. Bez toho nejde výsledek zkontrolovat.</li>
-<li><b>Přepiš spojky:</b> „a zároveň“ je součin, „nebo“ součet, tedy \(y=x_2x_1+x_0\).</li>
-<li><b>Vyplň tabulku.</b> \(y=1\) ve všech řádcích s \(x_0=1\) (1, 3, 5, 7) a v řádku 6 (110): \(y=\sum(1,3,5,6,7)\).</li>
-<li><b>Zkontroluj krajní případy</b> proti zadání. Řádek 0: nic nežádá chod, \(y=0\). Řádek 4: automatika bez horka, \(y=0\).</li>
-</ol>
+</div></details>
+<p>Ventilátor ze začátku kapitoly má v tomhle zápisu jedničky v řádcích 1, 3, 5, 6 a 7, píše se \(y=\sum(1,3,5,6,7)\).</p>
 <div class="box def" data-t="neúplně zadaná funkce"><p>Funkce, která pro některé kombinace vstupů nemá předepsanou hodnotu. V tabulce je místo ní pomlčka (<i>don’t care</i>).</p></div>
 <p>Pomlčka patří tam, kde kombinace nemůže nastat (výtah není zároveň v 1. a 5. patře), nebo kde na výstupu nezáleží. Skutečný obvod tam vždy nějakou hodnotu dá. Při návrhu si ji zvolíš tak, aby vyšlo nejjednodušší zapojení. Funkci s \(d\) pomlčkami vyhoví \(2^d\) úplně zadaných funkcí.</p>
 
@@ -264,8 +296,17 @@
 <p>Struktura zapojení zůstává, mění se jen typ hradel. Přepínej realizaci, klikej na vstupy a dej Krok nebo ▶. V průbězích pod schématem je vidět, že výstup prvního stupně se změní o jedno zpoždění dřív než \(y\). U NAND a NOR mají vnitřní signály \(p_1\) až \(p_3\) jinou hodnotu než u AND a OR, ale \(y\) vyjde vždy stejně.</p>
 <div class="sim" id="fnReal"></div>
 <div class="box warning" data-t="kde se při převodu chybuje"><p><b>Osamocená proměnná.</b> Ve výrazu \(y=ab+c\) se po dvojí negaci z \(c\) stane \(\overline{c}\): \(y=\overline{\overline{ab}\cdot\overline{c}}\). Do druhého stupně tedy vede přes invertor (NAND se spojenými vstupy).</p><p><b>Špatný výchozí tvar.</b> Ze součinového tvaru vyjdou NANDy také, ale s invertory navíc.</p></div>
-<h4 id="funkce-xor">XOR ze čtyř NANDů</h4>
+<details id="funkce-xor"><summary>XOR ze čtyř NANDů</summary><div>
 <p>Přímý převod \(a\overline{b}+\overline{a}b\) potřebuje dva invertory a tři NANDy, celkem pět hradel. Jde ušetřit, když negace vyrobí společné hradlo \(m=\overline{ab}\):\[ a\oplus b=\overline{\overline{a\cdot m}\cdot\overline{b\cdot m}} \]Platí to, protože \(a\cdot m=a(\overline{a}+\overline{b})=a\overline{b}\) a stejně \(b\cdot m=\overline{a}b\).</p>
+</div></details>
+<h3 id="funkce-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Alarm se má spustit (\(y=1\)), když je zapnutý (\(x_2\)) a zároveň jsou otevřené dveře (\(x_1\)) nebo okno (\(x_0\)). Zapiš výraz a seznamy pro ÚDNF i ÚKNF.</p><details><summary>Postup</summary><div><p>„Dveře nebo okno“ patří k sobě, proto závorka: \(y=x_2(x_1+x_0)\). Jedničky jsou tam, kde \(x_2=1\) a aspoň jeden další vstup je 1, tedy 101, 110 a 111: \(y=\sum(5,6,7)\). Zbytek jsou nuly: \(y=\prod(0,1,2,3,4)\). Bez závorky by \(x_2x_1+x_0\) hlásilo okno i při vypnutém alarmu.</p></div></details></li>
+<li><p>Stejnou funkci převeď na samé NORy. Kolik jich potřebuješ?</p><details><summary>Postup</summary><div><p>Výraz \(x_2(x_1+x_0)\) už je součinový tvar, pro NOR tedy správný začátek. Dvojí negace a De Morgan: \(y=\overline{\overline{x_2}+\overline{x_1+x_0}}\). Vyjdou <b>tři</b> NORy: jeden udělá \(\overline{x_1+x_0}\), druhý se spojenými vstupy neguje \(x_2\) a třetí je výstupní.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>\(\overline{a\,b+c}=\overline{a}+\overline{b}\cdot\overline{c}\)</p><details><summary>Kde je chyba</summary><div><p>Chybí závorka. Negace součinu je součet, ten ale musí zůstat pohromadě: \(\overline{ab+c}=(\overline{a}+\overline{b})\cdot\overline{c}\). Zkouška pro \(a=0\), \(b=1\), \(c=1\): levá strana je 0, chybný výraz dá 1.</p></div></details></div>
+<div class="box note los-park"><p>Parkoviště má jeden pruh pro vjezd i výjezd. Čidlo \(a\) hlásí auto venku před závorou, čidlo \(b\) auto uvnitř za ní a signál \(p\) plné parkoviště. Závora se zvedne pro auto venku, když není plno, nebo pro auto uvnitř: \(z=a\,\overline{p}+b\). V kapitole o automatech se ukáže, ve které situaci tohle pravidlo nestačí.</p></div>
 </div>
 </section>
 
@@ -282,6 +323,7 @@
 <div class="sh"><span class="req">Okruh 1</span><span class="src">Zdroje: přednáška 1 (algebraická minimalizace, Karnaughova mapa), přednáška 2 (konstrukce mapy, neurčené stavy), přednáška 3 (Quine–McCluskey). Funkce v příkladech jsou vlastní, rozepsaná Petrickova funkce je doplněná.</span></div>
 <h2>Minimalizace spojuje sousední termy, dokud je co spojit</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Dva termy, které se liší v jediné proměnné, lze spojit a proměnná vypadne: \(ab+a\overline{b}=a\). Karnaughova mapa ukáže takové dvojice jako sousední pole, metoda Quine–McCluskey je hledá v tabulce. Výsledkem je MDNF z jedniček, nebo MKNF z nul.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 1 až 3. Potřebuješ znát: mintermy, maxtermy a idempotence.</p>
 
 <h3 id="minimalizace-algebra">Co je minimální tvar a jak k němu vede algebra</h3>
 <p>Ze zápisů téže funkce je minimální ten, který má postupně co nejmíň <b>termů</b>, co nejmíň <b>proměnných</b> v termech a co nejmíň <b>negací</b>.</p>
@@ -407,6 +449,15 @@
 <li>Po roznásobení a absorpci je každý člen jedno možné pokrytí. Nejkratší jsou \(ADE\) a \(BCF\), funkce má tedy dvě rovnocenné MDNF.</li>
 </ol>
 </div></details>
+
+<h3 id="minimalizace-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Najdi MDNF i MKNF funkce \(y=\sum(0,1,4,5,10,14)\) čtyř proměnných.</p><details><summary>Postup</summary><div><p>Z jedniček: smyčka 0, 1, 4, 5 dá \(\overline{x_3}\,\overline{x_1}\), smyčka 10, 14 dá \(x_3x_1\overline{x_0}\), takže \(y=\overline{x_3}\,\overline{x_1}+x_3x_1\overline{x_0}\).<br>Z nul: 2, 3, 6, 7 dá \(x_3+\overline{x_1}\), pole 8, 9, 12, 13 dají \(\overline{x_3}+x_1\). Na 11 a 15 zbývají dvě stejně dobré smyčky, například 3, 7, 11, 15: \(y=(x_3+\overline{x_1})(\overline{x_3}+x_1)(\overline{x_1}+\overline{x_0})\). S druhou smyčkou, 9, 11, 13, 15, je poslední závorka \(\overline{x_3}+\overline{x_0}\). Správné jsou obě.</p></div></details></li>
+<li><p>Na vstupu je číslice 0 až 9. Výstup má být 1, když je dělitelná třemi (nulu počítej také). Kombinace 10 až 15 nenastanou. Najdi MDNF.</p><details><summary>Postup</summary><div><p>Jedničky jsou 0, 3, 6, 9. Nula nemá jedničkového ani neurčeného souseda, zůstane sama: \(\overline{x_3}\,\overline{x_2}\,\overline{x_1}\,\overline{x_0}\). Trojka se spojí s 11, šestka se 14, devítka s 11, 13 a 15:\[ y=\overline{x_3}\,\overline{x_2}\,\overline{x_1}\,\overline{x_0}+\overline{x_2}x_1x_0+x_2x_1\overline{x_0}+x_3x_0 \]Pole 10 a 12 zůstala nepoužitá, žádnou smyčku by nezvětšila.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Jedničky v polích 1, 3 a 7 obtáhnu jednou smyčkou. Společné mají \(x_3=0\) a \(x_0=1\), takže \(y=\overline{x_3}x_0\).</p><details><summary>Kde je chyba</summary><div><p>Smyčka smí mít jen 1, 2, 4, 8 nebo 16 polí. Term \(\overline{x_3}x_0\) pokrývá i pole 5, kde má být nula. Správně jsou dvě překryté dvojice: \(y=\overline{x_3}\,\overline{x_2}x_0+\overline{x_3}x_1x_0\).</p></div></details></div>
+<div class="box note los-park"><p>Pravidlo závory má pro \((a,b,p)\) seznam \(z=\sum(2,3,4,6,7)\). Mapa vrátí přesně \(z=a\overline{p}+b\), jednodušší to být nemůže. Z nul 0, 1, 5 vyjde \(z=(a+b)(b+\overline{p})\).</p></div>
 </div>
 </section>
 
@@ -422,6 +473,7 @@
 <div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednáška 2 (funkční bloky), přednáška 5 (skupinový multiplexor, prioritní kodér), laboratoř 2 (dekodér, multiplexor, funkce multiplexorem), laboratoř 3 (sedmisegmentový displej). Příklady jsou vlastní, skládání dekodérů a vnitřní zapojení kodéru a komparátoru jsou doplněné.</span></div>
 <h2>Většinu kombinačních obvodů složíš z několika hotových bloků</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Dekodér z čísla vybere jeden vodič, kodér z vodiče udělá číslo. Multiplexor vybere jeden vstup, demultiplexor jeden výstup. Komparátor porovná dvě čísla. Dekodér i multiplexor navíc umějí realizovat libovolnou logickou funkci.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 2 a 5. Potřebuješ znát: mintermy a pravdivostní tabulka.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Blok</th><th>Vstupy</th><th>Výstupy</th><th>Co dělá</th></tr></thead><tbody>
 <tr><td><b>Dekodér</b></td><td data-l="Vstupy">\(k\) bitů</td><td data-l="Výstupy">\(N=2^k\)</td><td data-l="Co dělá">binární kód → 1 z N</td></tr>
 <tr><td><b>Kodér</b></td><td data-l="Vstupy">\(N=2^k\)</td><td data-l="Výstupy">\(k\) bitů</td><td data-l="Co dělá">1 z N → binární kód</td></tr>
@@ -533,6 +585,15 @@
 <li>Společná anoda potřebuje opačnou funkci, tedy smyčky z jedniček v řádcích 1, 3, 4, 5, 7, 9:\[ \overline{e}=x_0+x_2\overline{x_1} \]</li>
 </ol>
 <div class="box tip" data-t="hotové bloky"><p>Bloky se vyrábějí jako integrované obvody (74HC151 je MUX 8 : 1) a jsou i v knihovnách návrhových prostředí (M8_1E ve Vivadu). Oba mají povolovací vstup, u M8_1E je při \(E=0\) výstup trvale 0. Ve VHDL se bloky obvykle jen popíšou a syntéza je vytvoří sama.</p></div>
+
+<h3 id="bloky-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Realizuj \(y=\sum(1,2,6,7)\) multiplexorem 4 : 1 s adresou \(a_1a_0=x_2x_1\).</p><details><summary>Postup</summary><div><p>Každá adresa vybírá dvojici řádků, uvnitř dvojice se mění \(x_0\). Řádky 0, 1 mají hodnoty 0, 1, proto \(D_0=x_0\). Řádky 2, 3 mají 1, 0, proto \(D_1=\overline{x_0}\). Řádky 4, 5 jsou nuly, \(D_2=0\), řádky 6, 7 jedničky, \(D_3=1\).</p></div></details></li>
+<li><p>Na vstupech kodéru 4 na 2 je \(x_3x_2x_1x_0=0110\). Co dá prostý kodér a co prioritní?</p><details><summary>Postup</summary><div><p>Prostý: \(y_1=x_3+x_2=1\), \(y_0=x_3+x_1=1\), tedy 11. To je číslo vstupu, který vůbec aktivní není. Prioritní: \(y_1=1\), \(y_0=x_3+\overline{x_2}x_1=0\), tedy 10 a \(z=1\). Vyhrál vstup 2.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Dekodér má výstupy aktivní v nule. Funkci \(y=\sum(1,4)\) udělám hradlem OR z výstupů 1 a 4.</p><details><summary>Kde je chyba</summary><div><p>Výstupy jsou negované mintermy a v nule je z nich nejvýš jeden. OR dvou z nich je proto pořád 1. Patří sem NAND: \(\overline{\overline{m_1}\cdot\overline{m_4}}=m_1+m_4\).</p></div></details></div>
+<div class="box note los-park"><p>Počet zaparkovaných aut \(n\) je čtyřbitové číslo. Signál <i>plno</i> je komparátor shody s kapacitou 12 = 1100, tedy \(p=n_3n_2\overline{n_1}\,\overline{n_0}\). Kdyby měl displej ukazovat střídavě volná a obsazená místa, vybíral by mezi nimi skupinový MUX 2 : 1 pro čtyři bity.</p></div>
 </div>
 </section>
 
@@ -549,6 +610,7 @@
 <div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednášky 2 a 6 (sčítačky, odčítačka, generátor přenosů), laboratoř 4 (úplná sčítačka, dvojkový doplněk, násobení). Příklady jsou vlastní, pravidla pro přetečení, kruh čísel, srovnání zpoždění a skládání skupin jsou doplněné.</span></div>
 <h2>Jedna sčítačka stačí i na odčítání, rychlost určuje přenos</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Dvojkový doplněk zapisuje záporná čísla tak, že je sečte stejný obvod jako kladná. Odčítání je proto přičtení negovaného čísla a jedničky. Sčítačka je řetěz jednobitových stupňů a nejdéle v ní trvá, než přenos projde od nejnižšího bitu k nejvyššímu. Generátor přenosů tohle čekání zkrátí za cenu většího obvodu.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 15 minut čtení bez ukázek, přednášky 2 a 6. Potřebuješ znát: XOR a jeho vlastnosti, převod mezi dvojkovou a desítkovou soustavou.</p>
 
 <p>Sečti nejdřív dvě čísla ručně. Postup je stejný jako v desítkové soustavě, jen přenos vzniká už při součtu 2:</p>
 <div class="scroll"><table class="truth"><thead><tr><th></th><th class="sep">\(2^4\)</th><th>\(2^3\)</th><th>\(2^2\)</th><th>\(2^1\)</th><th>\(2^0\)</th><th class="sep">desítkově</th></tr></thead><tbody>
@@ -692,6 +754,15 @@
 <p><b>Obvod.</b> Kombinační násobička dvou \(n\)bitových čísel má \(n^2\) hradel AND, která vyrobí všechny částečné součiny najednou, a \(n-1\) sčítaček pod sebou. Je rychlá, ale velká. Druhá možnost je jediná sčítačka a posuvný registr, které přidávají jeden řádek v každém taktu. Je malá, ale výpočet trvá \(n\) taktů.</p>
 <p><b>Násobení mocninou dvou</b> je jen posun vlevo a nestojí žádné hradlo: \(3\cdot 4\) je 0011 posunuté o dvě místa, 1100. Dělení dvěma je posun vpravo. U čísel se znaménkem se přitom zleva doplňuje znaménkový bit: \(-6=1010\) po posunu dá 1101, tedy −3.</p>
 <p class="src">Postup platí pro čísla bez znaménka. Čísla v dvojkovém doplňku je potřeba nejdřív znaménkově rozšířit na šířku výsledku a z výsledku vzít jen tolik nejnižších bitů. Například −3 · 2: 111101 posunuté o jedno místo dá 111010, tedy −6.</p>
+
+<h3 id="aritmetika-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Ve čtyřech bitech spočítej 6 + 5 a 6 − 7. U obou urči \(C_4\), V a řekni, jestli výsledek platí se znaménkem a bez něj.</p><details><summary>Postup</summary><div><p>6 + 5: 0110 + 0101 = 1011, \(C_4=0\), \(C_3=1\), V = 1. Bez znaménka je to 11, správně. Se znaménkem −5, přeteklo.<br>6 − 7: 0110 + 1000 + 1 = 1111, \(C_4=0\), \(C_3=0\), V = 0. Se znaménkem −1, správně. Bez znaménka \(C_4=0\) při odčítání hlásí výpůjčku, takže 6 &lt; 7.</p></div></details></li>
+<li><p>Hradlo má zpoždění 2 ns. Za jak dlouho je hotový poslední přenos u 16bitové sčítačky s postupným přenosem a za jak dlouho celý výsledek u čtyř skupin CLA zapojených za sebou?</p><details><summary>Postup</summary><div><p>Postupný přenos: \(2n+1=33\) hradel, 66 ns. Skupiny CLA: \(2k+2=10\) hradel pro \(k=4\), tedy 20 ns. V první skupině jsou 3 hradla na přenos, každá další přidá 2 a poslední XOR dá součet.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>5 + (−3) je 0101 + 1101 = 1 0010. Vyšel přenos \(C_4=1\), takže výsledek přetekl.</p><details><summary>Kde je chyba</summary><div><p>U čísel se znaménkem přenos o přetečení nerozhoduje. Do znaménkového stupně vstoupil i z něj vystoupil přenos 1, proto \(V=1\oplus1=0\) a výsledek 2 platí. Navíc kladné a záporné číslo přetéct nemůžou nikdy.</p></div></details></div>
+<div class="box note los-park"><p>Volná místa jsou \(12-n\), tedy \(1100+\overline{n}+1\). Pro \(n=5\): 1100 + 1010 + 1 = 1 0111, volných je 7 a \(C_4=1\) potvrzuje, že nevznikla výpůjčka.</p></div>
 </div>
 </section>
 
@@ -707,6 +778,7 @@
 <div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednáška 7 (vnitřní zapojení hradel DTL, TTL a CMOS, otevřený kolektor), přednášky 10 a 11 (třístavové budiče, sběrnice, SRAM, I²C, vstupně-výstupní buňka). Příklady jsou vlastní. Doplněné jsou ztráty v CMOS, výpočet pull-up rezistoru, arbitráž na I²C a postup proti konfliktu.</span></div>
 <h2>Společný vodič smí v každém okamžiku budit jen jeden, nebo musí všichni umět jen nulu</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Běžný výstup hradla tvrdě připojí vodič buď na napájení, nebo na zem. Dva takové výstupy spojit nejde, při různých hodnotách vznikne zkrat. Sdílený vodič, tedy sběrnice, proto potřebuje jiný výstup: <b>třístavový</b>, který se umí odpojit, nebo <b>otevřený kolektor</b>, který umí jen nulu a jedničku za něj dodá rezistor.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 15 minut čtení bez ukázek, přednášky 7, 10 a 11. Potřebuješ znát: NAND, NOR a De Morganův zákon. Ukázky VHDL tu slouží jen jako náhled, výklad je v <a href="#vhdl">základech VHDL</a>.</p>
 
 <h3 id="sbernice-hradla">Uvnitř hradla: dva spínače, které se střídají</h3>
 <p>Hradlo je sada tranzistorů ve funkci spínačů. Technologie se liší tím, jaké tranzistory použijí a co drží výstup v jedničce.</p>
@@ -737,7 +809,7 @@
 <li>Je-li aspoň jeden vstup 0, jeho dioda stáhne společný bod dolů, tranzistor nevede a rezistor R₂ vytáhne výstup na 1.</li>
 <li>Jsou-li oba vstupy 1, proud přes R₁ a R₃ otevře tranzistor a ten stáhne výstup na 0.</li>
 </ul>
-<p>Na 0 výstup stahuje tranzistor, na 1 ho táhne jen rezistor. Vzestupná hrana je proto znatelně pomalejší a hradlo se nehodí nad přibližně 100 kHz.</p>
+<p>Na 0 výstup stahuje tranzistor, na 1 ho táhne jen rezistor. Vzestupná hrana je proto znatelně pomalejší. Přednáška uvádí, že se takové hradlo nehodí pro děje rychlejší než asi 100 kHz. Skutečná mez závisí na velikosti rezistorů a na kapacitě, kterou musí nabít.</p>
 </div>
 </div>
 <p><b>TTL</b> nahradí diody jedním tranzistorem s více emitory a hlavně přidá druhý výstupní tranzistor. Zapojení se jmenuje <b>totem-pole</b> (push-pull): horní V₃ táhne výstup k napájení, dolní V₄ k zemi. Budicí tranzistor V₂ zařídí, aby vedl vždy jen jeden z nich, a dioda V₅ pomáhá udržet V₃ zavřený, když vede V₄. Obě hrany jsou tak rychlé.</p>
@@ -796,7 +868,7 @@
 <tr><td><b>Otevřený kolektor</b></td><td data-l="Umí">0, Z</td><td data-l="Spojit">ano, kdykoli</td><td data-l="Vlastnosti">pomalá náběžná hrana, trvalý proud při nule, konflikt nehrozí</td></tr>
 <tr><td><b>Třístavový</b></td><td data-l="Umí">0, 1, Z</td><td data-l="Spojit">ano, povolený nejvýš jeden</td><td data-l="Vlastnosti">obě hrany rychlé, potřebuje řízení, které konflikt vyloučí</td></tr>
 </tbody></table></div>
-<p>Ve VHDL je vysoká impedance hodnota <code>'Z'</code> typu <code>std_logic</code>:</p>
+<p>Ve VHDL je vysoká impedance hodnota <code>'Z'</code> typu <code>std_logic</code>. Šipka <code>&lt;=</code> znamená „připoj na vodič“, takže řádek čti: na vodič dej data, když je povoleno, jinak se odpoj. Zápis vysvětlí kapitola o <a href="#popis-soubezne">souběžných příkazech</a>.</p>
 <pre><code class="language-vhdl">bus_line &lt;= data WHEN en = '1' ELSE 'Z';</code></pre>
 <p>Uvnitř dnešních FPGA třístavové vodiče obvykle nejsou, mají je jen vývody pouzdra. Vnitřní sběrnice se proto dělá multiplexorem.</p>
 
@@ -849,11 +921,22 @@
 </ul>
 <p>V ukázce je dole druhé zařízení s daty D₂ a povolením E₂. Nastav T = 1 a E₂ = 1, pak buňka přijímá. Při T = 0 a E₂ = 0 vysílá a na O čte sama sebe. Při T = 0 a E₂ = 1 s různými daty nastane konflikt.</p>
 <div class="sim" id="sbIob"></div>
-<p>Ve VHDL má takový vývod režim <code>INOUT</code>. Pro I²C se chová jako otevřený kolektor, takže se jednička nikdy nebudí, jen se vodič pustí:</p>
+<p>Ve VHDL má takový vývod režim <code>INOUT</code> (<a href="#vhdl-stavba">režimy portů</a>). Pro I²C se chová jako otevřený kolektor, takže se jednička nikdy nebudí, jen se vodič pustí:</p>
 <pre><code class="language-vhdl">sda_in &lt;= SDA;
 SDA    &lt;= '0' WHEN sda_out = '0' ELSE 'Z';</code></pre>
 <p>Kdo zvítězí, když se zároveň čte i zapisuje? Vždycky nula. Obvod čte skutečný stav vodiče, a když pustil SDA a přečte 0, drží ho někdo jiný. Na tom stojí ACK i arbitráž.</p>
 <p>Buňka mívá navíc registry na vstupu, na výstupu i na řízení třístavu, zapínatelný pull-up nebo pull-down, volbu otevřeného kolektoru, nastavení proudu, strmosti hran a zpoždění. V návrhu se volí i napěťový standard, například LVCMOS, LVTTL nebo rozdílový LVDS.</p>
+
+<h3 id="sbernice-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Na jeden vodič s pull-up rezistorem jsou připojené dva výstupy s otevřeným kolektorem: NAND se vstupy \(a\), \(b\) a invertor se vstupem \(c\). Jaká funkce na vodiči vznikne? A co když rezistor vypadne?</p><details><summary>Postup</summary><div><p>Vodič je 1, jen když ho pustí oba: \(y=\overline{ab}\cdot\overline{c}=\overline{ab+c}\). Bez rezistoru nemá jedničku kdo vyrobit. Nula funguje dál, místo jedničky ale vodič plave.</p></div></details></li>
+<li><p>Napájení je 3,3 V, výstup unese 3 mA při 0,3 V. Vodič má 100 pF a hrana z 30 % na 70 % smí trvat nejvýš 300 ns. Vyber pull-up.</p><details><summary>Postup</summary><div><p>Dolní mez: \((3{,}3-0{,}3)/0{,}003=1\) kΩ. Horní mez: \(300\cdot10^{-9}/(0{,}85\cdot100\cdot10^{-12})\approx3{,}5\) kΩ. Vyhoví například 2,2 kΩ.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Dva zdroje na jednom vodiči:</p>
+<pre><code class="language-vhdl">bus_line &lt;= d0 WHEN sel = '0' ELSE '0';
+bus_line &lt;= d1 WHEN sel = '1' ELSE '0';</code></pre><details><summary>Kde je chyba</summary><div><p>Nevybraný budič se neodpojí, ale dál vnucuje nulu. Když má vybraný poslat 1, vznikne konflikt a v simulaci 'X'. Na konci obou řádků má být 'Z'.</p></div></details></div>
+<div class="box note los-park"><p>Čidla, závora i displej umějí ohlásit poruchu. Všichni sdílejí jeden vodič aktivní v nule s otevřeným kolektorem a jediným pull-up rezistorem. Stáhnout ho smí kdokoli kdykoli a zkrat nehrozí. Kdo poruchu hlásí, se z něj ale nepozná.</p></div>
 </div>
 </section>
 
@@ -867,6 +950,7 @@ SDA    &lt;= '0' WHEN sda_out = '0' ELSE 'Z';</code></pre>
 <div class="sh"><span class="req">Okruh 3</span><span class="src">Zdroje: přednáška 2 (zpoždění, druhy hazardů, mapa, rozklad, konsensus), přednáška 13 (registr na výstupu), laboratoř 1 (statický hazard). Příklady jsou vlastní. Doplněné jsou hazardy v součinovém tvaru, chování LUT v FPGA a tabulka, kde falešný impuls vadí.</span></div>
 <h2>Správná rovnice nestačí: než se obvod ustálí, může výstup na okamžik lhát</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Booleova algebra popisuje jen ustálený stav. Každé hradlo ale má zpoždění, a když se změna vstupu dostane na výstup dvěma různě dlouhými cestami, objeví se krátký falešný impuls, <b>glitch</b>. Vstupní změna, při které může vzniknout, je <b>hazard</b>. Statický hazard odstraníš přidaným termem (<b>konsensus</b>). Obecné řešení je číst výstup až po ustálení, tedy přes registr.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 2 a 13. Potřebuješ znát: smyčky v mapě a zákon konsensu.</p>
 
 <h3 id="hazardy-zpozdeni">Zpoždění: každé hradlo reaguje později</h3>
 <p>Zpoždění hradla \(t_\mathrm{p}\) se měří zvlášť pro každý směr výstupu:</p>
@@ -890,7 +974,7 @@ SDA    &lt;= '0' WHEN sda_out = '0' ELSE 'Z';</code></pre>
 <li><b>Setrvačné</b> (inertial) navíc pohltí impulsy kratší než zpoždění. Tak se chová hradlo: kapacita na jeho výstupu se za tak krátkou dobu nestihne přebít.</li>
 </ul>
 <div class="sim" id="hzDelay"></div>
-<p>Ve VHDL je bez uvedení druhu zpoždění setrvačné. Zápis slouží jen pro simulaci, syntéza ho ignoruje:</p>
+<p>Ve VHDL (výklad začíná v <a href="#vhdl">osmé kapitole</a>) je bez uvedení druhu zpoždění setrvačné. První řádek říká „y1 je zpožděná kopie a“. Zápis slouží jen pro simulaci, syntéza ho ignoruje:</p>
 <pre><code class="language-vhdl">y1 &lt;= a AFTER 3 ns;             -- setrvačné
 y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
 
@@ -983,6 +1067,15 @@ y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
 <details id="hazardy-fpga"><summary>Jak je to v FPGA</summary><div>
 <p>V FPGA se funkce neskládá z hradel, ale čte z tabulky (LUT). Syntéza navíc konsensuální term jako nadbytečný obvykle odstraní, takže dopsat ho do VHDL samo nepomůže. Když se mění jediný vstup jedné LUT a obě hodnoty v tabulce jsou stejné, výstup typicky glitch neudělá. Větší funkce ale zabere víc LUT s různě dlouhými cestami a tam glitche vznikají běžně. V synchronním návrhu se proto neřeší konsensem, ale registrem.</p>
 </div></details>
+
+<h3 id="hazardy-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Funkce \(y=\overline{x_2}x_1+x_2x_0\) je zapojená jako AND–OR. Při jakých hodnotách a na které hraně vznikne glitch? Jak ho odstraníš?</p><details><summary>Postup</summary><div><p>Term s \(\overline{x_2}\) zbude jako \(A=x_1\), term s \(x_2\) jako \(B=x_0\). Hazard je při \(x_1=x_0=1\). Vznikne na <b>sestupné</b> hraně \(x_2\): term \(x_2x_0\) se vypne hned, ale \(\overline{x_2}x_1\) čeká na invertor. Opraví ho konsensus \(x_1x_0\).</p></div></details></li>
+<li><p>Na vstupu XOR se současně mění \(ab\) z 01 na 10. Co může udělat výstup a pomůže přidaný term?</p><details><summary>Postup</summary><div><p>V ustáleném stavu je výstup před změnou i po ní 1. Změny ale nepřijdou úplně naráz, takže na chvíli nastane 00 nebo 11 a výstup spadne na 0. Je to souběhový hazard. Mezistav je skutečné pole s hodnotou 0, žádný term ho opravit nesmí. Pomůže registr, nebo vstupy, které se mění po jednom.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Do \(y=ab+\overline{a}c\) jsem přidal \(bc\). Obvod je teď bez hazardů, i když se \(a\) a \(b\) změní zároveň.</p><details><summary>Kde je chyba</summary><div><p>Konsensus kryje jen změnu jediného vstupu. Při \(c=1\) a přechodu \(ab\) z 11 na 00 může krátce nastat 10. Tam je funkce opravdu 0 a \(bc\) taky.</p></div></details></div>
+<div class="box note los-park"><p>Počet aut se mění ze 7 na 8, tedy z 0111 na 1000. Mění se všechny čtyři bity a na chvíli může vzniknout i 1100. Komparátor by hlásil <i>plno</i> a závora by sebou škubla. Výstupy <i>plno</i> i <i>závora</i> proto půjdou přes registr.</p></div>
 </div>
 </section>
 
@@ -1000,6 +1093,7 @@ y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
 <div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Je v oblastech písemné zkoušky. Zdroje: přednáška 3 (vývoj PLD, PAL, PLA, CPLD, FPGA, návrhové systémy), referenční příručka přípravku Basys 3 (parametry FPGA, konfigurace). Příklady jsou vlastní. Doplněné jsou výpočet ceny ASIC proti FPGA a ukázka souboru .xdc.</span></div>
 <h2>Programovatelný obvod se nevyrábí na míru, jen se do něj nahraje zapojení</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Každou logickou funkci lze zapsat jako součet součinů nebo jako tabulku. Stačí tedy vyrobit jeden univerzální obvod a určit až potom, co v něm bude spojené. Starší obvody (PAL, PLA, GAL, CPLD) programují <b>pole AND a OR</b>. FPGA programuje <b>malé tabulky (LUT)</b> a spoje mezi nimi.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednáška 3. Potřebuješ znát: součet součinů, multiplexor a Shannonův rozklad.</p>
 
 <h3 id="pld-vyvoj">Od paměti k FPGA</h3>
 <p>Univerzální kombinační obvod už znáš: <a href="#bloky-funkce">multiplexor, nebo dekodér s hradly OR</a>. Třetí možnost je <b>paměť</b>. Vstupy funkce jsou adresa a na každé adrese je uložený řádek pravdivostní tabulky. Paměť s \(n\) adresami a \(m\) datovými vodiči realizuje \(m\) libovolných funkcí \(n\) proměnných a má \(2^n\cdot m\) bitů.</p>
@@ -1097,6 +1191,15 @@ set_property IOSTANDARD LVCMOS33 [get_ports clk]
 create_clock -period 10.000 [get_ports clk]</code></pre>
 <p>Podle periody hodin nástroj při implementaci hledá rozmístění, při kterém se všechny cesty stihnou ustálit, a na konci ohlásí, jestli se to povedlo. Názvy v <code>get_ports</code> musí přesně odpovídat portům entity.</p>
 <div class="box warning" data-t="úspěšná syntéza neznamená správný obvod"><p>Syntéza ověří jen to, že popis jde převést na zapojení. Jestli zapojení dělá, co má, ukáže simulace. A jestli to stihne včas, ukáže až časová analýza po implementaci.</p></div>
+
+<h3 id="pld-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Kombinační obvod má 10 vstupů a 4 výstupy. Jak velkou PROM potřebuje a co se stane, když přibude jeden vstup?</p><details><summary>Postup</summary><div><p>\(2^{10}\cdot4=4096\) bitů. Každý vstup navíc velikost zdvojnásobí, s jedenácti vstupy je to 8192 bitů. Další výstup by přidal jen 1024 bitů.</p></div></details></li>
+<li><p>Máš LUT se čtyřmi vstupy. Kolik jich určitě stačí na libovolnou funkci pěti proměnných a kolik je jich za sebou?</p><details><summary>Postup</summary><div><p>Podle Shannona rozděl funkci podle jedné proměnné. Dvě LUT spočítají obě poloviny (čtyři zbylé proměnné), třetí z nich vybere jako MUX 2 : 1. Celkem <b>tři</b> LUT, na nejdelší cestě <b>dvě</b>.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Funkční simulace prošla bez chyby, takže obvod poběží na 100 MHz.</p><details><summary>Kde je chyba</summary><div><p>Funkční simulace zpoždění nezná. Ověřila logiku, ne rychlost. Jestli se všechny cesty stihnou ustálit do 10 ns, řekne až časová analýza po implementaci, a to jen když jsou hodiny zadané v souboru .xdc.</p></div></details></div>
+<div class="box note los-park"><p>Pravidlo závory má tři vstupy a <i>plno</i> čtyři, takže každé zabere jedinou LUT se šesti vstupy. Počet aut potřebuje čtyři klopné obvody. Vývody pro hodiny, čidla, závoru a displej určí až soubor .xdc.</p></div>
 </div>
 </section>
 
@@ -1115,6 +1218,7 @@ create_clock -period 10.000 [get_ports clk]</code></pre>
 <div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Je v oblastech písemné zkoušky. Zdroje: přednáška 3 (vznik jazyka, entita, architektura, literály), přednáška 4 (typy, operátory, agregáty), přednáška 5 (atributy, konverze, fyzikální typy a záznamy). Příklady jsou vlastní. Doplněné jsou šířky výsledků v numeric_std, porovnávání vektorů, <code>std_match</code> a <code>?=</code>, dostupnost posuvů a čtení portu OUT podle verzí jazyka.</span></div>
 <h2>VHDL popisuje zapojení, ne program, a hlídá typ každého signálu</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Popis obvodu má dvě části: <b>entita</b> říká, jaké má vývody, <b>architektura</b>, co je uvnitř. Příkazy v architektuře platí všechny současně, jako hradla na desce. Jazyk je <b>přísně typový</b>: bity, čísla se znaménkem a celá čísla jsou různé typy a mezi nimi se musí výslovně převádět.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 3 až 5. Potřebuješ znát: hradla, multiplexor a dvojkový doplněk.</p>
 
 <h3 id="vhdl-stavba">Entita jsou vývody, architektura je vnitřek</h3>
 <p>Zkratka VHDL znamená VHSIC Hardware Description Language. Jazyk vznikl v 80. letech pro americké ministerstvo obrany, aby se obvody daly jednotně popsat, simulovat a dokumentovat. Vychází z jazyka ADA. Dnes je to standard IEEE 1076, nejpoužívanější je revize z roku <b>2008</b>.</p>
@@ -1184,7 +1288,7 @@ END Behavioral;</code></pre>
 <tr><td><b>Skalární</b></td><td data-l="Druh">celočíselný</td><td data-l="Příklad"><code>integer</code>, <code>natural</code> (od 0), <code>positive</code> (od 1)</td></tr>
 <tr><td><b>Skalární</b></td><td data-l="Druh">s plovoucí čárkou</td><td data-l="Příklad"><code>real</code>, hlavně pro simulaci</td></tr>
 <tr><td><b>Skalární</b></td><td data-l="Druh">fyzikální</td><td data-l="Příklad"><code>time</code> se základní jednotkou fs</td></tr>
-<tr><td><b>Složené</b></td><td data-l="Druh">pole: prvky stejného typu</td><td data-l="Příklad"><code>std_logic_vector(7 DOWNTO 0)</code>, <code>string</code></td></tr>
+<tr><td><b>Složené</b></td><td data-l="Druh">pole: prvky stejného typu</td><td data-l="Příklad"><code>bit_vector</code>, <code>std_logic_vector(7 DOWNTO 0)</code>, <code>string</code></td></tr>
 <tr><td><b>Složené</b></td><td data-l="Druh">záznam: prvky různých typů</td><td data-l="Příklad"><code>RECORD valid: std_logic; code: natural; END RECORD</code></td></tr>
 </tbody></table></div>
 <ul>
@@ -1289,8 +1393,38 @@ s &lt;= std_logic_vector(resize(unsigned(a), 5) + resize(unsigned(b), 5));</code
 <tr><td><code>'range</code></td><td data-l="Význam">celý rozsah</td><td data-l="DOWNTO"><code>7 DOWNTO 0</code></td><td data-l="TO"><code>0 TO 7</code></td></tr>
 <tr><td><code>'ascending</code></td><td data-l="Význam">je rozsah vzestupný?</td><td data-l="DOWNTO">false</td><td data-l="TO">true</td></tr>
 </tbody></table></div>
-<p>U signálu existují i atributy o čase, například <code>clk'event</code> (právě se změnil), <code>a'stable(5 ns)</code> nebo <code>a'delayed(2 ns)</code>. Vlastní atributy předávají volby syntéze.</p>
+<p>U signálu existují i atributy o čase, například <code>clk'event</code> (právě se změnil), <code>a'stable(5 ns)</code> (5 ns se neměnil), <code>a'last_value</code> (hodnota před poslední změnou) nebo <code>a'delayed(2 ns)</code> (kopie zpožděná o 2 ns). Hodí se hlavně v testbenchi. Tam poslouží i <code>integer'image(n)</code>, který z čísla udělá text pro zprávu <code>REPORT</code>.</p>
+<p><b>Vlastní atribut</b> se nejdřív deklaruje s typem a potom se přiřadí objektu. Chování obvodu nemění, předává volbu syntéze. Příklad je u <a href="#upravy-enum">kódování stavů</a>.</p>
 <p><b>Vymezený výraz</b> vypadá podobně, má ale za apostrofem závorku: <code>std_logic_vector'("1010")</code>. Nic nepřevádí, jen řekne, jakého typu literál je, když to překladač nepozná. Převod je bez apostrofu: <code>unsigned(v)</code>.</p>
+
+<h3 id="vhdl-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Signál <code>v(7 DOWNTO 0)</code> má hodnotu <code>"10110010"</code>. Co je <code>v(6 DOWNTO 3)</code> a co <code>v(0) &amp; v(7 DOWNTO 1)</code>?</p><details><summary>Postup</summary><div><p>Bit 7 je vlevo. Bity 6, 5, 4, 3 jsou 0, 1, 1, 0, tedy <code>"0110"</code>. Druhý výraz přesune nejnižší bit na začátek, je to rotace doprava: <code>"01011001"</code>.</p></div></details></li>
+<li><p>Napiš entitu a architekturu multiplexoru 2 : 1 pro čtyřbitová data.</p><details><summary>Postup</summary><div><pre><code class="language-vhdl">ENTITY Mux2 IS
+    PORT(
+        d0, d1: IN  std_logic_vector(3 DOWNTO 0);
+        s:      IN  std_logic;
+        y:      OUT std_logic_vector(3 DOWNTO 0)
+    );
+END Mux2;
+ARCHITECTURE Behavioral OF Mux2 IS
+BEGIN
+    y &lt;= d1 WHEN s = '1' ELSE d0;
+END Behavioral;</code></pre>
+<p>Před entitu patří <code>LIBRARY ieee;</code> a <code>USE ieee.std_logic_1164.ALL;</code>. Nejčastější chyby jsou středník za posledním portem a <code>s = 1</code> bez apostrofů.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Port <code>free</code> je <code>std_logic_vector(3 DOWNTO 0)</code> a signál <code>n</code> je <code>unsigned(3 DOWNTO 0)</code>:</p>
+<pre><code class="language-vhdl">free &lt;= 12 - n;</code></pre><details><summary>Kde je chyba</summary><div><p>Odečíst <code>unsigned</code> od celého čísla jde, výsledek je ale <code>unsigned</code>. Typ se sám nepřevede. Správně je <code>free &lt;= std_logic_vector(12 - n);</code>, bity zůstanou stejné.</p></div></details></div>
+<div class="box note los-park"><p>Z popisu vývodů vznikne entita. Dovnitř se zatím nedíváme:</p>
+<pre><code class="language-vhdl">ENTITY Parking IS
+    PORT(
+        clk, rst:       IN  std_logic;
+        sens_a, sens_b: IN  std_logic;      -- čidla venku a uvnitř
+        gate, full:     OUT std_logic;      -- závora, plno
+        free:           OUT std_logic_vector(3 DOWNTO 0)
+    );
+END Parking;</code></pre></div>
 </div>
 </section>
 
@@ -1307,6 +1441,7 @@ s &lt;= std_logic_vector(resize(unsigned(a), 5) + resize(unsigned(b), 5));</code
 <div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Je v oblastech písemné zkoušky. Zdroje: přednáška 4 (souběžné příkazy, podmíněné přiřazení), přednáška 5 (alias, výběrové přiřazení), přednáška 6 (styly popisu, hierarchie, GENERIC, GENERATE, testbench), přednáška 10 (příkazy WAIT, buzení). Příklady jsou vlastní. Doplněné je přímé vložení entity, pravidla pro PORT MAP a poznámky k syntéze.</span></div>
 <h2>Z každého souběžného příkazu vznikne kus obvodu</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Při čtení VHDL se ptej, <b>jaké schéma z textu vznikne</b>. Přiřazení s operátory jsou hradla, <code>WHEN–ELSE</code> řetěz multiplexorů s prioritou, <code>WITH–SELECT</code> jeden multiplexor nebo tabulka a <code>PORT MAP</code> součástka zapojená na vodiče. Jen <b>testbench</b> obvod není: ten ho v simulaci budí a kontroluje.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 4 až 6 a 10. Potřebuješ znát: entita, architektura, typy a operátory.</p>
 
 <h3 id="popis-soubezne">Souběžné příkazy: WHEN–ELSE má prioritu, WITH–SELECT ne</h3>
 <p>Příkazy přímo v architektuře jsou <b>souběžné</b>. Každý se znovu vyhodnotí, kdykoli se změní signál na jeho pravé straně, a na pořadí příkazů nezáleží. Přiřazení má tři podoby:</p>
@@ -1467,6 +1602,18 @@ start &lt;= '0', '1' AFTER 25 ns, '0' AFTER 35 ns;</code></pre>
 <p>Závažnost <code>SEVERITY</code> je <code>note</code>, <code>warning</code>, <code>error</code> nebo <code>failure</code>. Simulátor se obvykle zastaví až u <code>failure</code>, jde to v něm nastavit.</p>
 <p>VHDL-2008 umí z testbenche číst i vnitřní signál obvodu přes hierarchické jméno, například <code>&lt;&lt;signal .Alarm_tb.dut.open_i : std_logic&gt;&gt;</code>. Příkazem <code>FORCE</code> mu jde vnutit hodnotu a příkazem <code>RELEASE</code> ji zase uvolnit.</p>
 </div></details>
+
+<h3 id="popis-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Nakresli schéma a urči y pro a = 1, b = 0, c = 0, s = 0:</p>
+<pre><code class="language-vhdl">p &lt;= a AND b;
+y &lt;= p WHEN s = '1' ELSE a XOR c;</code></pre><details><summary>Postup</summary><div><p>Hradlo AND (vstupy a, b), hradlo XOR (vstupy a, c) a za nimi MUX 2 : 1 řízený signálem s: do vstupu 1 vede p, do vstupu 0 výstup XOR. Pro zadané hodnoty vybere MUX cestu s XOR: y = 1. Obě hradla přitom pracují pořád, i když se jejich výsledek zrovna nepoužije.</p></div></details></li>
+<li><p>Uprav obvod <code>Parity_g</code> z této kapitoly tak, aby výstup byl 1 při <b>sudém</b> počtu jedniček. Kolik hradel XOR vznikne pro BITS = 8?</p><details><summary>Postup</summary><div><p>Stačí změnit poslední řádek na <code>odd &lt;= NOT t_i(BITS - 1);</code> a port přejmenovat na <code>even</code>. Cyklus běží od 1 do 7, hradel XOR je tedy <b>7</b>.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Entita má porty v pořadí a, b, sum, cout. Vložím ji takhle a výsledek má být v s_i, přenos v c_i:</p>
+<pre><code class="language-vhdl">h1: ENTITY work.Half_adder PORT MAP (a, b, c_i, s_i);</code></pre><details><summary>Kde je chyba</summary><div><p>Poziční připojení jde podle pořadí portů, takže součet skončil v c_i a přenos v s_i. Typy sedí, překladač nic neohlásí a chybu najde až simulace. Jmenné připojení <code>sum =&gt; s_i, cout =&gt; c_i</code> jí předejde.</p></div></details></div>
+<div class="box note los-park"><p>Parkoviště se rozdělí na tři entity: <code>Sensor</code> (dvakrát, pro každé čidlo), <code>Direction</code> (směr průjezdu) a <code>Parking</code>, která je propojí a počítá auta. Testbench zkusí nejen vjezd a výjezd, ale i auto, které si to v půlce rozmyslí.</p></div>
 </div>
 </section>
 
@@ -1481,6 +1628,7 @@ start &lt;= '0', '1' AFTER 25 ns, '0' AFTER 35 ns;</code></pre>
 <div class="sh"><span class="req">Okruh 4</span><span class="src">Zdroje: přednáška 1 (rozdělení obvodů), přednáška 7 (klopné obvody RS, D, JK, T), přednáška 8 (budicí tabulky, předstih a přesah), přednášky 10 a 11 (detekce hran, dvojitý vzorkovač). Příklady jsou vlastní. Doplněné jsou podmínka pro přesah, uvolnění resetu a zachycení krátkého impulsu.</span></div>
 <h2>Klopný obvod si pamatuje jeden bit a hodiny určují, kdy ho smí změnit</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Paměť vznikne <b>zpětnou vazbou</b>: výstup hradla drží sám sebe. U každého klopného obvodu si polož dvě otázky. <b>Kdy</b> smí změnit stav: kdykoli, po dobu úrovně hodin, nebo jen na jejich hraně? A <b>na jakou hodnotu</b>: to říká typ RS, D, JK nebo T. Celé číslicové systémy stojí na obvodu D řízeném hranou. Potřebuje, aby data byla kolem hrany v klidu, jinak hrozí <b>metastabilita</b>.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 7, 8, 10 a 11. Potřebuješ znát: zpoždění hradel a hazardy.</p>
 
 <h3 id="klopne-sekvencni">Sekvenční obvod: výstup závisí i na minulosti</h3>
 <p>Výstup <b>kombinačního</b> obvodu určují jen současné vstupy. Výstup <b>sekvenčního</b> obvodu závisí i na tom, co na vstupech bylo dřív. Obvod si to musí pamatovat, a tomu, co si pamatuje, se říká <b>stav</b>.</p>
@@ -1620,7 +1768,23 @@ start &lt;= '0', '1' AFTER 25 ns, '0' AFTER 35 ns;</code></pre>
 <li>náběžná hrana: \(Q_1\cdot\overline{Q_2}\), sestupná: \(\overline{Q_1}\cdot Q_2\), obě: \(Q_1\oplus Q_2\),</li>
 <li>porovnává se až <b>druhý a třetí</b> obvod. První může být metastabilní. Když vstup patří ke stejným hodinám, stačí jeden.</li>
 </ul>
+<p>Podle toho, odkud vstup přichází, se tedy volí jeden ze čtyř postupů:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Vstup</th><th>Co s ním</th><th>Kolik klopných obvodů pro detekci hrany</th></tr></thead><tbody>
+<tr><td data-l="Vstup"><b>Stejné hodiny</b>, předstih a přesah splněné</td><td data-l="Co s ním">porovnej ho s předchozím vzorkem</td><td data-l="Obvodů">1</td></tr>
+<tr><td data-l="Vstup"><b>Asynchronní, delší</b> než perioda</td><td data-l="Co s ním">dvojitý vzorkovač, porovnej druhý a třetí</td><td data-l="Obvodů">3</td></tr>
+<tr><td data-l="Vstup"><b>Asynchronní, kratší</b> než perioda</td><td data-l="Co s ním">nejdřív impuls zachyť, pak vzorkovač</td><td data-l="Obvodů">3 a zachycovací navíc</td></tr>
+<tr><td data-l="Vstup"><b>Mezosynchronní</b>: stejný kmitočet, neznámý fázový posun</td><td data-l="Co s ním">hrana může padnout do zakázaného okna, proto stejně jako asynchronní</td><td data-l="Obvodů">3</td></tr>
+</tbody></table></div>
 <p>Impuls <b>kratší než perioda</b> může skončit mezi dvěma hranami a vzorkovač ho vůbec neuvidí. Pomůže ho nejdřív prodloužit: impuls asynchronně nastaví klopný obvod, ten drží jedničku, dokud ji vzorkovač nepřečte, a pak se vynuluje.</p>
+
+<h3 id="klopne-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Hodiny mají náběžné hrany v 10, 20, 30 a 40 ns a v jedničce jsou vždy 5 ns. Vstup D je 1 od 12 do 27 ns a od 31 do 34 ns. Na začátku je Q = 0. Popiš výstup registru D a latche D otevřeného při jedničce hodin.</p><details><summary>Postup</summary><div><p><b>Registr</b> čte jen na hranách: v 10 ns je D = 0, ve 20 ns 1, ve 30 ns 0, ve 40 ns 0. Q je 1 od 20 do 30 ns.<br><b>Latch</b> sleduje D, když jsou hodiny 1. Q jde nahoru ve 12 ns, po zavření v 15 ns i v 25 ns drží 1, při otevření ve 30 ns spadne. Od 31 do 34 ns propustí i krátký impuls, který registr vůbec neviděl.</p></div></details></li>
+<li><p>Klopné obvody mají \(t_{pd}=2\) ns, \(t_{su}=1\) ns, \(t_h=1\) ns. Logika mezi nimi trvá 4 až 9 ns. Jaký je nejvyšší kmitočet a je splněný přesah?</p><details><summary>Postup</summary><div><p>Rozhoduje nejdelší cesta: \(T\ge2+9+1=12\) ns, tedy asi 83 MHz. Přesah kontroluje nejkratší cesta: \(2+4=6\ge1\) ns, je splněný.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Čtyřbitové číslo z jiného zařízení synchronizuju čtyřmi dvojitými vzorkovači, pro každý bit jeden.</p><details><summary>Kde je chyba</summary><div><p>Každý bit sám je v pořádku, ale může dorazit o takt dřív nebo později než ostatní. Při změně 0111 → 1000 pak obvod na jeden takt přečte třeba 1111 nebo 0000. Pomůže potvrzování, nebo Grayův kód.</p></div></details></div>
+<div class="box note los-park"><p>Auto o hodinách nic neví, obě čidla jsou proto asynchronní vstupy. Každé dostane vlastní dvojitý vzorkovač. Tady to vadit nebude, protože se čidla nemění těsně po sobě, ale s velkým časovým odstupem.</p></div>
 </div>
 </section>
 
@@ -1636,6 +1800,7 @@ start &lt;= '0', '1' AFTER 25 ns, '0' AFTER 35 ns;</code></pre>
 <div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednáška 8 (procesy, přiřazení, sekvenční příkazy, šablony, funkce, balíky), přednáška 9 (reset a vnitřní signál, povolovací vstup), přednáška 10 (procedury, funkce, spouštění procesu), přednáška 11 (signál a proměnná, vzorkovač). Příklady jsou vlastní. Doplněné jsou <code>PROCESS(ALL)</code>, synchronní reset, paměť v proměnné a rozdíly mezi simulací a syntézou.</span></div>
 <h2>Proces se čte po řádcích, ale signály změní až na konci</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Proces je blok příkazů, které se provádějí <b>postupně</b>. Navenek je to ale jediný souběžný příkaz, další součástka vedle ostatních. Přiřazení do signálu <code>&lt;=</code> se uvnitř jen <b>naplánuje</b> a projeví se, až když se proces zastaví. Proměnná se mění <b>hned</b>. A co proces nezmění, to si obvod <b>pamatuje</b>. Z téhle vlastnosti vznikají klopné obvody, chtěné i nechtěné.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 8 až 11. Potřebuješ znát: registr D, reset a souběžné příkazy.</p>
 
 <h3 id="procesy-proces">Proces: uvnitř postupně, navenek souběžně</h3>
 <pre><code class="language-vhdl">jmeno: PROCESS(a, b)              -- citlivostní seznam
@@ -1817,6 +1982,32 @@ END PACKAGE BODY;</code></pre>
 <li>Obě části mají stejné jméno. V jiném souboru je zpřístupní <code>USE work.pkg_display.ALL;</code>.</li>
 </ul>
 <p>Pro samotné vkládání součástek balík s komponentami nepotřebuješ, stačí <a href="#popis-hierarchie">přímé vložení entity</a>.</p>
+
+<h3 id="procesy-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Před hranou je a = 1, b = 2, c = 3. Jaké hodnoty budou po ní, když jde o signály? A jaké, když jsou to proměnné a přiřazuje se <code>:=</code>?</p>
+<pre><code class="language-vhdl">a &lt;= b;
+b &lt;= a;
+c &lt;= a + b;</code></pre><details><summary>Postup</summary><div><p>Signály se čtou staré: a = 2, b = 1, c = 1 + 2 = 3. Hodnoty a, b se vyměnily. Proměnné se mění hned: a = 2, pak b = 2 (už z nového a) a c = 4.</p></div></details></li>
+<li><p>Napiš proces pro registr se synchronním resetem a povolením, reset má přednost. Co se změní, když podmínky prohodíš?</p><details><summary>Postup</summary><div><pre><code class="language-vhdl">PROCESS(clk)
+BEGIN
+    IF rising_edge(clk) THEN
+        IF rst = '1' THEN
+            q &lt;= '0';
+        ELSIF ce = '1' THEN
+            q &lt;= d;
+        END IF;
+    END IF;
+END PROCESS;</code></pre>
+<p>S povolením na prvním místě by reset při ce = 1 neudělal nic, protože by se vybrala první větev. Chybějící ELSE tu nevadí, paměť je v registru záměr.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Čítač má počítat 0 až 9. Po přičtení už je cnt o jedničku větší, proto porovnávám s 10:</p>
+<pre><code class="language-vhdl">IF rising_edge(clk) THEN
+    cnt &lt;= cnt + 1;
+    IF cnt = 10 THEN cnt &lt;= 0; END IF;
+END IF;</code></pre><details><summary>Kde je chyba</summary><div><p>Přiřazení je jen naplánované a podmínka čte pořád starou hodnotu. Čítač proto dojde až do 10 a má jedenáct stavů. Správně je <code>cnt = 9</code>. Druhé přiřazení přepíše první, to je v pořádku.</p></div></details></div>
+<div class="box note los-park"><p>Počet aut je registr. Mění se, jen když přijde impuls <i>vjel</i> nebo <i>vyjel</i>, jinak drží hodnotu. Oba signály se čtou na hraně, takže krátké falešné impulsy mezi hranami nevadí.</p></div>
 </div>
 </section>
 
@@ -1831,6 +2022,7 @@ END PACKAGE BODY;</code></pre>
 <div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednáška 9 (posuvný registr, časové podmínky, popis ve VHDL, kruhový registr, Johnsonův čítač, LFSR), laboratoř 5 (Johnsonův čítač, LFSR). Příklady jsou vlastní. Doplněné jsou oprava nepracovních stavů, dekódování Johnsonova čítače, varianta s XNOR a poznámka o bezpečnosti šifry.</span></div>
 <h2>Stačí spojit konec posuvného registru se začátkem a začne počítat</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> <b>Posuvný registr</b> je řada klopných obvodů D se společnými hodinami. S každou hranou se obsah posune o jedno místo. Když na vstup místo cizích dat přivedeš něco spočítaného z vlastního obsahu, registr sám prochází stavy dokola. <b>Zpětná vazba určuje, kolik jich bude</b>: přímá N, negovaná 2N a přes XOR až 2<sup>N</sup> − 1.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednáška 9. Potřebuješ znát: šablona registru D, předstih a přesah.</p>
 
 <h3 id="registry-posuvny">Posuvný registr: na hraně každý převezme hodnotu souseda</h3>
 <p>Změň <code>sd</code> a dávej hodinám impulsy. Jednička putuje doprava, na každé hraně o jeden klopný obvod:</p>
@@ -1918,6 +2110,15 @@ END IF;</code></pre>
 <p>Obě zapojení umějí na výstupu dát <b>stejnou posloupnost</b>, jen musí začít z různých stavů a odbočky se číslují z opačných konců. Krokuj oba registry najednou:</p>
 <div class="sim" id="rgGal"></div>
 <p>Vnitřní stavy se liší, vysunuté bity jsou totožné. Kdyby oba začaly ze stavu 0001, dostaneš tutéž posloupnost posunutou v čase.</p>
+
+<h3 id="registry-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Vypiš všechny stavy čtyřbitového Johnsonova čítače ze samých nul. Kolik stavů je nepracovních?</p><details><summary>Postup</summary><div><p>0000 → 0001 → 0011 → 0111 → 1111 → 1110 → 1100 → 1000 → 0000. Pracovních je \(2N=8\), z šestnácti zbývá 8 nepracovních.</p></div></details></li>
+<li><p>Posuvný registr má řádek <code>q_i &lt;= q_i(2 DOWNTO 0) &amp; sd;</code>. Uprav ho na kruhový registr a na Johnsonův čítač. Co musí udělat reset?</p><details><summary>Postup</summary><div><p>Kruhový: <code>q_i(2 DOWNTO 0) &amp; q_i(3)</code>, reset na <code>"0001"</code>. Johnsonův: <code>q_i(2 DOWNTO 0) &amp; NOT q_i(3)</code>, stačí reset na samé nuly. Kruhový registr by se ze samých nul nikdy nedostal.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Čtyřbitový LFSR s odbočkami \(q_3\) a \(q_1\) má periodu 15, protože stačí libovolné dvě odbočky.</p><details><summary>Kde je chyba</summary><div><p>Vyjde jen perioda 6: 0001 → 0010 → 0101 → 1010 → 0100 → 1000 → 0001. Patnáct stavů dá třeba \(q_3\oplus q_2\). Na výběru odboček záleží, proto se hledají v tabulkách.</p></div></details></div>
+<div class="box note los-park"><p>Signál čidla může na začátku a na konci průjezdu zakmitat. Posuvný registr si pamatuje poslední tři vzorky. Výstup se změní na 1, až když jsou všechny tři 1, a na 0, až když jsou všechny tři 0. Jinak zůstane, jaký byl.</p></div>
 </div>
 </section>
 
@@ -1933,6 +2134,7 @@ END IF;</code></pre>
 <div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednášky 9 až 11 (druhy čítačů, asynchronní a synchronní čítač, zkrácení cyklu, kaskáda, Grayův čítač), laboratoř 6 (návrh synchronního čítače), laboratoř 7 (PWM). Příklady jsou vlastní. Doplněné jsou podmínky pro kmitočet, zkrácení cyklu asynchronním nulováním a změna střídy uprostřed periody.</span></div>
 <h2>Čítač je registr, který si na každé hraně spočítá svůj příští stav</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Čítač prochází s každým impulsem další stav z uzavřeného cyklu. V <b>asynchronním</b> čítači taktuje jeden klopný obvod druhý, takže je jednoduchý, ale bity se mění postupně. V <b>synchronním</b> mají všechny obvody společné hodiny a příští stav připraví kombinační logika předem. Proto se dnes používá skoro výhradně synchronní.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 9 až 11. Potřebuješ znát: registr, sčítačka a časové podmínky klopných obvodů.</p>
 
 <h3 id="citace-druhy">Modulo říká, po kolika impulsech se cyklus opakuje</h3>
 <p>Čítač <b>modulo M</b> má M stavů, obvykle 0 až M − 1. Po M impulsech je zpátky na začátku, a kolikrát už cyklus proběhl, z něj nepoznáš. Na M stavů potřebuje binární čítač nejmenší N, pro které platí</p>
@@ -2076,6 +2278,19 @@ ceo &lt;= '1' WHEN cnt_i = MAX AND ce = '1' ELSE '0';</code></pre>
 <li><b>Registr za komparátorem</b> odstraní <a href="#hazardy-potlaceni">falešné impulsy</a>. Výstup zpozdí o takt a střídu nezmění.</li>
 </ul>
 <p>Střední hodnotu vyhladí až zátěž: setrvačnost motoru, tepelná setrvačnost topení, u LED oko. Dál se používá ve spínaných zdrojích, v zesilovačích třídy D a k jednoduchému převodu čísla na napětí. Když PWM střídavě spíná dva tranzistory nad sebou, vkládá se mezi vypnutí jednoho a sepnutí druhého <b>mrtvá doba</b>, aby nikdy nevedly oba.</p>
+
+<h3 id="citace-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Z hodin 100 MHz potřebuješ impuls každou 1 ms. Jaké bude MAX a kolik bitů má čítač?</p><details><summary>Postup</summary><div><p>Poměr 100 MHz : 1 kHz je 100 000, čítač jde od 0 do MAX = 99 999. \(2^{16}=65\,536\) nestačí, \(2^{17}=131\,072\) ano, tedy 17 bitů.</p></div></details></li>
+<li><p>Klopné obvody mají \(t_{pd}=3\) ns a \(t_{su}=2\) ns. Porovnej nejvyšší kmitočet osmibitového asynchronního čítače, který čte registr na další hraně, a synchronního s logikou 4 ns.</p><details><summary>Postup</summary><div><p>Asynchronní: \(8\cdot3+2=26\) ns, asi 38 MHz. Synchronní: \(3+4+2=9\) ns, asi 111 MHz. U asynchronního se zpoždění s každým bitem prodlužuje o celé \(t_{pd}\).</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Dva čítače BCD spojím tak, že výstup TC jednotek vede na CE desítek. Jednotky přitom mají povolení jen každý desátý takt.</p><details><summary>Kde je chyba</summary><div><p>TC závisí jen na stavu, takže při čísle 9 zůstane 1 celých deset taktů a desítky se posunou desetkrát. Na CE patří CEO = TC · CE. Ten je 1 jen v taktu, kdy jednotky opravdu přetečou.</p></div></details></div>
+<div class="box note los-park"><p>Počet aut je vratný čítač s mezemi:</p>
+<pre><code class="language-vhdl">IF    enter = '1' AND n_i &lt; 12 THEN n_i &lt;= n_i + 1;
+ELSIF leave = '1' AND n_i &gt; 0  THEN n_i &lt;= n_i - 1;
+END IF;</code></pre>
+<p>Podmínky nahradí přetečení. Bez nich by jediná chybně zachycená událost udělala z prázdného parkoviště patnáct aut.</p></div>
 </div>
 </section>
 
@@ -2091,6 +2306,7 @@ ceo &lt;= '1' WHEN cnt_i = MAX AND ce = '1' ELSE '0';</code></pre>
 <div class="sh"><span class="req">Okruh 6</span><span class="src">Zdroje: přednášky 11 až 13 (teorie automatů, Huffmanův model, Moore a Mealy, popis diagramem, tabulkami, rovnicemi a ve VHDL), laboratoř 5 (čítač jako automat). Detektor posloupnosti je vlastní příklad. Doplněný je závod stavových signálů a chování větve OTHERS po syntéze.</span></div>
 <h2>Každý synchronní obvod je automat: registr si drží stav a logika z něj počítá další</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Konečný automat si z celé minulosti pamatuje jen jednu věc: ve kterém z konečného počtu <b>stavů</b> právě je. Na každé hraně hodin přejde podle vstupu do dalšího stavu. Výstup určuje buď samotný stav (<b>Moore</b>), nebo stav spolu se vstupem (<b>Mealy</b>). Návrh je vždy stejný: diagram, tabulky, kódování stavů, budicí funkce.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 11 až 13. Potřebuješ znát: budicí tabulky klopných obvodů, minimalizace a proces.</p>
 <p>Celou kapitolou prochází jeden příklad: <b>detektor posloupnosti 101</b>. Na vstup <i>x</i> přichází v každém taktu jeden bit a výstup <i>y</i> má ohlásit, že poslední tři byly 1, 0, 1. Posloupnosti se smějí překrývat, takže v 10101 jsou dvě.</p>
 
 <h3 id="automaty-pojmy">Symbol, abeceda, slovo, jazyk</h3>
@@ -2231,6 +2447,15 @@ END ARCHITECTURE Behavioral;</code></pre>
 <p>Ne vždy. Typ <code>state_t</code> má jen vyjmenované hodnoty, takže z pohledu jazyka žádný jiný stav neexistuje. Když je všechny vypíšeš, <code>OTHERS</code> je zbytečné a syntéza ho smí vypustit. Nevyužité kódy přitom v registru po poruše nastat mohou.</p>
 <p>Kde na tom záleží, zapíná se bezpečný automat zvláštním nastavením syntézy, nebo si stavy zakóduješ sám jako vektor a ošetříš všechny kombinace. Reset po zapnutí je potřeba vždy.</p>
 </div></details>
+
+<h3 id="automaty-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Navrhni Mooreův i Mealyho automat, který ohlásí dvě jedničky za sebou. Tři jedničky jsou dva výskyty.</p><details><summary>Postup</summary><div><p>Stačí si pamatovat, kolik jedniček těsně předcházelo. <b>Moore:</b> N (poslední byla 0), J (jedna 1), D (aspoň dvě), výstup je 1 jen v D. Na 0 se vždy jde do N, na 1 z N do J, z J do D a D zůstává. <b>Mealy:</b> stačí N a J. Výstup 1 je na šipce z J při vstupu 1, která se vrací do J.</p></div></details></li>
+<li><p>Mealyho automat z první úlohy zakóduj jedním bitem: N = 0, J = 1. Najdi budicí funkce pro obvod D, T a JK a výstup.</p><details><summary>Postup</summary><div><p>Příští stav je přímo poslední vstup: \(D=x\). Pro T se bit mění, když se liší od vstupu: \(T=q\oplus x\). Pro JK: \(J=x\), \(K=\overline{x}\). Výstup je \(y=q\,x\).</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Ze stavu S₁ vede šipka s popiskem 1 do S₂ a šipka s popiskem – (cokoli) do S₀.</p><details><summary>Kde je chyba</summary><div><p>Pomlčka zahrnuje i jedničku, takže pro vstup 1 vedou ze stavu dva přechody. Automat musí mít pro každý symbol <b>právě jeden</b>. Druhá šipka má mít popisek 0.</p></div></details></div>
+<div class="box note los-park"><p>Z jednoho čidla směr nepoznáš, z pořadí ano: vjezd je \(ab\) = 10, 11, 01, 00, výjezd 01, 11, 10, 00. Automat si pamatuje, kde v té řadě je, a auto započítá, až když odjede.<br>Teď je vidět, proč pravidlo závory z první kapitoly nestačí. Při plném parkovišti vyjíždí auto a zakrývá už jen čidlo \(a\). Pak \(z=a\overline{p}+b=0\) a závora by padla na auto. Vstupy vypadají stejně jako u auta, které chce dovnitř. Rozliší je jen stav, proto automat dodá i signál <i>vyjíždí</i>. Celý ho najdeš v <a href="#projekt-automat">závěrečném projektu</a>.</p></div>
 </div>
 </section>
 
@@ -2248,6 +2473,7 @@ END ARCHITECTURE Behavioral;</code></pre>
 <div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednášky 11 až 13 (ekvivalence stavů, převody mezi automaty, kódování stavů, registr na výstupu, čítač BCD, výhled k procesoru). Příklady jsou vlastní. Doplněný je výklad k-ekvivalence pomocí slov, porovnání kódů na jednom automatu a výpočet výstupu z příštího stavu.</span></div>
 <h2>Stejné chování jde zapsat mnoha automaty, vyber ten, který se nejlíp staví</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Okolí vidí z automatu jen vstupy a výstupy, ne stavy uvnitř. Stavy proto můžeš slučovat, štěpit i jinak očíslovat, dokud na každou vstupní posloupnost odpoví stejně. Slučováním ubývá stavů, převodem mezi Moorem a Mealym se mění okamžik odpovědi a kódováním složitost logiky.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 10 minut čtení bez ukázek, přednášky 11 až 13. Potřebuješ znát: moore, Mealy, stavový diagram a tabulka přechodů.</p>
 <p>Ve státnicových okruzích tahle látka výslovně není, v písemné zkoušce ale ekvivalence stavů i převody mezi automaty být mohou. Příklad zůstává stejný jako v <a href="#automaty">minulé kapitole</a>: detektor posloupnosti 101.</p>
 
 <h3 id="upravy-ekvivalence">Ekvivalentní stavy: zvenku je nikdo nerozezná</h3>
@@ -2381,6 +2607,223 @@ dec_q  &lt;= q_i - 1 WHEN q_i &gt; 0 ELSE X"9";</code></pre>
 <li><b>Dekodér instrukcí</b>: z kódu instrukce vytvoří řídicí signály, podobně jako <a href="#bloky-dekoder">dekodér</a>.</li>
 <li><b>Řadič</b>: automat, který dokola prochází stavy načti instrukci, načti operandy, vykonej, ulož výsledek.</li>
 </ul>
+
+<h3 id="upravy-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Najdi ekvivalentní stavy Mealyho automatu (příští stav / výstup pro x = 0 a x = 1): A: B/0, C/1; B: A/0, D/1; C: C/1, A/0; D: D/1, B/0.</p><details><summary>Postup</summary><div><p>Podle výstupů vzniknou skupiny {A, B} a {C, D}. Ve skupině {A, B} vedou oba stavy na 0 do {A, B} a na 1 do {C, D}. Ve skupině {C, D} je to obráceně, ale znovu u obou stejně. Nic se nedělí, zbudou <b>dva</b> stavy. Řádky přitom stejné nejsou, prostým porovnáním bys nenašel nic.</p></div></details></li>
+<li><p>Mooreův automat z minulé kapitoly (N, J, D pro dvě jedničky za sebou) převeď na Mealyho a zjednoduš.</p><details><summary>Postup</summary><div><p>Každá šipka dostane výstup cíle, tedy 1 jen ty, které vedou do D. Řádky: N: N/0, J/0; J: N/0, D/1; D: N/0, D/1. Stavy J a D jsou teď stejné a sloučí se. Zbudou dva stavy, přesně jako při přímém návrhu.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Stavy P a Q mají stejné příští stavy pro všechny vstupy, jen u P je výstup 0 a u Q 1. Přechody jsou shodné, takže je sloučím.</p><details><summary>Kde je chyba</summary><div><p>Rozdílný výstup je zvenku vidět okamžitě, takové stavy ekvivalentní nejsou nikdy. Dělení proto začíná podle výstupů a teprve potom se dívá na přechody.</p></div></details></div>
+<div class="box note los-park"><p>Automat parkoviště má dva stavy, ve kterých auto zakrývá obě čidla: jeden při vjezdu, druhý při výjezdu. Vstupy jsou v obou stejné. Sloučit nejdou, ani kdyby automat nehlásil signál <i>vyjíždí</i>: po vstupech 01 a 00 první ohlásí vjezd a druhý nic. Rozliší je slovo délky 2.</p></div>
+</div>
+</section>
+
+<!-- ===================== PROJECT: FROM THE BRIEF TO THE BOARD ===================== -->
+<style>
+#pjMap svg.logic{min-width:900px}#pjSim svg.fsm{min-width:520px}#pjSim svg.pj-lane{min-width:420px}
+.pj-lane text{font:600 13px Inter,system-ui,sans-serif;fill:var(--ink)}
+</style>
+<section id="projekt" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Shrnutí</span><span class="src">Vlastní příklad, který spojuje látku přednášek 1 až 13. Písemná zkouška čeká, že umíš přejít mezi schématem a VHDL a upravit hotový kód. Názvy vývodů jsou z referenční příručky přípravku Basys 3. Kód zatím neprošel překladačem ani deskou, chování automatu a testu je ověřené jen modelem.</span></div>
+<h2>Od zadání k desce: velký obvod je pár malých, které už znáš</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Zadání se nepřepisuje rovnou do VHDL. Nejdřív si ujasníš vstupy a výstupy, pak obvod rozdělíš na registry a logiku mezi nimi, a teprve potom píšeš. Každý blok parkoviště z předchozích kapitol tu má jednu entitu nebo jeden proces.</div>
+<h3 id="projekt-zadani">Zadání: co má obvod vědět a co udělat</h3>
+<p>Parkoviště pro 12 aut má jeden pruh se závorou, kterým se vjíždí i vyjíždí. Venku je čidlo \(a\), uvnitř čidlo \(b\), obě dávají 1, když jsou zakrytá. Auto je delší než mezera mezi čidly. Obvod ukazuje počet volných míst, hlásí <i>plno</i> a ovládá závoru.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Otázka</th><th>Odpověď</th><th>Co z ní plyne</th></tr></thead><tbody>
+<tr><td data-l="Otázka">Stačí současné vstupy?</td><td data-l="Odpověď">Ne, směr je poznat jen z pořadí čidel.</td><td data-l="Plyne"><a href="#automaty">automat</a></td></tr>
+<tr><td data-l="Otázka">Co si musím pamatovat?</td><td data-l="Odpověď">Fázi průjezdu a počet aut.</td><td data-l="Plyne">dva registry: stav a <a href="#citace">čítač</a></td></tr>
+<tr><td data-l="Otázka">Jsou vstupy synchronní?</td><td data-l="Odpověď">Ne a mohou zakmitat.</td><td data-l="Plyne"><a href="#klopne-vzorkovac">dvojitý vzorkovač</a> a filtr z <a href="#registry-posuvny">posuvného registru</a></td></tr>
+<tr><td data-l="Otázka">Vadí falešný impuls na výstupu?</td><td data-l="Odpověď">U závory ano.</td><td data-l="Plyne"><a href="#upravy-pipeline">registr na výstupu</a></td></tr>
+<tr><td data-l="Otázka">Co se stane na mezích?</td><td data-l="Odpověď">Pod 0 a nad 12 se nepočítá.</td><td data-l="Plyne">podmínky v čítači</td></tr>
+</tbody></table></div>
+<h3 id="projekt-schema">Blokové schéma: co je registr a co logika</h3>
+<p>Signály se stejným jménem jsou spojené. Hodiny a reset vedou do všech bloků s pamětí a kvůli přehlednosti ve schématu nejsou.</p>
+<div class="scroll" id="pjMap"></div>
+<ul>
+<li><b>Sensor</b>: vzorkovač a filtr, použije se dvakrát.</li>
+<li><b>Direction</b>: automat. Na jeden takt dá <code>enter</code> nebo <code>leave</code>, po celou dobu výjezdu drží <code>leaving</code>.</li>
+<li><b>Počet</b>: vratný čítač s mezemi 0 a 12, za ním <a href="#bloky-komparator">komparátor</a> a <a href="#aritmetika-odcitacka">odčítačka</a>.</li>
+<li><b>Závora</b>: \(z=a\,\overline{p}+b+\text{leaving}\) a registr. Bez posledního členu by závora při plném parkovišti spadla na vyjíždějící auto.</li>
+</ul>
+<h3 id="projekt-automat">Automat směru: projdi si čtyři situace</h3>
+<p>Popisek šipky jsou hodnoty čidel \(ab\), za lomítkem je případná změna počtu. Dokud se \(ab\) nezmění, automat stojí na místě. Kombinace, která do řady nepatří, ho vrátí do klidu. Tyhle dva druhy přechodů v diagramu kvůli přehlednosti nejsou, v kódu být musí.</p>
+<div class="sim" id="pjSim"></div>
+<h3 id="projekt-vhdl">VHDL: každý blok zvlášť</h3>
+<p>Před každou entitu patří řádky <code>LIBRARY ieee;</code>, <code>USE ieee.std_logic_1164.ALL;</code> a u hlavní entity i <code>USE ieee.numeric_std.ALL;</code>. Čti kód s otázkou z <a href="#popis">kapitoly o popisu</a>: jaké schéma z něj vznikne a kolik v něm bude klopných obvodů?</p>
+<pre><code class="language-vhdl">ENTITY Sensor IS
+    PORT(clk, ce, raw: IN  std_logic;
+         clean:        OUT std_logic);
+END Sensor;
+ARCHITECTURE Behavioral OF Sensor IS
+    SIGNAL sync_i:  std_logic_vector(1 DOWNTO 0) := "00";
+    SIGNAL hist_i:  std_logic_vector(2 DOWNTO 0) := "000";
+    SIGNAL clean_i: std_logic := '0';
+BEGIN
+    PROCESS(clk)
+    BEGIN
+        IF rising_edge(clk) THEN
+            sync_i &lt;= sync_i(0) &amp; raw;               -- dvojitý vzorkovač
+            IF ce = '1' THEN
+                hist_i &lt;= hist_i(1 DOWNTO 0) &amp; sync_i(1);
+                IF    hist_i = "111" THEN clean_i &lt;= '1';
+                ELSIF hist_i = "000" THEN clean_i &lt;= '0';
+                END IF;                              -- jinak drží
+            END IF;
+        END IF;
+    END PROCESS;
+    clean &lt;= clean_i;
+END Behavioral;</code></pre>
+<details id="projekt-direction"><summary>Direction: automat ze dvou procesů a souběžných výstupů</summary><div>
+<pre><code class="language-vhdl">ENTITY Direction IS
+    PORT(clk, rst, a, b:        IN  std_logic;
+         enter, leave, leaving: OUT std_logic);
+END Direction;
+ARCHITECTURE Behavioral OF Direction IS
+    TYPE state_t IS (Idle, In1, In2, In3, Out1, Out2, Out3);
+    SIGNAL state, next_state: state_t := Idle;
+    SIGNAL ab: std_logic_vector(1 DOWNTO 0);
+BEGIN
+    ab &lt;= a &amp; b;
+    p_next: PROCESS(state, ab)
+    BEGIN
+        next_state &lt;= Idle;            -- vše nevypsané: zpět do klidu
+        CASE state IS
+            WHEN Idle =&gt; IF    ab = "10" THEN next_state &lt;= In1;
+                         ELSIF ab = "01" THEN next_state &lt;= Out1; END IF;
+            WHEN In1  =&gt; IF    ab = "10" THEN next_state &lt;= In1;
+                         ELSIF ab = "11" THEN next_state &lt;= In2;  END IF;
+            WHEN In2  =&gt; IF    ab = "11" THEN next_state &lt;= In2;
+                         ELSIF ab = "01" THEN next_state &lt;= In3;
+                         ELSIF ab = "10" THEN next_state &lt;= In1;  END IF;
+            WHEN In3  =&gt; IF    ab = "01" THEN next_state &lt;= In3;
+                         ELSIF ab = "11" THEN next_state &lt;= In2;  END IF;
+            WHEN Out1 =&gt; IF    ab = "01" THEN next_state &lt;= Out1;
+                         ELSIF ab = "11" THEN next_state &lt;= Out2; END IF;
+            WHEN Out2 =&gt; IF    ab = "11" THEN next_state &lt;= Out2;
+                         ELSIF ab = "10" THEN next_state &lt;= Out3;
+                         ELSIF ab = "01" THEN next_state &lt;= Out1; END IF;
+            WHEN Out3 =&gt; IF    ab = "10" THEN next_state &lt;= Out3;
+                         ELSIF ab = "11" THEN next_state &lt;= Out2; END IF;
+        END CASE;
+    END PROCESS;
+    p_reg: PROCESS(clk)
+    BEGIN
+        IF rising_edge(clk) THEN
+            IF rst = '1' THEN state &lt;= Idle;
+            ELSE              state &lt;= next_state;
+            END IF;
+        END IF;
+    END PROCESS;
+    enter   &lt;= '1' WHEN state = In3  AND ab = "00" ELSE '0';   -- Mealy
+    leave   &lt;= '1' WHEN state = Out3 AND ab = "00" ELSE '0';   -- Mealy
+    leaving &lt;= '1' WHEN state = Out1 OR state = Out2 OR state = Out3 ELSE '0';  -- Moore
+END Behavioral;</code></pre>
+</div></details>
+<details id="projekt-top"><summary>Parking: propojení, čítač a registry na výstupu</summary><div>
+<pre><code class="language-vhdl">ENTITY Parking IS
+    GENERIC(CAPACITY: positive RANGE 1 TO 15 := 12;
+            DIV:      positive := 100_000);          -- 100 MHz / 100 000 = 1 kHz
+    PORT(clk, rst, sens_a, sens_b: IN  std_logic;
+         gate, full:               OUT std_logic;
+         free:                     OUT std_logic_vector(3 DOWNTO 0));
+END Parking;
+ARCHITECTURE Behavioral OF Parking IS
+    SIGNAL tick_i: natural RANGE 0 TO DIV - 1 := 0;
+    SIGNAL n_i:    unsigned(3 DOWNTO 0) := "0000";
+    SIGNAL ce, a, b, enter, leave, leaving, full_i: std_logic;
+BEGIN
+    sa: ENTITY work.Sensor    PORT MAP (clk =&gt; clk, ce =&gt; ce, raw =&gt; sens_a, clean =&gt; a);
+    sb: ENTITY work.Sensor    PORT MAP (clk =&gt; clk, ce =&gt; ce, raw =&gt; sens_b, clean =&gt; b);
+    di: ENTITY work.Direction PORT MAP (clk =&gt; clk, rst =&gt; rst, a =&gt; a, b =&gt; b,
+                                        enter =&gt; enter, leave =&gt; leave, leaving =&gt; leaving);
+    ce     &lt;= '1' WHEN tick_i = DIV - 1    ELSE '0';
+    full_i &lt;= '1' WHEN n_i     = CAPACITY  ELSE '0';
+    free   &lt;= std_logic_vector(CAPACITY - n_i);
+    PROCESS(clk)
+    BEGIN
+        IF rising_edge(clk) THEN
+            IF tick_i &lt; DIV - 1 THEN tick_i &lt;= tick_i + 1;
+            ELSE                     tick_i &lt;= 0;
+            END IF;
+            IF    rst = '1'                          THEN n_i &lt;= "0000";
+            ELSIF enter = '1' AND n_i &lt; CAPACITY     THEN n_i &lt;= n_i + 1;
+            ELSIF leave = '1' AND n_i &gt; 0            THEN n_i &lt;= n_i - 1;
+            END IF;
+            full &lt;= full_i;                          -- registry na výstupu
+            gate &lt;= (a AND NOT full_i) OR b OR leaving;
+        END IF;
+    END PROCESS;
+END Behavioral;</code></pre>
+</div></details>
+<h3 id="projekt-test">Testbench: zkus hlavně to, co se nepovede</h3>
+<p>Aby simulace netrvala věčnost, dostane dělička jinou hodnotu <code>DIV</code>. Jedna fáze průjezdu trvá 200 ns, filtr k ustálení potřebuje nejvýš asi 120 ns.</p>
+<details id="projekt-tb"><summary>Parking_tb: vjezd, couvnutí, výjezd a plné parkoviště</summary><div>
+<pre><code class="language-vhdl">ENTITY Parking_tb IS
+END Parking_tb;
+ARCHITECTURE Testbench OF Parking_tb IS
+    SIGNAL clk, rst, sa, sb: std_logic := '0';
+    SIGNAL gate, full:       std_logic;
+    SIGNAL free:             std_logic_vector(3 DOWNTO 0);
+BEGIN
+    clk &lt;= NOT clk AFTER 5 ns;
+    dut: ENTITY work.Parking GENERIC MAP (DIV =&gt; 2)
+         PORT MAP (clk =&gt; clk, rst =&gt; rst, sens_a =&gt; sa, sens_b =&gt; sb,
+                   gate =&gt; gate, full =&gt; full, free =&gt; free);
+    PROCESS
+        PROCEDURE go(ab: std_logic_vector(1 DOWNTO 0)) IS
+        BEGIN
+            sa &lt;= ab(1); sb &lt;= ab(0); WAIT FOR 200 ns;
+        END PROCEDURE;
+    BEGIN
+        rst &lt;= '1'; WAIT FOR 32 ns; rst &lt;= '0';
+        go("10"); go("11"); go("01"); go("00");                    -- vjezd
+        ASSERT free = "1011" REPORT "vjezd se nezapocital" SEVERITY error;
+        go("10"); go("11"); go("10"); go("00");                    -- couvnutí
+        ASSERT free = "1011" REPORT "couvnuti se nema pocitat" SEVERITY error;
+        go("01"); go("11"); go("10"); go("00");                    -- výjezd
+        ASSERT free = "1100" REPORT "vyjezd se nezapocital" SEVERITY error;
+        FOR i IN 1 TO 12 LOOP
+            go("10"); go("11"); go("01"); go("00");
+        END LOOP;
+        ASSERT full = '1' AND free = "0000" REPORT "ma byt plno" SEVERITY error;
+        go("10");
+        ASSERT gate = '0' REPORT "plno, zavora ma zustat dole" SEVERITY error;
+        go("00"); go("01"); go("11"); go("10");
+        ASSERT gate = '1' REPORT "zavora pada na vyjizdejici auto" SEVERITY error;
+        go("00");
+        REPORT "Hotovo";
+        WAIT;                      -- hodiny běží dál, simulaci zastav ručně
+    END PROCESS;
+END Testbench;</code></pre>
+</div></details>
+<h3 id="projekt-deska">Na desku: vývody a hodiny</h3>
+<p>Ve VHDL se už nic nemění. Místo čidel poslouží dva přepínače, výstupy ukážou diody. Vývody <code>free[1]</code> až <code>free[3]</code> se doplní stejně jako první (E19, U19, V19):</p>
+<pre><code class="language-text" data-file="parking.xdc"># hodiny 100 MHz
+set_property PACKAGE_PIN W5  [get_ports clk]
+create_clock -period 10.000  [get_ports clk]
+# prostřední tlačítko, přepínače SW1 a SW0
+set_property PACKAGE_PIN U18 [get_ports rst]
+set_property PACKAGE_PIN V16 [get_ports sens_a]
+set_property PACKAGE_PIN V17 [get_ports sens_b]
+# diody LD0, LD4 a LD5
+set_property PACKAGE_PIN U16 [get_ports {free[0]}]
+set_property PACKAGE_PIN W18 [get_ports full]
+set_property PACKAGE_PIN U15 [get_ports gate]
+# napěťový standard všech portů
+set_property IOSTANDARD LVCMOS33 [get_ports]</code></pre>
+<ol class="steps">
+<li><b>Funkční simulace:</b> nesmí vypsat žádnou chybu.</li>
+<li><b>Syntéza:</b> projdi varování. Slovo <i>latch</i> znamená nepokrytou větev. Zkontroluj i počet klopných obvodů.</li>
+<li><b>Implementace:</b> v časové analýze nesmí být nesplněná cesta.</li>
+<li><b>Deska:</b> zopakuj situace z testbenche rukou. Začni couvnutím, to se nejčastěji pokazí.</li>
+</ol>
+<h3 id="projekt-zkus">Uprav hotový kód</h3>
+<ol class="los-try">
+<li><p>Parkoviště má nově 20 míst. Co všechno musíš změnit?</p><details><summary>Postup</summary><div><p>Rozsah parametru <code>CAPACITY</code>, šířku <code>n_i</code> i portu <code>free</code> na 5 bitů (4 bity končí číslem 15), počáteční a nulovací hodnotu na pět nul, testbench a v souboru .xdc jeden vývod navíc. Automat ani čidla se nemění. Kdyby se šířka počítala z parametru, stačilo by změnit jediné číslo.</p></div></details></li>
+<li><p>Kolik klopných obvodů má celý obvod při binárním kódování stavů a DIV = 100 000?</p><details><summary>Postup</summary><div><p>Každé čidlo 2 + 3 + 1 = 6, dohromady 12. Automat se sedmi stavy 3, počet aut 4, dělička 17 a výstupní registry 2. Celkem 12 + 3 + 4 + 17 + 2 = <b>38</b>. Syntéza může pro stavy vybrat jiný kód, potom vyjde jiné číslo.</p></div></details></li>
+</ol>
 </div>
 </section>
 
