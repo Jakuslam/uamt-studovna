@@ -326,6 +326,153 @@ item('Přehled pneumatických značek','''
 </svg>
 ''',note='Kotvy (bod <code>x, y</code> v <code>&lt;use&gt;</code>): <code>pn-cyl2</code> levý přípoj, pravý je o 80 dál; <code>pn-cyl1</code> přípoj; <code>pn-v32</code> levý horní roh tělesa, vývody 2 (60, −10), 1 (52, 50), 3 (68, 50); <code>pn-v52</code> levý horní roh, vývody 4 (62, −10), 2 (88, −10), 5 (58, 50), 1 (75, 50), 3 (92, 50); <code>pn-throttle</code>, <code>pn-src</code>, <code>pn-exh</code> horní vývod (škrticí ventil má spodní o 40 níž). Ovladače: <code>pn-sol</code> elektromagnet, <code>pn-spring</code> pružina, <code>pn-btn</code> tlačítko, <code>pn-roller</code> kladka (koncový ventil). Vývody ventilů podle ISO 5599: 1 tlak, 2 a 4 výstupy, 3 a 5 odfuky.')
 
+# ---------------------------------------------------------------- logika
+sec('logika','Logické obvody','<p>Hradla jsou značky sdílené knihovny ve dvou sadách se stejnými vývody: americká <b>ANSI/IEEE 91</b> (tvarové značky) a evropská <b>IEC 60617</b> (obdélník se symbolem). Celé schéma kreslí <code>Studovna.logic</code> – stejné zadání vykreslí v obou stylech volbou <code>style</code>. Dále Karnaughova mapa (<code>Studovna.kmap</code>), stavový diagram (<code>Studovna.fsm</code>) a pravdivostní tabulka (<code>table.truth</code>). Časové průběhy kreslí <code>Studovna.wave</code> (oddíl Schémata).</p>')
+_G=[('and','AND','&amp;'),('or','OR','≥1'),('nand','NAND','&amp; + kroužek'),('nor','NOR','≥1 + kroužek'),('xor','XOR','=1'),('xnor','XNOR','=1 + kroužek'),('not','NOT','1 + kroužek'),('buf','BUF (opakovač)','1'),('tri','třístavový budič','1 + ▽, vstup EN nahoře')]
+_cell=lambda h:f'<svg class="sch" viewBox="0 -36 80 64" width="80" height="64" role="img" aria-label="{h}"><use href="#{h}" x="10" y="0"/></svg>'
+item('Značky hradel – ANSI a IEC','<table class="truth"><thead><tr><th>Hradlo</th><th>ANSI</th><th>IEC</th><th>Značka (IEC = <code>-iec</code>)</th></tr></thead><tbody>'+''.join(f'<tr><td>{n}</td><td>{_cell("sch-"+k)}</td><td>{_cell("sch-"+k+"-iec")}</td><td><code>sch-{k}</code><br><span style="color:var(--mut);font-size:13px">IEC: {d}</span></td></tr>' for k,n,d in _G)+'</tbody></table>',
+ note='Značky se vkládají do <code>&lt;svg class="sch"&gt;</code> jako ostatní: <code>&lt;use href="#sch-nand" x y&gt;</code>. Kotva je vlevo na ose prostředního vstupu; vstupy jsou na <i>x</i> = 0 po 20 jednotkách (2 vstupy ∓10), výstup (60, 0), povolovací vstup třístavového budiče (30, −30). Obě sady mají stejné vývody, takže je lze zaměnit jen příponou <code>-iec</code>. Negace je v obou sadách kroužek.',snippet='<svg class="sch" viewBox="0 -36 80 64"><use href="#sch-nand" x="10" y="0"/></svg>\n<svg class="sch" viewBox="0 -36 80 64"><use href="#sch-nand-iec" x="10" y="0"/></svg>')
+item('Více vstupů a negované vstupy','''
+<svg class="sch" viewBox="0 -50 640 110" role="img" aria-label="Hradla se třemi a čtyřmi vstupy a s negovaným vstupem">
+  <use href="#sch-and3" x="20" y="0"/><use href="#sch-and3-iec" x="110" y="0"/>
+  <use href="#sch-nor4" x="200" y="0"/><use href="#sch-nor4-iec" x="290" y="0"/>
+  <use href="#sch-xor3" x="380" y="0"/><use href="#sch-xor3-iec" x="470" y="0"/>
+  <use href="#sch-or" x="560" y="0"/><use href="#sch-neg" x="573" y="-10"/>
+  <text class="sch-pin" x="95" y="58" text-anchor="middle">sch-and3 / sch-and3-iec</text>
+  <text class="sch-pin" x="275" y="58" text-anchor="middle">sch-nor4 / -iec</text>
+  <text class="sch-pin" x="455" y="58" text-anchor="middle">sch-xor3 / -iec (2k+1)</text>
+  <text class="sch-pin" x="590" y="58" text-anchor="middle">sch-neg</text>
+</svg>
+''',note='Varianty se 3 a 4 vstupy: <code>sch-and3</code>, <code>sch-and4</code>, <code>sch-or3</code> … (and, or, nand, nor, xor, xnor; IEC s příponou <code>-iec</code>). XOR s více vstupy je lichá parita, v IEC proto „2k+1“ (symbol „=1“ by znamenal „právě jeden“). Negovaný vstup = <code>&lt;use href="#sch-neg"&gt;</code> s kotvou v bodě, kde přívod narazí na tělo: u IEC a ANSI AND <i>x</i> = 10, u ANSI OR podle zakřivení (v JS <code>Studovna.gateEdge(typ, y, iec)</code>, v příkladu OR na <i>y</i> = −10 → 13). V <code>Studovna.logic</code> stačí <code>neg:[0]</code>.')
+_lg=r'''
+const spec = {
+  w: 440, h: 170,
+  nodes: {
+    a:  { t: 'in', x: 30, y: 40, label: 'a' },
+    b:  { t: 'in', x: 30, y: 80, label: 'b' },
+    c:  { t: 'in', x: 30, y: 140, label: 'c' },
+    p:  { t: 'pt', x: 95, y: 80 },
+    g1: { t: 'nand', x: 130, y: 50 },
+    g2: { t: 'nand', x: 130, y: 130, neg: [0] },
+    g3: { t: 'nand', x: 280, y: 90, label: 'G3' },
+    y:  { t: 'out', x: 410, y: 90, label: 'y' }
+  },
+  wires: [
+    ['a', 'g1.0'], ['b', 'p'], ['p', 'g1.1', { mid: 95 }], ['p', 'g2.0', { mid: 95 }], ['c', 'g2.1'],
+    ['g1', 'g3.0', { label: 'u₁' }], ['g2', 'g3.1', { label: 'u₂' }], ['g3', 'y', { hot: true }]
+  ]
+};
+Studovna.logic(document.getElementById('lg1'), spec);
+Studovna.logic(document.getElementById('lg2'), { ...spec, style: 'iec' });'''
+item('Logické schéma – stejné zadání ANSI i IEC',js=_lg,demo='<div id="lg1"></div><div id="lg2"></div>',note='Dvoustupňová struktura NAND–NAND pro \\( y = a\\,b + \\overline{b}\\,c \\). Uzly: hradla (<code>t</code> = <code>and</code>, <code>or</code>, <code>nand</code>, <code>nor</code>, <code>xor</code>, <code>xnor</code>, <code>not</code>, <code>buf</code>, <code>tri</code>; <code>n</code> = 2–4 vstupy, <code>neg</code> = negované vstupy, i <code>\'en\'</code>), <code>in</code> / <code>out</code> (svorka se jménem), <code>pt</code> (odbočka s tečkou), <code>box</code> (blok, viz dále). Vodič vede od vývodu k vývodu: <code>g1</code> = výstup, <code>g1.0</code> = první vstup, <code>g1.en</code> = povolení; jen vodorovně a svisle – rovně, lomeně v <code>mid</code> (výchozí v polovině), nebo přes body <code>via</code>. <code>label</code> = název signálu nad vodičem, <code>hot</code> = zvýraznění (i u uzlu). Deklarativně <code>&lt;div data-logic=\'{…}\'&gt;</code>.')
+item('Funkční bloky – multiplexor, klopné obvody',js=r'''
+Studovna.logic(document.getElementById('lg3'), {
+  w: 560, h: 210,
+  nodes: {
+    M:  { t: 'box', x: 70, y: 20, w: 80, title: 'MUX', l: ['D0', 'D1', 'D2', 'D3'], r: ['Y'], b: ['S1', 'S0'] },
+    F:  { t: 'box', x: 250, y: 40, w: 70, title: 'D', l: ['D', '>C'], r: ['Q', '!Q'] },
+    J:  { t: 'box', x: 420, y: 30, w: 70, title: 'JK', l: ['J', '>C', 'K'], r: ['Q', '!Q'], b: ['!R'] },
+    clk:{ t: 'in', x: 200, y: 160, label: 'clk' }
+  },
+  wires: [['M.Y', 'F.D', { label: 'y' }], ['clk', 'F.C', { via: [[218, 160]] }]]
+});''',demo='<div id="lg3"></div>',note='Uzel <code>box</code>: <code>x, y</code> = levý horní roh, <code>w</code> šířka, <code>title</code> nadpis uvnitř, vývody <code>l</code>, <code>r</code>, <code>top</code>, <code>b</code> po 20 jednotkách. Předpona <code>&gt;</code> = dynamický (hodinový) vstup s trojúhelníčkem, <code>!</code> = negovaný vývod s kroužkem. Vývod se adresuje jménem (<code>F.D</code>, <code>F.C</code>); negovaný se stejným jménem jako předchozí dostane příponu <code>n</code> (<code>F.Qn</code>). Bloky vypadají v obou stylech stejně (obdélník podle IEC).')
+item('Simulace – hazard (zákmit) na výstupu',js=r'''
+Studovna.logic(document.getElementById('ls1'), {
+  w: 470, h: 200, sim: true,
+  nodes: {
+    a:  { t: 'in', x: 50, y: 40, label: 'a', v: 1 },
+    b:  { t: 'in', x: 50, y: 60, label: 'b', v: 1 },
+    c:  { t: 'in', x: 50, y: 170, label: 'c', v: 1 },
+    pa: { t: 'pt', x: 80, y: 40 },
+    g0: { t: 'not', x: 100, y: 140 },
+    g1: { t: 'and', x: 170, y: 50 },
+    g2: { t: 'and', x: 210, y: 160 },
+    g3: { t: 'or', x: 330, y: 100 },
+    y:  { t: 'out', x: 420, y: 100, label: 'y' }
+  },
+  wires: [
+    ['a', 'pa'], ['pa', 'g1.0'], ['pa', 'g0.0', { via: [[80, 140]] }], ['b', 'g1.1'], ['c', 'g2.1'],
+    ['g0', 'g2.0', { label: 'ā' }], ['g1', 'g3.0', { mid: 290, label: 'u₁' }], ['g2', 'g3.1', { mid: 300, label: 'u₂' }], ['g3', 'y']
+  ],
+  trace: ['a', ['g0', 'ā'], ['g1', 'u₁'], ['g2', 'u₂'], ['g3', 'y']]
+});''',demo='<div id="ls1"></div>',note='\\( y = a\\,b + \\overline{a}\\,c \\) při \\( b = c = 1 \\): klikni na vstup <i>a</i> (1 → 0) a krokuj. Invertor zpozdí \\( \\overline{a} \\) o jednu jednotku, takže oba součiny jsou chvíli nulové a výstup krátce spadne na 0 – statický hazard. <code>sim:true</code> přidá klikací vstupy (<code>v</code> = výchozí hodnota), hodnoty u výstupů hradel, tlačítka Spustit / Krok / Reset a průběh vybraných vývodů (<code>trace</code>, kreslí <code>Studovna.wave</code>). Zpoždění hradla <code>d</code> (výchozí 1), simulace je řízená událostmi. Vodič s 1 je silný v barvě předmětu, s 0 tenký modrý, neznámá hodnota X čárkovaně.')
+item('Simulace – klopný obvod RS z NAND',js=r'''
+Studovna.logic(document.getElementById('ls2'), {
+  w: 400, h: 210, sim: true,
+  nodes: {
+    s:  { t: 'in', x: 50, y: 50, label: 'S̄', v: 1 },
+    r:  { t: 'in', x: 50, y: 180, label: 'R̄', v: 1 },
+    g1: { t: 'nand', x: 150, y: 60, init: 0 },
+    g2: { t: 'nand', x: 150, y: 170, init: 1 },
+    p1: { t: 'pt', x: 250, y: 60 },
+    p2: { t: 'pt', x: 270, y: 170 },
+    q:  { t: 'out', x: 330, y: 60, label: 'Q' },
+    qn: { t: 'out', x: 330, y: 170, label: 'Q̄' }
+  },
+  wires: [
+    ['s', 'g1.0'], ['r', 'g2.1'], ['g1', 'p1'], ['p1', 'q'], ['g2', 'p2'], ['p2', 'qn'],
+    ['p1', 'g2.0', { via: [[250, 105], [120, 105], [120, 160]] }],
+    ['p2', 'g1.1', { via: [[270, 125], [130, 125], [130, 70]] }]
+  ],
+  trace: [['s', 'S̄'], ['r', 'R̄'], ['q', 'Q'], ['qn', 'Q̄']]
+});''',demo='<div id="ls2"></div>',note='Zpětná vazba funguje: S̄ = 0 nastaví Q = 1, R̄ = 0 vynuluje, obě 1 = paměť. <code>init</code> = hodnota výstupu hradla před prvním krokem (jinak by obě začala v X). Obvod, který se po změně vstupu neustálí ani po <code>limit</code> krocích (výchozí 100), se zastaví s hláškou místo zamrznutí stránky. Hodinový vstup <code>{t:\'in\', clk:true}</code> dostane tlačítko „Impuls“ (puls dlouhý <code>pulse</code> jednotek, výchozí 4); blok <code>box</code> se simuluje funkcí <code>f(vstupy, stav, t)</code> → výstupy podle jmen vývodů (např. klopný obvod D nebo čítač). Bez editace zapojení.')
+item('Karnaughova mapa – smyčky přes okraj',js=r'''
+Studovna.kmap(document.getElementById('km1'), {
+  vars: ['d', 'c', 'b', 'a'], f: 'y', idx: true,
+  ones: [0, 2, 5, 7, 8, 10, 13, 15], dc: [6],
+  groups: [{ cells: [0, 2, 8, 10] }, { cells: [5, 7, 13, 15] }]
+});
+Studovna.kmap(document.getElementById('km2'), {
+  vars: ['c', 'b', 'a'], f: 'y', values: '10011101',
+  groups: [{ cells: [0, 4] }, { cells: [3, 7] }, { cells: [4, 5] }]
+});''',demo='<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><div id="km1"></div><div id="km2"></div></div>',note='<code>vars</code> od nejvyššího bitu (index buňky = binární číslo proměnných), hodnoty jako <code>values</code> (řetězec 0/1/x podle indexu) nebo <code>ones</code> + <code>dc</code>. Řádky = první polovina proměnných, sloupce zbytek, oba okraje v Grayově kódu. Smyčka <code>groups:[{cells, c}]</code> přes okraj mapy (i čtyři rohy) se kreslí otevřená k okraji; smyčky jedné mapy jsou mírně vnořené, aby čáry nesplývaly. <code>idx:true</code> = čísla mintermů, <code>hot:[…]</code> = zvýrazněné buňky. Smyčky nul (MKNF) se kreslí stejně.')
+item('Karnaughova mapa – 5 proměnných a klikání',js=r'''
+const km = { vars: ['e', 'd', 'c', 'b', 'a'], f: 'y', idx: true,
+  ones: [1, 3, 9, 11, 17, 19, 25, 27, 20, 22],
+  groups: [{ cells: [1, 3, 9, 11, 17, 19, 25, 27] }, { cells: [20, 22] }] };
+Studovna.kmap(document.getElementById('km3'), km);
+const v = Array(8).fill('0'), out = document.getElementById('km4o');
+const draw = () => {
+  Studovna.kmap(document.getElementById('km4'), { vars: ['c', 'b', 'a'], values: v.join(''), idx: true,
+    onCell: m => { v[m] = { 0: '1', 1: 'x', x: '0' }[v[m]]; draw(); } });
+  out.innerHTML = 'jedničky: ' + (v.map((c, i) => c === '1' ? i : null).filter(i => i != null).join(', ') || 'žádné');
+};
+draw();''',demo='<div id="km3"></div><div id="km4"></div><p id="km4o" aria-live="polite"></p>',note='Pro 5 proměnných jsou vedle sebe dvě mapy pro první proměnnou 0 a 1; smyčka přes stejné buňky obou map je jedna skupina (osmice nahoře). <code>onCell(m)</code> = klik na buňku (zde 0 → 1 → x → 0) – mapa se překreslí novým voláním.')
+item('Stavový diagram – Mooreův a Mealyho automat',js=r'''
+Studovna.fsm(document.getElementById('fs1'), {
+  w: 470, h: 230, init: 'S0', hot: 'S1',
+  states: { S0: { x: 90, y: 140, out: '0' }, S1: { x: 235, y: 140, out: '0' }, S2: { x: 380, y: 140, out: '1' } },
+  edges: [['S0', 'S0', '0', { loop: 'top' }], ['S0', 'S1', '1'], ['S1', 'S0', '0'], ['S1', 'S2', '1'],
+          ['S2', 'S2', '1', { loop: 'top' }], ['S2', 'S0', '0', { bend: -0.35 }]]
+});
+Studovna.fsm(document.getElementById('fs2'), {
+  w: 360, h: 170, init: 'A', hotEdge: 1,
+  states: { A: { x: 100, y: 95 }, B: { x: 260, y: 95 } },
+  edges: [['A', 'A', '0/0', { loop: 'top' }], ['A', 'B', '1/0'], ['B', 'A', '0/0'], ['B', 'B', '1/1', { loop: 'top' }]]
+});''',demo='<div id="fs1"></div><div id="fs2"></div>',note='Detektor dvou jedniček za sebou: Mooreův automat (výstup ve stavu, <code>out</code> pod jménem) a Mealyho (výstup u přechodu, popisek <code>x/y</code>). Dvě opačné hrany se rozevřou samy, <code>bend</code> nastaví prohnutí ručně (záporné = na druhou stranu), smyčka <code>loop</code> nahoru / dolů / vlevo / vpravo nebo úhel. <code>init</code> = počáteční stav (šipka zleva, <code>initFrom</code>), <code>hot</code> = aktuální stav, <code>hotEdge</code> = index právě použitého přechodu (krokování: překresli s novými hodnotami). Popisky stojí vedle šipky.')
+item('Časový diagram – hodiny, třetí stav, značky času',js=r'''
+Studovna.wave(document.getElementById('wv2'), {
+  marks: [{ at: 2, label: 'zápis 1' }, { at: 5, label: 'zápis 0', c: 3 }],
+  signals: [
+    { name: 'clk', d: 'p.......', c: 4 },
+    { name: 'D',   d: '01110010' },
+    { name: 'Q',   d: '00111001', c: 2 },
+    { name: 'EN',  d: '11110000', c: 3 },
+    { name: 'BUS', d: '=.=.zzzz', data: ['A5', '3C'], c: 5 }
+  ]
+});''',demo='<div id="wv2"></div>',note='Rozšíření <code>Studovna.wave</code>: <code>p</code> = jedna perioda hodin na buňku (nejdřív 1, pak 0), <code>n</code> obráceně, <code>z</code> = vysoká impedance (čára uprostřed), <code>marks</code> = svislé čárkované značky přes všechny signály (<code>at</code> = hranice buněk, smí být desetinné, <code>label</code> nad diagramem, <code>c</code> barva).')
+item('Pravdivostní tabulka','''
+<table class="truth">
+  <thead><tr><th>b</th><th>a</th><th class="sep">y</th><th>z</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>0</td><td class="sep">0</td><td>1</td></tr>
+    <tr><td>0</td><td>1</td><td class="sep">1</td><td>1</td></tr>
+    <tr class="hi"><td>1</td><td>0</td><td class="sep">1</td><td>1</td></tr>
+    <tr><td>1</td><td>1</td><td class="sep">0</td><td>0</td></tr>
+  </tbody>
+</table>
+''',note='<code>table.truth</code>: hodnoty na středu, číslice stejně široké, <code>class="sep"</code> na prvním výstupním sloupci = svislá čára mezi vstupy a výstupy, <code>tr.hi</code> = zvýrazněný řádek. Stejně pro přechodové tabulky automatů a budicí tabulky klopných obvodů.')
+
 # ---------------------------------------------------------------- grafy
 sec('grafy','Grafy a teorie řízení','<p><code>Studovna.plot</code> kreslí obecné grafy, <code>Studovna.ctrl</code> grafy z teorie řízení. Přenosy se zadávají jako v MATLABu: čitatel a jmenovatel, koeficienty od nejvyšší mocniny <i>s</i>. Najetím myši se zobrazí hodnoty.</p>')
 item('Bodeho diagram s bezpečnostmi a asymptotami','''
@@ -446,7 +593,7 @@ sec('dalsi','Další pravidla','''
 
 # ---------------------------------------------------------------- výstup
 nav=''.join(f'<a href="#{s["id"]}">{s["title"].split(" ")[0] if s["id"]!="dalsi" else "Další"}</a>' for s in sections)
-navnames={'zasady':'Zásady','matematika':'Matematika','boxy':'Boxy','kod':'Kód','obrazky':'Obrázky','schemata':'Schémata','grafy':'Grafy','simulace':'Simulace a 3D','dalsi':'Další'}
+navnames={'zasady':'Zásady','matematika':'Matematika','boxy':'Boxy','kod':'Kód','obrazky':'Obrázky','schemata':'Schémata','logika':'Logika','grafy':'Grafy','simulace':'Simulace a 3D','dalsi':'Další'}
 nav='<a href="#top">Úvod</a>'+''.join(f'<a href="#{s["id"]}">{navnames[s["id"]]}</a>' for s in sections)
 body=[]
 scripts=[]
@@ -520,7 +667,7 @@ details.cmp-src>summary{{cursor:pointer;font-size:14px;font-weight:600;color:var
 <div class="cmain">
 <header id="top" class="band" style="padding-bottom:12px"><div class="in">
 <h1>Jak psát obsah, aby vypadal všude stejně</h1>
-<p style="font-size:18px;max-width:72ch">Živé ukázky všech komponent pro příručky a drill: matematika, kód, obrázky, schémata, grafy z teorie řízení, simulace a 3D. Pod každou ukázkou je kód ke zkopírování. Vyzkoušej i přepínač světlého a tmavého režimu.</p>
+<p style="font-size:18px;max-width:72ch">Živé ukázky všech komponent pro příručky a drill: matematika, kód, obrázky, schémata, logické obvody, grafy z teorie řízení, simulace a 3D. Pod každou ukázkou je kód ke zkopírování. Vyzkoušej i přepínač světlého a tmavého režimu.</p>
 </div></header>
 {''.join(body)}
 <footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Pravidla jsou shrnutá i v <code>CONTRIBUTING.md</code> v kapitole „Konvence obsahu“. Knihovny: KaTeX (MIT), highlight.js (BSD-3-Clause), viz engine/vendor/README.txt.</p></div></footer>

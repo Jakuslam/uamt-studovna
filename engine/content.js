@@ -9,6 +9,9 @@
    Studovna.fmt(x, digits)  – number in Czech typography (decimal comma, minus sign).
    Studovna.blocks(el,spec) – block diagram (control loops etc.) as SVG.
    Studovna.wave(el,spec)   – timing diagram of logic signals (PLC, digital circuits).
+   Studovna.logic(el,spec)  – logic diagram from gates (sch-and … ANSI, sch-and-iec … IEC) and blocks with pins.
+   Studovna.kmap(el,spec)   – Karnaugh map (2–5 variables) with loops.
+   Studovna.fsm(el,spec)    – state diagram of a finite state machine (Moore, Mealy).
 
    Order: content.js must run BEFORE the glossary (glossary.js) – math is first wrapped
    synchronously in <span class="tex"> so the glossary does not touch it. */
@@ -262,23 +265,28 @@ S.blocks=(host,spec)=>{
 /* ---------- timing diagram ----------
    Studovna.wave(el,{tick:'t [s]', signals:[{name:'START',d:'0111000011'},{name:'Q',d:'0011111000',c:2},
                                           {name:'CV',d:'=.=..=....',data:['0','1','2']}]})
-   characters: 0 / 1 level, x unknown, = new bus value (labels in data), . continues the previous one. */
-S.wave=(host,spec)=>{const sig=spec.signals||[],n=Math.max(...sig.map(s=>s.d.length),1),cw=spec.cell||34,lw=spec.labelW||90,rh=34,H=sig.length*rh+(spec.tick?26:8),W=lw+n*cw+8;
- const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg wave',role:'img','aria-label':spec.alt||'Časový diagram'});
+   characters: 0 / 1 level, x unknown, z high impedance, = new bus value (labels in data), . continues the previous one,
+   p one clock period per cell (high, then low), n the same inverted, space = nothing yet (a live trace that is still filling).
+   marks:[{at:4, label:'t_{su}', c:2}] = dashed vertical lines across all signals (at = cell boundary, may be fractional). */
+S.wave=(host,spec)=>{const sig=spec.signals||[],n=Math.max(...sig.map(s=>s.d.length),1),cw=spec.cell||34,lw=spec.labelW||90,rh=34,mk=spec.marks||[],top=mk.some(m=>m.label)?18:0,H=top+sig.length*rh+(spec.tick?26:8),W=lw+n*cw+8;
+ const svg0=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg wave',role:'img','aria-label':spec.alt||'Časový diagram'}),svg=el('g',{transform:top?`translate(0 ${top})`:null},svg0);
  for(let i=0;i<=n;i++)el('line',{x1:lw+i*cw,x2:lw+i*cw,y1:2,y2:sig.length*rh,class:'dg-grid'},svg);
  sig.forEach((s,r)=>{const y0=r*rh+rh-8,y1=r*rh+8,cls='dg-sig c'+(s.c||1);stext(svg,s.name,{x:lw-10,y:r*rh+rh/2+5,class:'dg-txt','text-anchor':'end'});
   let prev=null,path='',di=0,bus=[];
-  for(let i=0;i<s.d.length;i++){let ch=s.d[i];if(ch==='.')ch=prev==='='?'B':prev||'x';const x=lw+i*cw;
-   if(ch==='0'||ch==='1'){const y=ch==='1'?y1:y0;path+=(path?`L${x},${y}`:`M${x},${y}`)+`L${x+cw},${y}`}
+  for(let i=0;i<s.d.length;i++){let ch=s.d[i];if(ch===' '){if(path){el('path',{d:path,class:cls},svg);path=''}prev=null;continue}if(ch==='.')ch=prev==='='?'B':prev||'x';const x=lw+i*cw;
+   if(ch==='0'||ch==='1'||ch==='z'){const y=ch==='1'?y1:ch==='z'?(y0+y1)/2:y0;path+=(path?`L${x},${y}`:`M${x},${y}`)+`L${x+cw},${y}`}
+   else if(ch==='p'||ch==='n'){const [a,b]=ch==='p'?[y1,y0]:[y0,y1];path+=(path?`L${x},${a}`:`M${x},${a}`)+`L${x+cw/2},${a}L${x+cw/2},${b}L${x+cw},${b}`}
    else{if(ch==='=')bus.push([x,s.data?s.data[di++]:'']);if(bus.length&&ch!=='x')bus[bus.length-1][2]=x+cw;
     if(ch==='x')el('rect',{x,y:y1,width:cw,height:y0-y1,class:'dg-x'},svg);path&&(el('path',{d:path,class:cls},svg),path='')}
    prev=ch==='B'?'=':ch}
   if(path)el('path',{d:path,class:cls},svg);
   for(const [a,t,b] of bus){const e=b||a+cw,m=(y0+y1)/2,k=5;el('path',{d:`M${a},${m}L${a+k},${y1}L${e-k},${y1}L${e},${m}L${e-k},${y0}L${a+k},${y0}Z`,class:cls+' bus'},svg);
    el('text',{x:(a+e)/2,y:m+5,class:'dg-lbl','text-anchor':'middle'},svg).textContent=t}});
- if(spec.tick){for(let i=0;i<=n;i+=spec.every||1)el('text',{x:lw+i*cw,y:H-6,class:'dg-lbl','text-anchor':'middle'},svg).textContent=String(i*(spec.dt||1)).replace('.',',');
-  el('text',{x:lw-10,y:H-6,class:'dg-lbl','text-anchor':'end'},svg).textContent=spec.tick}
- host.replaceChildren(svg);return svg};
+ for(const m of mk){const x=lw+m.at*cw;el('line',{x1:x,x2:x,y1:-4,y2:sig.length*rh,class:'dg-mark c'+(m.c||2)},svg);
+  if(m.label)stext(svg,m.label,{x,y:-6,class:'dg-lbl','text-anchor':'middle'})}
+ if(spec.tick){for(let i=0;i<=n;i+=spec.every||1)el('text',{x:lw+i*cw,y:H-top-6,class:'dg-lbl','text-anchor':'middle'},svg).textContent=String(i*(spec.dt||1)).replace('.',',');
+  el('text',{x:lw-10,y:H-top-6,class:'dg-lbl','text-anchor':'end'},svg).textContent=spec.tick}
+ host.replaceChildren(svg0);return svg0};
 
 /* ---------- electrical symbols (ČSN EN 60617) ----------
    One shared set for every <svg class="sch">: <use href="#sch-no" x="400" y="116"/> puts the symbol with its upper pin at (400,116).
@@ -360,11 +368,239 @@ const SCH={
  'pn-src':'<path fill="none" d="M0 0V8"/><circle cy="18" r="10"/><circle cy="18" r="2.6" fill="currentColor"/>',
  'pn-exh':'<path fill="none" d="M0 0V3M-7 3H7L0 14Z"/>',
  'pn-throttle':'<path fill="none" d="M0 0V40M-5 13Q0 20 -5 27M5 13Q0 20 5 27M0 5H22V11.5M22 21V35H0M16 27L22 21L28 27"/><circle cx="22" cy="16.5" r="4.5"/><path fill="none" d="M-12 31L6.1 14.4"/><path fill="currentColor" d="M11.6 9.3L8 17.2L3.4 12.2Z"/><rect x="-16" y="1" width="50" height="38" fill="none" stroke-dasharray="6 3 2 3"/>'};
+/* logic gates in two sets with identical pins: ANSI/IEEE 91 (shapes) sch-and … and IEC 60617 (box + symbol) sch-and-iec …
+   Horizontal like the op amp: origin = pin of the middle input row on the left, inputs at x = 0 every 20 units
+   (2 inputs ∓10, 3 inputs −20/0/20, 4 inputs ∓10/∓30), output (60, 0), enable of sch-tri (30, −30).
+   sch-and3, sch-and4-iec … = 3 and 4 inputs (and, or, nand, nor, xor, xnor; XOR with more inputs = odd parity, IEC „2k+1“).
+   Negation is a bubble in both sets; a negated input = <use href="#sch-neg"> placed at the body edge (Studovna.gateEdge). */
+const GATE_SYM={and:'&',or:'≥1',xor:'=1',not:'1',buf:'1',tri:'1'};
+const gateIn=(n,i)=>(i-(n-1)/2)*20;
+/* x where an input lead meets the body: ANSI OR/XOR have a curved back */
+S.gateEdge=(t,y,iec)=>{if(iec||!/or/.test(t))return 10;
+ const x=Math.abs(y)<20?10+4*(1-(y/20)**2):10;return /xn?or/.test(t)?x-6:x};
+const gateSvg=(t,n,iec)=>{const base={nand:'and',nor:'or',xnor:'xor'}[t]||t,neg=/^(nand|nor|xnor|not)$/.test(t),one=/^(not|buf|tri)$/.test(t);
+ const ys=[...Array(n)].map((_,i)=>gateIn(n,i)),m=Math.max(20,...ys.map(Math.abs).map(v=>v+10)),out=neg?'<circle cx="54" r="4"/><path fill="none" d="M58 0H60"/>':'<path fill="none" d="M50 0H60"/>';
+ const leads='<path fill="none" d="'+ys.map(y=>`M0 ${y}H${S.gateEdge(t,y,iec)}`).join('')+'"/>';let body;
+ if(iec){const hh=one?20:m,sym=base==='xor'&&n>2?'2k+1':GATE_SYM[base],fs=sym.length>2?11:14;
+  body=`<rect x="10" y="${-hh}" width="40" height="${2*hh}"/><text x="${t==='tri'?24:30}" y="5" text-anchor="middle" fill="currentColor" stroke="none" font-size="${fs}">${sym}</text>`+(t==='tri'?'<text x="42" y="5" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">▽</text><path fill="none" d="M30 -30V-20"/>':'')}
+ else{const x0=base==='xor'?4:10,ext=m>20?`<path fill="none" d="M${x0} ${-m+4}V-20M${x0} 20V${m-4}"/>`:'';
+  if(one)body='<path d="M10 -18L50 0L10 18Z"/>'+(t==='tri'?'<path fill="none" d="M30 -30V-9"/>':'');
+  else if(base==='and')body='<path d="M10 -20H30A20 20 0 0 1 30 20H10Z"/>'+ext;
+  else body='<path d="M10 -20Q24 -20 34 -14Q44 -8 50 0Q44 8 34 14Q24 20 10 20Q18 0 10 -20Z"/>'+(base==='xor'?'<path fill="none" d="M4 -20Q12 0 4 20"/>':'')+ext}
+ return leads+body+out};
+for(const iec of [0,1]){const s=iec?'-iec':'';
+ for(const t of ['and','or','nand','nor','xor','xnor'])for(const n of [2,3,4])SCH[`sch-${t}${n>2?n:''}${s}`]=gateSvg(t,n,iec);
+ for(const t of ['not','buf','tri'])SCH[`sch-${t}${s}`]=gateSvg(t,1,iec)}
+SCH['sch-neg']='<circle cx="-4" r="4"/>';
 S.SCH=Object.keys(SCH);
 S.schematic=()=>{if(D.getElementById('sch-defs'))return;const h=D.createElementNS(NS,'svg');h.id='sch-defs';h.setAttribute('aria-hidden','true');
  h.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
  h.innerHTML='<defs>'+Object.entries(SCH).map(([id,g])=>`<symbol id="${id}" overflow="visible">${g}</symbol>`).join('')+'</defs>';(D.body||D.documentElement).appendChild(h)};
 S.typesetHooks.push(root=>{if(root.querySelector&&root.querySelector('svg.sch'))S.schematic()});
+
+/* ---------- logic diagram ----------
+   Studovna.logic(el,{w:420,h:160, style:'ansi'|'iec',
+     nodes:{a:{t:'in',x:20,y:40,label:'a'}, g1:{t:'nand',x:120,y:50,n:2,neg:[1]}, y:{t:'out',x:400,y:50,label:'y'},
+            p:{t:'pt',x:80,y:40}, M:{t:'box',x:220,y:20,w:80,title:'MUX',l:['D0','D1'],b:['S'],r:['Y']}},
+     wires:[['a','g1.0'],['g1','y',{label:'s',hot:true}],['p','M.D0',{via:[[80,30]]}]]})
+   Gates (and or nand nor xor xnor, n = 2–4 inputs; not buf tri) use the sch-* symbols: x, y = their origin (input row middle),
+   pins g.0 … g.(n−1), output g (or g.o), enable g.en; neg:[0,'en'] = negated inputs. One spec draws both styles.
+   in / out: terminal with its name (pin at x, y); pt: junction dot. box: block with pins, x, y = top left corner,
+   l / r / top / b = pin names on the left / right / top / bottom, every 20 units; '>C' = clock (dynamic input, triangle),
+   '!Q' = negated (bubble); pin id = name without the prefix (M.Q), a negated pin named like an earlier one gets …n (M.Qn). title = text at the top inside.
+   Wires: from a pin to a pin, horizontal and vertical only: straight, via points, or a bend at x = mid (default halfway).
+   hot:true on a node or a wire = highlight (acc). label = name above the wire (on its longest horizontal part).
+   sim:true = interactive simulation (clickable inputs, gate delays, Krok / Spustit / Reset, trace), see lsim below. */
+S.logic=(host,spec)=>{S.schematic();const W=spec.w||480,H=spec.h||200,N=spec.nodes||{},iec=spec.style==='iec';host.classList.add('dg-host');
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg sch logic',role:'img','aria-label':spec.alt||'Logické schéma'});host.replaceChildren(svg);
+ const wg=el('g',{},svg),ng=el('g',{},svg),GT=/^(n?and|n?or|xn?or|not|buf|tri)$/,wireEls=[],badges=[];
+ const pin=p=>{const [k,q]=String(p).split('.'),n=N[k];if(!n){console.warn('logic: neznámý uzel',p);return null}const t=n.t;
+  if(GT.test(t)){const m=/^(not|buf|tri)$/.test(t)?1:n.n||2;
+   if(q==null||q==='o')return [n.x+60,n.y,1];if(q==='en')return [n.x+30,n.y-30,0];return [n.x,n.y+gateIn(m,+q),-1]}
+  if(t==='box'){const bp=boxPins(n),f=bp.find(b=>b.id===q);if(!f){console.warn('logic: neznámý vývod',p);return null}return [f.x,f.y,f.d]}
+  return [n.x,n.y,t==='in'?1:t==='out'?-1:0]};
+ const boxPins=n=>{const w=n.w||80,L=n.l||[],R=n.r||[],T=n.top||[],B=n.b||[],tp=T.length?16:0,h=n.h||Math.max(L.length,R.length,1)*20+(n.title?28:20)+tp+(B.length?16:0),y0=n.y+(n.title?28:20)+tp,o=[];
+  const add=(arr,side)=>arr.forEach((s,i)=>{const clk=/^>/.test(s),neg=/^!/.test(s.replace(/^>/,'')),name=s.replace(/^[>!]+/,'');
+   const p=side==='l'?{x:n.x-16,y:y0+i*20,ex:n.x,d:-1}:side==='r'?{x:n.x+w+16,y:y0+i*20,ex:n.x+w,d:1}:side==='t'?{x:n.x+20+i*20,y:n.y-16,ey:n.y,d:0}:{x:n.x+20+i*20,y:n.y+h+16,ey:n.y+h,d:0};
+   const id=neg&&o.some(x=>x.id===name)?name+'n':name;o.push(Object.assign(p,{id,name,clk,neg,side}))});
+  add(L,'l');add(R,'r');add(T,'t');add(B,'b');return Object.assign(o,{w,h})};
+ for(const [k,n] of Object.entries(N)){const t=n.t||'in',hot=n.hot?' hot':'';
+  if(GT.test(t)){const m=/^(not|buf|tri)$/.test(t)?1:n.n||2;el('use',{href:`#sch-${t}${m>2?m:''}${iec?'-iec':''}`,x:n.x,y:n.y,class:hot.trim()||null},ng);
+   for(const q of n.neg||[]){const y=q==='en'?(iec?-20:-9):gateIn(m,+q),x=q==='en'?30:S.gateEdge(t,y,iec);
+    el('use',{href:'#sch-neg',x:n.x+x,y:n.y+y,class:hot.trim()||null,transform:q==='en'?`rotate(90 ${n.x+x} ${n.y+y})`:null},ng)}
+   if(n.label)el('text',{x:n.x+30,y:n.y-(m>2?m*10+6:26)-(t==='tri'?10:0),class:'sch-tag','text-anchor':'middle'},ng).textContent=n.label}
+  else if(t==='box'){const bp=boxPins(n);el('rect',{x:n.x,y:n.y,width:bp.w,height:bp.h,class:'sch-f'+hot},ng);
+   if(n.title)stext(ng,n.title,{x:n.x+bp.w/2,y:n.y+18,class:'sch-tag','text-anchor':'middle'});
+   for(const p of bp){const vert=p.side==='t'||p.side==='b',[ex,ey]=vert?[p.x,p.ey]:[p.ex,p.y];
+    el('path',{d:`M${p.x},${p.y}L${ex},${ey}`,class:'sch-w'+hot},ng);
+    if(p.neg){const c=vert?[p.x,ey+(p.side==='t'?-4:4)]:[ex+p.d*4,p.y];el('circle',{cx:c[0],cy:c[1],r:4,class:'sch-f'+hot},ng)}
+    if(p.clk){const s=p.side==='l'?1:-1;el('path',{d:`M${ex},${p.y-5}L${ex+s*8},${p.y}L${ex},${p.y+5}`,class:'sch-w'+hot},ng)}
+    const lx=vert?p.x:p.side==='l'?ex+(p.clk?11:5):ex-5,ly=vert?(p.side==='t'?ey+14:ey-6):p.y+4;
+    stext(ng,p.name,{x:lx,y:ly,class:'sch-note','text-anchor':vert?'middle':p.side==='l'?'start':'end'})}}
+  else if(t==='pt')el('circle',{cx:n.x,cy:n.y,r:3,class:'sch-n'},ng);
+  else if(t==='in'||t==='out'){const r=t==='out',o=spec.sim?28:6;stext(ng,n.label!=null?n.label:k,{x:n.x+(r?o:-o),y:n.y+5,class:'dg-txt','text-anchor':r?'start':'end'});
+   if(spec.sim){const g=el('g',{class:'lsim-io'+(r?' out':''),'data-k':k},ng);el('rect',{x:r?n.x+4:n.x-22,y:n.y-9,width:18,height:18,rx:3},g);el('text',{x:r?n.x+13:n.x-13,y:n.y+5,'text-anchor':'middle'},g);badges.push([g,k,t,n])}}}
+ for(const [a,b,o={}] of spec.wires||[]){const p=pin(a),q=pin(b);if(!p||!q)continue;let pts=[[p[0],p[1]],...(o.via||[])];
+  const last=pts[pts.length-1];
+  if(!o.via&&last[1]!==q[1]&&last[0]!==q[0]){const mx=o.mid!=null?o.mid:(last[0]+q[0])/2;pts.push([mx,last[1]],[mx,q[1]])}
+  else if(o.via&&last[0]!==q[0]&&last[1]!==q[1])pts.push([q[0],last[1]]);
+  pts.push([q[0],q[1]]);
+  wireEls.push([el('polyline',{points:pts.map(p=>p.join(',')).join(' '),class:'sch-w'+(o.hot?' hot':'')},wg),a]);
+  if(o.label){let bi=-1,bl=0;for(let i=0;i<pts.length-1;i++){const l=Math.abs(pts[i+1][0]-pts[i][0]);if(pts[i][1]===pts[i+1][1]&&l>bl){bl=l;bi=i}}
+   if(bi>=0)stext(svg,o.label,{x:(pts[bi][0]+pts[bi+1][0])/2,y:pts[bi][1]-7,class:'dg-lbl','text-anchor':'middle'})}}
+ if(spec.sim)svg.sim=lsim(host,svg,spec,N,GT,boxPins,wireEls,badges);
+ return svg};
+
+/* ---------- logic simulation (Studovna.logic with sim:true) ----------
+   Event-driven, transport delay: every gate (and box with f) has a delay d (default 1 time unit); a change of its inputs
+   schedules the new output value d units later, so a step (Krok = +1 unit) shows how a change travels through the circuit.
+   Values 0, 1, x (unknown), z (tri-state off); several drivers on one net: one value wins, two different ones give x.
+   Feedback works (RS latch from NAND); init:0|1 on a gate = its output before the first step. A circuit that keeps changing
+   for more than spec.limit steps (default 100) after the last input change is stopped with a message (oscillation).
+   in nodes: v = initial value, click toggles; clk:true = clock input, click or the „Impuls“ button gives a pulse of spec.pulse units (4).
+   box nodes: f(inputs, state, t) → outputs, by pin id ({D:1,C:0} → {Q:1,Qn:0}); state = object kept between calls.
+   trace:['a',['g3','y']] = pins to plot below with Studovna.wave (last spec.window units, 32). speed = ms per unit when running (350).
+   The returned svg has .sim = {step, start, stop, reset, set(id, v), pulse(id)}. */
+function lsim(host,svg,spec,N,GT,boxPins,wireEls,badges){
+ const key=p=>{const [k,q]=String(p).split('.'),n=N[k];if(!n)return p;if(GT.test(n.t))return k+'.'+(q==null?'o':q);return n.t==='box'?k+'.'+q:k};
+ const par={},find=k=>{if(par[k]==null)par[k]=k;while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k};
+ for(const [a,b] of spec.wires||[])par[find(key(a))]=find(key(b));
+ const BASE={nand:'and',nor:'or',xnor:'xor',not:'buf'},dev=[],outs=[];
+ for(const [k,n] of Object.entries(N)){const t=n.t||'in';
+  if(GT.test(t)){const m=/^(not|buf|tri)$/.test(t)?1:n.n||2;dev.push({k,t,base:BASE[t]||t,inv:!!BASE[t],ins:[...Array(m)].map((_,i)=>k+'.'+i),en:k+'.en',neg:new Set((n.neg||[]).map(String)),outs:[k+'.o'],d:n.d||1,init:n.init});outs.push(k+'.o')}
+  else if(t==='box'&&n.f){const bp=boxPins(n);dev.push({k,t,box:n,ins:bp.filter(p=>p.side!=='r').map(p=>p.id),outs:bp.filter(p=>p.side==='r').map(p=>p.id),d:n.d||1,st:{}});
+   for(const p of bp.filter(p=>p.side==='r'))outs.push(k+'.'+p.id)}
+  else if(t==='in')outs.push(k)}
+ const drivers={},readers={};for(const o of outs)(drivers[find(o)]=drivers[find(o)]||[]).push(o);
+ for(const d of dev)for(const i of d.box?d.ins.map(x=>d.k+'.'+x):[...d.ins,d.en])(readers[find(i)]=readers[find(i)]||new Set()).add(d);
+ const X='x',bit=v=>v===0||v===1?v:X,inv=v=>v===0?1:v===1?0:X;
+ let drv={},net={},Q=[],t=0,busy=0,hist=[],stopped=false,run=false,timer=0;
+ const resolve=n=>{const v=(drivers[n]||[]).map(o=>drv[o]).filter(v=>v!=='z'&&v!=null);if(!v.length)return 'z';return v.every(x=>x===v[0])?v[0]:X};
+ const rd=k=>net[find(k)]!=null?net[find(k)]:'z';
+ const evalD=d=>{if(d.box){const inp={};for(const p of d.ins)inp[p]=rd(d.k+'.'+p);const r=d.box.f(inp,d.st,t)||{};return d.outs.map(o=>[d.k+'.'+o,r[o]==null?X:r[o]])}
+  const I=d.ins.map((k,i)=>{const v=bit(rd(k));return d.neg.has(String(i))?inv(v):v});let r;
+  if(d.base==='and')r=I.includes(0)?0:I.every(v=>v===1)?1:X;else if(d.base==='or')r=I.includes(1)?1:I.every(v=>v===0)?0:X;
+  else if(d.base==='xor')r=I.includes(X)?X:I.reduce((a,v)=>a^v,0);else r=I[0];
+  if(d.base==='tri'){let e=bit(rd(d.en));if(d.neg.has('en'))e=inv(e);return [[d.outs[0],e===1?r:e===0?'z':X]]}
+  return [[d.outs[0],d.inv?inv(r):r]]};
+ /* apply the events due now, re-evaluate whatever reads a changed net, schedule its outputs d later */
+ const process=evs=>{const ch=new Set();for(const e of evs)if(drv[e.k]!==e.v){drv[e.k]=e.v;ch.add(find(e.k))}
+  const todo=new Set();for(const n of ch){const v=resolve(n);if(v!==net[n]){net[n]=v;for(const d of readers[n]||[])todo.add(d)}}
+  for(const d of todo)for(const [k,v] of evalD(d))Q.push({t:t+d.d,k,v});return ch.size>0};
+ const tick=()=>{t++;const due=Q.filter(e=>e.t<=t);Q=Q.filter(e=>e.t>t);const user=due.some(e=>e.user);
+  const changed=process(due);busy=user?0:changed||Q.length?busy+1:0;record();
+  if(busy>(spec.limit||100)){Q=[];stopped=true;stop()}};
+ const record=same=>{if(!tr.length)return;if(same)hist.pop();hist.push(tr.map(([p])=>{const v=rd(key(p));return v===0||v===1?String(v):v==='z'?'z':'x'}));const w=spec.window||32;if(hist.length>w)hist.shift()};
+ const tr=(spec.trace||[]).map(e=>Array.isArray(e)?e:[e,(N[e]&&N[e].label)||e]);
+ /* controls: same bar and buttons as Studovna.sim */
+ const bar=D.createElement('div');bar.className='sim-bar';const B=(txt,lab,f)=>{const b=D.createElement('button');b.type='button';b.textContent=txt;if(lab){b.setAttribute('aria-label',lab);b.title=lab}b.onclick=f;bar.appendChild(b);return b};
+ const pb=B('▶','Spustit',()=>run?stop():start());B('Krok',null,()=>{stop();if(!stopped)tick();paint()});B('↺','Reset',()=>{stop();reset()});
+ const clks=Object.entries(N).filter(([,n])=>n.t==='in'&&n.clk);for(const [k,n] of clks)B('Impuls '+(n.label||k),null,()=>pulse(k));
+ const st=D.createElement('span');st.className='sim-t';st.setAttribute('aria-live','polite');bar.appendChild(st);
+ const msg=D.createElement('p');msg.className='lsim-msg';msg.setAttribute('aria-live','polite');
+ const wv=D.createElement('div');host.append(bar,msg);if(tr.length)host.appendChild(wv);
+ function paint(){for(const [w,a] of wireEls){const v=rd(key(a));w.setAttribute('class','sch-w lv'+(v===1?1:v===0?0:v==='z'?'z':'x'))}
+  for(const [g,k,ty,n] of badges){const v=rd(k),s=v===0||v===1?String(v):v==='z'?'Z':'X';g.querySelector('text').textContent=s;
+   g.setAttribute('class','lsim-io'+(ty==='out'?' out':'')+' lv'+(v===1?1:v===0?0:'x'));
+   if(ty==='in')g.setAttribute('aria-label',`Vstup ${n.label||k} = ${s}`+(n.clk?', impuls':', přepnout'))}
+  for(const tg of tags){const v=rd(tg.k);tg.el.textContent=v===0||v===1?v:v==='z'?'Z':'X'}
+  st.innerHTML=`t = ${S.nv(t,0,{w:4})} · naplánováno ${S.nv(Q.length,0,{w:3})}`;
+  msg.textContent=stopped?`Obvod se neustálil ani po ${spec.limit||100} krocích (kmitá), simulace je zastavená. Změň vstup nebo dej Reset.`:'\u00a0';
+  if(tr.length){const w=spec.window||32;S.wave(wv,{cell:spec.cell||18,labelW:spec.labelW||60,signals:tr.map(([,nm],i)=>({name:nm,d:hist.map(h=>h[i]).join('').padEnd(w,' '),c:i%6+1}))})}}
+ /* small 0/1 next to every gate output: the value is readable without colour */
+ const tags=dev.filter(d=>!d.box).map(d=>{const n=N[d.k];return {k:d.outs[0],el:el('text',{x:n.x+55,y:n.y-7,class:'lsim-tag halo'},svg)}});
+ function set(k,v){stopped=false;busy=0;process([{k,v}]);record(true);paint()}
+ function pulse(k){set(k,1);Q.push({t:t+(spec.pulse||4),k,v:0,user:true});paint()}
+ function reset(){drv={};net={};Q=[];t=0;busy=0;stopped=false;hist=[];for(const d of dev){d.st={};if(d.init!=null)drv[d.outs[0]]=d.init}
+  for(const [k,n] of Object.entries(N))if(n.t==='in')drv[k]=n.v?1:0;
+  for(const n of new Set(outs.map(find)))net[n]=resolve(n);for(const d of dev)for(const [k,v] of evalD(d))Q.push({t:d.d,k,v});
+  /* settle silently, then start the clock at 0 */
+  let i=0;while(Q.length&&i++<(spec.limit||100)){t++;const due=Q.filter(e=>e.t<=t);Q=Q.filter(e=>e.t>t);process(due)}
+  if(Q.length){Q=[];stopped=true}t=0;record();paint()}
+ let vis=true;
+ function loop(){if(run&&vis&&!stopped)tick();paint();if(stopped)stop()}
+ function start(){if(run)return;if(stopped){reset();if(stopped)return}run=true;pb.textContent='❚❚';pb.setAttribute('aria-label','Pozastavit');pb.title='Pozastavit';clearInterval(timer);timer=setInterval(loop,spec.speed||350)}
+ function stop(){run=false;clearInterval(timer);pb.textContent='▶';pb.setAttribute('aria-label','Spustit');pb.title='Spustit'}
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(host);
+ for(const [g,k,ty,n] of badges)if(ty==='in'){g.setAttribute('tabindex','0');g.setAttribute('role','button');
+  const act=()=>n.clk?pulse(k):set(k,inv(bit(rd(k)))===X?1:inv(bit(rd(k))));g.addEventListener('click',act);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})}
+ reset();return {step:()=>{tick();paint()},start,stop,reset,set:(k,v)=>set(k,v),pulse}}
+
+/* ---------- Karnaugh map ----------
+   Studovna.kmap(el,{vars:['d','c','b','a'], f:'y', values:'0110x…' (by minterm, index = binary of vars, first = MSB)
+                   or ones:[1,3,5], dc:[7] (the rest 0), groups:[{cells:[1,3,5,7], c:2}], idx:true, hot:[5], onCell:m=>…})
+   2–5 variables. Rows = the first ⌊n/2⌋ variables (5: vars[1..2]), columns = the rest, Gray order on both edges.
+   5 variables = two 4-variable maps side by side for vars[0] = 0 / 1 (a loop over the same cells of both is one group).
+   A loop over the edge of a map is drawn open towards the edge; loops of one map are nested a little so lines never merge.
+   c = colour 1–6 (default by order); groups of 0s (MKNF) are drawn the same way. idx:true shows minterm numbers. */
+S.kmap=(host,spec)=>{const V=spec.vars||['b','a'],n=V.length;if(n<2||n>5){host.textContent='kmap: 2–5 proměnných';return}
+ const N=1<<n,val=Array(N).fill('0');
+ if(typeof spec.values==='string')[...spec.values.replace(/\s/g,'')].forEach((c,i)=>{if(i<N)val[i]=c.toLowerCase()});
+ else{for(const m of spec.ones||[])val[m]='1';for(const m of spec.dc||[])val[m]='x'}
+ const inner=n===5?4:n,rv=Math.floor(inner/2),cv=inner-rv,R=1<<rv,C=1<<cv,cs=44,gray=i=>i^(i>>1),bits=(v,k)=>v.toString(2).padStart(k,'0');
+ const RV=V.slice(n-inner,n-inner+rv),CV=V.slice(n-inner+rv),lw=30+rv*9,th=38,gap=lw+14,mw=C*cs,maps=n===5?2:1;
+ const top=(n===5||spec.f?22:0)+th,W=lw+maps*mw+(maps-1)*gap+10,H=top+R*cs+10;host.classList.add('dg-host');
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg kmap',role:'img','aria-label':spec.alt||'Karnaughova mapa'});host.replaceChildren(svg);
+ const cid='km'+Math.random().toString(36).slice(2,8),hot=new Set(spec.hot||[]);
+ for(let k=0;k<maps;k++){const x0=lw+k*(mw+gap),y0=top,pre=n===5?k<<4:0;
+  if(n===5)stext(svg,`${V[0]} = ${k}`,{x:x0+mw/2,y:14,class:'dg-txt','text-anchor':'middle'});
+  /* corner: row variables bottom left, column variables top right, diagonal between */
+  el('path',{d:`M${x0-lw+4},${y0-th+4}L${x0},${y0}`,class:'dg-grid'},svg);
+  stext(svg,RV.join(''),{x:x0-lw+6,y:y0-2,class:'dg-lbl'});stext(svg,CV.join(''),{x:x0-2,y:y0-th+14,class:'dg-lbl','text-anchor':'end'});
+  if(k===0&&spec.f)stext(svg,spec.f,{x:x0-lw+2,y:14,class:'dg-txt'});
+  for(let c=0;c<C;c++)el('text',{x:x0+c*cs+cs/2,y:y0-8,class:'dg-lbl','text-anchor':'middle'},svg).textContent=bits(gray(c),cv);
+  for(let r=0;r<R;r++)el('text',{x:x0-8,y:y0+r*cs+cs/2+5,class:'dg-lbl','text-anchor':'end'},svg).textContent=bits(gray(r),rv);
+  const cp=el('clipPath',{id:cid+k},svg);el('rect',{x:x0,y:y0,width:mw,height:R*cs},cp);
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const m=pre|(gray(r)<<cv)|gray(c),x=x0+c*cs,y=y0+r*cs;
+   const rc=el('rect',{x,y,width:cs,height:cs,class:'km-c'+(hot.has(m)?' hot':'')+(spec.onCell?' km-click':'')},svg);
+   if(spec.onCell)rc.addEventListener('click',()=>spec.onCell(m));
+   el('text',{x:x+cs/2,y:y+cs/2+6,class:'km-v'+(val[m]==='x'?' dc':''),'text-anchor':'middle'},svg).textContent=val[m]==='x'?'X':val[m];
+   if(spec.idx)el('text',{x:x+cs-4,y:y+11,class:'km-i halo','text-anchor':'end'},svg).textContent=m}
+  el('rect',{x:x0,y:y0,width:mw,height:R*cs,class:'km-frame'},svg);
+  /* loops: positions of the group's cells in this map → cyclic runs of rows and columns */
+  const pos=v=>{for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(((gray(r)<<cv)|gray(c))===v)return [r,c]};
+  (spec.groups||[]).forEach((g,gi)=>{const cells=g.cells.filter(m=>(m>>4)===k||n<5).map(m=>pos(n===5?m&15:m));if(!cells.length)return;
+   const runs=(set,L)=>{const s=[...new Set(set)].sort((a,b)=>a-b);if(s.length===L)return [[0,L-1,0,0]];const o=[];let a=s[0],p=s[0];
+    for(const v of s.slice(1)){if(v===p+1){p=v;continue}o.push([a,p]);a=p=v}o.push([a,p]);
+    if(o.length===2&&o[0][0]===0&&o[1][1]===L-1)return [[o[0][0],o[0][1],1,0],[o[1][0],o[1][1],0,1]];return o.map(r=>[r[0],r[1],0,0])};
+   const ins=4+(gi%4)*3,cl=g.c||gi%6+1,ext=cs*.6;
+   for(const [r0,r1,rOpenTop,rOpenBot] of runs(cells.map(p=>p[0]),R))for(const [c0,c1,cOpenL,cOpenR] of runs(cells.map(p=>p[1]),C)){
+    const x1=x0+c0*cs+ins-(cOpenL?ext:0),x2=x0+(c1+1)*cs-ins+(cOpenR?ext:0),y1=y0+r0*cs+ins-(rOpenTop?ext:0),y2=y0+(r1+1)*cs-ins+(rOpenBot?ext:0);
+    el('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:12,class:'km-g c'+cl,'clip-path':`url(#${cid+k})`},svg)}})}
+ return svg};
+
+/* ---------- state diagram (finite state machine) ----------
+   Studovna.fsm(el,{w:460,h:220, init:'S0', hot:'S1', hotEdge:2,
+     states:{S0:{x:80,y:110,out:'0'}, S1:{x:240,y:110,out:'1'}},           out = Moore output (shown under the name)
+     edges:[['S0','S1','1'], ['S1','S0','0'], ['S1','S1','1',{loop:'top'}]]})  label = input (Moore) or 'x/y' (Mealy)
+   Two opposite edges bend apart automatically; bend:0.3 sets the bend, loop:'top'|'bottom'|'left'|'right' or an angle in degrees.
+   init = initial state (arrow from the left, initFrom:'top' …). Labels sit beside the arrow, never on it. */
+S.fsm=(host,spec)=>{const W=spec.w||460,H=spec.h||220,ST=spec.states||{},r=spec.r||26,E=spec.edges||[];host.classList.add('dg-host');
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg fsm',role:'img','aria-label':spec.alt||'Stavový diagram'});host.replaceChildren(svg);
+ const id='fa'+Math.random().toString(36).slice(2,8),defs=el('defs',{},svg);
+ for(const [k,c] of [['','dg-arrow'],['h','fsm-arrow-hot']]){const mk=el('marker',{id:id+k,viewBox:'0 0 10 10',refX:9.5,refY:5,markerWidth:8,markerHeight:8,orient:'auto-start-reverse'},defs);el('path',{d:'M0,1 L10,5 L0,9 L2.6,5 z',class:c},mk)}
+ const DIR={top:-90,bottom:90,left:180,right:0},lbl=(x,y,nx,ny,t)=>stext(svg,t,{x,y:y+4+(ny>.5?6:ny<-.5?-2:0),class:'dg-lbl','text-anchor':nx>.4?'start':nx<-.4?'end':'middle'});
+ E.forEach(([a,b,t,o={}],i)=>{const A=ST[a],B=ST[b];if(!A||!B){console.warn('fsm: neznámý stav',a,b);return}
+  const hot=spec.hotEdge===i||o.hot,cls='dg-wire'+(hot?' fsm-hot':''),mk=`url(#${id}${hot?'h':''})`;
+  if(a===b){const g=(typeof o.loop==='number'?o.loop:DIR[o.loop||'top'])*Math.PI/180,s=.45,p=(an,d)=>[A.x+d*Math.cos(an),A.y+d*Math.sin(an)];
+   const [x1,y1]=p(g-s,r),[x2,y2]=p(g+s,r),[c1x,c1y]=p(g-.6,r*2.9),[c2x,c2y]=p(g+.6,r*2.9);
+   el('path',{d:`M${x1},${y1}C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`,class:cls,'marker-end':mk},svg);
+   const [lx,ly]=p(g,r*2.45+8);if(t!=null)lbl(lx,ly,Math.cos(g),Math.sin(g),t);return}
+  const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),nx=dy/L,ny=-dx/L;
+  const bend=o.bend!=null?o.bend:E.some(e=>e[0]===b&&e[1]===a)?.18:0,mx=(A.x+B.x)/2+nx*bend*L,my=(A.y+B.y)/2+ny*bend*L;
+  const at=(P,Q)=>{const ux=Q[0]-P.x,uy=Q[1]-P.y,l=Math.hypot(ux,uy);return [P.x+ux/l*r,P.y+uy/l*r]};
+  const [sx,sy]=at(A,[mx,my]),[ex,ey]=at(B,[mx,my]);
+  el('path',{d:`M${sx},${sy}Q${mx},${my} ${ex},${ey}`,class:cls,'marker-end':mk},svg);
+  /* label beside the curve's apex, on the outer side (left of the direction for straight edges) */
+  const px=.25*sx+.5*mx+.25*ex,py=.25*sy+.5*my+.25*ey,s=bend<0?-1:1;if(t!=null)lbl(px+s*nx*10,py+s*ny*10,s*nx,s*ny,t)});
+ if(spec.init&&ST[spec.init]){const A=ST[spec.init],g=DIR[spec.initFrom||'left']*Math.PI/180;
+  el('path',{d:`M${A.x+(r+34)*Math.cos(g)},${A.y+(r+34)*Math.sin(g)}L${A.x+r*Math.cos(g)},${A.y+r*Math.sin(g)}`,class:'dg-wire','marker-end':`url(#${id})`},svg)}
+ for(const [k,s] of Object.entries(ST)){const h=spec.hot===k||s.hot;el('circle',{cx:s.x,cy:s.y,r,class:'dg-blk'+(h?' fsm-hot':'')},svg);
+  if(s.final)el('circle',{cx:s.x,cy:s.y,r:r-4,class:'dg-wire thin'+(h?' fsm-hot':'')},svg);
+  if(s.out!=null){stext(svg,s.label||k,{x:s.x,y:s.y-3,class:'dg-txt','text-anchor':'middle'});el('path',{d:`M${s.x-r+6},${s.y+2}H${s.x+r-6}`,class:'dg-wire thin'},svg);stext(svg,s.out,{x:s.x,y:s.y+17,class:'dg-txt','text-anchor':'middle'})}
+  else stext(svg,s.label||k,{x:s.x,y:s.y+5,class:'dg-txt','text-anchor':'middle'})}
+ return svg};
 
 /* ---------- typeset ---------- */
 const core=root=>{wrapMath(root);renderMath(root);code(root);figs(root);
@@ -395,8 +631,8 @@ S.typeset=root=>{root=root||D.body;if(!root)return;
   /* a root holding cold chapters (the whole page): only the parts outside them */
   if(root.querySelector&&root.querySelector(COLD)){for(const ch of [...root.children])S.typeset(ch);return}}
  core(root)};
-/* declarative, no JS: <div data-blocks='{…JSON…}'></div>, <div data-wave='{…}'></div> */
-S.typesetHooks.push(root=>{for(const [a,f] of [['blocks',S.blocks],['wave',S.wave]])for(const e of root.querySelectorAll(`[data-${a}]:not([data-done])`)){e.dataset.done='1';try{f(e,JSON.parse(e.getAttribute('data-'+a)))}catch(err){console.warn('Chybný data-'+a,err.message);e.textContent='Chyba v data-'+a+': '+err.message}}});
+/* declarative, no JS: <div data-blocks='{…JSON…}'></div>, data-wave, data-logic, data-kmap, data-fsm the same way */
+S.typesetHooks.push(root=>{for(const [a,f] of [['blocks',S.blocks],['wave',S.wave],['logic',S.logic],['kmap',S.kmap],['fsm',S.fsm]])for(const e of root.querySelectorAll(`[data-${a}]:not([data-done])`)){e.dataset.done='1';try{f(e,JSON.parse(e.getAttribute('data-'+a)))}catch(err){console.warn('Chybný data-'+a,err.message);e.textContent='Chyba v data-'+a+': '+err.message}}});
 /* script at the end of <body> → the content above already exists, process it now (before the glossary) */
 if(IN_BODY||D.readyState!=='loading')S.typeset(D.body);
 D.addEventListener('DOMContentLoaded',()=>S.typeset(D.body));
