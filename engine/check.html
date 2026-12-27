@@ -80,6 +80,7 @@ async function run(){
    else if(q.type==='match'){if(!q.pairs.every(p=>q.rights.includes(p[1])))errs.add('chybí pravá strana páru');if(new Set(q.pairs.map(p=>p[0])).size!==q.pairs.length)errs.add('duplicitní levá strana');if(new Set(q.pairs.map(p=>p[1])).size!==q.pairs.length)errs.add('dva páry mají stejnou odpověď');if(q.pairs.length<2)errs.add('méně než 2 páry')}
    else if(q.type==='order'){if(new Set(q.items).size!==q.items.length)errs.add('duplicitní položky v pořadí')}
    else if(q.type==='num'){if(!isFinite(q.val)||!(q.tol>0))errs.add('neplatný výsledek nebo tolerance')}
+   else if(q.type==='table'){const cs=q.rows.flatMap(r=>r.filter(c=>c&&typeof c==='object'));if(!cs.length||cs.some(c=>!isFinite(c.v)||!(c.tol>0)))errs.add('tabulka: neplatná hodnota nebo tolerance');if(q.rows.some(r=>r.length!==q.head.length))errs.add('tabulka: počet sloupců nesedí s hlavičkou')}
    else if(q.type==='draw'){const k=q.sketch||{},t=k.target||{},ax=k.axes||{};if(!ax.x||!ax.y||!(ax.x.max>ax.x.min)||!(ax.y.max>ax.y.min))errs.add('kreslení: chybí osy');const pts=t.type==='points'?t.pts:t.branches?t.branches.flat():t.pts;if(!pts||!pts.length)errs.add('kreslení: chybí správný průběh');else if(pts.some(p=>!isFinite(p[0])||!isFinite(p[1])))errs.add('kreslení: neplatný bod správného průběhu');if((t.keys||[]).some(c=>!isFinite(c.x)||!isFinite(c.y)))errs.add('kreslení: neplatný klíčový bod')}
    else errs.add('neznámý typ „'+q.type+'“')}
   if(errs.size)bad++;

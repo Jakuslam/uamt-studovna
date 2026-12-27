@@ -35,6 +35,9 @@ const TF=(st,v,expl,o={})=>({type:'single',q:'Pravda, nebo nepravda?',stmt:st,an
 const MT=(q,pairs,expl,extra=[],o={})=>({type:'match',q,pairs,rights:shuf(uniq([...pairs.map(p=>p[1]),...extra])),expl,...o});
 const OR=(q,items,expl,o={})=>{let st;do{st=shuf(items)}while(items.length>1&&st.every((x,i)=>x===items[i]));return {type:'order',q,items,start:st,expl,...o}};
 const NU=(q,val,tol,unit,expl,o={})=>({type:'num',q,val,tol,unit,expl,...o});
+/* table to fill in: several related numbers in one question (a calculation point by point, all controller constants at once).
+   head = column titles (first one belongs to the row labels), rows = [[label, cell, cell…]], cell = {v, tol} (to fill in) or a string (given) */
+const TB=(q,head,rows,expl,o={})=>({type:'table',q,head,rows,expl,...o});
 /* drawing (engine/lti.js, Studovna.sketch): the student draws a curve or places points, the check compares the shape with
    the reference within a tolerance band – plain data only (axes, given curves, target points), see the header of lti.js */
 const DR=(q,sketch,expl,o={})=>({type:'draw',q,sketch,expl,...o});
@@ -48,6 +51,6 @@ const svg=(inner,vb='0 0 120 80',w=200)=>`<svg viewBox="${vb}" width="${w}" role
 const G=[],TOP={},SEC={};
 /* add(topic, required 0/1, weight, guide anchor, generator) */
 const add=(t,req,w,a,f)=>G.push({t,req,w,a,f});
-Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,ltiFig,esc,S,SA,M,TF,MT,OR,NU,DR,cls,tfPool,svg,add,G,TOP,SEC,
+Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,ltiFig,esc,S,SA,M,TF,MT,OR,NU,TB,DR,cls,tfPool,svg,add,G,TOP,SEC,
  topics:o=>Object.assign(TOP,o),sections:o=>Object.assign(SEC,o)};
 })();

@@ -205,8 +205,9 @@ Stavebnice (`engine/drill-api.js`):
 | `TF(tvrzení, true/false, vysvětlení)`, `tfPool([[tvrzení, 1/0, vysvětlení], …])` | pravda / nepravda |
 | `MT(otázka, [[levá, pravá], …], vysvětlení, [navíc])` | přiřaď |
 | `OR(otázka, [položky ve správném pořadí], vysvětlení)` | seřaď |
-| `NU(otázka, výsledek, tolerance, jednotka, postup)` | výpočet |
-| `DR(zadání, sketch, vysvětlení)` | nakresli do grafu – `sketch` je specifikace `Studovna.sketch` (osy, zadané křivky, `target` s tolerancí a klíčovými body); hodnotí se tvar, ne přesnost na decibel |
+| `NU(otázka, výsledek, tolerance, jednotka, postup)` | výpočet; běžné chyby (znaménko, radiány, dB, řád) pozná drill sám |
+| `TB(otázka, [hlavička…], [[popisek, {v, tol}, …], …], postup)` | tabulka k doplnění – víc souvisejících čísel najednou (body Bodeho grafu, všechny konstanty regulátoru); text místo `{v, tol}` je zadaná buňka |
+| `DR(zadání, sketch, vysvětlení)` | nakresli do grafu – `sketch` je specifikace `Studovna.sketch` (osy, zadané křivky, `target` s tolerancí a klíčovými body); hodnotí se tvar, ne přesnost na decibel; `mode:'poly'` = lomená čára z naklikaných bodů (asymptoty) |
 | `cls(pool, kategorie, otázka(x), vysvětlení(p))` | zařazení do kategorií – střídá „vyber“ a „přiřaď“ |
 
 Pomocné funkce: `mtx(matice, desetinná místa)` vysází matici (KaTeX, čísla na středu buněk, minus je jen přidané vedle a nic neposune) – použij ji v matematice: `` `…výřez F?\\[ M=${mtx(m)},\\qquad F=${mtx(f)} \\]` ``, `R(n)` náhodné celé 0…n-1, `pick`, `shuf`, `sample(pole, n)`, `uniq`, `fmt(číslo, desetinná místa)` (česká čárka), `esc` (escapování textu), `svg(vnitřek, viewBox, šířka)` pro obrázek k otázce (předává se jako `{fig: …}` v posledním parametru), `ltiFig(spec)` pro graf z `Studovna.lti` (např. Bode, ze kterého se odečítá fázová bezpečnost).
@@ -219,6 +220,8 @@ Zásady dobrých otázek:
 - **V buňkách drž obsah vycentrovaný a zarovnávej znaménka** (příručka i drill). V každém sloupci, kde některý člen začíná záporným znaménkem, přidej za každý člen neviditelné `\phantom{-}`; před nezáporné členy přidej další `\phantom{-}`. Platí pro čísla, zlomky i symboly, např. `\begin{bmatrix}\phantom{-}\frac{a}{b}\phantom{-}\\-\frac{b}{c}\phantom{-}\end{bmatrix}` nebo `\begin{bmatrix}\phantom{-}\cos\alpha\phantom{-}\\-\cos\alpha\phantom{-}\end{bmatrix}`. V drillu to pro číselné matice a vektory dělá `mtx()` sama; u symbolických členů doplň `\phantom{-}` ručně.
 - **Žádné dosazovačky**: výpočet typu „správně 87 z 140, jaká je přesnost?“ nic nenaučí. Přidej k tématu další věrohodná čísla, ze kterých musí student vybrat ta správná (trénovací vs. testovací sada, obvod i plocha obalu, časy i délka objektu…), a ve vysvětlení řekni, proč se ostatní nepoužijí. Vzorec do zadání nepiš, stačí postrčení (název metody, nutná konstanta).
 - **Počet**: aspoň **100 typů otázek** na předmět (číslo ukáže `engine/check.html`), pokud je z čeho se ptát. Každá podkapitola příručky aspoň 2–3 typy ve dvou různých druzích (např. vyber + výpočet), okruhy ke zkoušce aspoň 3–5 typů.
+- **Celý výpočet místo jednoho vzorce**: když spolu čísla souvisí, dej je do jedné tabulky (`TB`), ne do tří otázek na jedno dosazení. Rozpoznávací otázky (pravda / nepravda, přiřaď) dostanou menší váhu než výpočty.
+- **Otázka si vystačí sama**: vyřeší ji i někdo, kdo obor zná, ale tenhle předmět nestudoval. Žádné „jako v přednášce“; zvláštní značení, orientaci os nebo název metody buď popiš v zadání, nebo ukaž na obrázku.
 - **Vysvětlení** u každé otázky – drill je k učení, ne k testování.
 - Špatné odpovědi mají být věrohodné (stejný druh jako správná).
 - U výpočtů rozumná tolerance a v postupu celý výpočet.

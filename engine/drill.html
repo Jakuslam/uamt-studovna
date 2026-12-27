@@ -32,7 +32,8 @@ header.band{background:var(--pan);padding-bottom:14px}
 .status-pill.wip{background:var(--warnb);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
 .status-pill.empty{background:var(--bad);color:var(--no);border-color:color-mix(in srgb,var(--no) 45%,var(--line))}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-html.in-frame .chips,html.in-frame #dGuide{display:none}
+html.in-frame .chips,html.in-frame #dGuide,html.in-frame #dTitle{display:none}/* the frame's side panel already names the subject */
+html.in-frame header.band{padding-top:12px;padding-bottom:12px}html.in-frame .stat{margin-top:0}html.in-frame .top:not(:has(.status-pill)){display:none}
 .chips button{min-height:38px;padding:7px 11px;font-size:14px;background:var(--bg)}
 .chips button.on{background:var(--sl);color:#fff;border-color:var(--sl)}
 .chips button.req.on{background:var(--red);border-color:var(--red)}
@@ -43,7 +44,7 @@ html.in-frame .chips,html.in-frame #dGuide{display:none}
 <div class="in">
 <div class="top"><h1 id="dTitle">Drill</h1><a id="dGuide" href="#">← studijní příručka</a></div>
 <div class="chips" id="chips" role="group" aria-label="Témata"></div>
-<div class="stat"><span>Správně <b id="sOk">0</b> z <b id="sN">0</b> (<b id="sP">–</b>)</span><span>Série <b id="sStreak">0</b></span><span>K opakování <b id="sQ">0</b></span><button type="button" id="reset" style="min-height:34px;padding:5px 10px;font-size:13px">Vynulovat statistiku</button></div>
+<div class="stat"><span>Správně <b id="sOk">0</b> z <b id="sN">0</b> (<b id="sP">–</b>)</span><span>Série <b id="sStreak">0</b></span><span>K opakování <b id="sQ">0</b></span></div>
 </div>
 </header>
 
@@ -74,7 +75,19 @@ main.band{padding-top:20px}
 .orow b{color:var(--mut)}.orow button{min-height:40px;min-width:44px;padding:6px}.orow.ok{background:var(--okb);border-color:var(--ok)}.orow.bad{background:var(--bad);border-color:var(--red)}
 .num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.num input{width:12em}.num.ok input{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}.num.bad input{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-#check{background:var(--sl);color:var(--on-acc2);border-color:var(--sl)}/* enabled buttons always have full-strength text (grey reads as disabled); importance is shown by the fill */#check:disabled~#next{background:var(--sl);color:var(--on-acc2);border-color:var(--sl)}
+/* the main button stays in one place: „Zkontrolovat“ turns into „Další otázka“; the row sticks to the bottom so it is always in reach */
+#check{background:var(--sl);color:var(--on-acc2);border-color:var(--sl);min-width:9.5em}.act button[hidden]{display:none}
+.act{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:8px 0;margin-top:10px}
+@media(pointer:coarse){.keys .kb{display:none}}
+.pm{min-width:44px;padding:8px;font-size:18px;display:none}@media(pointer:coarse){.pm{display:block}}
+.tq{overflow-x:auto}.tq table{border-collapse:collapse}.tq th,.tq td{padding:5px 14px 5px 0;text-align:left;font-weight:500;vertical-align:top}.tq th{font-size:14px;color:var(--mut);font-weight:600}
+.tq td:not(:has(input)){padding-top:15px}.tq small:empty{display:none!important}.tq td:first-child{min-width:5em}.tq input{width:6.5em}.tq input.ok{border-color:var(--ok);background:var(--okb);opacity:1;color:var(--ink)}.tq input.bad{border-color:var(--red);background:var(--bad);opacity:1;color:var(--ink)}
+@media(max-width:400px){.tq th,.tq td{padding-right:8px}.tq input{width:5.2em}.tq td:first-child{min-width:4em}}
+.tq small{display:block;color:var(--ok);font-weight:700;white-space:nowrap}
+#ans>.pm{justify-self:start}
+/* a formula in the question stays in one piece where there is room for it */
+@media(min-width:700px){#q .katex{white-space:nowrap}}
+@media(max-width:480px){.act button{flex:1 1 auto;padding:10px 8px;font-size:14px}#check{min-width:0}#q .katex{font-size:.94em}}
 #fb{margin-top:16px;border-radius:10px;padding:14px 16px;display:none;font-size:15.5px}
 #fb.ok{display:block;background:var(--okb);border:1px solid var(--ok)}#fb.bad{display:block;background:var(--bad);border:1px solid var(--red)}#fb.sh{display:block;background:var(--pan);border:1px solid var(--line)}
 #fb h3{margin:0 0 6px;font-size:17px}
@@ -91,11 +104,11 @@ details.ts>div{padding:0 14px 12px}
 <p id="hint"></p>
 <div id="fig"></div>
 <div id="ans"></div>
-<div class="act" data-no-gloss><button type="button" id="check">Zkontrolovat</button><button type="button" id="show">Ukázat řešení</button><button type="button" id="next">Další otázka</button></div>
+<div class="act" data-no-gloss><button type="button" id="check">Zkontrolovat</button><button type="button" id="show">Ukázat řešení</button><button type="button" id="next">Přeskočit</button></div>
 <div id="fb" aria-live="polite"></div>
-<p class="keys" data-no-gloss>Klávesy: <code>1</code>–<code>9</code> volba odpovědi, <code>Enter</code> zkontrolovat / další. Špatně zodpovězené otázky se po chvíli vrátí v jiném pořadí odpovědí.</p>
+<p class="keys" data-no-gloss><span class="kb">Klávesy: <code>1</code>–<code>9</code> odpověď, <code>Enter</code> zkontrolovat a další. </span>Špatně zodpovězená otázka se po chvíli vrátí s jinými čísly.</p>
 </div>
-<details class="ts"><summary>Úspěšnost podle témat</summary><div id="tstat"></div></details>
+<details class="ts"><summary>Úspěšnost podle témat</summary><div><div id="tstat" style="padding:0"></div><button type="button" id="reset" style="min-height:38px;padding:6px 12px;font-size:14px;min-width:15em">Vynulovat statistiku</button></div></details>
 </div>
 </main>
 
