@@ -496,7 +496,7 @@
 </style>
 <section id="bloky" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednáška 2 (funkční bloky), přednáška 5 (skupinový multiplexor, prioritní kodér), laboratoř 2 (dekodér, multiplexor, funkce multiplexorem), laboratoř 3 (sedmisegmentový displej). Příklady jsou vlastní, skládání dekodérů, posouvač a vnitřní zapojení kodéru a komparátoru jsou doplněné. Kód posouvače neprošel překladačem.</span></div>
+<div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednáška 2 (funkční bloky), přednáška 5 (skupinový multiplexor, prioritní kodér), laboratoř 2 (dekodér, multiplexor, funkce multiplexorem), laboratoř 3 (sedmisegmentový displej). Příklady jsou vlastní, skládání dekodérů, posouvač a vnitřní zapojení kodéru a komparátoru jsou doplněné. Kód posouvače se přeložil v GHDL (<code>--std=08</code>) a prošel testem chování. Na desce ani ve Vivadu vyzkoušený není.</span></div>
 <h2>Většinu kombinačních obvodů složíš z několika hotových bloků</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Dekodér z čísla vybere jeden vodič, kodér z vodiče udělá číslo. Multiplexor vybere jeden vstup, demultiplexor jeden výstup. Komparátor porovná dvě čísla. Dekodér i multiplexor navíc umějí realizovat libovolnou logickou funkci.</div>
 <p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednášky 2 a 5. Potřebuješ znát: mintermy a pravdivostní tabulka.</p>
@@ -1793,7 +1793,7 @@ y &lt;= p WHEN s = '1' ELSE a XOR c;</code></pre><details><summary>Postup</summa
 <p>JK je RS bez zakázané kombinace: J odpovídá set, K reset a obě jedničky stav otočí. T je JK se spojenými vstupy. <b>Charakteristické rovnice</b> říkají, jaký bude stav po hraně:</p>
 \[ D:\ Q_t=D\qquad\quad JK:\ Q_t=J\,\overline{Q_{t-1}}+\overline{K}\,Q_{t-1}\qquad\quad T:\ Q_t=T\oplus Q_{t-1} \]
 <p>Kvůli zpětné vazbě musí být JK i T řízené <b>hranou</b>. Pro \(T=1\) se výstup překlopí jednou za takt, takže má poloviční kmitočet než hodiny. Z toho se staví <b>čítače</b>.</p>
-<p><b>Jeden typ z druhého.</b> Do rovnice \(Q_t=D\) dosaď pravou stranu požadovaného typu a dostaneš logiku před vstupem D: pro T je to \(D=T\oplus Q\), pro JK \(D=J\overline{Q}+\overline{K}Q\).</p>
+<p><b>Jeden typ z druhého.</b> Do rovnice \(Q_t=D\) dosaď pravou stranu požadovaného typu a dostaneš logiku před vstupem D: pro T je to \(D=T\oplus Q\), pro JK \(D=J\overline{Q}+\overline{K}Q\). Opačně to jde bez zpětné vazby: obvod D z JK dostaneš zapojením \(J=D\), \(K=\overline{D}\), obvod T z JK zapojením \(J=K=T\).</p>
 <div class="sim" id="klJkt"></div>
 
 <h3 id="klopne-budici">Budicí tabulka: co musí být na vstupu, aby nastal daný přechod</h3>
@@ -1868,7 +1868,7 @@ y &lt;= p WHEN s = '1' ELSE a XOR c;</code></pre><details><summary>Postup</summa
 <li><b>Zákmity.</b> Skutečné tlačítko při stisku několikrát kmitne a každý kmit by se změřil zvlášť. Před detekci hran proto patří filtr.</li>
 </ul>
 <details><summary>Totéž ve VHDL</summary><div>
-<p>Zápis procesu vysvětluje <a href="#procesy-vzorkovac">další kapitola</a>. Signály <code>cnt</code> a <code>length</code> jsou typu <code>unsigned</code>, <code>MAX</code> je jejich nejvyšší hodnota. Kód neprošel překladačem.</p>
+<p>Zápis procesu vysvětluje <a href="#procesy-vzorkovac">další kapitola</a>. Signály <code>cnt</code> a <code>length</code> jsou typu <code>unsigned</code>, <code>MAX</code> je jejich nejvyšší hodnota. Kód se přeložil v GHDL (<code>--std=08</code>) a prošel testem chování. Na desce ani ve Vivadu vyzkoušený není.</p>
 <pre><code class="language-vhdl">rise &lt;= q2 AND NOT q3;
 fall &lt;= NOT q2 AND q3;
 PROCESS(clk)
@@ -2008,7 +2008,7 @@ END Bar_led;</code></pre>
 <li><b>WHEN–ELSE a IF</b> čtou podmínky shora. Hodí se, když má jeden vstup přednost, tady <code>en</code>.</li>
 <li><b>WITH–SELECT a CASE</b> jsou opsaná tabulka. Rozhodují podle jednoho výrazu, proto se vstupy nejdřív spojí do <code>adr</code>.</li>
 </ul>
-<p>Kód je ověřený jen výpočtem tabulky, překladačem neprošel.</p>
+<p>Kód se přeložil v GHDL (<code>--std=08</code>) a prošel testem chování. Na desce ani ve Vivadu vyzkoušený není.</p>
 
 <h3 id="procesy-latch">Co nepřiřadíš, to si obvod pamatuje</h3>
 <p>Když proces při některém průchodu do signálu nic nepřiřadí, signál si <b>nechá starou hodnotu</b>. Říká se tomu <b>implicitní paměť</b>. V kombinačním procesu je to chyba, vznikne z ní <a href="#klopne-hladinove">latch</a>. Nastav <code>s</code> na 10 a potom měň a:</p>
@@ -2145,7 +2145,7 @@ END IF;</code></pre><details><summary>Kde je chyba</summary><div><p>Přiřazení
 </style>
 <section id="registry" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednáška 9 (posuvný registr, časové podmínky, popis ve VHDL, kruhový registr, Johnsonův čítač, LFSR), laboratoř 5 (Johnsonův čítač, LFSR). Příklady jsou vlastní. Doplněné jsou oprava nepracovních stavů, dekódování Johnsonova čítače, varianta s XNOR, převod Fibonacciho na Galoise a poznámka o bezpečnosti šifry. Kód Galoisova registru neprošel překladačem.</span></div>
+<div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednáška 9 (posuvný registr, časové podmínky, popis ve VHDL, kruhový registr, Johnsonův čítač, LFSR), laboratoř 5 (Johnsonův čítač, LFSR). Příklady jsou vlastní. Doplněné jsou oprava nepracovních stavů, dekódování Johnsonova čítače, varianta s XNOR, převod Fibonacciho na Galoise a poznámka o bezpečnosti šifry. Kód Galoisova registru se přeložil v GHDL (<code>--std=08</code>) a prošel testem chování. Na desce ani ve Vivadu vyzkoušený není.</span></div>
 <h2>Stačí spojit konec posuvného registru se začátkem a začne počítat</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> <b>Posuvný registr</b> je řada klopných obvodů D se společnými hodinami. S každou hranou se obsah posune o jedno místo. Když na vstup místo cizích dat přivedeš něco spočítaného z vlastního obsahu, registr sám prochází stavy dokola. <b>Zpětná vazba určuje, kolik jich bude</b>: přímá N, negovaná 2N a přes XOR až 2<sup>N</sup> − 1.</div>
 <p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednáška 9. Potřebuješ znát: šablona registru D, předstih a přesah.</p>
@@ -2632,7 +2632,7 @@ END ARCHITECTURE Behavioral;</code></pre>
 </div></details>
 
 <h3 id="automaty-papir">Celé úlohy na papír: od zadání po VHDL</h3>
-<p>Vezmi si papír a projdi vždy celý postup: diagram, tabulka, budicí funkce, schéma, VHDL. Teprve pak odkryj řešení. Schéma v řešení se dá spustit. Kódování stavů si můžeš zvolit jiné, rovnice pak vyjdou jinak, ale chování musí být stejné. Žádný z kódů neprošel překladačem.</p>
+<p>Vezmi si papír a projdi vždy celý postup: diagram, tabulka, budicí funkce, schéma, VHDL. Teprve pak odkryj řešení. Schéma v řešení se dá spustit. Kódování stavů si můžeš zvolit jiné, rovnice pak vyjdou jinak, ale chování musí být stejné. Všechny kódy se přeložily v GHDL (<code>--std=08</code>) a prošly testem chování. Na desce ani ve Vivadu vyzkoušené nejsou.</p>
 <div class="box example" data-t="úloha 1: čerpadlo do nádrže (klopný obvod D)"><p>Nádrž má dvě čidla: \(d\) je 1, když voda sahá aspoň k dolní značce, \(h\) když sahá k horní. Čerpadlo \(y\) se zapne, když hladina klesne pod dolní značku, a běží, dokud voda nedosáhne horní. Kombinace \(d=0\), \(h=1\) nenastane. Čidla jsou už synchronizovaná.</p></div>
 <details><summary>Řešení úlohy 1</summary><div>
 <p><b>Diagram.</b> Mezi značkami (\(dh=10\)) závisí výstup na tom, co bylo předtím. To je paměť, stačí jeden bit. Stavy: S₀ stojí, S₁ čerpá. U šipek je \(dh\).</p>
@@ -2670,7 +2670,7 @@ y &lt;= run_i;</code></pre>
 <li>Co udělá vadné čidlo? Při \(d=0\), \(h=1\) toto řešení čerpá do plné nádrže. Když místo pomlček dosadíš nuly, vyjde \(D=\overline{h}\,(\overline{d}+q)\) a horní čidlo čerpadlo vypne vždy. Neurčený stav je i rozhodnutí o bezpečnosti.</li>
 </ul>
 </div></details>
-<div class="box example" data-t="úloha 2: výdejník na dva žetony (klopné obvody JK)"><p>Automat vydá nápoj po dvou žetonech. Vstup \(z\) je 1 na jeden takt, když spadne žeton, vstup \(v\) při stisku tlačítka Vrátit. Vrácení ruší jeden čekající žeton a má přednost, když přijde zároveň s dalším. Výstup \(y\) je 1 jeden takt při výdeji. Žeton vhozený během výdeje se počítá už do dalšího nápoje. Navrhni Mooreův automat.</p></div>
+<div class="box example" data-t="úloha 2: výdejník na dva žetony (klopné obvody JK)"><p>Automat vydá nápoj po dvou žetonech. Vstup \(z\) je 1 na jeden takt, když spadne žeton, vstup \(v\) při stisku tlačítka Vrátit. Vrácení ruší jeden čekající žeton. Když žádný nečeká, tlačítko nic nedělá. Když ve stavu s jedním čekajícím žetonem (S₁) přijde vrácení a nový žeton zároveň, má přednost vrácení a nový žeton se nezapočítá. Výstup \(y\) je 1 jeden takt při výdeji. Žeton vhozený během výdeje se počítá už do dalšího nápoje. Navrhni Mooreův automat.</p></div>
 <details><summary>Řešení úlohy 2</summary><div>
 <p><b>Diagram.</b> Pamatovat si stačí počet žetonů: S₀ žádný, S₁ jeden, S₂ výdej. U šipek je \(vz\), pomlčka znamená, že na vstupu nezáleží.</p>
 <div class="sim" id="apB1"></div>
@@ -2779,7 +2779,7 @@ s &lt;= a XOR b XOR c_i;</code></pre>
 </style>
 <section id="upravy" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednášky 11 až 13 (ekvivalence stavů, převody mezi automaty, kódování stavů, registr na výstupu, čítač BCD, výhled k procesoru). Příklady jsou vlastní. Doplněný je výklad k-ekvivalence pomocí slov, porovnání kódů na jednom automatu, výpočet výstupu z příštího stavu a čítač se vstupy aktivními v nule. Jeho kód neprošel překladačem.</span></div>
+<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednášky 11 až 13 (ekvivalence stavů, převody mezi automaty, kódování stavů, registr na výstupu, čítač BCD, výhled k procesoru). Příklady jsou vlastní. Doplněný je výklad k-ekvivalence pomocí slov, porovnání kódů na jednom automatu, výpočet výstupu z příštího stavu a čítač se vstupy aktivními v nule. Jeho kód se přeložil v GHDL (<code>--std=08</code>) a prošel testem chování. Na desce ani ve Vivadu vyzkoušený není.</span></div>
 <h2>Stejné chování jde zapsat mnoha automaty, vyber ten, který se nejlíp staví</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Okolí vidí z automatu jen vstupy a výstupy, ne stavy uvnitř. Stavy proto můžeš slučovat, štěpit i jinak očíslovat, dokud na každou vstupní posloupnost odpoví stejně. Slučováním ubývá stavů, převodem mezi Moorem a Mealym se mění okamžik odpovědi a kódováním složitost logiky.</div>
 <p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednášky 11 až 13. Potřebuješ znát: moore, Mealy, stavový diagram a tabulka přechodů.</p>
@@ -3173,7 +3173,7 @@ set_property IOSTANDARD LVCMOS33 [get_ports]</code></pre>
 <li><b>Deska:</b> zopakuj situace z testbenche rukou. Začni couvnutím, to se nejčastěji pokazí.</li>
 </ol>
 <h3 id="projekt-tahak">Tahák VHDL na jednu obrazovku</h3>
-<p>Šablony, které se vyplatí umět napsat zpaměti. Vysvětlení je v kapitolách <a href="#vhdl">Základy</a>, <a href="#popis">Popis obvodů</a>, <a href="#procesy">Procesy</a> a <a href="#automaty-vhdl">Automaty</a>. Úryvky neprošly překladačem.</p>
+<p>Šablony, které se vyplatí umět napsat zpaměti. Vysvětlení je v kapitolách <a href="#vhdl">Základy</a>, <a href="#popis">Popis obvodů</a>, <a href="#procesy">Procesy</a> a <a href="#automaty-vhdl">Automaty</a>. Šablony se přeložily v GHDL (<code>--std=08</code>), jejich chování se ale netestovalo. Na desce ani ve Vivadu vyzkoušené nejsou.</p>
 <div class="los-cheat">
 <div><h4>Entita a architektura</h4><pre><code class="language-vhdl">LIBRARY ieee;
 USE ieee.std_logic_1164.ALL;
