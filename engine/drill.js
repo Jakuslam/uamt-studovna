@@ -19,9 +19,9 @@ const store=Studovna.store;
 const saved=store.get('drill',{});
 let topics=new Set(saved.topics&&saved.topics.length?saved.topics:Object.keys(TOP)),reqOnly=!!(saved.req??saved.pz);
 let st=saved.st||{ok:0,n:0,streak:0,per:{}};
-let queue=[],recent=[],hist=[],cur=null,done=false,sel=new Set(),ord=[];
+let queue=[],recent=[],hist=[],cur=null,done=false,sel=new Set(),ord=[],sk=null,skRes=null;
 const save=()=>store.set('drill',{topics:[...topics],req:reqOnly,st});
-const TYP={single:'Vyber jednu',multi:'Vyber více',match:'Přiřaď',order:'Seřaď',num:'Vypočítej'};
+const TYP={single:'Vyber jednu',multi:'Vyber více',match:'Přiřaď',order:'Seřaď',num:'Vypočítej',draw:'Nakresli'};
 if(Studovna.req().none)reqOnly=false;
 function eligible(){return G.filter(g=>topics.has(g.t)&&(!reqOnly||g.req))}
 function reshuf(q){q=JSON.parse(JSON.stringify(q));if((q.type==='single'&&!q.keep)||q.type==='multi')q.opts=shuf(q.opts);if(q.type==='match')q.rights=shuf(q.rights);if(q.type==='order'){let s;do{s=shuf(q.items)}while(s.every((x,i)=>x===q.items[i]));q.start=s}return q}
@@ -41,15 +41,16 @@ function nextQ(){queue.forEach(x=>x.due--);const qi=queue.findIndex(x=>x.due<=0&
  recent.push(key);if(recent.length>25)recent.shift();hist.push({gi:q.gi,t:q.t,ty:q.type});if(hist.length>10)hist.shift();render(q)}
 /* typeset math, code and plots (engine/content.js) – always before the glossary */
 const TS=r=>{if(Studovna.typeset)Studovna.typeset(r)};
-function render(q){cur=q;done=false;sel=new Set();Studovna.glossHide&&Studovna.glossHide();
+function render(q){cur=q;done=false;sel=new Set();sk=null;skRes=null;Studovna.glossHide&&Studovna.glossHide();
  $('#meta').innerHTML=`<span class="t">${esc(TOP[q.t])}</span><span>${TYP[q.type]}</span>${q.req&&!Studovna.req().none?`<span class="p">${esc(Studovna.req().tag)}</span>`:''}${q.rep?'<span class="r">↻ opakování chyby</span>':''}`;
  $('#q').innerHTML=q.stmt?esc(q.stmt):q.q;
- $('#hint').textContent=q.stmt?'Pravda, nebo nepravda?':{single:'Vyber jednu odpověď.',multi:'Více správných odpovědí – vyber všechny.',match:'Ke každé položce vyber odpovídající možnost (některé možnosti mohou přebývat).',order:'Seřaď šipkami ↑ ↓.',num:`Zadej číslo${q.unit?' v '+q.unit:''}; tolerance ±${fmt(q.tol,q.tol<1?2:0)}.`}[q.type];
+ $('#hint').textContent=q.stmt?'Pravda, nebo nepravda?':{single:'Vyber jednu odpověď.',multi:'Více správných odpovědí – vyber všechny.',match:'Ke každé položce vyber odpovídající možnost (některé možnosti mohou přebývat).',order:'Seřaď šipkami ↑ ↓.',num:`Zadej číslo${q.unit?' v '+q.unit:''}; tolerance ±${fmt(q.tol,q.tol<1?2:0)}.`,draw:q.sketch&&q.sketch.mode==='points'?'Vyznač body do grafu, pak zkontroluj. Tolerance je volná – jde o polohu, ne o přesné číslo.':'Nakresli průběh do grafu, pak zkontroluj. Nejde o přesnost na decibel, ale o tvar a klíčové body.'}[q.type];
  $('#fig').innerHTML=q.fig||'';
  const A=$('#ans');
  if(q.type==='single'||q.type==='multi')A.innerHTML=q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="k">${i+1}</span><span>${o}</span></button>`).join('');
  if(q.type==='match')A.innerHTML=q.pairs.map((p,i)=>`<div class="mrow" data-i="${i}"><div>${p[0]}</div><div><select id="m${i}" aria-label="Přiřazení ${i+1}"><option value="">— vyber —</option>${q.rights.map((r,j)=>`<option value="${j}">${esc(r)}</option>`).join('')}</select></div></div>`).join('');
  if(q.type==='order'){ord=[...q.start];drawOrd()}
+ if(q.type==='draw'){A.innerHTML='<div id="sk"></div>';if(Studovna.sketch)sk=Studovna.sketch($('#sk'),q.sketch)}
  if(q.type==='num')A.innerHTML=`<div class="num"><input id="numIn" inputmode="decimal" autocomplete="off" aria-label="Výsledek"><span>${q.unit||''}</span></div>`;
  $('#fb').className='';$('#fb').innerHTML='';$('#check').disabled=false;$('#show').disabled=false;
  TS($('#card'));
@@ -63,7 +64,7 @@ $('#ans').addEventListener('click',e=>{if(done)return;const b=e.target.closest('
  if(!b.classList.contains('opt'))return;toggle(+b.dataset.i)});
 function toggle(i){if(done||i>=cur.opts.length)return;if(cur.type==='single'){sel=new Set([i])}else{sel.has(i)?sel.delete(i):sel.add(i)}$$('#ans .opt').forEach(b=>b.classList.toggle('sel',sel.has(+b.dataset.i)))}
 function record(ok){st.n++;if(ok){st.ok++;st.streak++}else{st.streak=0;queue.push({q:cur,due:3+R(4)})}const p=st.per[cur.t]||(st.per[cur.t]={ok:0,n:0});p.n++;if(ok)p.ok++;save();stats()}
-function solution(){const q=cur;if(q.type==='single')return `Správná odpověď: <b>${q.ans}</b>`;if(q.type==='multi')return `Správné odpovědi: <b>${q.ans.join(' · ')}</b>`;
+function solution(){const q=cur;if(q.type==='draw')return skRes?skRes.msg:'Správný průběh je v grafu zeleně.';if(q.type==='single')return `Správná odpověď: <b>${q.ans}</b>`;if(q.type==='multi')return `Správné odpovědi: <b>${q.ans.join(' · ')}</b>`;
  if(q.type==='match')return 'Správně: <br>'+q.pairs.map(p=>`${p[0]} → <b>${esc(p[1])}</b>`).join('<br>');if(q.type==='order')return 'Správné pořadí: <b>'+q.items.join(' → ')+'</b>';return `Správný výsledek: <b>${fmt(q.val,Math.abs(q.val)>=100?0:2)} ${q.unit||''}</b>`}
 function mark(reveal){const q=cur;let ok=true;
  if(q.type==='num')Studovna.post('numeric',{active:false});
@@ -72,13 +73,15 @@ function mark(reveal){const q=cur;let ok=true;
  if(q.type==='match')q.pairs.forEach((p,i)=>{const s=$('#m'+i),v=s.value===''?null:q.rights[+s.value],g=v===p[1];if(!g)ok=false;const row=s.closest('.mrow');row.classList.add(g?'ok':'bad');/* the chosen answer becomes plain text (not a greyed-out disabled select), so abbreviations in it get glossary tooltips */
   const pk=document.createElement('span');pk.className='mpick';pk.textContent=v===null?'— nevybráno —':v;s.replaceWith(pk);if(!g)row.lastElementChild.insertAdjacentHTML('beforeend',`<small>→ ${esc(p[1])}</small>`)});
  if(q.type==='order'){$$('#ans .orow').forEach((r,i)=>{const g=ord[i]===q.items[i];if(!g)ok=false;r.classList.add(g?'ok':'bad');r.querySelectorAll('button').forEach(b=>b.disabled=true)})}
+ if(q.type==='draw'){if(!sk)return false;if(reveal){sk.reveal();skRes=null;ok=false}else{skRes=sk.grade();ok=skRes.ok}}
  if(q.type==='num'){const inp=$('#numIn'),v=parseFloat(inp.value.replace(',','.').replace(/\s/g,''));ok=!isNaN(v)&&Math.abs(v-q.val)<=q.tol+1e-9;inp.closest('.num').classList.add(ok?'ok':'bad');inp.disabled=true}
  return ok}
 function check(){if(done)return nextQ();const q=cur;
  if((q.type==='single'||q.type==='multi')&&!sel.size){$('#hint').innerHTML='<b style="color:var(--red)">Nejdřív vyber odpověď.</b>';return}
  if(q.type==='num'&&isNaN(parseFloat(($('#numIn').value||'').replace(',','.')))){$('#hint').innerHTML='<b style="color:var(--red)">Zadej číslo.</b>';return}
+ if(q.type==='draw'&&sk&&!sk.strokes.length){$('#hint').innerHTML='<b style="color:var(--red)">Nejdřív něco nakresli.</b>';return}
  const ok=mark(false);done=true;record(ok);
- $('#fb').className=ok?'ok':'bad';$('#fb').innerHTML=`<h3>${ok?'Správně.':'Špatně.'}</h3>${(ok&&q.type!=='num')||q.type==='match'?'':'<p style="margin:.2em 0">'+solution()+'</p>'}${q.expl?'<p style="margin:.4em 0 0">'+q.expl+'</p>':''}`;
+ $('#fb').className=ok?'ok':'bad';$('#fb').innerHTML=`<h3>${ok?'Správně.':'Špatně.'}</h3>${(ok&&q.type!=='num'&&q.type!=='draw')||q.type==='match'?'':'<p style="margin:.2em 0">'+solution()+'</p>'}${q.expl?'<p style="margin:.4em 0 0">'+q.expl+'</p>':''}`;
  $('#check').disabled=true;$('#show').disabled=true;TS($('#card'));Studovna.gloss&&Studovna.gloss($('#card'));guideLink();$('#next').focus({preventScroll:true})}
 function reveal(){if(done)return;mark(true);done=true;record(false);$('#fb').className='sh';$('#fb').innerHTML=`<h3>Řešení</h3>${cur.type==='match'?'':'<p style="margin:.2em 0">'+solution()+'</p>'}${cur.expl?'<p style="margin:.4em 0 0">'+cur.expl+'</p>':''}`;$('#check').disabled=true;$('#show').disabled=true;TS($('#card'));Studovna.gloss&&Studovna.gloss($('#card'));guideLink()}
 $('#check').addEventListener('click',check);$('#show').addEventListener('click',reveal);$('#next').addEventListener('click',()=>nextQ());
@@ -117,18 +120,19 @@ Studovna.onMessage('topics',publish);
 $('#reset').addEventListener('click',()=>{st={ok:0,n:0,streak:0,per:{}};queue=[];save();stats()});
 /* ===== subject frame: remember the question in progress ===== */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="'+GUIDE+'"]');if(!a||!Studovna.inFrame)return;e.preventDefault();Studovna.post('open',{a:(a.getAttribute('href').split('#')[1]||'')})});
-function saveSess(){if(!cur)return;store.set('drill-sess',{cur,done,sel:[...sel],ord,queue,recent,hist,num:$('#numIn')?$('#numIn').value:null,mv:$$('#ans select').map(s=>s.value),fb:done?{c:$('#fb').className,h:$('#fb').innerHTML}:null})}
+function saveSess(){if(!cur)return;store.set('drill-sess',{cur,done,sel:[...sel],ord,queue,recent,hist,num:$('#numIn')?$('#numIn').value:null,sk:sk?sk.strokes:null,mv:$$('#ans select').map(s=>s.value),fb:done?{c:$('#fb').className,h:$('#fb').innerHTML}:null})}
 function restore(){const v=store.get('drill-sess',null);if(!v||!v.cur||!TOP[v.cur.t])return false;
  /* legacy sessions stored the required-flag as pz */
  for(const q of [v.cur,...(v.queue||[]).map(x=>x.q)])if(q&&q.req==null&&q.pz!=null)q.req=q.pz;
  queue=v.queue||[];recent=v.recent||[];hist=v.hist||[];render(v.cur);sel=new Set(v.sel||[]);
  if(cur.type==='order'&&v.ord&&v.ord.length===cur.items.length){ord=v.ord;drawOrd()}
  if(cur.type==='num'&&v.num!=null&&$('#numIn'))$('#numIn').value=v.num;
+ if(cur.type==='draw'&&sk&&v.sk)sk.strokes=v.sk;
  if(cur.type==='match')(v.mv||[]).forEach((x,i)=>{const s=$('#m'+i);if(s)s.value=x});
  $$('#ans .opt').forEach(b=>b.classList.toggle('sel',sel.has(+b.dataset.i)));
  if(v.done&&v.fb){mark(v.fb.c==='sh');done=true;$('#fb').className=v.fb.c;$('#fb').innerHTML=v.fb.h;$('#check').disabled=true;$('#show').disabled=true}
  return true}
-['click','input','change','keyup'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(saveSess,0)));
+['click','input','change','keyup'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(saveSess,0)));document.addEventListener('pointerup',()=>setTimeout(saveSess,0));
 addEventListener('pagehide',saveSess);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSess()});
 Studovna.afterLoad(()=>{TS($('#card'));if(done&&Studovna.gloss)Studovna.gloss($('#card'))});
 /* a subject without questions yet: say so instead of looping */
@@ -136,5 +140,5 @@ if(!G.length){$('#card').innerHTML='<p style="margin:0;font-size:17px">Otázky d
 else{chips();if(!restore())nextQ();stats();saveSess()}
 /* first question is on screen: the subject page may show the drill now (it waits for this, not for every file) */
 requestAnimationFrame(()=>Studovna.post('ready'));
-window.__drill={G,TOP,R,get cur(){return cur},get sel(){return [...sel].sort((a,b)=>a-b)}};
+window.__drill={G,TOP,R,get cur(){return cur},get sel(){return [...sel].sort((a,b)=>a-b)},get sk(){return sk},show(gi){const g=G[gi];const q=g.f();q.t=g.t;q.req=g.req;q.gi=gi;render(q)}};
 }

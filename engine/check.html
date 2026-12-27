@@ -26,7 +26,7 @@ const S=Studovna,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('#pid').textContent=S.subject||'(chybí ?p=…)';
 if(!S.subject){$('#sum').textContent='Doplň do adresy ?p=id-predmetu.'}
-else{const p='../subjects/'+S.subject+'/';S.load([p+'subject.js','content.js','drill-api.js',p+'questions.js'],src=>{$('#sum').innerHTML='<span class="bad">Nepodařilo se načíst</span> '+esc(src)+' – chyba v souboru nebo špatné id.'},run)}
+else{const p='../subjects/'+S.subject+'/';S.load([p+'subject.js','content.js','plot.js','lti.js','drill-api.js',p+'questions.js'],src=>{$('#sum').innerHTML='<span class="bad">Nepodařilo se načíst</span> '+esc(src)+' – chyba v souboru nebo špatné id.'},run)}
 /* figures: render the guide in a hidden frame and look for labels that overlap each other
    or stick out of their SVG (the static checks above cannot see layout) */
 function figs(){const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');
@@ -80,6 +80,7 @@ async function run(){
    else if(q.type==='match'){if(!q.pairs.every(p=>q.rights.includes(p[1])))errs.add('chybí pravá strana páru');if(new Set(q.pairs.map(p=>p[0])).size!==q.pairs.length)errs.add('duplicitní levá strana');if(new Set(q.pairs.map(p=>p[1])).size!==q.pairs.length)errs.add('dva páry mají stejnou odpověď');if(q.pairs.length<2)errs.add('méně než 2 páry')}
    else if(q.type==='order'){if(new Set(q.items).size!==q.items.length)errs.add('duplicitní položky v pořadí')}
    else if(q.type==='num'){if(!isFinite(q.val)||!(q.tol>0))errs.add('neplatný výsledek nebo tolerance')}
+   else if(q.type==='draw'){const k=q.sketch||{},t=k.target||{},ax=k.axes||{};if(!ax.x||!ax.y||!(ax.x.max>ax.x.min)||!(ax.y.max>ax.y.min))errs.add('kreslení: chybí osy');const pts=t.type==='points'?t.pts:t.branches?t.branches.flat():t.pts;if(!pts||!pts.length)errs.add('kreslení: chybí správný průběh');else if(pts.some(p=>!isFinite(p[0])||!isFinite(p[1])))errs.add('kreslení: neplatný bod správného průběhu');if((t.keys||[]).some(c=>!isFinite(c.x)||!isFinite(c.y)))errs.add('kreslení: neplatný klíčový bod')}
    else errs.add('neznámý typ „'+q.type+'“')}
   if(errs.size)bad++;
   const src=g.f.toString().replace(/\s+/g,' ').slice(0,90);

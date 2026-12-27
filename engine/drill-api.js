@@ -8,7 +8,9 @@ const uniq=a=>[...new Set(a)];
 const fmt=(x,d=1)=>(+x).toFixed(d).replace('.',',');
 /* number for a formula (decimal comma without extra space): \( T = ${texn(0.5)} \) */
 const texn=(x,d=2)=>String(+(+x).toFixed(d)).replace('.','{,}');
-/* plot for a question (engine/plot.js): fig: plotFig('pz', '1', '1 2 5') – kinds: bode, nyquist, step, impulse, pz, rlocus */
+/* plot for a question (engine/plot.js): fig: plotFig('pz', '1', '1 2 5') – kinds: bode, nyquist, step, impulse, pz, rlocus;
+   live plot in the course convention (engine/lti.js): fig: ltiFig({kind:'bode', k:2, p:[[-1,0],[0,0]], margins:true}) */
+const ltiFig=spec=>`<div data-lti='${JSON.stringify(spec).replace(/'/g,'&#39;')}'></div>`;
 const plotFig=(kind,num,den,attrs='')=>`<div class="ctrl" data-plot="${kind}" data-num="${num}" data-den="${den}" ${attrs}></div>`;
 /* matrix for a question (KaTeX): mtx([[1,0],[-2,3]]) – every number is centred in its cell; a minus sign is only added in front and does not
    move the number: in a column with a negative number each entry gets an equal invisible \phantom{-} on the right (and the
@@ -33,6 +35,9 @@ const TF=(st,v,expl,o={})=>({type:'single',q:'Pravda, nebo nepravda?',stmt:st,an
 const MT=(q,pairs,expl,extra=[],o={})=>({type:'match',q,pairs,rights:shuf(uniq([...pairs.map(p=>p[1]),...extra])),expl,...o});
 const OR=(q,items,expl,o={})=>{let st;do{st=shuf(items)}while(items.length>1&&st.every((x,i)=>x===items[i]));return {type:'order',q,items,start:st,expl,...o}};
 const NU=(q,val,tol,unit,expl,o={})=>({type:'num',q,val,tol,unit,expl,...o});
+/* drawing (engine/lti.js, Studovna.sketch): the student draws a curve or places points, the check compares the shape with
+   the reference within a tolerance band – plain data only (axes, given curves, target points), see the header of lti.js */
+const DR=(q,sketch,expl,o={})=>({type:'draw',q,sketch,expl,...o});
 /* classify helper: pool [[item,cat]], ask single or match */
 function cls(pool,cats,qf,ef,o={}){
  if(Math.random()<(o.pm??.3)){const it=[];const used=new Set();for(const p of shuf(pool)){if(!used.has(p[1])){used.add(p[1]);it.push(p)}if(it.length>=Math.min(4,cats.length))break}
@@ -43,6 +48,6 @@ const svg=(inner,vb='0 0 120 80',w=200)=>`<svg viewBox="${vb}" width="${w}" role
 const G=[],TOP={},SEC={};
 /* add(topic, required 0/1, weight, guide anchor, generator) */
 const add=(t,req,w,a,f)=>G.push({t,req,w,a,f});
-Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,esc,S,SA,M,TF,MT,OR,NU,cls,tfPool,svg,add,G,TOP,SEC,
+Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,ltiFig,esc,S,SA,M,TF,MT,OR,NU,DR,cls,tfPool,svg,add,G,TOP,SEC,
  topics:o=>Object.assign(TOP,o),sections:o=>Object.assign(SEC,o)};
 })();

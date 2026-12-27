@@ -499,9 +499,10 @@ S.load=(srcs,onError,onDone)=>{let left=srcs.length,stop=false;const end=()=>{if
  if(!left){if(onDone)onDone();return}
  for(const src of srcs){const s=document.createElement('script');s.src=src;s.async=false;s.onload=end;s.onerror=()=>{if(onError&&onError(src)===true)end();else stop=true};document.body.appendChild(s)}};
 S.afterLoad=fn=>{if(document.readyState==='complete')setTimeout(fn,0);else addEventListener('load',fn)};
-/* Label only newly inserted table cells. Avoid scanning the entire guide on every DOM update. */
+/* Label only newly inserted table cells. Avoid scanning the entire guide on every DOM update.
+   A header with math sets the plain-text label in data-l (the label is taken before KaTeX runs). */
 {const label=c=>{if(c.hasAttribute('data-l'))return;const table=c.closest('table');if(!table||!table.rows.length)return;
- let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=table.rows[0].cells[i]?.textContent||''};
+ let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=table.rows[0].cells[i];c.dataset.l=h?(h.dataset.l??h.textContent):''};
  const visit=n=>{if(n.nodeType!==1||n.namespaceURI!=='http://www.w3.org/1999/xhtml')return;
   if(n.matches('.stack td'))label(n);
   for(const c of n.querySelectorAll('.stack td:not([data-l])'))label(c);
