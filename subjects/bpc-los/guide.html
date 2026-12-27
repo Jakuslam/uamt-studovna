@@ -91,7 +91,7 @@
 .los-gates td{vertical-align:middle}.los-gates td:nth-child(n+5):nth-child(-n+8){text-align:center;font-variant-numeric:tabular-nums}
 .los-eq{overflow-x:auto;overflow-y:hidden}
 #funkce td .katex{white-space:nowrap}
-#funkce svg.wave{min-width:320px}#fnReal svg.logic{min-width:500px}#fnReal svg.wave{min-width:520px}
+#fnGate svg.logic{width:100%;max-width:560px}#fnReal svg.logic{min-width:500px}#fnReal svg.wave{min-width:520px}
 .los-shift text{font:600 13px Inter,system-ui,sans-serif;fill:var(--ink)}.los-shift rect{stroke:var(--ink);stroke-width:1.2}.los-shift .on{fill:color-mix(in srgb,var(--acc) 30%,var(--bg))}.los-shift .off{fill:var(--bg)}
 .los-cube text{font:600 13px Inter,system-ui,sans-serif;fill:var(--ink)}.los-cube circle{stroke:var(--ink);stroke-width:1.4}.los-cube .on{fill:color-mix(in srgb,var(--acc) 30%,var(--bg))}.los-cube .off{fill:var(--bg)}
 </style>
@@ -99,54 +99,95 @@
 <div class="in">
 <div class="sh"><span class="req">Okruh 1</span><span class="src">Zdroje: přednáška 1 (Booleova algebra, logické funkce, normální formy, NAND a NOR), laboratoř 1 (značky hradel). Číselné úrovně TTL, příklad hlasování a schodišťový vypínač jsou doplněné mimo podklady.</span></div>
 <h2>Každý kombinační obvod je logická funkce a stačí na něj jediný typ hradla</h2>
-<div class="big"><b class="k">Hlavní myšlenka.</b> Slovní zadání typu „zapni, když…“ jde vždy přepsat na tabulku nul a jedniček. Z tabulky se dá mechanicky vyčíst výraz a z výrazu nakreslit obvod. Výraz navíc jde upravovat podobně jako v běžné algebře, takže tentýž obvod postavíš z menšího počtu hradel, nebo dokonce z jediného typu.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Větu typu „zapni, když…“ jde vždy přepsat na tabulku nul a jedniček. Z tabulky opíšeš výraz a podle výrazu nakreslíš obvod. Je to pořád totéž, jen jinak zapsané. Výraz se navíc dá zkrátit, podobně jako v běžné matematice, a kratší výraz znamená méně hradel. <b>Hradlo</b> je malá součástka, která z nul a jedniček na vstupu udělá podle pevného pravidla jednu nulu nebo jedničku na výstupu.</div>
 <p class="los-pre"><b>Než začneš.</b> Asi 30 minut čtení bez ukázek, přednáška 1. Stačí umět přečíst dvojkové číslo.</p>
 
 <h3 id="funkce-zacatek">Začni ventilátorem</h3>
-<p>Ventilátor má běžet, když je zapnutá automatika a zároveň je horko, nebo když někdo drží ruční tlačítko. Obvod takové větě nerozumí, zná jen 0 a 1. Přepis má čtyři kroky:</p>
+<p>Ventilátor má běžet, když je zapnutá automatika a zároveň je horko, nebo když někdo drží ruční tlačítko. Obvod takové větě nerozumí, zná jen 0 a 1. Přeložíme mu ji ve čtyřech krocích.</p>
+<h4>1. Pojmenuj signály</h4>
+<p>Najdi ve větě všechno, na co se dá odpovědět ano, nebo ne. Každé takové věci dej písmeno a napiš si, co znamená 1:</p>
+<div class="scroll"><table><thead><tr><th>Signál</th><th>1 znamená</th><th>0 znamená</th></tr></thead><tbody>
+<tr><td>\(x_2\) automatika</td><td>je zapnutá</td><td>je vypnutá</td></tr>
+<tr><td>\(x_1\) teplota</td><td>je horko</td><td>není horko</td></tr>
+<tr><td>\(x_0\) tlačítko</td><td>někdo ho drží</td><td>nikdo ho nedrží</td></tr>
+<tr><td>\(y\) ventilátor (výstup)</td><td>běží</td><td>stojí</td></tr>
+</tbody></table></div>
+<h4>2. Přepiš spojky na znaménka</h4>
+<p>„A zároveň“ se píše jako <b>součin</b> (krát), „nebo“ jako <b>součet</b> (plus). Není to náhoda. Dosaď nuly a jedničky a uvidíš, že násobení a sčítání dělají přesně to, co ta slova říkají:</p>
 <div class="g2">
-<ol class="steps">
-<li><b>Pojmenuj signály</b> a urči, co znamená 1: automatika \(x_2\), horko \(x_1\), tlačítko \(x_0\) a běžící ventilátor \(y\).</li>
-<li><b>Přepiš spojky.</b> „A zároveň“ je součin, „nebo“ je součet: \(y=x_2x_1+x_0\).</li>
-<li><b>Vyplň tabulku</b> pro všech osm kombinací vstupů.</li>
-<li><b>Zkontroluj krajní případy.</b> Nikdo nic nechce (000): stojí. Automatika bez horka (100): stojí. Samotné tlačítko (001): běží.</li>
-</ol>
-<div class="scroll"><table class="truth"><thead><tr><th>\(x_2\)</th><th>\(x_1\)</th><th>\(x_0\)</th><th class="sep">\(y\)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td class="sep">0</td></tr><tr><td>0</td><td>0</td><td>1</td><td class="sep">1</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="sep">0</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="sep">1</td></tr><tr><td>1</td><td>0</td><td>0</td><td class="sep">0</td></tr><tr><td>1</td><td>0</td><td>1</td><td class="sep">1</td></tr><tr><td>1</td><td>1</td><td>0</td><td class="sep">1</td></tr><tr><td>1</td><td>1</td><td>1</td><td class="sep">1</td></tr></tbody></table></div>
+<div><p><b>„A zároveň“ je krát.</b> Musí platit obojí. Jakmile jedno chybí (je 0), neplatí celek. Stejně se chová násobení: stačí jedna nula a výsledek je 0.</p>
+<div class="scroll"><table><thead><tr><th>automatika · horko</th><th>slovy</th></tr></thead><tbody>
+<tr><td>\(0\cdot 0=0\)</td><td>vypnutá, není horko: ne</td></tr>
+<tr><td>\(0\cdot 1=0\)</td><td>je horko, ale vypnutá: ne</td></tr>
+<tr><td>\(1\cdot 0=0\)</td><td>zapnutá, ale není horko: ne</td></tr>
+<tr><td>\(1\cdot 1=1\)</td><td>zapnutá a horko: <b>ano</b></td></tr>
+</tbody></table></div></div>
+<div><p><b>„Nebo“ je plus.</b> Stačí, když platí aspoň jedno. Stejně se chová sčítání: nula vyjde, jen když sčítáš samé nuly.</p>
+<div class="scroll"><table><thead><tr><th>automatika · horko + tlačítko</th><th>slovy</th></tr></thead><tbody>
+<tr><td>\(0+0=0\)</td><td>ani jedno: ne</td></tr>
+<tr><td>\(0+1=1\)</td><td>jen tlačítko: <b>ano</b></td></tr>
+<tr><td>\(1+0=1\)</td><td>jen horko s automatikou: <b>ano</b></td></tr>
+<tr><td>\(1+1=1\)</td><td>obojí najednou: <b>ano</b></td></tr>
+</tbody></table></div></div>
 </div>
-<p>Tím je hotová celá logická funkce. Zbytek kapitoly řeší tři otázky: co jsou 0 a 1 ve skutečném obvodu, jak výraz upravit a jak ho získat z libovolné tabulky, i když ho ze zadání nevidíš.</p>
+<p>Jen poslední řádek vypadá divně: \(1+1=1\). Jednička tu ale není počet, znamená „ano“. A „ano nebo ano“ je pořád jen „ano“, nic většího než 1 neexistuje.</p>
+<p>Teď větu přepiš kousek po kousku. Slova nahrazuj písmeny a spojky znaménky:</p>
+<ol class="steps">
+<li>Věta: (automatika <b>a zároveň</b> horko) <b>nebo</b> tlačítko.</li>
+<li>Místo věcí písmena: (\(x_2\) <b>a zároveň</b> \(x_1\)) <b>nebo</b> \(x_0\).</li>
+<li>Místo spojek znaménka: \(y=(x_2\cdot x_1)+x_0\).</li>
+<li>Součin má přednost před součtem jako v běžné matematice, závorka tedy není potřeba. Tečka se smí vynechat: \(y=x_2x_1+x_0\).</li>
+</ol>
+<div class="box tip" data-t="kdy závorka potřeba je"><p>Když k sobě patří věci spojené slovem „nebo“. „Automatika a zároveň (horko nebo tlačítko)“ je \(y=x_2(x_1+x_0)\). To je jiný ventilátor: při vypnuté automatice se nerozběhne ani tlačítkem.</p></div>
+<h4>3. Vyplň tabulku</h4>
+<p>Tři vstupy mají osm možných kombinací, takže osm řádků. Nejdřív si spočítej součin \(x_2x_1\), pak k němu přičti \(x_0\). Zvýrazněné řádky jsou ty, kdy ventilátor běží.</p>
+<div class="scroll"><table class="truth"><thead><tr><th>\(x_2\)</th><th>\(x_1\)</th><th>\(x_0\)</th><th class="sep">\(x_2x_1\)</th><th class="sep">\(y\)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td class="sep">0</td><td class="sep">0</td></tr><tr class="hi"><td>0</td><td>0</td><td>1</td><td class="sep">0</td><td class="sep">1</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="sep">0</td><td class="sep">0</td></tr><tr class="hi"><td>0</td><td>1</td><td>1</td><td class="sep">0</td><td class="sep">1</td></tr><tr><td>1</td><td>0</td><td>0</td><td class="sep">0</td><td class="sep">0</td></tr><tr class="hi"><td>1</td><td>0</td><td>1</td><td class="sep">0</td><td class="sep">1</td></tr><tr class="hi"><td>1</td><td>1</td><td>0</td><td class="sep">1</td><td class="sep">1</td></tr><tr class="hi"><td>1</td><td>1</td><td>1</td><td class="sep">1</td><td class="sep">1</td></tr></tbody></table></div>
+<h4>4. Zkontroluj to selským rozumem</h4>
+<ul>
+<li>Nikdo nic nechce (000): stojí. Správně.</li>
+<li>Automatika je zapnutá, ale není horko (100): stojí. Správně.</li>
+<li>Někdo drží tlačítko a automatika je vypnutá (001): běží. Správně.</li>
+</ul>
+<p>Hotovo, tomuhle se říká <b>logická funkce</b>. Zbytek kapitoly odpovídá na tři otázky: co jsou 0 a 1 ve skutečném obvodu, jak výraz zkrátit a jak ho získat z tabulky, když ho ze zadání nevidíš.</p>
 
 <h3 id="funkce-urovne">Hodnoty 0 a 1 jsou pásma napětí</h3>
-<p>Logický signál nabývá dvou hodnot. V <b>pozitivní logice</b> znamená vyšší napětí (pásmo H) hodnotu 1 a nižší (pásmo L) hodnotu 0. V <b>negativní logice</b> je to obráceně. Dál platí pozitivní logika.</p>
-<p>Volba logiky mění význam téhož obvodu. Vezmi hradlo, které dá na výstup H, jen když jsou oba vstupy H. V pozitivní logice je to AND. V negativní logice znamená H nulu, takže výstup je 0 jen při dvou nulách, a to je <b>OR</b>. Obvod se nezměnil, jen jeho čtení.</p>
+<p>V drátu žádná nula ani jednička není, je v něm jen napětí. Domluvíme se proto, že vysoké napětí (pásmo <b>H</b>, high) čteme jako 1 a nízké (pásmo <b>L</b>, low) jako 0. Tomu se říká <b>pozitivní logika</b> a platí v celé příručce. Obrácená dohoda, kde H je 0, se jmenuje <b>negativní logika</b>.</p>
+<p>Na dohodě záleží. Vezmi hradlo, které dá na výstup H, jen když jsou oba vstupy H. V pozitivní logice je to AND. V negativní logice čteš H jako nulu, takže výstup je 0 jen při dvou nulách, a to je <b>OR</b>. Součástka je pořád stejná, jen ji jinak čteš.</p>
 <div class="g2">
 <div class="scroll"><svg class="dg" viewBox="0 0 520 262" width="520" role="img" aria-label="Pásma napětí na výstupu a vstupu logického obvodu"><text class="dg-txt" style="font-style:normal" x="145" y="18" text-anchor="middle">výstup budiče</text><text class="dg-txt" style="font-style:normal" x="345" y="18" text-anchor="middle">vstup přijímače</text><rect x="90" y="30" width="110" height="50" style="fill:color-mix(in srgb,var(--c1) 22%,var(--bg));stroke:var(--ink)" stroke-width="1.2"/><text class="dg-txt" style="font-style:normal" x="145" y="60.0" text-anchor="middle">H</text><rect x="90" y="80" width="110" height="120" style="fill:color-mix(in srgb,var(--mut) 10%,var(--bg));stroke:var(--ink)" stroke-width="1.2"/><text class="dg-txt" style="font-style:normal" x="145" y="145.0" text-anchor="middle">zakázané</text><rect x="90" y="200" width="110" height="40" style="fill:color-mix(in srgb,var(--c2) 22%,var(--bg));stroke:var(--ink)" stroke-width="1.2"/><text class="dg-txt" style="font-style:normal" x="145" y="225.0" text-anchor="middle">L</text><rect x="290" y="30" width="110" height="85" style="fill:color-mix(in srgb,var(--c1) 22%,var(--bg));stroke:var(--ink)" stroke-width="1.2"/><text class="dg-txt" style="font-style:normal" x="345" y="77.5" text-anchor="middle">H</text><rect x="290" y="115" width="110" height="50" style="fill:color-mix(in srgb,var(--mut) 10%,var(--bg));stroke:var(--ink)" stroke-width="1.2"/><text class="dg-txt" style="font-style:normal" x="345" y="145.0" text-anchor="middle"></text><rect x="290" y="165" width="110" height="75" style="fill:color-mix(in srgb,var(--c2) 22%,var(--bg));stroke:var(--ink)" stroke-width="1.2"/><text class="dg-txt" style="font-style:normal" x="345" y="207.5" text-anchor="middle">L</text><path class="dg-wire" d="M200,80H290M200,200H290" stroke-dasharray="5 4"/><text class="dg-txt" style="font-style:normal" x="82" y="84" text-anchor="end">U<tspan dy="4" font-size="11">OHmin</tspan></text><text class="dg-txt" style="font-style:normal" x="82" y="204" text-anchor="end">U<tspan dy="4" font-size="11">OLmax</tspan></text><text class="dg-txt" style="font-style:normal" x="410" y="119" text-anchor="start">U<tspan dy="4" font-size="11">Hmin</tspan></text><text class="dg-txt" style="font-style:normal" x="410" y="144" text-anchor="start">U<tspan dy="4" font-size="11">r</tspan></text><text class="dg-txt" style="font-style:normal" x="410" y="169" text-anchor="start">U<tspan dy="4" font-size="11">Lmax</tspan></text><path class="dg-wire" d="M290,140H402" stroke-dasharray="3 3"/><text class="dg-txt" style="font-style:normal" x="82" y="38" text-anchor="end">U<tspan dy="4" font-size="11">CC</tspan></text><text class="dg-txt" style="font-style:normal" x="82" y="244" text-anchor="end">0</text><text class="dg-lbl" x="245" y="72" text-anchor="middle">rezerva H</text><text class="dg-lbl" x="245" y="220" text-anchor="middle">rezerva L</text></svg></div>
 <div>
 <ul>
-<li><b>Vstup</b> bere napětí do \(U_\mathrm{Lmax}\) jako 0 a od \(U_\mathrm{Hmin}\) jako 1. Skutečné rozhodovací napětí \(U_\mathrm{r}\) leží mezi nimi.</li>
-<li><b>Výstup</b> musí být přísnější: \(U_\mathrm{OLmax}\lt U_\mathrm{Lmax}\) a \(U_\mathrm{OHmin}\gt U_\mathrm{Hmin}\). Rozdíl je rezerva proti rušení.</li>
-<li><b>Zakázaným pásmem</b> smí výstup jen projít při přepnutí. Když v něm zůstane, další obvod se může rozkmitat.</li>
+<li><b>Vstup</b> (ten, kdo poslouchá) bere napětí do \(U_\mathrm{Lmax}\) jako 0 a od \(U_\mathrm{Hmin}\) jako 1. Skutečné rozhodovací napětí \(U_\mathrm{r}\) leží mezi nimi.</li>
+<li><b>Výstup</b> (ten, kdo mluví) musí být přísnější: \(U_\mathrm{OLmax}\lt U_\mathrm{Lmax}\) a \(U_\mathrm{OHmin}\gt U_\mathrm{Hmin}\). Rozdíl je rezerva proti rušení.</li>
+<li><b>Zakázaným pásmem</b> smí výstup jen projít při přepnutí. Když v něm zůstane, další obvod neví, co má číst, a může se rozkmitat.</li>
 </ul>
 <div class="box example"><p>TTL při 5 V: výstup nejvýš 0,4 V pro L a aspoň 2,4 V pro H, vstup rozlišuje 0,8 V a 2,0 V. Rezerva je na obou stranách 0,4 V.</p></div>
 </div>
 </div>
-<p>Proč jsou pásma na výstupu užší než na vstupu? Cestou mezi obvody se k signálu přičte rušení a úbytek na vodiči. <b>Šumová rezerva</b> říká, kolik si smí přibrat, než ho přijímač přečte špatně:\[ \Delta U_\mathrm{H}=U_\mathrm{OHmin}-U_\mathrm{Hmin},\qquad \Delta U_\mathrm{L}=U_\mathrm{Lmax}-U_\mathrm{OLmax} \]Kdyby byly meze na obou stranách stejné, stačilo by nepatrné rušení a z jedničky by byla neurčitá hodnota. Každé hradlo navíc na výstupu vyrobí znovu čistou úroveň, takže se rušení v řetězu hradel nesčítá. V tom je hlavní výhoda číslicového zpracování proti analogovému.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Obvod</th><th>Na čem závisí výstup</th><th>Příklad</th></tr></thead><tbody>
+<p>Proč musí být výstup přísnější než vstup? Je to jako mluvit v hlučné místnosti: aby ti rozuměli, musíš mluvit jasněji, než by stačilo v tichu. Napětí se cestou po drátu trochu pokazí rušením. <b>Šumová rezerva</b> říká, o kolik se smí pokazit, než ho další obvod přečte špatně:\[ \Delta U_\mathrm{H}=U_\mathrm{OHmin}-U_\mathrm{Hmin},\qquad \Delta U_\mathrm{L}=U_\mathrm{Lmax}-U_\mathrm{OLmax} \]Kdyby byly meze stejné, stačilo by nepatrné rušení a z jedničky by nebylo nic jistého. Každé hradlo navíc na výstupu vyrobí znovu čistou nulu nebo jedničku, takže se rušení od hradla k hradlu nesčítá. To je hlavní výhoda číslicových obvodů proti analogovým.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Obvod</th><th>Podle čeho určí výstup</th><th>Příklad</th></tr></thead><tbody>
 <tr><td data-l="Obvod"><b>Kombinační</b></td><td data-l="Závisí na">jen na současných hodnotách vstupů</td><td data-l="Příklad">hradlo, multiplexor, sčítačka</td></tr>
-<tr><td data-l="Obvod"><b>Sekvenční</b></td><td data-l="Závisí na">na vstupech i na minulosti, má paměť. <b>Asynchronní</b> mění stav hned po změně vstupu, <b>synchronní</b> jen podle hodinového signálu.</td><td data-l="Příklad">klopný obvod, čítač, automat</td></tr>
+<tr><td data-l="Obvod"><b>Sekvenční</b></td><td data-l="Závisí na">podle vstupů a podle toho, co bylo předtím. Má paměť, její obsah je <b>stav</b>.</td><td data-l="Příklad">klopný obvod, čítač, automat</td></tr>
 </tbody></table></div>
-<p>Rozlišíš je jednoduchou otázkou: <b>stačí mi znát současné vstupy, abych určil výstup?</b> U schodišťového vypínače ovládaného dvěma přepínači ano, je to kombinační obvod. U tlačítka, které světlo střídavě rozsvěcí a zhasíná, ne. Musíš vědět, jestli svítilo, a to si obvod musí pamatovat.</p>
-<p>Celá tato kapitola je o kombinačních obvodech v ustáleném stavu. Zpoždění hradel se tu zanedbává.</p>
+<p>Sekvenční obvody se ještě dělí podle toho, <b>kdo řekne „teď změň stav“</b>:</p>
+<ul>
+<li><b>Synchronní:</b> všechny paměťové prvky poslouchají jeden společný hodinový signál (<i>clk</i>) a stav mění naráz na jeho hraně. Je to jako řada lidí, kteří udělají krok na stejné tlesknutí.</li>
+<li><b>Asynchronní:</b> společné hodiny chybí. Změnu může spustit kterýkoli signál, na který je daný prvek zapojený: tlačítko, čidlo nebo výstup sousedního klopného obvodu. Je to jako domino, každý kus padá, až do něj strčí ten předchozí. Tak pracuje třeba <a href="#citace-asynchronni">asynchronní čítač</a>.</li>
+</ul>
+<p>Slovo asynchronní tedy neznamená „nemá žádný řídicí signál“. Znamená, že změny neřídí jedny společné hodiny.</p>
+<p>Kombinační a sekvenční obvod rozlišíš jednoduchou otázkou: <b>stačí mi znát současné vstupy, abych určil výstup?</b> U schodišťového vypínače ovládaného dvěma přepínači ano, je to kombinační obvod. U tlačítka, které světlo střídavě rozsvěcí a zhasíná, ne. Musíš vědět, jestli svítilo, a to si obvod musí pamatovat.</p>
+<p>Celá tato kapitola je o kombinačních obvodech v ustáleném stavu. Předstíráme, že hradla reagují okamžitě. Jejich zpoždění řeší až kapitola o hazardech.</p>
 
 <h3 id="funkce-hradla">Logická funkce a hradla</h3>
-<p><b>Výrok</b> je tvrzení, u kterého má smysl ptát se, zda je pravdivé (1), nebo nepravdivé (0). Závisí-li výrok \(y\) na výrocích \(x_1,\dots,x_n\), je \(y\) jejich <b>logickou funkcí</b>. Ta je modelem kombinačního obvodu.</p>
-<p>„Venku prší“ je výrok, „Zavři okno!“ není. Z jednoduchých výroků vznikají spojkami <b>složené výroky</b>: „okno je otevřené <i>a zároveň</i> prší“ je součin, „svítí lampa <i>nebo</i> svítí displej“ je součet. Pozor na běžnou řeč: logické „nebo“ připouští i obojí najednou. Vylučovací „buď, anebo“ je XOR. Dva složené výroky jsou <b>ekvivalentní</b>, když mají stejnou hodnotu pro všechny kombinace vstupů, i když jsou zapsané jinak. Na tom stojí celé zjednodušování obvodů.</p>
-<p>Kolik různých funkcí existuje, odvodíš ve dvou krocích:</p>
+<p><b>Výrok</b> je věta, o které jde říct, jestli je pravda (1), nebo není (0). „Venku prší“ je výrok, „Zavři okno!“ není. <b>Logická funkce</b> je pravidlo, které z hodnot vstupních výroků \(x_1,\dots,x_n\) určí hodnotu výsledku \(y\). Ventilátor z první ukázky je logická funkce tří vstupů. Kombinační obvod je taková funkce postavená ze součástek.</p>
+<p>Spojkami vznikají <b>složené výroky</b>: „okno je otevřené <i>a zároveň</i> prší“ je součin, „svítí lampa <i>nebo</i> svítí displej“ je součet. Pozor na běžnou řeč: logické „nebo“ platí, i když platí obojí najednou. Když smí platit jen jedno („buď, anebo“), je to XOR. Dva výrazy jsou <b>ekvivalentní</b>, když mají stejnou tabulku, i když vypadají jinak. Proto smíš dlouhý výraz nahradit kratším: obvod se bude chovat stejně.</p>
+<p>Kolik různých funkcí vůbec existuje? Spočítáš to ve dvou krocích:</p>
 <ol class="steps">
-<li>Každý z \(n\) vstupů má dvě možné hodnoty. Kombinací (stavů) je tedy \(2\cdot 2\cdots 2=2^n\). To je počet řádků tabulky.</li>
-<li>Funkci určíš tím, že do každého řádku zapíšeš 0, nebo 1. To je další nezávislá volba ze dvou možností pro každý z \(2^n\) řádků, celkem \(2^{2^n}\) funkcí.</li>
+<li>Každý z \(n\) vstupů je 0, nebo 1. Kombinací je tedy \(2\cdot 2\cdots 2=2^n\) a každá má v tabulce svůj řádek. Pro dva vstupy jsou to 4 řádky.</li>
+<li>Funkci vytvoříš tak, že do každého řádku napíšeš výsledek 0, nebo 1. Každý řádek jsou zase dvě možnosti, celkem tedy \(2^{2^n}\) funkcí. Pro dva vstupy je to \(2^4=16\).</li>
 </ol>
-<p>Pro jednu proměnnou jsou to 4 funkce, pro dvě 16, pro tři 256 a pro čtyři už 65 536. Proto má smysl vystačit s několika základními hradly a ostatní funkce z nich skládat.</p>
-<div class="scroll"><table class="los-gates" style="min-width:820px"><thead><tr><th>Hradlo</th><th>IEC</th><th>ANSI</th><th>Zápis</th><th>00</th><th>01</th><th>10</th><th>11</th><th>Výstup je 1, když</th></tr></thead><tbody>
+<p>Pro tři vstupy je jich 256 a pro čtyři už 65 536. Vyrábět součástku pro každou nejde, proto stačí pár základních hradel a zbytek se z nich poskládá.</p>
+<div class="scroll"><table class="los-gates" style="min-width:820px"><thead><tr><th>Hradlo</th><th>IEC<br>(evropská)</th><th>ANSI<br>(USA)</th><th>Zápis</th><th>00</th><th>01</th><th>10</th><th>11</th><th>Výstup je 1, když</th></tr></thead><tbody>
 <tr><td><b>NOT</b><br>negace</td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla not-iec"><use href="#sch-not-iec" x="0" y="0"/></svg></td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla not"><use href="#sch-not" x="0" y="0"/></svg></td><td>\(\overline{a}\)</td><td>1</td><td>1</td><td>0</td><td>0</td><td>výstup je opak vstupu</td></tr>
 <tr><td><b>AND</b><br>součin, konjunkce</td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla and-iec"><use href="#sch-and-iec" x="0" y="0"/></svg></td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla and"><use href="#sch-and" x="0" y="0"/></svg></td><td>\(a\cdot b\)</td><td>0</td><td>0</td><td>0</td><td>1</td><td>všechny vstupy 1</td></tr>
 <tr><td><b>OR</b><br>součet, disjunkce</td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla or-iec"><use href="#sch-or-iec" x="0" y="0"/></svg></td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla or"><use href="#sch-or" x="0" y="0"/></svg></td><td>\(a+b\)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>aspoň jeden vstup 1</td></tr>
@@ -155,17 +196,17 @@
 <tr><td><b>XOR</b><br>výlučné nebo</td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla xor-iec"><use href="#sch-xor-iec" x="0" y="0"/></svg></td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla xor"><use href="#sch-xor" x="0" y="0"/></svg></td><td>\(a\oplus b\)</td><td>0</td><td>1</td><td>1</td><td>0</td><td>lichý počet jedniček</td></tr>
 <tr><td><b>XNOR</b><br>negace XOR</td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla xnor-iec"><use href="#sch-xnor-iec" x="0" y="0"/></svg></td><td><svg class="sch" viewBox="-6 -24 72 48" width="78" role="img" aria-label="značka hradla xnor"><use href="#sch-xnor" x="0" y="0"/></svg></td><td>\(\overline{a\oplus b}\)</td><td>1</td><td>0</td><td>0</td><td>1</td><td>sudý počet jedniček</td></tr>
 </tbody></table></div>
-<p class="src">Sloupce 00 až 11 jsou hodnoty vstupů <i>ab</i>; u NOT rozhoduje jen <i>a</i>. Příručka dál používá značky IEC jako přednášky.</p>
-<p>Pod schématem je <b>časový průběh</b>: vstupy projdou všechny kombinace ve stejném pořadí jako řádky tabulky. Sloupec pod sebou je tedy jeden řádek tabulky.</p>
+<p class="src">Sloupce 00 až 11 jsou hodnoty vstupů <i>ab</i>; u NOT rozhoduje jen <i>a</i>. Obě značky znamenají totéž hradlo. Příručka dál používá evropské (IEC) jako přednášky.</p>
+<p>Zapínej vstupy a sleduj výstup. V tabulce je zvýrazněný řádek, který právě platí.</p>
 <div class="sim" id="fnGate"></div>
 <h4 id="funkce-cteni">Jak o hradlech přemýšlet</h4>
 <ul>
-<li><b>AND jako závora.</b> Jediná 0 na vstupu vynutí na výstupu 0. Jednička na jednom vstupu naopak propustí druhý beze změny: \(a\cdot 1=a\).</li>
-<li><b>OR jako sběrač.</b> Jediná 1 vynutí 1, nula na jednom vstupu propustí druhý: \(a+0=a\).</li>
-<li><b>XOR jako řízená negace.</b> S nulou signál propustí, s jedničkou ho obrátí: \(a\oplus 0=a\), \(a\oplus 1=\overline{a}\).</li>
+<li><b>AND jako závora.</b> Stačí jedna 0 a výstup je 0, závora je dole. Když je na jednom vstupu 1, závora je nahoře a druhý vstup projde beze změny: \(a\cdot 1=a\).</li>
+<li><b>OR jako sběrač.</b> Stačí jedna 1 odkudkoli a výstup je 1. Když je na jednom vstupu 0, rozhoduje jen ten druhý: \(a+0=a\).</li>
+<li><b>XOR jako řízená negace.</b> Jeden vstup je přepínač „obracet?“. S nulou druhý signál projde, s jedničkou se obrátí: \(a\oplus 0=a\), \(a\oplus 1=\overline{a}\).</li>
 <li><b>NAND a NOR</b> jsou AND a OR s negací na výstupu. Kroužek ve značce vždy znamená negaci v tom místě, kde je nakreslený.</li>
 </ul>
-<p>AND, OR a XOR se dají rozšiřovat řetězením: třívstupový AND nahradí dva dvouvstupové. <b>U NAND a NOR to neplatí</b>, protože negace zůstane uprostřed. Pro \(a=0\), \(b=0\), \(c=1\) dá třívstupový NAND hodnotu 1, ale dva dvouvstupové za sebou \(\overline{\overline{a\cdot b}\cdot c}=\overline{1\cdot 1}=0\). Mezi ně patří ještě invertor.</p>
+<p>Potřebuješ AND se třemi vstupy a máš jen dvouvstupové? Zapoj dva za sebou. Stejně to jde s OR a XOR. <b>S NAND a NOR to nejde</b>, protože první z nich mezivýsledek obrátí a druhý pak počítá se špatnou hodnotou. Pro \(a=0\), \(b=0\), \(c=1\) dá třívstupový NAND hodnotu 1, ale dva dvouvstupové za sebou \(\overline{\overline{a\cdot b}\cdot c}=\overline{1\cdot 1}=0\). Mezi ně patří ještě invertor.</p>
 <div class="box warning" data-t="XOR není vždy nonekvivalence"><p>Pro dva vstupy je XOR totéž co nonekvivalence („vstupy se liší“) a XNOR totéž co ekvivalence. Pro tři a víc vstupů už ne. XOR hlídá <b>lichý počet jedniček</b>, takže pro \(a=b=c=1\) dává 1, i když jsou všechny vstupy stejné.</p></div>
 <div class="box note" data-t="značka IEC pro XOR s více vstupy"><p>Nápis v obdélníku říká, kolik vstupů musí být 1, aby byl výstup 1:</p>
 <ul>
@@ -189,8 +230,26 @@
 </div></details>
 
 <h3 id="funkce-algebra">Booleova algebra</h3>
-<p>Přednost má negace, pak součin, pak součet. Každý zákon má <b>duální</b> dvojici: zaměň \(+\) za \(\cdot\) a 0 za 1.</p>
-<p>K čemu algebra je: dva výrazy se stejnou tabulkou popisují stejnou funkci, ale různě velký obvod. Zákony dovolují přejít od jednoho k druhému bez vypisování tabulky. Díky dualitě si stačí pamatovat polovinu. Pozor, dualita převádí platný <b>zákon</b> na jiný platný zákon, nemění výraz na jemu rovný. Z \(a+1=1\) plyne \(a\cdot 0=0\), ale \(a+b\) se nerovná \(a\cdot b\).</p>
+<p>Booleova algebra je podobná té, kterou znáš ze školy, ale liší se v pár věcech. Počítá totiž jen s hodnotami 0 (ne) a 1 (ano).</p>
+<div class="g2">
+<div><p><b>Co je stejné</b></p>
+<ul>
+<li>Na pořadí nezáleží: \(a+b=b+a\).</li>
+<li>Součin má přednost před součtem, závorky fungují stejně.</li>
+<li>Roznásobení a vytýkání: \(a(b+c)=ab+ac\).</li>
+<li>Přičíst nulu nebo násobit jedničkou nic nezmění.</li>
+</ul></div>
+<div><p><b>Co je jiné</b></p>
+<ul>
+<li>\(1+1=1\). „Ano nebo ano“ je pořád „ano“.</li>
+<li>\(a+a=a\) a \(a\cdot a=a\). Žádné \(2a\) ani \(a^2\) nevznikne.</li>
+<li>Navíc je <b>negace</b> \(\overline{a}\), tedy opak. Má přednost před součinem i součtem.</li>
+<li>Neexistuje odčítání ani dělení, takže se nedá krátit. Z \(a+b=a+c\) neplyne \(b=c\): pro \(a=1\) platí vždy.</li>
+<li>Roznásobit jde i součet: \(a+bc=(a+b)(a+c)\). Ve škole by to byla chyba.</li>
+</ul></div>
+</div>
+<p><b>K čemu to je.</b> Dva výrazy se stejnou tabulkou dělají totéž, ale jeden může potřebovat pět hradel a druhý jedno. Zákony v tabulce říkají, co smíš čím nahradit, aby se chování nezměnilo.</p>
+<p><b>Dualita</b> ti ušetří polovinu učení. V každém zákonu můžeš zaměnit \(+\) za \(\cdot\) a zároveň 0 za 1 a dostaneš druhý platný zákon: z \(a+1=1\) je \(a\cdot 0=0\). Proto má tabulka dva sloupce. Pozor, takhle se převádí celý <b>zákon</b>, ne jeden výraz: \(a+b\) se nerovná \(a\cdot b\).</p>
 <div class="scroll"><table class="formulas"><thead><tr><th>Zákon</th><th>Součtový tvar</th><th>Součinový tvar</th></tr></thead><tbody>
 <tr><th colspan="3">Axiomy (navíc \(0\neq 1\))</th></tr>
 <tr><td>Komutativnost</td><td>\(a+b=b+a\)</td><td>\(a\cdot b=b\cdot a\)</td></tr>
@@ -207,8 +266,8 @@
 <tr><td>De Morganovy zákony</td><td>\(\overline{a+b}=\overline{a}\cdot\overline{b}\)</td><td>\(\overline{a\cdot b}=\overline{a}+\overline{b}\)</td></tr>
 <tr><td>Konsensus</td><td>\(a\cdot b+\overline{a}\cdot c+b\cdot c=a\cdot b+\overline{a}\cdot c\)</td><td>\((a+b)(\overline{a}+c)(b+c)=(a+b)(\overline{a}+c)\)</td></tr>
 </tbody></table></div>
-<p>Dvě pravidla nemají v běžné algebře obdobu: \(a+bc=(a+b)(a+c)\) a \(a+a=a\). Díky idempotenci smíš kterýkoli člen součtu použít víckrát.</p>
-<p>Zákon ověříš dvěma způsoby: tabulkou pro všechny kombinace, nebo úpravou z axiomů.</p>
+<p>Idempotence (\(a+a=a\)) vypadá zbytečně, ale bude se hodit: kterýkoli člen součtu smíš napsat víckrát a nic se nestane.</p>
+<p>Jak si ověříš, že zákon platí? Vypíšeš všechny kombinace, spočítáš levou i pravou stranu a porovnáš je. Když jsou v každém řádku stejné, platí. Ukázka to udělá za tebe, poslední sloupec říká, jestli obě strany vyšly stejně:</p>
 <div class="sim" id="fnLaw"></div>
 <details class="deriv" id="funkce-dukazy"><summary>Odvození absorpce, absorpce negace a konsensu z axiomů</summary><div>
 <ol class="steps">
@@ -222,7 +281,7 @@
 <p>Je to šestice \(\langle B,+,\cdot,\overline{\phantom{a}},0,1\rangle\): neprázdná množina \(B\), dvě binární operace (spojení a průsek), unární komplement, nejmenší prvek 0 a největší prvek 1, pro které platí axiomy z tabulky. Konečná Booleova algebra má vždy \(2^n\) prvků. Pro logické obvody stačí \(B=\{0,1\}\). Algebru zavedl George Boole, na spínací obvody ji použil Claude Shannon (1938).</p>
 </div></details>
 <h4 id="funkce-upravy">Jak výraz upravit krok za krokem</h4>
-<p>Osvědčené pořadí: nejdřív odstraň společné negace De Morganem, pak hledej absorpci a nakonec vytýkej.</p>
+<p>Osvědčené pořadí: nejdřív se zbav dlouhých čar nad celými výrazy (De Morgan), pak hledej, co se dá pohltit (absorpce), a nakonec vytýkej.</p>
 <div class="box example" data-t="úprava se společnou negací"><p>Zjednoduš \(y=\overline{a\,\overline{b}}\cdot(a+b)\).</p></div>
 <ol class="steps">
 <li>De Morgan na první činitel: \(\overline{a\,\overline{b}}=\overline{a}+\overline{\overline{b}}=\overline{a}+b\).</li>
@@ -237,7 +296,15 @@
 <div class="box warning" data-t="časté chyby s De Morganem"><p>Negace nad součtem se nedá rozdělit bez záměny operace: \(\overline{a+b}\neq\overline{a}+\overline{b}\). Stejně tak \(\overline{a}\cdot\overline{b}\) (dvě krátké čáry) není \(\overline{a\cdot b}\) (jedna dlouhá). Když z negovaného součinu vznikne součet uvnitř většího součinu, <b>nezapomeň na závorky</b>: \(c\cdot\overline{a\cdot b}=c\cdot(\overline{a}+\overline{b})\).</p></div>
 <p>De Morganův zákon platí pro libovolný počet proměnných: \(\overline{a+b+c}=\overline{a}\cdot\overline{b}\cdot\overline{c}\). Dá se číst i ze schématu: NAND je totéž co OR s negovanými vstupy a NOR totéž co AND s negovanými vstupy. Kroužek na výstupu přesuneš na všechny vstupy a změníš tvar hradla.</p>
 <h4 id="funkce-kontakty">Totéž s kontakty</h4>
-<p>Spínací kontakt vede při \(a=1\), rozpínací při \(a=0\) (tedy \(\overline{a}\)). Sériové spojení je součin, protože proud projde, jen když vedou oba kontakty. Paralelní je součet, protože stačí jedna z cest. Zákony algebry jsou tu vidět přímo: absorpce \(a+ab=a\) říká, že cesta přes \(a\) a \(b\) vedle cesty přes samotné \(a\) nic nepřidá. Ukázka porovnává obě strany absorpce negace \(a+\overline{a}b=a+b\). Kontakty se kreslí v <b>klidové poloze</b>; v ukázce je zvýrazněný ten, který právě vede.</p>
+<p>Místo hradel si vezmi obyčejné vypínače, baterku a žárovku:</p>
+<ul>
+<li><b>Spínací kontakt</b> \(a\) je v klidu rozpojený. Vede, až když ho stiskneš (\(a=1\)).</li>
+<li><b>Rozpínací kontakt</b> \(\overline{a}\) je to naopak: v klidu vede, stiskem se rozpojí.</li>
+<li><b>Za sebou (sériově) je součin.</b> Proud musí projít oběma, stačí jeden rozpojený a nesvítí nic.</li>
+<li><b>Vedle sebe (paralelně) je součet.</b> Proudu stačí jedna cesta.</li>
+</ul>
+<p>Zákony algebry jsou tu přímo vidět. Absorpce \(a+ab=a\) říká: když už vede cesta přes samotné \(a\), je druhá cesta přes \(a\) a \(b\) k ničemu.</p>
+<p>Ukázka porovnává obě strany zákona \(a+\overline{a}b=a+b\). Přepínej \(a\) a \(b\): páčky kontaktů se pohnou, vodivá cesta se zvýrazní a obě žárovky svítí vždy stejně. Na papíře se kontakty kreslí vždy v <b>klidové poloze</b>, tedy jako při \(a=0\) a \(b=0\).</p>
 <div class="sim" id="fnCont"></div>
 <p><b>Přepínací kontakt</b> je dvojice kontaktů se společným vývodem: v klidu vede rozpínací (\(\overline{a}\)), po stisku spínací (\(a\)). Nikdy nevedou oba. Schéma s kontakty se čte vždy stejně:</p>
 <ol class="steps">
@@ -250,8 +317,8 @@
 <p>Vyjde \(L=\overline{a}b+a\overline{b}=a\oplus b\). XOR změní hodnotu při změně <b>kteréhokoli</b> vstupu, proto stačí přepnout jeden vypínač a světlo se změní. Opačné propojení vodičů dá \(\overline{a\oplus b}\): ovládá se stejně dobře, jen v klidové poloze svítí.</p>
 
 <h3 id="funkce-zapis">Jak funkci zapsat</h3>
-<p>Stejnou funkci lze popsat slovy, pravdivostní tabulkou, algebraickým výrazem, mapou (Karnaughovou nebo Svobodovou) nebo na vrcholech krychle. Řádky tabulky se číslují <b>stavovým indexem</b> \(s\): kombinace vstupů přečtená jako binární číslo, \(x_0\) je nejnižší řád.</p>
-<p>Každý zápis se hodí na něco jiného. Tabulka je úplná a jednoznačná, ale rychle roste. Z výrazu přímo nakreslíš schéma, ale stejná funkce jich má nekonečně mnoho. Mapa a krychle ukazují, které řádky sousedí, a proto se podle nich zjednodušuje.</p>
+<p>Stejnou funkci můžeš popsat slovy, pravdivostní tabulkou, výrazem, mapou (Karnaughovou nebo Svobodovou) nebo na vrcholech krychle. Aby se o řádcích tabulky dobře mluvilo, mají čísla. Říká se jim <b>stavový index</b> \(s\): vstupy \(x_2x_1x_0\) přečteš jako dvojkové číslo. Řádek 101 má tedy číslo 5.</p>
+<p>Každý zápis se hodí na něco jiného. V tabulce je všechno a nedá se splést, jenže s každým vstupem je dvakrát delší. Podle výrazu rovnou nakreslíš schéma, ale jednu funkci jde zapsat mnoha výrazy a nepoznáš hned, který je nejkratší. Mapa a krychle ukazují, které řádky spolu sousedí, a podle toho se zkracuje.</p>
 <details id="funkce-krychle"><summary>Funkce na krychli</summary><div>
 <div class="g2">
 <div>
@@ -261,19 +328,20 @@
 <div><svg class="dg los-cube" viewBox="0 0 300 250" width="300" role="img" aria-label="Krychle kombinací tří proměnných s funkcí hlasování dva ze tří"><path class="dg-wire thin" d="M60,215L190,215"/><path class="dg-wire thin" d="M60,90L190,90"/><path class="dg-wire thin" d="M135,165L265,165"/><path class="dg-acc" d="M135,40L265,40"/><path class="dg-wire thin" d="M60,215L60,90"/><path class="dg-wire thin" d="M190,215L190,90"/><path class="dg-wire thin" d="M135,165L135,40"/><path class="dg-acc" d="M265,165L265,40"/><path class="dg-wire thin" d="M60,215L135,165"/><path class="dg-wire thin" d="M190,215L265,165"/><path class="dg-wire thin" d="M60,90L135,40"/><path class="dg-acc" d="M190,90L265,40"/><circle class="off" cx="60" cy="215" r="17"/><text x="60" y="219.5" text-anchor="middle">000</text><circle class="off" cx="190" cy="215" r="17"/><text x="190" y="219.5" text-anchor="middle">001</text><circle class="off" cx="60" cy="90" r="17"/><text x="60" y="94.5" text-anchor="middle">010</text><circle class="on" cx="190" cy="90" r="17"/><text x="190" y="94.5" text-anchor="middle">011</text><circle class="off" cx="135" cy="165" r="17"/><text x="135" y="169.5" text-anchor="middle">100</text><circle class="on" cx="265" cy="165" r="17"/><text x="265" y="169.5" text-anchor="middle">101</text><circle class="on" cx="135" cy="40" r="17"/><text x="135" y="44.5" text-anchor="middle">110</text><circle class="on" cx="265" cy="40" r="17"/><text x="265" y="44.5" text-anchor="middle">111</text></svg></div>
 </div>
 </div></details>
-<p>Ventilátor ze začátku kapitoly má v tomhle zápisu jedničky v řádcích 1, 3, 5, 6 a 7, píše se \(y=\sum(1,3,5,6,7)\).</p>
+<p>Ventilátor ze začátku kapitoly má v tomhle zápisu jedničky v řádcích 1, 3, 5, 6 a 7, píše se \(y=\sum(1,3,5,6,7)\). Čti to jako „součet řádků 1, 3, 5, 6 a 7“.</p>
 <div class="box def" data-t="neúplně zadaná funkce"><p>Funkce, která pro některé kombinace vstupů nemá předepsanou hodnotu. V tabulce je místo ní pomlčka (<i>don’t care</i>).</p></div>
-<p>Pomlčka patří tam, kde kombinace nemůže nastat (výtah není zároveň v 1. a 5. patře), nebo kde na výstupu nezáleží. Skutečný obvod tam vždy nějakou hodnotu dá. Při návrhu si ji zvolíš tak, aby vyšlo nejjednodušší zapojení. Funkci s \(d\) pomlčkami vyhoví \(2^d\) úplně zadaných funkcí.</p>
+<p>Pomlčka znamená „je mi to jedno“. Patří tam, kde kombinace nemůže nastat (výtah není zároveň v 1. a 5. patře), nebo kde na výstupu nezáleží. Skutečný obvod tam nějakou hodnotu vždy dá, ale vybereš ji ty, a to tak, aby vyšlo co nejjednodušší zapojení. Funkci s \(d\) pomlčkami vyhoví \(2^d\) úplně zadaných funkcí.</p>
 
 <h3 id="funkce-udnf">Úplné normální formy: ÚDNF z jedniček, ÚKNF z nul</h3>
+<p>Máš tabulku a potřebuješ výraz. Existují na to dva návody, které fungují vždy a nemusíš u nich nic vymýšlet. První opíše řádky s jedničkou (<b>ÚDNF</b>, úplná disjunktivní normální forma), druhý řádky s nulou (<b>ÚKNF</b>, úplná konjunktivní normální forma).</p>
 <div class="scroll"><table class="stack"><thead><tr><th></th><th>Minterm (P-term)</th><th>Maxterm (S-term)</th></tr></thead><tbody>
 <tr><td><b>Tvar</b></td><td data-l="Minterm">součin všech proměnných</td><td data-l="Maxterm">součet všech proměnných</td></tr>
 <tr><td><b>Hodnota</b></td><td data-l="Minterm">1 jen v jednom řádku tabulky</td><td data-l="Maxterm">0 jen v jednom řádku tabulky</td></tr>
 <tr><td><b>Negace</b></td><td data-l="Minterm">proměnná s hodnotou <b>0</b> se neguje</td><td data-l="Maxterm">proměnná s hodnotou <b>1</b> se neguje</td></tr>
 <tr><td><b>Celá funkce</b></td><td data-l="Minterm"><b>ÚDNF</b> (SOP): součet mintermů z řádků, kde \(y=1\)</td><td data-l="Maxterm"><b>ÚKNF</b> (POS): součin maxtermů z řádků, kde \(y=0\)</td></tr>
 </tbody></table></div>
-<p>Term, ve kterém některá proměnná chybí, není minterm ani maxterm. Maxterm je negací mintermu téhož řádku: \(M_s=\overline{m_s}\).</p>
-<p><b>Proč to funguje.</b> Minterm je detektor jediného řádku. Pro řádek 101 potřebuješ součin, který je 1 právě při \(x_2=1\), \(x_1=0\), \(x_0=1\). Nulu proto obrátíš negací: \(x_2\overline{x_1}x_0\). Součet detektorů dá 1, jakmile nastane některý z vybraných řádků. U ÚKNF je to naopak: každý maxterm hlídá jeden zakázaný řádek a stáhne celý součin na 0. ÚDNF tedy vypisuje, <i>kdy funkce platí</i>, ÚKNF <i>kdy neplatí</i>.</p>
+<p>V mintermu i maxtermu musí být <b>všechny</b> proměnné. Když některá chybí, je to jen obyčejný term. Maxterm je negací mintermu téhož řádku: \(M_s=\overline{m_s}\).</p>
+<p><b>Proč to funguje.</b> Minterm je hlídač jediného řádku: ozve se jedničkou, jen když nastane právě ten jeho. Součin je 1 jen tehdy, když jsou všechny činitele 1. V řádku 101 je ale \(x_1=0\), a proto ho obrátíš negací: \(x_2\overline{x_1}x_0\). Hlídače pak sečteš, takže stačí, aby se ozval jeden. U ÚKNF je to naopak: každý maxterm hlídá jeden řádek s nulou, v něm vyjde 0 a tím shodí na nulu celý součin. ÚDNF tedy vypisuje, <i>kdy funkce platí</i>, ÚKNF <i>kdy neplatí</i>.</p>
 <div class="box example" data-t="hlasování dva ze tří"><p>Tři čidla hlídají totéž. Výstup má být 1, když aspoň dvě hlásí 1. Zapiš funkci v ÚDNF i ÚKNF.</p></div>
 <div class="scroll"><table class="truth"><thead><tr><th>s</th><th class="sep">\(x_2\)</th><th>\(x_1\)</th><th>\(x_0\)</th><th class="sep">y</th><th class="sep">minterm</th><th>maxterm</th></tr></thead><tbody>
 <tr><td>0</td><td class="sep">0</td><td>0</td><td>0</td><td class="sep"><b>0</b></td><td class="sep">\(\overline{x_2}\cdot \overline{x_1}\cdot \overline{x_0}\)</td><td>\(x_2+x_1+x_0\)</td></tr>
@@ -304,22 +372,22 @@
 <div class="sim" id="fnForms"></div>
 
 <h3 id="funkce-nand">Převod na samé NAND nebo samé NOR</h3>
-<div class="box def" data-t="úplný soubor logických funkcí"><p>Sada operací, ze které lze složit libovolnou logickou funkci.</p></div>
+<div class="box def" data-t="úplný soubor logických funkcí"><p>Sada operací, ze které poskládáš úplně každou logickou funkci. Něco jako stavebnice, ve které žádný dílek nechybí.</p></div>
 <p>Úplný soubor tvoří AND, OR a NOT, dále AND, XOR a XNOR nebo implikace a XOR. <b>Minimální</b> úplné soubory mají jedinou funkci: <b>NAND</b>, nebo <b>NOR</b>. Obvod pak vystačí s jedním typem hradla.</p>
-<p>Úplnost dokážeš tak, že ze sady složíš AND, OR a NOT. Z těch už jde sestavit každá ÚDNF, a tedy každá funkce. Samotné AND a OR úplné nejsou: z nenegovaných vstupů nikdy nevyrobí negaci, protože při samých jedničkách na vstupu dají vždy 1. V praxi se NAND používá i proto, že v technologii CMOS potřebuje méně tranzistorů než AND, který je uvnitř NAND s invertorem.</p>
+<p>Jak poznáš, že je sada úplná? Zkus z ní složit AND, OR a NOT. Když to jde, máš vyhráno, protože z nich napíšeš ÚDNF každé tabulky. Samotné AND a OR nestačí: když jim dáš na vstupy samé jedničky, vždy z nich vyleze 1, takže negaci nikdy nevyrobí. V praxi se NAND používá i proto, že v technologii CMOS potřebuje méně tranzistorů než AND, který je uvnitř NAND s invertorem.</p>
 <div class="scroll"><table class="formulas"><thead><tr><th>Operace</th><th>Jen z NAND</th><th>Jen z NOR</th></tr></thead><tbody>
 <tr><td>NOT \(\overline{a}\)</td><td>\(\overline{a\cdot a}\)</td><td>\(\overline{a+a}\)</td></tr>
 <tr><td>AND \(a\cdot b\)</td><td>\(\overline{\overline{a\cdot b}}\)</td><td>\(\overline{\overline{a}+\overline{b}}\)</td></tr>
 <tr><td>OR \(a+b\)</td><td>\(\overline{\overline{a}\cdot\overline{b}}\)</td><td>\(\overline{\overline{a+b}}\)</td></tr>
 </tbody></table></div>
-<p><b>Postup:</b> pro NAND začni součtovým tvarem, pro NOR součinovým. Celý výraz dvakrát zneguj (hodnota se nezmění) a na vnitřní negaci použij De Morganův zákon.</p>
+<p><b>Postup:</b> pro NAND začni součtovým tvarem, pro NOR součinovým. Celý výraz dvakrát zneguj. Opak opaku je původní hodnota, takže se nic nezmění, jen získáš dvě čáry navíc. Spodní z nich pak rozděl De Morganovým zákonem a vrchní nech být, ta je součástí posledního hradla.</p>
 <div class="box example" data-t="hlasování jen z NAND a jen z NOR"><p>Navaž na předchozí příklad.</p></div>
 <ol class="steps">
 <li>Zjednoduš součtový tvar. Minterm 7 použij třikrát (idempotence) a spoj ho s každým ze zbylých, například \(\overline{x_2}x_1x_0+x_2x_1x_0=x_1x_0\):<div class="los-eq">\[ y=x_2x_1+x_2x_0+x_1x_0 \]</div></li>
 <li>Dvojí negace a De Morgan dají tři dvouvstupové NANDy a jeden třívstupový:<div class="los-eq">\[ y=\overline{\overline{x_2x_1+x_2x_0+x_1x_0}}=\overline{\overline{x_2x_1}\cdot\overline{x_2x_0}\cdot\overline{x_1x_0}} \]</div></li>
 <li>Stejně ze součinového tvaru (maxterm 0 použitý třikrát) vyjdou samé NORy:<div class="los-eq">\[ y=(x_2+x_1)(x_2+x_0)(x_1+x_0)=\overline{\overline{x_2+x_1}+\overline{x_2+x_0}+\overline{x_1+x_0}} \]</div></li>
 </ol>
-<p>Struktura zapojení zůstává, mění se jen typ hradel. Přepínej realizaci, klikej na vstupy a dej Krok nebo ▶. V průbězích pod schématem je vidět, že výstup prvního stupně se změní o jedno zpoždění dřív než \(y\). U NAND a NOR mají vnitřní signály \(p_1\) až \(p_3\) jinou hodnotu než u AND a OR, ale \(y\) vyjde vždy stejně.</p>
+<p>Struktura zapojení zůstává, mění se jen typ hradel. Přepínej realizaci, klikej na vstupy a dej Krok nebo ▶. Pod schématem je <b>časový průběh</b>: čas běží zleva doprava, čára nahoře je 1 a dole 0. Je na něm vidět, že výstup prvního stupně se změní o jedno zpoždění dřív než \(y\). U NAND a NOR mají vnitřní signály \(p_1\) až \(p_3\) jinou hodnotu než u AND a OR, ale \(y\) vyjde vždy stejně.</p>
 <div class="sim" id="fnReal"></div>
 <div class="box warning" data-t="kde se při převodu chybuje"><p><b>Osamocená proměnná.</b> Ve výrazu \(y=ab+c\) se po dvojí negaci z \(c\) stane \(\overline{c}\): \(y=\overline{\overline{ab}\cdot\overline{c}}\). Do druhého stupně tedy vede přes invertor (NAND se spojenými vstupy).</p><p><b>Špatný výchozí tvar.</b> Ze součinového tvaru vyjdou NANDy také, ale s invertory navíc.</p></div>
 <details id="funkce-xor"><summary>XOR ze čtyř NANDů</summary><div>

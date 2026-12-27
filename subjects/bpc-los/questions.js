@@ -100,7 +100,7 @@ add('funkce', 1, 3, 'funkce-nand', () => { const nand = R(2), v = shuf(['a', 'b'
 const PT = [
   ['Výstup kombinačního obvodu v ustáleném stavu závisí jen na současných hodnotách vstupů.', 1, 'Kombinační obvod nemá paměť.'],
   ['Stejná kombinace vstupů dá u sekvenčního obvodu vždy stejný výstup.', 0, 'Sekvenční obvod má paměť, výstup závisí i na minulých vstupech.'],
-  ['Asynchronní sekvenční obvod mění stav jen na hraně hodinového signálu.', 0, 'Na hodiny čeká synchronní obvod. Asynchronní reaguje hned po změně vstupu.'],
+  ['Asynchronní sekvenční obvod mění stav jen na hraně hodinového signálu.', 0, 'Na hranu společných hodin čeká synchronní obvod. V asynchronním může změnu spustit kterýkoli signál, na který je prvek zapojený.'],
   ['V negativní logice odpovídá nižšímu napětí hodnota 1.', 1, 'Přiřazení je proti pozitivní logice obrácené.'],
   ['V pozitivní logice odpovídá nižšímu napětí hodnota 1.', 0, 'V pozitivní logice je nižší napětí 0.'],
   ['Výstup hradla musí mít přísnější meze pásem než vstup.', 1, 'Rozdíl mezi mezemi výstupu a vstupu je rezerva proti rušení.'],

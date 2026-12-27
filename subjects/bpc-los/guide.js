@@ -255,7 +255,7 @@ const GATE = { and, or, xor, nand: a => !and(a), nor: a => !or(a), xnor: a => !x
 const bits = (s, n) => [...Array(n)].map((_, i) => s >> (n - 1 - i) & 1);
 
 /* ---------- one gate: symbol, value on wires, active row of the table ---------- */
-{ const P = parts('#fnGate', 4);
+{ const P = parts('#fnGate', 3);
   if (P) {
     const WHY = { and: 'všechny vstupy jsou 1', or: 'aspoň jeden vstup je 1', nand: 'aspoň jeden vstup je 0', nor: 'všechny vstupy jsou 0', xor: 'počet jedniček je lichý', xnor: 'počet jedniček je sudý' };
     P[1].className = 'g2'; P[1].innerHTML = '<div></div><div></div>'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
@@ -265,7 +265,6 @@ const bits = (s, n) => [...Array(n)].map((_, i) => s >> (n - 1 - i) & 1);
       x.forEach((b, i) => { const yy = n === 2 ? 40 + 20 * i : 30 + 20 * i; nodes[L[i]] = { t: 'in', x: 60, y: yy, label: `${L[i]} = ${+b}` }; wires.push([L[i], 'g.' + i, { hot: b }]) });
       S.logic(fig, { w: 300, h: 100, style: 'iec', nodes, wires, alt: `Hradlo ${v.g.toUpperCase()}` });
       tab.innerHTML = `<table class="truth"><thead><tr>${L.slice(0, n).map(l => `<th>${l}</th>`).join('')}<th class="sep">y</th></tr></thead><tbody>${[...Array(2 ** n)].map((_, s) => { const b = bits(s, n); return `<tr${s === row ? ' class="hi"' : ''}>${b.map(q => `<td>${q}</td>`).join('')}<td class="sep">${+GATE[v.g](b)}</td></tr>` }).join('')}</tbody></table>`;
-      S.wave(P[3], { cell: 40, labelW: 40, signals: [...L.slice(0, n), 'y'].map((name, i) => ({ name, c: i + 1, d: [...Array(2 ** n).keys()].map(s => +(i < n ? bits(s, n)[i] : GATE[v.g](bits(s, n)))).join('') })) });
       P[2].innerHTML = `y = ${nvb(y)}`;
       note.textContent = `${v.g.toUpperCase()} dává 1, právě když ${WHY[v.g]}.` };
     const note = document.createElement('p'); note.className = 'src'; $('#fnGate').append(note);
@@ -290,15 +289,15 @@ const bits = (s, n) => [...Array(n)].map((_, i) => s >> (n - 1 - i) & 1);
     P[1].className = 'scroll'; P[2].className = 'src'; P[2].setAttribute('aria-live', 'polite');
     const draw = v => { const [, n, l, r, f, g] = LAWS[v.k]; let bad = 0;
       const rows = [...Array(2 ** n)].map((_, s) => { const b = bits(s, n), p = +!!f(...b), q = +!!g(...b); if (p !== q) bad++;
-        return `<tr${p !== q ? ' class="hi"' : ''}>${b.map(x => `<td>${x}</td>`).join('')}<td class="sep">${p}</td><td>${q}</td><td class="sep">${p === q ? '=' : '≠'}</td></tr>` }).join('');
-      P[1].innerHTML = `<table class="truth"><thead><tr>${['a', 'b', 'c'].slice(0, n).map(x => `<th>${x}</th>`).join('')}<th class="sep">\\(${l}\\)</th><th>\\(${r}\\)</th><th class="sep"></th></tr></thead><tbody>${rows}</tbody></table>`;
-      P[2].textContent = bad ? 'Zvýrazněné řádky se liší, rovnost tedy neplatí.' : 'Oba sloupce se shodují ve všech řádcích, rovnost platí.'; S.typeset(P[1]) };
+        return `<tr${p !== q ? ' class="hi"' : ''}>${b.map(x => `<td>${x}</td>`).join('')}<td class="sep">${p}</td><td>${q}</td><td class="sep">${p === q ? 'ano' : 'ne'}</td></tr>` }).join('');
+      P[1].innerHTML = `<table class="truth"><thead><tr>${['a', 'b', 'c'].slice(0, n).map(x => `<th>${x}</th>`).join('')}<th class="sep">\\(${l}\\)</th><th>\\(${r}\\)</th><th class="sep">stejné?</th></tr></thead><tbody>${rows}</tbody></table>`;
+      P[2].innerHTML = bad ? `<b>Výsledek: neplatí.</b> Ve zvýrazněných řádcích vyšla každá strana jinak, \\(${l}\\) tedy není totéž co \\(${r}\\).` : `<b>Výsledek: platí.</b> Obě strany vyšly ve všech řádcích stejně, \\(${l}=${r}\\).`; S.typeset(P[1]); S.typeset(P[2]) };
     draw(S.ui.controls(P[0], [{ id: 'k', label: 'Zákon', value: 0, options: LAWS.map((x, i) => [i, x[0]]) }], draw));
   }
 }
 
-/* ---------- contacts: symbol (nc = normally closed), wire and node; on = conducts ---------- */
-const kCon = (x, y, nc, name, on) => `<use href="#sch-${nc ? 'nc' : 'no'}" x="${x}" y="${y}" class="${on ? 'hot' : ''}"/><text class="sch-tag" x="${x + 16}" y="${y + 25}">${name}</text>`;
+/* ---------- contacts: nc = normally closed, on = conducts; the lever shows the current position (library symbols show only the idle one) ---------- */
+const kCon = (x, y, nc, name, on) => `<g transform="translate(${x} ${y})">${kW(`M0,0V12${nc ? 'H9' : ''}M0,40V28L${nc ? (on ? '11,10' : '20,14') : on ? '0,12' : '-10,13'}`, on)}${kDot(nc ? 9 : 0, 12)}${kDot(0, 28)}</g><text class="sch-tag" x="${x + (nc ? 26 : 16)}" y="${y + 25}">${name}</text>`;
 const kW = (d, on) => `<path class="sch-w${on ? ' hot' : ''}" d="${d}"/>`, kDot = (x, y) => `<circle class="sch-n" cx="${x}" cy="${y}" r="3"/>`;
 
 /* ---------- absorption of negation with contacts ---------- */
@@ -327,7 +326,7 @@ const kW = (d, on) => `<path class="sch-w${on ? ' hot' : ''}" d="${d}"/>`, kDot 
         + kW('M60,85V115', !a) + kW('M140,85V115', a) + kCon(60, 115, x, x ? 'b̄' : 'b', x ? !b : b) + kCon(140, 115, !x, x ? 'b' : 'b̄', x ? b : !b)
         + kW('M60,155V175H100', p1) + kW('M140,155V175H100', p2) + kW('M100,175V185', L) + kDot(100, 175) + `<use href="#sch-lamp" x="100" y="185" class="${L ? 'hot' : ''}"/></svg>`; S.schematic();
       P[2].innerHTML = `levá cesta ${nvb(p1)}, pravá cesta ${nvb(p2)}, žárovka ${nvb(L)}`;
-      note.textContent = 'Zvýrazněné kontakty vedou. ' + (x ? 'Levá cesta je ā·b̄, pravá a·b. Svítí při stejné poloze obou vypínačů.' : 'Levá cesta je ā·b, pravá a·b̄. Svítí při různé poloze vypínačů.') };
+      note.textContent = 'Zvýrazněné kontakty jsou sepnuté a vedou. ' + (x ? 'Levá cesta je ā·b̄, pravá a·b. Svítí při stejné poloze obou vypínačů.' : 'Levá cesta je ā·b, pravá a·b̄. Svítí při různé poloze vypínačů.') };
     draw(S.ui.controls(P[0], [chk('a', 'dole přepnuto (a = 1)'), chk('b', 'nahoře přepnuto (b = 1)', true), { id: 'k', label: 'Propojení', value: 'xor', options: [['xor', 'a ⊕ b'], ['xnor', 'opačné']] }], draw));
   }
 }
