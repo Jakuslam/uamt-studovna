@@ -17,25 +17,1011 @@
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
 <span class="tab" data-no-gloss>BPC-RR1 · Řízení a regulace 1</span>
-<h1>Řízení a regulace 1</h1>
+<h1>Zpětná vazba opraví skoro všechno, jen ji nesmíš rozkmitat</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Zpětnovazební regulační obvody, typy přenosů a odchylek, algebraická a frekvenční kritéria stability (Nyquist), metoda kořenového hodografu, PID a PSD regulátory.</p>
-<div class="warn"><b>Zakončení:</b> zápočet a zkouška: cvičení a laboratoře až 30 b (min. 10 b), písemná zkouška až 70 b. Podmínkou zápočtu je účast na cvičeních a min. 10 bodů.</div>
-<p class="src">Zdroje: obsah předmětu zatím není zpracovaný – základní údaje vycházejí ze sylabů předmětu BPC-RR1 (FEKT VUT, program BPC-AMT).</p>
+<p style="font-size:18px">Celý předmět řeší jednu otázku: jak navrhnout regulátor, aby výstup <b>rychle a přesně sledoval</b> žádanou hodnotu, <b>potlačil poruchy</b> a smyčka se přitom <b>nerozkmitala</b>.</p>
+<ol class="steps">
+<li><b>S čím pracujeme</b> – smyčka, <a href="#soustavy">soustavy</a>, <a href="#frekvencni">frekvenční charakteristika</a>, <a href="#regulatory">PID</a></li>
+<li><b>Co smyčka dělá</b> – <a href="#prenosy">přenosy</a>, <a href="#odchylka">ustálená odchylka</a>, <a href="#stabilita">stabilita</a>, <a href="#nyquist">Nyquist</a>, <a href="#zasoby">zásoby</a>, <a href="#hodograf">hodograf</a></li>
+<li><b>Jak navrhnout regulátor</b> – <a href="#navrh">frekvenčně</a>, <a href="#om">optimální modul</a>, <a href="#zn">Ziegler–Nichols</a>, <a href="#poly">podle pólů</a></li>
+<li><b>Co je v praxi navíc</b> – <a href="#diskretni">počítač místo spojitého regulátoru</a>, <a href="#rozvetvene">víc měření</a>, <a href="#mimo">víc vstupů a výstupů</a></li>
+</ol>
+<p>Každá kapitola má stejnou stavbu: <b>hlavní myšlenka</b> → <b>graf, se kterým jde hýbat</b> → vzorce a postup → <b>co si odnést</b>. Odvození a detaily jsou schované pod <b>+</b>; na první čtení je přeskoč.</p>
+<div class="warn"><b>Zakončení:</b> cvičení až 30 b (numerická s půlsemestrálním testem 15, počítačová s projektem 15), zápočet od 10 b; písemná zkouška až 70 b. Počítá se na papíře a <b>hodně se kreslí</b>: Bode, Nyquist, kořenové hodografy, přechodovky.</div>
+<p class="src">Zdroje: přednášky doc. P. Blahy (BPC-RR1, 2024/25), skripta Blaha, Vavřín: Řízení a regulace I (v. 1.3.9), sbírka příkladů Blaha (v. 0.29), zápisky ze cvičení, dodatek ke korekčním členům a zadání PC projektu (L. Zezula), osnova předmětu na vut.cz. Výklad, příklady a grafy jsou vlastní; co je nad rámec podkladů, je u kapitoly označené.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Tento předmět je zatím založený jako rozpracovaná kostra. Kapitoly příručky, slovníček i otázky do drillu teprve přibudou.</p></div>
+<div class="card"><h4>Regulační smyčka a značení</h4>
+<div data-blocks='{"w":440,"h":200,"alt":"Regulační smyčka: žádaná hodnota w, odchylka e, regulátor F_R, akční veličina x, porucha u, soustava F_S, výstup y","nodes":{"w":{"x":14,"y":80,"t":"io","label":"w"},"s":{"x":74,"y":80,"t":"sum"},"R":{"x":164,"y":80,"label":"F_R(p)"},"a":{"x":250,"y":80,"t":"sum"},"u":{"x":250,"y":22,"t":"io","label":"u"},"S":{"x":336,"y":80,"label":"F_S(p)"},"b":{"x":396,"y":80,"t":"pt"},"y":{"x":432,"y":80,"t":"io","label":"y","side":"right"}},"edges":[["w","s",{"sign":"+"}],["s","R",{"label":"e"}],["R","a",{"label":"x"}],["u","a",{"sign":"+"}],["a","S"],["S","b"],["b","y"],["b","s",{"via":[[396,160],[74,160]],"sign":"−"}]]}'></div>
+<p style="font-size:14px;margin:.4em 0 0"><b>w</b> žádaná hodnota, <b>e = w − y</b> odchylka, <b>x</b> akční veličina, <b>u</b> porucha, <b>y</b> výstup. \( F_R \) regulátor, \( F_S \) soustava, \( F_0 = F_RF_S \) otevřená smyčka; <i>p</i> je Laplaceova proměnná.</p></div>
+<div class="card" style="margin-top:12px"><h4>Jak se tu kreslí Bode</h4><p style="font-size:14px;margin:0">Amplituda i fáze v <b>jednom grafu</b>. Osa fáze je <b>obrácená</b> (zápornější nahoře), −180° leží na čáře 0 dB a 20 dB odpovídá 90°. Fázová bezpečnost je pak přímo vzdálenost fáze pod čarou 0 dB v kmitočtu řezu.</p></div>
 </div>
 </div>
 </div>
 </header>
-<nav class="sec" aria-label="Kapitoly"></nav>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#regulace">Regulace</a><a href="#soustavy">Soustavy</a><a href="#frekvencni">Frekvenční char.</a><a href="#regulatory">Regulátory</a><a href="#prenosy">Přenosy smyčky</a><a href="#odchylka">Ustálená odchylka</a><a href="#stabilita">Stabilita</a><a href="#nyquist">Nyquist</a><a href="#zasoby">Zásoby stability</a><a href="#kriteria">Integrální kritéria</a><a href="#hodograf">Kořenový hodograf</a><a href="#navrh">Návrh ve frekv. oblasti</a><a href="#korekce">Korekční členy</a><a href="#om">Optimální modul</a><a href="#zn">Ziegler–Nichols</a><a href="#poly">Rozložení pólů</a><a href="#diskretni">Číslicová regulace</a><a href="#konecny">Konečný počet kroků</a><a href="#rozvetvene">Rozvětvené obvody</a><a href="#mimo">Vícerozměrové systémy</a><a href="#otazky">Typické úlohy</a><a href="#kviz">Kartičky</a>
+</nav>
 
-<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-RR1 (obsah zatím není zpracovaný). Při rozporu mají přednost oficiální podklady a vyhláška garanta.</p></div></footer>
+<!-- ============================================================ 1 -->
+<section id="regulace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 1 (úvod, ovládání a regulace), přednáška 2 (regulátory 1DOF a 2DOF), skripta kap. 1. Ukázka vlastní.</span></div>
+<h2>Ovládání jen doufá, regulace měří výsledek a opravuje se</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Změř výstup, porovnej ho s tím, co chceš, a podle rozdílu uprav zásah.</p>
+<dl>
+<dt>Problém</dt><dd>Výstup má držet předepsanou hodnotu, jenže soustava se mění a působí na ni poruchy, které neznáme.</dd>
+<dt>Ovládání</dt><dd>Zásah spočítá dopředu a výsledek neměří. Funguje jen s přesným modelem a bez poruch.</dd>
+<dt>Regulace</dt><dd>Reaguje na odchylku \( e = w - y \), ať vznikla jakkoli.</dd>
+<dt>Cena</dt><dd>Zpětná vazba reaguje pozdě na vlastní zásahy. Když je moc horlivá, smyčka se rozkmitá.</dd>
+</dl></div>
+
+<h3 id="ovladani">Ovládání proti regulaci: vyzkoušej si, co udělá porucha a změna soustavy</h3>
+<p>Soustava \( F_S = \dfrac{K_S}{(5p+1)(p+1)} \). Ovládání je spočítané pro \( K_S = 1 \). Regulace má PI regulátor.</p>
+<div id="w-ovl"></div>
+<ul>
+<li><b>Změň \( K_S \)</b> („soustava zestárla“): ovládání skončí jinde, regulace trefí 1.</li>
+<li><b>Přidej poruchu:</b> ovládání ji nikdy neopraví, regulace ji vyrovná.</li>
+<li><b>Všimni si ceny:</b> regulace překmitne a chvíli kmitá.</li>
+</ul>
+<div class="g2">
+<div class="card"><h4>Co zpětná vazba umí</h4><ul class="pros"><li>potlačí poruchy, které neměříme</li><li>sníží citlivost na změnu soustavy</li><li>stabilizuje i nestabilní soustavu</li><li>zrychlí odezvu</li></ul></div>
+<div class="card"><h4>Co za to chce</h4><ul class="cons"><li>nejdřív musí chyba vzniknout</li><li>může se rozkmitat</li><li>přenáší šum snímače do zásahu</li></ul></div>
+</div>
+<div class="box warning" data-t="za rozdílovým členem nemusí být odchylka"><p>Odchylka je vždy \( e = w - y \). Má-li snímač přenos \( F_Z \ne 1 \), je za rozdílovým členem \( \varepsilon = w - F_Zy \), tedy <b>ne</b> odchylka. Oblíbený chyták.</p></div>
+<details id="deleni"><summary>Jak se řízení dělí (SISO, MIMO, servomechanismus…)</summary><div>
+<div class="scroll"><table class="stack"><thead><tr><th>Hledisko</th><th>Varianty</th><th>V RR1</th></tr></thead><tbody>
+<tr><td>vstupy a výstupy</td><td>SISO (jeden a jeden), MIMO (více), TITO (dva a dva)</td><td>hlavně SISO, na konci MIMO</td></tr>
+<tr><td>soustava</td><td>lineární × nelineární, časově invariantní × proměnná</td><td>lineární časově invariantní</td></tr>
+<tr><td>čas</td><td>spojité × diskrétní</td><td>obojí</td></tr>
+<tr><td>žádaná hodnota</td><td>na konstantní hodnotu (termostat), servomechanismus (průběh neznáme předem), programové řízení (průběh známe)</td><td>skok, rampa, parabola</td></tr>
+<tr><td>energie regulátoru</td><td>přímočinný (bez vlastního zdroje, často dvoupolohový), s pomocnou energií</td><td>s pomocnou energií</td></tr>
+</tbody></table></div>
+</div></details>
+<details id="dof"><summary>Regulátor s jedním a dvěma stupni volnosti (1DOF, 2DOF)</summary><div>
+<p><b>1DOF</b> vidí jen odchylku, takže na žádanou hodnotu i na poruchu reaguje stejně. Naladíš-li ho na rychlé potlačení poruchy, bude při skoku žádané hodnoty překmitávat. <b>2DOF</b> zpracuje <i>w</i> a <i>y</i> zvlášť, a splní tak oba požadavky najednou. V RR1 je skoro všude 1DOF.</p>
+</div></details>
+<div class="box tip" data-t="souvislost: sprcha"><p>Kohoutkem otočíš hned, teplá voda doteče až za pár sekund. Kdo točí podle toho, co právě cítí, kmitá mezi horkou a studenou. Kdo otočí kousek a počká, snížil zesílení. Přesně o tom je stabilita.</p></div>
+<ul class="take">
+<li>Ovládání neopraví nic, co nečekalo. Regulace opraví i to, co neznáme.</li>
+<li>Odchylka je \( w - y \), ne to, co je za rozdílovým členem.</li>
+<li>Zpětná vazba + zpoždění + velké zesílení = kmity.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="soustavy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 1b (regulované soustavy), skripta kap. 3 (typy soustav, identifikace, aproximace, Padé). Ukázky vlastní; porovnání řádů Padého aproximace je spočítané pro tuto stránku.</span></div>
+<h2>Typ soustavy poznáš z přechodové charakteristiky i z polohy pólů</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Póly rozhodují, jestli odezva dozní, kmitá, nebo uteče. Nuly rozhodují, jak začne.</p>
+<dl>
+<dt>Problém</dt><dd>Každý typ soustavy dělá regulaci jinou potíž. Než navrhneš regulátor, musíš vědět, s čím zacházíš.</dd>
+<dt>Nápad</dt><dd>Podívej se na odezvu na skok, nebo na póly a nuly. Obojí říká totéž.</dd>
+</dl></div>
+
+<h3 id="typy-soustav">Póly a nuly rozhodují o tvaru odezvy</h3>
+<p>Táhni póly × a nuly ○ v rovině <i>p</i>. Když kořen vytáhneš za okraj, pohled se oddálí.</p>
+<div class="sim-ctl" style="margin-top:0"><label><span>Soustava</span><select id="w-sous-sel"><option value="pret">přetlumená 1/((p+1)(0,5p+1)(0,2p+1))</option><option value="kmit">kmitavá 1/((p²+0,6p+1)(0,1p+1))</option><option value="ast">astatická 1/(p(p+1))</option><option value="nmf">neminimální fáze (−2p+1)/((p+1)(0,5p+1))</option><option value="dz">dopravní zpoždění e^(−p)/(2p+1)</option></select></label></div>
+<div id="w-sous"></div>
+<ul>
+<li><b>Pól přes imaginární osu doprava:</b> odezva uteče.</li>
+<li><b>Pár pólů blíž k ose:</b> kmity doznívají pomaleji.</li>
+<li><b>Nula doprava</b> (vyber neminimální fázi): odezva začne opačným směrem.</li>
+<li><b>Nejpomalejší pól</b> (nejblíž imaginární ose) určuje, jak dlouho to celé trvá.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Typ</th><th>Přenos</th><th>Odezva na skok</th><th>Póly a nuly</th></tr></thead><tbody>
+<tr><td>přetlumená</td><td>\( \dfrac{k_S}{(T_1p+1)(T_2p+1)\cdots} \)</td><td>náběh bez kmitů</td><td>reálné záporné póly</td></tr>
+<tr><td>kmitavá</td><td>\( \dfrac{k_S}{T^2p^2+2\xi Tp+1} \)</td><td>tlumené kmity</td><td>komplexní pár; čím blíž ose, tím slabší tlumení</td></tr>
+<tr><td>astatická</td><td>\( \dfrac{k_S}{p(Tp+1)} \)</td><td>roste do nekonečna (motor: úhel z rychlosti)</td><td>pól v počátku</td></tr>
+<tr><td>neminimální fáze</td><td>\( \dfrac{k_S(-T_zp+1)}{(T_1p+1)(T_2p+1)} \)</td><td><b>podkmit</b> – nejdřív opačně (přiložíš uhlí a kotel na chvíli zchladne)</td><td>nula vpravo</td></tr>
+<tr><td>dopravní zpoždění</td><td>\( \dfrac{k_S}{Tp+1}\,\e^{-\tau p} \)</td><td>τ sekund nic</td><td>\( \e^{-\tau p} \) není podíl polynomů</td></tr>
+</tbody></table></div>
+<details id="nmf-proc"><summary>Proč „neminimální fáze“</summary><div>
+<p>Nula vpravo zvedá amplitudu stejně jako nula vlevo (+20 dB/dek), ale fázi <b>ubírá</b> (−90° místo +90°). Ze všech systémů se stejnou amplitudou má tedy nejmenší zpoždění fáze ten s kořeny vlevo – má <b>minimální fázi</b>. Ostatní jsou neminimálně fázové. Proto z amplitudy samotné přenos neurčíš, musíš vědět, kde kořeny leží.</p>
+</div></details>
+
+<h3 id="aproximace">Změřenou přechodovku nahradíme jednoduchým modelem</h3>
+<p>Z měření máš jen křivku. Veď <b>tečnu v inflexním bodě</b> a odečti dva časy: <b>dobu průtahu</b> \( T_u \) (než se něco začne dít) a <b>dobu náběhu</b> \( T_n \) (jak rychle to pak jde). Ukázka je pro soustavu 2. řádu \( \dfrac{1}{(T_1p+1)(T_2p+1)} \):</p>
+<div id="w-tutn"></div>
+<table class="formulas"><tbody>
+<tr><td>\( \dfrac{k}{T_np+1}\,\e^{-T_up} \)</td><td>nejjednodušší náhrada: setrvačný článek se zpožděním</td></tr>
+<tr><td>\( \dfrac{k}{(T_1p+1)(T_2p+1)} \)</td><td>inflexní bod do výšky 0,264; přesně 0,264 při \( T_1 = T_2 \)</td></tr>
+<tr><td>\( \dfrac{k}{(Tp+1)^n} \)</td><td>inflexní bod výš; řád podle tabulky ve skriptech</td></tr>
+</tbody></table>
+
+<h3 id="pade">Padého aproximace: dopravní zpoždění přepsané na nuly a póly</h3>
+<p><b>Proč:</b> \( \e^{-\tau p} \) není podíl polynomů. Nespočítáš s ním póly uzavřené smyčky ani hodograf. <b>Jak:</b> nahradíš ho zlomkem, který má na všech kmitočtech amplitudu přesně 1 a skoro správnou fázi. Čím vyšší řád <i>n</i>, tím déle fáze sedí.</p>
+\[ \e^{-\tau p} = \frac{\e^{-\tau p/2}}{\e^{+\tau p/2}} \approx \underbrace{\frac{1-\frac{\tau}{2}p}{1+\frac{\tau}{2}p}}_{n=1} \approx \underbrace{\frac{\tau^2p^2-6\tau p+12}{\tau^2p^2+6\tau p+12}}_{n=2} \]
+<div class="sim-ctl" id="w-pade-ctl" style="margin-top:0"></div>
+<div class="siso-grid n3"><div><div id="w-pade-z"></div></div><div><div id="w-pade-t"></div></div><div><div id="w-pade-b"></div></div></div>
+<p id="w-pade-out" aria-live="polite"></p>
+<div class="g3">
+<div class="card"><h4>Nuly a póly</h4><p><i>n</i> pólů vlevo a <i>n</i> nul zrcadlově vpravo, zhruba na oblouku. Kratší zpoždění nebo vyšší řád je odsune dál od počátku.</p></div>
+<div class="card"><h4>Čas</h4><p>Místo mrtvého času uvidíš <b>zvlnění</b>: nuly vpravo dělají podkmit. Samotné zpoždění dokonce začne skokem na +1 nebo −1. Za setrvačným článkem se to skoro ztratí.</p></div>
+<div class="card"><h4>Frekvence</h4><p>Amplituda sedí přesně. Fáze skončí na \( -n\cdot180^\circ \), kdežto skutečná padá pořád dál. Na 5° sedí do \( \omega\tau \approx \) 1; 2,5; 4; 5,7 pro <i>n</i> = 1 až 4.</p></div>
+</div>
+<p><b>Jaký řád zvolit:</b> aby fáze seděla kolem kmitočtu řezu a kousek nad ním. Obvykle stačí 2 až 3 (v MATLABu <code>pade(F,3)</code>). Kořenový hodograf na této stránce počítá s řádem 3.</p>
+<ul class="take">
+<li>Pól vlevo dozní, vpravo uteče, pár mimo reálnou osu kmitá.</li>
+<li>Podkmit na začátku = nula vpravo.</li>
+<li>Integrátor v soustavě pomůže s odchylkou; nula vpravo a zpoždění omezují rychlost regulace.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="frekvencni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednášky 2, 5 a 7 (frekvenční charakteristiky, obrácená osa fáze), sbírka kap. 3, cvičení 1, půlsemestrální testy 2023 (styl úloh). Pravidla shrnutá vlastními slovy, příklady vlastní.</span></div>
+<h2>Frekvenční charakteristika říká, co systém udělá se sinusovkou</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Dovnitř sinusovka, ven zase sinusovka stejné frekvence – jen jinak velká a posunutá.</p>
+<dl>
+<dt>Jak</dt><dd>Dosaď \( p = \mathrm{j}\omega \). Velikost \( |F(\mathrm{j}\omega)| \) je zesílení, úhel \( \varphi(\omega) \) je posun.</dd>
+<dt>Proč</dt><dd>Smyčka se rozkmitá na frekvenci, kde se signál po oběhu vrátí stejně velký a otočený o −180°. Tady je to vidět.</dd>
+<dt>Dva pohledy</dt><dd><b>Bode</b> (dB a stupně, členy v sérii se jen sčítají) a <b>komplexní rovina</b> (vidíš vzdálenost od −1).</dd>
+</dl></div>
+
+<h3 id="bode-pravidla">Základní členy: každý přidá k amplitudě zlom a k fázi schod</h3>
+<p>Přenos vždy nejdřív přepiš tak, aby každá závorka končila na +1:</p>
+\[ F(p) = K\,\frac{(T_ap+1)\cdots}{p^r\,(T_1p+1)(T_2p+1)\cdots}\,\e^{-\tau p} \]
+<p>Každá závorka se „probudí“ u svého <b>zlomu</b> \( \omega = 1/T \). Do té doby o ní nevíš.</p>
+<div class="sim-ctl" id="w-cleny-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2" id="w-cleny"><div><div id="w-cleny-b"></div></div><div><div id="w-cleny-n"></div></div></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Člen</th><th>Amplituda</th><th>Fáze</th><th>V komplexní rovině</th></tr></thead><tbody>
+<tr><td>zesílení \( K \)</td><td>vodorovně \( 20\log|K| \)</td><td>0° (záporné: −180°)</td><td>bod <i>K</i></td></tr>
+<tr><td>integrátor \( 1/p \)</td><td>−20 dB/dek, 0 dB při ω = 1</td><td>−90°</td><td>svisle zdola do 0</td></tr>
+<tr><td>derivace \( p \)</td><td>+20 dB/dek</td><td>+90°</td><td>svisle nahoru z 0</td></tr>
+<tr><td><b>pól vlevo</b> \( \dfrac{1}{Tp+1} \)</td><td><b>−20 dB/dek</b> od zlomu; ve zlomu −3 dB</td><td>0° → <b>−90°</b>, ve zlomu −45°</td><td>půlkružnice z 1 do 0, 4. kvadrant</td></tr>
+<tr><td><b>nula vlevo</b> \( Tp+1 \)</td><td><b>+20 dB/dek</b></td><td>0° → <b>+90°</b></td><td>přímka Re = 1 nahoru</td></tr>
+<tr><td><b>pól vpravo</b> \( \dfrac{1}{-Tp+1} \)</td><td>−20 dB/dek</td><td>0° → <b>+90°</b></td><td>půlkružnice, 1. kvadrant</td></tr>
+<tr><td><b>nula vpravo</b> \( -Tp+1 \)</td><td>+20 dB/dek</td><td>0° → <b>−90°</b></td><td>přímka Re = 1 dolů</td></tr>
+<tr><td>kmitavý \( \dfrac{1}{T^2p^2+2\xi Tp+1} \)</td><td>−40 dB/dek; pro malé ξ převýšení ≈ \( 1/(2\xi) \)</td><td>0° → −180°, ve zlomu −90°</td><td>z 1 přes −j/(2ξ) do 0</td></tr>
+<tr><td>zpoždění \( \e^{-\tau p} \)</td><td>beze změny</td><td>\( -\omega\tau \) [rad], padá donekonečna</td><td>kružnice pořád dokola</td></tr>
+</tbody></table></div>
+<div class="box tip" data-t="stačí si pamatovat jedno"><p>Pól −20 dB/dek, nula +20 dB/dek – <b>vždy</b>. Fáze jde u kořenů vlevo stejným směrem jako amplituda, u kořenů vpravo opačným.</p></div>
+
+<h3 id="bode-postup">Postup: Bode od ruky</h3>
+<ol class="steps">
+<li><b>Tvar s časovými konstantami.</b> Vytkni <i>K</i>, spočítej integrátory <i>r</i>, označ závorky s minusem (kořeny vpravo).</li>
+<li><b>Začátek amplitudy:</b> sklon \( -20r \) dB/dek, prodloužený do ω = 1 má hodnotu \( 20\log K \).</li>
+<li><b>Zlomy</b> \( 1/T \) od nejmenšího: pól −20, nula +20, komplexní pár ±40 dB/dek.</li>
+<li><b>Začátek fáze:</b> \( -90^\circ\cdot r \); pro záporné <i>K</i> ještě −180°.</li>
+<li><b>Schody fáze:</b> každý kořen ±90°, ve zlomu přesně polovina.</li>
+<li><b>Kontrola:</b> bez kořenů vpravo a zpoždění odpovídá konečnému sklonu −20<i>n</i> dB/dek fáze −90<i>n</i>°.</li>
+</ol>
+<div class="box example" data-t="Bodeho charakteristika od ruky"><p>\( F(p) = \dfrac{10}{p(10p+1)(0{,}1p+1)} \)</p>
+<ul><li>Začátek: −20 dB/dek mířící na 20 dB v ω = 1, takže 40 dB v ω = 0,1.</li>
+<li>Zlom 0,1: −40 dB/dek → v ω = 1 je na 0 dB, v ω = 10 na −40 dB. Zlom 10: −60 dB/dek.</li>
+<li>Fáze: −90° na začátku, −135° v 0,1, asi −180° kolem ω = 1, nakonec −270°.</li>
+<li>Řez vyšel kolem 1 rad/s, kde je fáze asi −180°: smyčka je na hraně stability.</li></ul></div>
+
+<h3 id="vektory">Fáze jako součet úhlů: vektory od nul a pólů k bodu jω</h3>
+<p>Proč pól vlevo fázi ubírá a vpravo přidává? Každá závorka je <b>vektor</b> od kořene k bodu jω. Fáze = úhly od nul − úhly od pólů. Hýbej ω a sleduj, jak se vektory otáčejí.</p>
+<div id="w-vektory"></div>
+<ul>
+<li>Vektor od pólu <b>vlevo</b> se zvedá z 0° na 90°; odečte se → fáze klesne o 90°.</li>
+<li>Vektor od pólu <b>vpravo</b> jde ze 180° na 90°; odečte se → fáze o 90° stoupne.</li>
+<li>Nejrychleji se točí vektor kořene, kolem kterého jω právě prochází. Pól těsně u osy proto udělá skoro skok.</li>
+</ul>
+
+<h3 id="faze-z-amplitudy">Z amplitudové charakteristiky zpátky k přenosu</h3>
+<p>Typická úloha z testu: máš amplitudu a pár informací (počáteční fáze, kde leží kořeny). Máš dokreslit fázi a napsat přenos.</p>
+<ol class="steps" id="faze-postup">
+<li><b>Počáteční sklon</b> → integrátory (−20) nebo derivace (+20). Počáteční fáze to potvrdí; ±180° znamená záporné <i>K</i>.</li>
+<li><b>Každý zlom</b> → kořen: o −20 pól, o +20 nula, o ±40 dvojice. Kmitočet zlomu = |kořen|.</li>
+<li><b>Vlevo, nebo vpravo</b> řekne zadání nebo fáze.</li>
+<li><b>Zesílení</b> odečti tam, kde platí jen počáteční člen: \( |F| \approx K\omega^{\pm r} \), nejlépe v ω = 1.</li>
+<li><b>Fázi</b> slož ze schodů, ve zlomu polovina.</li>
+<li><b>Komplexní rovina:</b> začátek, konec, kvadranty podle fáze, směr růstu ω, zrcadlo pro ω &lt; 0.</li>
+</ol>
+<div class="box example" data-t="přenos z amplitudové charakteristiky"><p>Začátek +20 dB/dek, v ω = 1 hodnota −20 dB a zlom na −20 dB/dek, v ω = 10 zlom na −40 dB/dek. Počáteční fáze +90°, kořeny vlevo.</p>
+<ul><li>Derivace, <b>dvojnásobný</b> pól v 1 (změna o −40), pól v 10: \( F(p) = K\dfrac{p}{(p+1)^2(0{,}1p+1)} \).</li>
+<li>Pod ω = 1 je \( |F| \approx K\omega \), v ω = 1 tedy \( 20\log K = -20 \Rightarrow K = 0{,}1 \).</li>
+<li>Fáze: +90° → v ω = 1 asi −6° → v ω = 10 asi −124° → −180°.</li>
+<li>Komplexní rovina: z 0 nahoru, přes 1., 4. a 3. kvadrant, do 0 zleva (−180°).</li></ul></div>
+
+<h3 id="komplexni-rovina">V komplexní rovině stačí začátek, konec, kvadranty a průsečíky s osami</h3>
+<p>Bod z Bodeho grafu je v komplexní rovině vektor dané délky a úhlu. Posuň kmitočtem a sleduj oba.</p>
+<div class="sim-ctl" id="w-nb-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-nb-b"></div></div><div><div id="w-nb-n"></div></div></div>
+<div class="g3">
+<div class="card"><h4>Začátek ω → 0⁺</h4><ul><li>bez integrátoru: bod <i>K</i></li><li>s <i>r</i> integrátory: z nekonečna ze směru \( -90^\circ\cdot r \)</li></ul></div>
+<div class="card"><h4>Konec ω → ∞</h4><ul><li>víc pólů než nul: do počátku pod úhlem \( -90^\circ(n-m) \)</li><li>se zpožděním: spirála do počátku</li></ul></div>
+<div class="card"><h4>Průsečíky</h4><ul><li>se zápornou reálnou osou: \( \mathrm{Im}\,F = 0 \) – <b>rozhoduje o stabilitě</b></li><li>ω &lt; 0: zrcadlo podle reálné osy</li></ul></div>
+</div>
+<details id="rozklad-re-im"><summary>Výpočet reálné a imaginární části</summary><div>
+<p>Rozšiř komplexně sdruženým jmenovatelem. Pro \( F(p) = \dfrac{5}{p(p+1)} \):</p>
+\[ F(\mathrm{j}\omega) = \frac{5}{-\omega^2+\mathrm{j}\omega}\cdot\frac{-\omega^2-\mathrm{j}\omega}{-\omega^2-\mathrm{j}\omega} = \underbrace{\frac{-5}{\omega^2+1}}_{\mathrm{Re}} + \mathrm{j}\underbrace{\frac{-5}{\omega(\omega^2+1)}}_{\mathrm{Im}} \]
+<p>ω → 0⁺: Re → −5, Im → −∞, tedy svislá asymptota v −5. Imaginární část nikdy není nula, křivka zápornou reálnou osu neprotne: smyčka je stabilní pro každé kladné zesílení.</p>
+</div></details>
+<div class="box warning" data-t="arctg a kvadrant"><p>Kalkulačka z \( \arctan(\mathrm{Im}/\mathrm{Re}) \) vrací jen (−90°, 90°). Bezpečnější je sčítat příspěvky jednotlivých členů.</p></div>
+<ul class="take">
+<li>Amplituda nerozlišuje kořeny vlevo a vpravo, fáze ano.</li>
+<li>Ve zlomu: −3 dB a polovina schodu fáze.</li>
+<li>Zpoždění amplitudu nemění, jen pořád ubírá fázi.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="regulatory" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 2 (regulátory, přepočty konstant, reálné PD a PID, realizace operačním zesilovačem), skripta kap. 4, sbírka kap. 4, cvičení 6 a zadání PC projektu (volba realizační konstanty pomocí N). Ukázky a výklad součtu zlomů vlastní.</span></div>
+<h2>PID sčítá přítomnost, minulost a budoucnost odchylky</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Tři složky, tři různé otázky na odchylku.</p>
+<dl>
+<dt>P – teď</dt><dd>Zásah úměrný odchylce. Reaguje hned, ale bez odchylky nic nedělá, takže nějaká zbude.</dd>
+<dt>I – minulost</dt><dd>Sčítá odchylku, dokud nezmizí. Odstraní trvalou odchylku, ale zpomalí a ubere fázi.</dd>
+<dt>D – budoucnost</dt><dd>Reaguje na trend a brzdí včas. Zrychlí a uklidní, ale zesiluje šum.</dd>
+</dl></div>
+<div class="g3">
+<div class="card"><h4>PI</h4><p>Běžné procesy (teplota, průtok): chci nulovou odchylku.</p></div>
+<div class="card"><h4>PD</h4><p>Astatická soustava (polohové servo): integrátor už má soustava.</p></div>
+<div class="card"><h4>PID</h4><p>Rychlost i nulová odchylka zároveň.</p></div>
+</div>
+
+<h3 id="pid-odezvy">Jak regulátory reagují na skok odchylky</h3>
+<p>P skok zopakuje, I z něj udělá rampu, D špičku. Ostatní regulátory jsou jejich součet. <i>N</i> určuje <a href="#realizacni">realizační konstantu</a> ε, tedy jak vysoká špička bude.</p>
+<div class="sim-ctl" id="w-pid-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-pid-t"></div></div><div><div id="w-pid-b"></div></div></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Regulátor</th><th>Přenos</th><th>Bode</th><th>Odezva na skok</th></tr></thead><tbody>
+<tr><td>P</td><td>\( K_R \)</td><td>vodorovně, 0°</td><td>skok \( K_R \)</td></tr>
+<tr><td>I</td><td>\( \dfrac{1}{T_Ip} \)</td><td>−20 dB/dek, −90°</td><td>rampa z 0</td></tr>
+<tr><td>PI</td><td>\( K_R\dfrac{T_Ip+1}{T_Ip} \)</td><td>−20, od \( 1/T_I \) vodorovně; −90° → 0°</td><td>skok \( K_R \) a z něj rampa</td></tr>
+<tr><td>PD (reálný)</td><td>\( K_R\dfrac{T_Dp+1}{\varepsilon p+1} \)</td><td>vodorovně, od \( 1/T_D \) +20, od \( 1/\varepsilon \) vodorovně; 0 → +90 → 0</td><td>špička \( K_RT_D/\varepsilon \), klesne na \( K_R \)</td></tr>
+<tr><td>PID (reálný)</td><td>\( k_r\dfrac{(T_1p+1)(T_2p+1)}{p(\varepsilon p+1)} \)</td><td>„vana“ −20, 0, +20, nakonec vodorovně; −90 → +90 → 0</td><td>špička, pokles, rampa</td></tr>
+</tbody></table></div>
+
+<h3 id="realizacni">Realizační konstanta: kde má derivace přestat zesilovat</h3>
+<p><b>Problém:</b> ideální D zesiluje tím víc, čím vyšší je kmitočet. Šum by zesílilo nade všechny meze a skok odchylky by chtěl nekonečný zásah. <b>Řešení:</b> přidej pól \( 1/(\varepsilon p+1) \), který růst nad \( 1/\varepsilon \) zastaví. <b>Kolik má ε být:</b></p>
+\[ \varepsilon = \frac{T_D}{N}\qquad\text{a pro tvar s nulami}\qquad \varepsilon = \frac{1}{N}\,\frac{T_1T_2}{T_1+T_2} \]
+<div class="sim-ctl" id="w-eps-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-eps-b"></div></div><div><div id="w-eps-t"></div></div></div>
+<p id="w-eps-out" aria-live="polite"></p>
+<p>Oba vzorce jsou totéž, protože \( T_D = \dfrac{T_1T_2}{T_1+T_2} \). Co dělají, je líp vidět na kmitočtech – převrať je:</p>
+\[ \frac{1}{\varepsilon} = N\left(\frac{1}{T_1}+\frac{1}{T_2}\right) \]
+<ul>
+<li><b>Realizační pól leží <i>N</i>× dál, než je součet zlomů obou nul.</b> Čím větší <i>N</i>, tím míň zasáhne do návrhu.</li>
+<li>Součet \( 1/T_1+1/T_2 \) funguje jako <b>hladké maximum</b>: je-li jedna nula výrazně rychlejší, skoro se jí rovná. Jsou-li stejné, vyjde dvojnásobek. Pořád je to mezi 1× a 2× nejrychlejší nula.</li>
+<li><b>Co <i>N</i> stojí:</b> na začátku skoku je zásah \( N\cdot K_R \) a stejně se zesílí i šum. Proto <i>N</i> co nejmenší, jaké návrh snese.</li>
+</ul>
+<p><b>Jak <i>N</i> zvolit (ne naslepo):</b></p>
+<ol>
+<li><b>Fáze.</b> Realizační pól ubere v řezu \( \arctan(\omega_ř\varepsilon) \). Leží-li 10× nad řezem, je to 6°, 5× nad ním 11°, 3× nad ním 18°, 2× nad ním 27°. Řekni si, kolik můžeš ztratit.</li>
+<li><b>Zásah a šum.</b> Vejde se \( N\cdot K_R \) krát skok odchylky do rozsahu akčního členu? Když ne, <i>N</i> zmenši.</li>
+<li><b>Ověř.</b> Často stačí <i>N</i> = 2 až 3. Pól je pak ale blízko, takže ho počítej do návrhu a zkontroluj \( M_P \) i s ním.</li>
+</ol>
+<p>Hodnoty 10 a 100 ze zadání PC projektu ber jako příklad, ne jako pravidlo.</p>
+
+<h3 id="pid-tvary">Tři zápisy téhož PID a přepočty mezi nimi</h3>
+\[ F_R(p) = r_0 + \frac{r_i}{p} + r_dp = K_R\left(1 + \frac{1}{T_Ip} + T_Dp\right) = k_r\frac{(T_1p+1)(T_2p+1)}{p} \]
+<p>První plyne z časové rovnice, druhý se ladí v praxi (Ziegler–Nichols), třetí se hodí na Bodeho graf a hodograf.</p>
+<table class="formulas"><tbody>
+<tr><td>\( K_R = r_0,\quad T_I = \dfrac{r_0}{r_i},\quad T_D = \dfrac{r_d}{r_0} \)</td><td>zesílení a časové konstanty</td></tr>
+<tr><td>\( T_I = T_1+T_2,\quad T_D = \dfrac{T_1T_2}{T_1+T_2},\quad K_R = k_r(T_1+T_2) \)</td><td>z tvaru s nulami; \( k_r = r_i = K_R/T_I \)</td></tr>
+<tr><td>\( T_{1,2} = \dfrac{T_I}{2}\left(1 \pm \sqrt{1-\dfrac{4T_D}{T_I}}\right) \)</td><td>zpátky k nulám; reálné jen pro \( T_I \ge 4T_D \)</td></tr>
+<tr><td>PI: \( r_0 + \dfrac{r_i}{p} = k_r\dfrac{T_rp+1}{p},\quad T_r = \dfrac{r_0}{r_i} \)</td><td>PI ve dvou tvarech</td></tr>
+<tr><td>\( p_p = \dfrac{100}{r_0}\ [\%] \)</td><td>pásmo proporcionality: o kolik % rozsahu se musí změnit vstup, aby výstup přeběhl celý</td></tr>
+</tbody></table>
+<div class="box example" data-t="přepočet PID"><p>\( \dfrac{(10p+1)^2}{p} = 100p + 20 + \dfrac1p = 20\left(1 + \dfrac{1}{20p} + 5p\right) \), tedy \( K_R = 20,\ T_I = 20\,\mathrm{s},\ T_D = 5\,\mathrm{s} \). Dvojnásobná nula sedí s \( T_I = 4T_D \).</p></div>
+<details id="realizace-oz"><summary>Realizace operačním zesilovačem</summary><div>
+<p>Invertující zapojení: \( F(p) = -Z_2/Z_1 \) (vstupní impedance \( Z_1 \), zpětnovazební \( Z_2 \)). P: \( R_2/R_1 \). I: \( Z_2 = 1/(pC) \). PI: \( Z_2 = R_2 + 1/(pC_2) \). PD: \( Z_1 = R_1 \parallel C_1 \). Obecně platí, že velké zesílení se členem \( F_Z \) ve zpětné vazbě dá přenos \( 1/F_Z \). Analogové regulátory dnes přežívají tam, kde je potřeba velká šířka pásma, a pneumatické ve výbušném prostředí.</p>
+</div></details>
+<ul class="take">
+<li>I vynuluje odchylku a stojí 90° fáze. D fázi přidá a stojí šum.</li>
+<li>Ideální D postavit nejde; \( \varepsilon = T_D/N \). <i>N</i> plyne z fáze, kterou můžeš v řezu ztratit, a z rozsahu akčního členu.</li>
+<li>Mezi třemi tvary PID musíš umět přecházet na papíře.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="prenosy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 3 (typy přenosů ve zpětnovazebním řízení), skripta kap. 5, sbírka př. 1.1, cvičení 2. Ukázka vlastní.</span></div>
+<h2>Všechny přenosy uzavřené smyčky mají stejný jmenovatel 1&nbsp;+&nbsp;F₀</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Čitatel je cesta od vstupu k signálu. Jmenovatel je vždy 1 + celá smyčka.</p>
+<dl>
+<dt>Problém</dt><dd>Zajímá nás výstup, odchylka i akční zásah, a to při skoku žádané hodnoty i při poruše. To je hodně přenosů.</dd>
+<dt>Úleva</dt><dd>Všechny mají jmenovatel \( 1 + F_0(p) \). Smyčka má tedy <b>jednu</b> stabilitu pro všechny a stačí zkoumat \( F_0 \).</dd>
+</dl></div>
+<div data-blocks='{"w":640,"h":210,"alt":"Smyčka se zpětnou vazbou F_Z a poruchou na vstupu soustavy","nodes":{"w":{"x":16,"y":90,"t":"io","label":"w"},"s":{"x":84,"y":90,"t":"sum"},"R":{"x":210,"y":90,"label":"F_R(p)"},"a":{"x":322,"y":90,"t":"sum"},"u":{"x":322,"y":26,"t":"io","label":"u"},"S":{"x":440,"y":90,"label":"F_S(p)"},"b":{"x":540,"y":90,"t":"pt"},"y":{"x":626,"y":90,"t":"io","label":"y","side":"right"},"Z":{"x":322,"y":172,"label":"F_Z(p)"}},"edges":[["w","s",{"sign":"+"}],["s","R",{"label":"ε"}],["R","a",{"label":"x"}],["u","a",{"sign":"+"}],["a","S"],["S","b"],["b","y"],["b","Z",{"via":[[540,172]]}],["Z","s",{"via":[[84,172]],"sign":"−","label":"v"}]]}'></div>
+
+<h3 id="prenosy-vzorce">Přenosy, které je potřeba umět zpaměti</h3>
+<table class="formulas"><tbody>
+<tr><td>\( F_0 = F_R\,F_S\,F_Z \)</td><td><b>otevřená smyčka</b> – rozpoj před rozdílovým členem a projdi celou</td></tr>
+<tr><td>\( F_w = \dfrac{Y}{W} = \dfrac{F_RF_S}{1+F_0} \)</td><td><b>řízení</b>; chceme v ustáleném stavu 1</td></tr>
+<tr><td>\( F_u = \dfrac{Y}{U} = \dfrac{F_S}{1+F_0} \)</td><td><b>porucha</b> na vstupu soustavy; chceme 0</td></tr>
+<tr><td>\( F_e = \dfrac{E}{W} = \dfrac{1}{1+F_0} \)</td><td><b>odchylka</b> pro \( F_Z = 1 \); obecně \( 1 - F_w \)</td></tr>
+<tr><td>\( F_a = \dfrac{X}{W} = \dfrac{F_R}{1+F_0} \)</td><td><b>akční veličina</b> – jak velký zásah to stojí</td></tr>
+</tbody></table>
+
+<h3 id="limitni-vety">Který přenos to je, poznáš ze začátku a konce odezvy</h3>
+<p>Pro skok na vstupu dosaď do přenosu nekonečno a nulu:</p>
+\[ y(0^+) = \lim_{p\to\infty}F(p),\qquad y(\infty) = \lim_{p\to 0} F(p)\quad\text{(jen pro stabilní!)} \]
+<div id="w-prenosy"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Přenos</th><th data-l="začátek">začátek</th><th data-l="konec, s integrátorem">konec s integrátorem ve smyčce</th><th data-l="konec, bez integrátoru">konec bez integrátoru</th></tr></thead><tbody>
+<tr><td>\( F_w \) řízení</td><td><b>0</b></td><td><b>1</b></td><td>\( \dfrac{K_0}{1+K_0} \)</td></tr>
+<tr><td>\( F_e \) odchylka</td><td><b>1</b></td><td><b>0</b></td><td>\( \dfrac{1}{1+K_0} \)</td></tr>
+<tr><td>\( F_u \) porucha</td><td><b>0</b></td><td><b>0</b> (integrátor v regulátoru); \( 1/K_R \) (jen v soustavě)</td><td>\( \dfrac{K_S}{1+K_0} \)</td></tr>
+<tr><td>\( F_a \) akční veličina</td><td><b>hned něco</b> (P, PD, PI), 0 pro čisté I</td><td>0, je-li integrátor v soustavě</td><td>\( \dfrac{K_R}{1+K_0} \)</td></tr>
+</tbody></table></div>
+<p><b>Úloha „který z přenosů to může být?“</b></p>
+<ol class="steps"><li>Je stabilní? Když ne, žádný rozumný přenos smyčky to není.</li><li>Spočítej začátek (\( p \to \infty \)) a konec (\( p \to 0 \)).</li><li>0 → 1 řízení, 1 → 0 odchylka, 0 → 0 porucha, okamžitá reakce akční veličina.</li></ol>
+<ul class="take">
+<li>Čitatel = přímá cesta, jmenovatel = 1 + smyčka.</li>
+<li>Stabilita je vlastnost smyčky, ne jednotlivého přenosu.</li>
+<li>Začátek a konec odezvy přenos prozradí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="odchylka" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 3 (ustálená regulační odchylka pro řízení a poruchu, předřazený zesilovač), skripta kap. 5.3, sbírka př. 1.2. Ukázka vlastní.</span></div>
+<h2>Ustálenou odchylku určuje počet integrátorů ve smyčce</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Kolik integrátorů má smyčka, tolik stupňů vstupu sleduje bez trvalé chyby.</p>
+<dl>
+<dt>Bez integrátoru</dt><dd>P regulátor vydá zásah jen tehdy, když vidí odchylku. Aby soustavu udržel, musí nějaká zůstat.</dd>
+<dt>S integrátorem</dt><dd>Integrátor drží zásah i při nulové odchylce. Skok tedy vyrovná úplně.</dd>
+<dt>Rampa</dt><dd>Potřebuje zásah, který pořád roste, tedy ještě jeden integrátor.</dd>
+</dl></div>
+<div id="w-odchylka"></div>
+<p>Počítá se větou o konečné hodnotě, \( e(\infty) = \lim_{p\to 0} p\,W(p)\,F_e(p) \). Vyjde vždy jedno z těchto políček (<i>r</i> integrátorů v regulátoru, <i>s</i> v soustavě):</p>
+<div class="scroll"><table class="stack" id="tab-odchylka"><thead><tr><th data-l="r + s">\( r+s \)</th><th data-l="skok w₁">skok \( w_1 \)</th><th data-l="rampa w₂t">rampa \( w_2t \)</th><th data-l="parabola ½w₃t²">parabola \( \tfrac12w_3t^2 \)</th></tr></thead><tbody>
+<tr><td>0</td><td>\( \dfrac{w_1}{1+K_0} \)</td><td>∞</td><td>∞</td></tr>
+<tr><td>1</td><td>0</td><td>\( \dfrac{w_2}{K_0} \)</td><td>∞</td></tr>
+<tr><td>2</td><td>0</td><td>0</td><td>\( \dfrac{w_3}{K_0} \)</td></tr>
+</tbody></table></div>
+<h3 id="odchylka-porucha">U poruchy záleží, kde integrátor je</h3>
+<p>Poruchu na vstupu soustavy vyrovná jen integrátor v <b>regulátoru</b>: musí ležet mezi měřením a místem, kde porucha vstupuje. Integrátor v soustavě je až za ní.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>regulátor / soustava</th><th data-l="skok u₁">skok \( u_1 \)</th><th data-l="rampa u₂t">rampa \( u_2t \)</th></tr></thead><tbody>
+<tr><td>P nebo PD, statická (\( r = 0,\ s = 0 \))</td><td>\( -\dfrac{u_1K_S}{1+K_0} \)</td><td>\( -\infty \)</td></tr>
+<tr><td>P nebo PD, astatická (\( r = 0,\ s \ge 1 \))</td><td>\( -\dfrac{u_1}{K_R} \)</td><td>\( -\infty \)</td></tr>
+<tr><td>I, PI, PID (\( r = 1 \))</td><td>0</td><td>\( -\dfrac{u_2}{K_R} \)</td></tr>
+</tbody></table></div>
+<div class="box example" data-t="P regulátor na předepsanou odchylku"><p>Soustava se zesílením <i>k</i>, odchylka má být pod 3 %: \( \dfrac{1}{1+r_0k} \lt 0{,}03 \Rightarrow r_0 \gt \dfrac{32{,}3}{k} \). Statiku jsme splnili, ale s takovým zesílením bude odezva silně překmitávat. <b>Přesnost a klid jdou proti sobě.</b></p></div>
+<div class="box warning" data-t="nejdřív stabilita"><p>Věta o konečné hodnotě dá číslo i pro nestabilní smyčku. Neznamená nic, odezva se neustálí.</p></div>
+<details id="predfiltr"><summary>Nulová odchylka bez integrátoru: předřazený zesilovač</summary><div>
+<p>Když výstup končí na \( \frac{K_0}{1+K_0} \), stačí žádanou hodnotu předem zvětšit o \( K_F = \frac{1+K_0}{K_0} \), nebo zvolit zpětnou vazbu \( K_Z = \frac{K_0-1}{K_0} \). <b>Háček:</b> funguje to, jen dokud přesně znáš \( K_0 \), a na poruchy to nemá vliv. Integrátor přesný model nepotřebuje.</p>
+</div></details>
+<ul class="take">
+<li>Skok chce jeden integrátor, rampa dva, parabola tři.</li>
+<li>Na poruchu musí být integrátor v regulátoru.</li>
+<li>Chybí-li právě jeden, zbude konstantní odchylka nepřímo úměrná zesílení.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="stabilita" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 5 (stabilita, Hurwitzovo kritérium, příklad s PD regulátorem), skripta kap. 6.1–6.2, sbírka př. 4.2–4.3. Ukázka vlastní.</span></div>
+<h2>Stabilní smyčka má všechny kořeny charakteristické rovnice vlevo</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Každý pól \( p_i \) uzavřené smyčky přidá do odezvy \( \e^{p_it} \). Vlevo dozní, vpravo uteče.</p>
+<dl>
+<dt>Podmínka</dt><dd>Všechny kořeny \( 1 + F_0(p) = 0 \) mají zápornou reálnou část.</dd>
+<dt>Problém</dt><dd>Kořeny polynomu vyššího řádu ručně nespočítáš, natož s neznámým zesílením.</dd>
+<dt>Nápad</dt><dd>Nepotřebuješ je znát, jen vědět, že jsou vlevo. To jde poznat z koeficientů – Hurwitz, Routh–Schur.</dd>
+</dl></div>
+<h3 id="hurwitz">Hurwitz pro třetí řád: jediná podmínka, kterou budeš opravdu používat</h3>
+<p>Charakteristický polynom = jmenovatel \( F_0 \) + čitatel \( F_0 \):</p>
+\[ \Delta(p) = a_3p^3 + a_2p^2 + a_1p + a_0,\qquad \text{stabilní} \iff a_i \gt 0\ \text{ a }\ a_2a_1 \gt a_3a_0 \]
+<ul>
+<li><b>Chybí koeficient nebo má jiné znaménko?</b> Nestabilní, hotovo.</li>
+<li><b>Řád 1 a 2:</b> kladné koeficienty stačí.</li>
+<li><b>Rovnost</b> \( a_2a_1 = a_3a_0 \) je mez stability: smyčka kmitá netlumeně s \( \omega_k^2 = a_1/a_3 \). Přesně tohle se počítá v Ziegler–Nicholsovi.</li>
+</ul>
+<details><summary>Hurwitzova matice a Routh–Schur pro vyšší řády</summary><div>
+<p>Matice z koeficientů (konvence přednášek); všechny hlavní subdeterminanty musí být kladné, při kladných koeficientech stačí do řádu <i>n</i> − 1:</p>
+\[ H = \begin{bmatrix} a_2 & a_3 & 0\\ a_0 & a_1 & a_2\\ 0 & 0 & a_0\end{bmatrix},\qquad \Delta_1 = a_2,\quad \Delta_2 = a_2a_1 - a_3a_0 \]
+<p>Na mezi stability se polynom rozloží na \( (a_3p + a_2)(p^2 + \omega_k^2) \), odtud \( \omega_k \). <b>Routh–Schur</b> místo determinantů postupně redukuje řadu koeficientů; všechny prvky musí mít stejné znaménko. Pro vyšší řády je pohodlnější.</p>
+</div></details>
+<h3 id="stabilita-oblast">Oblast stability: pro která nastavení regulátoru to funguje</h3>
+<p>\( F_S = \dfrac{0{,}2}{p(5p+1)^2} \), ideální PD \( F_R = K(Tp+1) \). Posouvej nastavením a sleduj bod v mapě i odezvu.</p>
+<div class="sim-ctl" id="w-stab-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-stab-m"></div></div><div><div id="w-stab-s"></div></div></div>
+<div class="box example" data-t="odkud se hranice vzala"><p>\( \Delta = 25p^3 + 10p^2 + (1+0{,}2KT)p + 0{,}2K \). Hurwitz: \( 10(1+0{,}2KT) \gt 25\cdot 0{,}2K \), po úpravě \( K(2T-5) \gt -10 \). Pro \( T \gt 2{,}5 \) stabilní vždy, jinak jen pro \( K \lt \dfrac{10}{5-2T} \). Derivace „táhne“ póly doleva.</p></div>
+<ul class="take">
+<li>Stabilitu smyčky určuje \( 1 + F_0 \), ne stabilita \( F_0 \).</li>
+<li>Třetí řád: \( a_2a_1 \gt a_3a_0 \) a kladné koeficienty.</li>
+<li>Rovnost dává kritické zesílení i frekvenci kmitů.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="nyquist" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 5 (Cauchyho věta o argumentu, Nyquistovo kritérium, póly v počátku, zjednodušené a logaritmické kritérium, podmíněná stabilita), skripta kap. 6.3, sbírka kap. 3, cvičení 3, půlsemestrální testy 2023. Mapovací ukázka podle přednášky, ostatní vlastní.</span></div>
+<h2>Nyquistovo kritérium počítá, kolikrát křivka otevřené smyčky oběhne bod −1</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Bod −1 je „signál se vrátil stejně velký a převrácený“. Tam se smyčka živí sama.</p>
+<dl>
+<dt>Problém</dt><dd>Hurwitz chce přesný polynom. Neumí zpoždění ani změřenou charakteristiku a neřekne, <b>jak daleko</b> od nestability jsi.</dd>
+<dt>Nápad</dt><dd>Nakresli otevřenou smyčku \( F_0(\mathrm{j}\omega) \) a dívej se, jak obchází −1.</dd>
+<dt>Výhoda</dt><dd>O uzavřené smyčce rozhodneš z otevřené a rovnou vidíš rezervu.</dd>
+</dl></div>
+
+<h3 id="nyquist-zjednodusene">Nejčastější případ: otevřená smyčka nemá nestabilní póly</h3>
+<div class="box theorem" data-t="zjednodušené kritérium"><p>Jdeš-li po \( F_0(\mathrm{j}\omega) \) ve směru rostoucí ω a máš bod −1 stále <b>po levé ruce</b>, je uzavřená smyčka stabilní.</p></div>
+<p>V našem Bodeho grafu totéž jedním pohledem: <b>v kmitočtu řezu je fáze pod čarou 0 dB → stabilní</b>, na čáře → mez, nad čarou → nestabilní.</p>
+<div class="box warning" data-t="podmíněná stabilita"><p>Když fáze přechází −180° víckrát, pohled na kmitočet řezu může klamat. Taková smyčka se dá destabilizovat i <b>snížením</b> zesílení. Tam počítej oběhy.</p></div>
+
+<h3 id="nyquist-kriterium">Úplné kritérium: počítání oběhů</h3>
+<div class="box theorem" data-t="Nyquistovo kritérium"><p>Smyčka je stabilní, právě když \( F_0(\mathrm{j}\omega) \) pro ω od −∞ do ∞ obíhá bod −1 <b>proti směru hodin tolikrát, kolik má otevřená smyčka pólů vpravo</b>: \( N = P \). Jinak má uzavřená smyčka \( Z = P - N \) nestabilních pólů.</p></div>
+<div class="sim-ctl" id="w-nyq-ctl" style="margin-top:0"></div>
+<div id="w-nyq"></div>
+<ol class="steps">
+<li><b><i>P</i>:</b> spočítej póly \( F_0 \) vpravo. Pozor, \( 2p-1 = -(-2p+1) \): pól v +0,5 a k tomu záporné zesílení.</li>
+<li><b>Kladné ω:</b> začátek, konec, kvadranty, průsečík se zápornou osou.</li>
+<li><b>Záporné ω:</b> zrcadlo podle reálné osy.</li>
+<li><b><i>r</i> integrátorů:</b> uzavři přes nekonečno o \( r\cdot 180^\circ \) <b>po směru hodin</b>.</li>
+<li><b><i>N</i>:</b> z bodu −1 veď polopřímku. Průchod proti směru hodin +1, po směru −1. Porovnej s <i>P</i>.</li>
+</ol>
+<details id="poly-v-pocatku"><summary>Proč se křivka uzavírá přes nekonečno po směru hodin</summary><div>
+<p>Pól v počátku leží přímo na cestě, takže ho obejdeme malou půlkružnicí zprava, \( p = \rho\,\e^{\mathrm{j}\varphi} \), \( \rho \to 0 \), φ od −90° do +90°. Tam je \( F_0 \approx \dfrac{k}{p^r} = \dfrac{k}{\rho^r}\,\e^{-\mathrm{j}r\varphi} \): velikost jde k nekonečnu a úhel klesne o \( r\cdot180^\circ \), tedy po směru hodin. Obejitý pól se počítá, jako by ležel vlevo. Stejně se obcházejí póly na imaginární ose.</p>
+</div></details>
+
+<h3 id="cauchy">Odkud se počítání oběhů bere</h3>
+<p>Vezmi uzavřenou křivku v rovině <i>p</i> a dosaď ji do <i>F</i>. Vektor od kořene <b>uvnitř</b> se otočí o 360°, od kořene <b>vně</b> se jen zakývá. Obraz proto oběhne počátek (nuly − póly uvnitř)krát. Posouvej kružnici přes kořeny:</p>
+<div class="sim-ctl" id="w-map-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-map-p"></div></div><div><div id="w-map-f"></div></div></div>
+<p>U smyčky je křivkou celá <b>pravá polorovina</b> (imaginární osa a nekonečná půlkružnice) a funkcí \( 1 + F_0 \). Její nuly jsou póly uzavřené smyčky, její póly jsou póly otevřené. A oběhy \( 1 + F_0 \) kolem 0 jsou totéž co oběhy \( F_0 \) kolem −1.</p>
+<div class="box example" data-t="který přenos patří ke křivce"><p>Křivka začíná i končí na kladné reálné ose. <b>Znaménko</b> zesílení určí, kde začíná. <b>Zpoždění</b> by ji stáčelo do spirály, ta tu není. Pól \( 2p-1 \) dává <i>P</i> = 1, takže pro stabilitu je potřeba jeden oběh −1 proti směru hodin.</p></div>
+<ul class="take">
+<li>Bez nestabilních pólů: −1 po levé ruce = stabilní.</li>
+<li>S nestabilními póly: \( N = P \), proti směru hodin.</li>
+<li>Integrátory uzavři po směru hodin, každý o 180°.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="zasoby" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 4 (analýza pomocí frekvenčních charakteristik, zásoby stability, typické hodnoty, vztah k překmitu), skripta kap. 7.3. Ukázka vlastní.</span></div>
+<h2>Zásoby stability říkají, jak daleko má smyčka do rozkmitání</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Stabilní nestačí. Chceme rezervu, protože model nikdy nesedí přesně a těsně u meze smyčka dlouho kmitá.</p>
+<dl>
+<dt>Zesílení</dt><dd>Kolikrát ho můžu zvětšit? → amplitudová bezpečnost \( M_G \)</dd>
+<dt>Fáze</dt><dd>Kolik stupňů můžu ztratit? → fázová bezpečnost \( M_P \)</dd>
+<dt>Zpoždění</dt><dd>Jaké ještě snesu? → \( M_D = M_P/\omega_ř \) (\( M_P \) v radiánech)</dd>
+<dt>Vzdálenost</dt><dd>Jak blízko k −1 se křivka dostane? → zásoba v modulu \( M_M \)</dd>
+</dl></div>
+<div class="sim-ctl" id="w-zas-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-zas-b"></div></div><div><div id="w-zas-n"></div></div></div>
+<h3>Kde se čtou</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Zásoba</th><th>Bode</th><th>Komplexní rovina</th><th>Chceme</th></tr></thead><tbody>
+<tr><td>fáze \( M_P \)</td><td>v <b>řezu</b> (amplituda na 0 dB): o kolik je fáze pod čarou</td><td>úhel od záporné osy k průsečíku s jednotkovou kružnicí</td><td>30° až 60°</td></tr>
+<tr><td>amplituda \( M_G \)</td><td>tam, kde <b>fáze</b> protne čáru (−180°): o kolik je amplituda pod ní</td><td>\( 1/x \), kde −<i>x</i> je průsečík se zápornou osou</td><td>≥ 2 (6 dB), nejméně 1,6</td></tr>
+<tr><td>modul \( M_M \)</td><td>nevidíš přímo</td><td>nejmenší vzdálenost od −1</td><td>≥ 0,5, nejméně 0,4</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Modul je nejpřísnější:</b> \( M_M = 0{,}5 \) zaručí \( M_G \ge 2 \) i \( M_P \ge 29^\circ \), opačně to neplatí.</li>
+<li><b>Menší \( M_P \) = větší překmit.</b> 45° dává zhruba 20–25 % (když amplituda kolem řezu klesá −20 dB/dek).</li>
+</ul>
+<div class="box tip" data-t="souvislost: pískání mikrofonu"><p>Mikrofon chytí reproduktor a na frekvenci, kde se signál vrátí ve fázi a zesílený, začne pískat. Je to táž podmínka \( F_0 = -1 \). Zvukař stáhne zesílení (zvětší \( M_G \)) nebo tu jednu frekvenci utlumí.</p></div>
+<ul class="take">
+<li>\( M_P \) se čte v řezu amplitudy, \( M_G \) v průchodu fáze.</li>
+<li>Orientačně: 6 dB a 45°.</li>
+<li>Zpoždění ubírá fázi, amplitudu nechá.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="kriteria" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 4 (integrální kritéria, Nekolného doplněk), přednáška 7 (minimalizace kvadratické plochy, K<sub>R</sub> = 4,6), skripta kap. 7.1, cvičení 4, půlsemestrální testy 2023 (výpočet J<sub>L</sub>). Ukázka vlastní.</span></div>
+<h2>Integrální kritéria hodnotí celý průběh odchylky jedním číslem</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Sečti odchylku přes čas. Podle toho, jak ji sečteš, trestáš něco jiného.</p>
+<dl>
+<dt>Problém</dt><dd>Které ze dvou nastavení je lepší? Jedno má menší překmit, druhé se dřív ustálí.</dd>
+<dt>Nápad</dt><dd>Jedno číslo za celý děj. Nejlepší nastavení je to s minimem.</dd>
+</dl></div>
+<table class="formulas"><tbody>
+<tr><td>\( J_L = \displaystyle\int_0^\infty e\,\mathrm{d}t \)</td><td><b>lineární</b> – plochy nad a pod se odečtou, takže kmitavý děj může vyjít „dobře“. Jen pro nekmitavé.</td></tr>
+<tr><td>\( J_{UL} = \displaystyle\int_0^\infty |e|\,\mathrm{d}t \)</td><td><b>absolutní</b> (IAE) – skutečná plocha</td></tr>
+<tr><td>\( J_K = \displaystyle\int_0^\infty e^2\,\mathrm{d}t \)</td><td><b>kvadratické</b> (ISE) – trestá velké odchylky; optimum <b>hodně kmitá</b>. Jediné jde spočítat algebraicky.</td></tr>
+<tr><td>\( J_{ITAE} = \displaystyle\int_0^\infty t\,|e|\,\mathrm{d}t \)</td><td><b>ITAE</b> – trestá dlouhé doznívání; klidnější průběhy, jen simulací</td></tr>
+</tbody></table>
+<p>Zůstává-li trvalá odchylka, dosazuje se \( e(t) - e(\infty) \), jinak by integrál nekonvergoval.</p>
+<div class="sim-ctl" id="w-krit-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-krit-e"></div></div><div><div id="w-krit"></div></div></div>
+<p>P regulátor na soustavu \( \dfrac{0{,}1}{p(3p+1)(0{,}8p+1)} \). \( J_K \) má minimum u \( K_R \approx 4{,}6 \), kde smyčka výrazně kmitá. ITAE dává menší zesílení a klid.</p>
+<h3 id="jl-trik">Trik z testu: J<sub>L</sub> bez integrování</h3>
+<p>Když smyčka končí s nulovou odchylkou, je \( J_L = \lim_{p\to 0} E(p) \). S čistým I regulátorem \( F_R = 1/p \) je akční veličina přímo integrál odchylky, takže <b>\( J_L = x(\infty) \)</b> a \( e = \dot x \).</p>
+<div class="box example" data-t="lineární kritérium z akční veličiny"><p>\( x(t) = 2 - t\e^{-t} - 2\e^{-t} \) ⇒ \( J_L = x(\infty) = 2 \). Kontrola: \( e = \dot x = \e^{-t} + t\e^{-t} \), integrál 1 + 1 = 2.</p></div>
+<details id="nekolny"><summary>Nekolného doplněk: J<sub>K</sub> bez integrování</summary><div>
+<p>Jmenovatel \( E(p) \) redukuj Routh–Schurovým algoritmem až do konce (koeficienty redukce \( \alpha_i \)). Řádek čitatele redukuj stejně: vždy odečti tolik podtrženého jmenovatele, aby zmizel první prvek (\( \beta_i \)). Pak \( J_K = \dfrac12\sum_{i=1}^n \dfrac{\beta_i^2}{\alpha_i} \).</p>
+<p>Pro soustavu výše: \( J_K = \frac12\left(0{,}63 + \frac{3{,}8}{1-0{,}063K_R} + \frac{1-0{,}063K_R}{0{,}1K_R}\right) \), minimum při \( K_R \approx 4{,}6 \).</p>
+</div></details>
+<ul class="take">
+<li>\( J_K \) se dobře počítá, ale optimum kmitá. ITAE dává klidný děj, ale musíš simulovat.</li>
+<li>\( J_L \) jen pro nekmitavé průběhy; s I regulátorem \( J_L = x(\infty) \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="hodograf" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 4 (metoda kořenového hodografu, pravidla konstrukce), skripta kap. 7.2, sbírka kap. 2, cvičení 3. Krokovací ukázka a příklady vlastní, příklad s komplexními póly podle sbírky.</span></div>
+<h2>Kořenový hodograf ukazuje, kam se pohnou póly smyčky, když přidáváš zesílení</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Póly uzavřené smyčky vyjdou z pólů otevřené a s rostoucím zesílením doputují do nul (nebo do nekonečna).</p>
+<dl>
+<dt>Problém</dt><dd>Póly uzavřené smyčky rozhodují o všem, ale pro každé <i>K</i> bys hledal kořeny znovu.</dd>
+<dt>Nápad</dt><dd>\( 1 + KF_0 = 0 \) přepiš na \( F_0 = -1/K \). Úhel musí být 180° a na <i>K</i> nezávisí. Tvar větví tedy nakreslíš bez počítání kořenů.</dd>
+<dt>Kde je které <i>K</i></dt><dd>Řekne velikost: \( K = 1/|F_0(p)| \).</dd>
+</dl></div>
+
+<h3 id="gmk-pravidla">Pravidla konstrukce – seřazená podle důležitosti</h3>
+<div class="sim-ctl" id="w-gmk-ctl" style="margin-top:0"></div>
+<div id="w-gmk"></div>
+<div class="sim-bar" id="w-gmk-bar"></div>
+<p id="w-gmk-txt" aria-live="polite" style="min-height:3.2em"></p>
+<p><b>Na náčrt stačí prvních pět:</b></p>
+<ol class="steps">
+<li><b>Symetrie</b> podle reálné osy.</li>
+<li><b>Počet větví</b> = počet pólů <i>n</i>.</li>
+<li><b>Odkud kam:</b> z pólů (<i>K</i> = 0) do nul (<i>K</i> → ∞), zbylých \( n-m \) do nekonečna.</li>
+<li><b>Reálná osa:</b> bod na ni patří, když je <b>napravo</b> od něj <b>lichý</b> počet reálných pólů a nul.</li>
+<li><b>Asymptoty:</b> z těžiště \( \sigma = \dfrac{\sum\text{póly}-\sum\text{nuly}}{n-m} \) pod úhly \( \dfrac{180^\circ+i\cdot360^\circ}{n-m} \).</li>
+</ol>
+<details><summary>Další tři pravidla, když je potřeba přesnost</summary><div>
+<ol class="steps" start="6">
+<li><b>Průsečík s imaginární osou:</b> kritické <i>K</i> dá Hurwitz.</li>
+<li><b>Odbočení z reálné osy:</b> \( \sum\dfrac{1}{x-\alpha_i} = \sum\dfrac{1}{x-\beta_j} \) (α póly, β nuly). Větve odbočí kolmo.</li>
+<li><b>Výstup z komplexního pólu:</b> \( \gamma_k = 180^\circ - \sum_{i\ne k}\angle(\alpha_k-\alpha_i) + \sum\angle(\alpha_k-\beta_j) \).</li>
+</ol>
+</div></details>
+<h3 id="gmk-tvary">Tři tvary, které stojí za zapamatování</h3>
+<div class="g3">
+<div class="card"><h4>Dva póly</h4><p>Potkají se uprostřed a odbočí kolmo. Stabilní vždy, s rostoucím <i>K</i> kmitá víc.</p></div>
+<div class="card"><h4>Dva póly a nula vlevo od nich</h4><p>Obkrouží nulu a vrátí se na reálnou osu. Kmitá jen pro střední <i>K</i>. <b>Proto přidáváme D.</b></p></div>
+<div class="card"><h4>Tři a víc pólů</h4><p>Asymptoty ±60° (±45°) míří doprava. Od nějakého <i>K</i> je smyčka nestabilní.</p></div>
+</div>
+<div class="box warning" data-t="nestabilní pól nejde vykrátit"><p>Polohu pólu nikdy neznáš přesně. Mezi ním a „krátící“ nulou zůstane vpravo krátká větev a smyčka je <b>nestabilní pro každé zesílení</b>. Nestabilní pól se musí přetáhnout doleva zpětnou vazbou.</p></div>
+<div class="box note" data-t="v rovině z"><p>Pravidla jsou stejná, jen hranicí stability je jednotková kružnice.</p></div>
+<ul class="take">
+<li>Z pólů do nul, přebytek po asymptotách.</li>
+<li>Na reálné ose: lichý počet kořenů napravo.</li>
+<li>Nuly větve přitahují, póly odpuzují.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="navrh" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (metoda standardního tvaru frekvenční charakteristiky, příklad s astatickou soustavou, inverzní regulátor, nuly regulátoru a porucha), skripta kap. 8.1, cvičení 4 a 5, zadání PC projektu. Ukázky vlastní, čísla příkladu podle přednášky.</span></div>
+<h2>Návrh ve frekvenční oblasti: vytvaruj F₀ tak, aby v kmitočtu řezu klesala −20 dB/dek</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>V Bodeho grafu se přenosy sčítají. Regulátor je to, co k soustavě přičteš, aby vyšel dobrý tvar.</p>
+<dl>
+<dt>Nízké ω</dt><dd>Velké zesílení a integrátor → malá ustálená odchylka.</dd>
+<dt>Okolí řezu</dt><dd>Sklon −20 dB/dek co nejširší → fáze kolem −90°, velká \( M_P \), malý překmit. Řez co nejvýš → rychlost.</dd>
+<dt>Vysoké ω</dt><dd>Zesílení klesá → šum neprojde.</dd>
+</dl></div>
+<p>Navrhni si regulátor sám. Vyber typ, táhni jeho nuly a póly (v hodografu nebo zlomy v Bodeho grafu) a zesílení tahem za amplitudu.</p>
+<div id="w-siso"></div>
+<p style="font-size:14px;color:var(--mut)">Fialové × a ○ patří regulátoru, červené a modré soustavě (zpřístupní je „upravovat i soustavu“). Oranžové ■ jsou póly uzavřené smyčky a jdou táhnout po větvích. V Bodeho grafu je čárkovaně samotná soustava.</p>
+<h3 id="navrh-priklad">Příklad z přednášky: co umí P, PD, PI a PID</h3>
+<p>\( F_S = \dfrac{0{,}1}{p(3p+1)(0{,}8p+1)} \), chceme \( M_P = 45^\circ \). Každý krok si nastav v grafu výš.</p>
+<ol class="steps">
+<li><b>P:</b> fázi nezmění, takže hledej, kde má soustava −135°. To je ω ≈ 0,23 rad/s a tam má být řez. Amplituda je tam asi −8 dB, proto \( K_R = 10^{8/20} \approx 2{,}5 \).</li>
+<li><b>PD:</b> nulou vykrať nejpomalejší pól (\( T_D = 3 \)), ε ≤ 0,05. Při stejné \( M_P \) je řez zhruba <b>4× výš</b>, regulace 4× rychlejší.</li>
+<li><b>PI</b> (kvůli poruše): dva integrátory, začátek −40 dB/dek. Nula musí ležet níž než pól soustavy (\( T \gt 3 \)), jinak úsek −20 vůbec nevznikne. Regulace se výrazně zpomalí.</li>
+<li><b>PID:</b> jedna nula vykrátí pól (3 s), druhá (30 s) vytvoří úsek −20. Rychlost jako P, ale porucha se vyrovná.</li>
+</ol>
+<div class="g2">
+<div class="card"><h4>Proč se to dělá takhle</h4><ul class="pros"><li>jde to pro jakoukoli soustavu, i se zpožděním a z měření</li><li>vidíš rezervu a volíš i strukturu</li></ul></div>
+<div class="card"><h4>Co to stojí</h4><ul class="cons"><li>chce to cvik, špatně se algoritmizuje</li><li>pracnější než dosadit do vzorečku</li></ul></div>
+</div>
+<details id="inverzni"><summary>Inverzní regulátor: vykrať soustavu a nech jen integrátor</summary><div>
+<p>Cíl \( F_0 = \omega_ř/p \) má \( M_P = 90^\circ \) a nekonečnou \( M_G \). Regulátor je pak \( F_R = \dfrac{\omega_ř}{p}F_S^{-1} \), doplněný realizačními konstantami. Nehodí se pro kořeny vpravo (nejdou krátit) a pro zpoždění (\( \e^{+\tau p} \) by musel vidět do budoucnosti).</p>
+</div></details>
+<details id="nuly-porucha"><summary>Kam s nulami regulátoru, aby se rychle vyrovnala porucha</summary><div>
+<p>Pro \( F_R = B_R/A_R \) je \( F_u = \dfrac{A_R}{B_R}F_w \): <b>nuly regulátoru jsou póly přenosu poruchy</b>. Nula u počátku znamená pomalé doznívání poruchy. Proto je dej co nejdál vlevo, ideálně obě do jednoho bodu – to dělá Ziegler–Nichols.</p>
+</div></details>
+<ul class="take">
+<li>V řezu −20 dB/dek = klid, −40 dB/dek = kmity.</li>
+<li>D zvedne řez (rychlost), I spraví nízké kmitočty (přesnost).</li>
+<li>Nula krátí nejpomalejší pól, realizační pól leží nad řezem, jak daleko, určí povolená ztráta fáze.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="korekce" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (P, PD, PI a PID jako tvarování F<sub>0</sub>), přednáška 2 (reálný PD a PID). <b>Rozšíření nad rámec podkladů:</b> fázově předbíhající a zpožďující článek s výpočtem maxima fáze podle standardní literatury (např. Ogata, Modern Control Engineering); v podkladech je stejná myšlenka jako PD s realizační konstantou a PI.</span></div>
+<h2>Korekční člen přidá fázi nebo zesílení jen tam, kde je potřeba</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Jedna nula a jeden pól. Rozhoduje, co je dřív.</p>
+<dl>
+<dt>Chybí fáze v řezu</dt><dd><b>Derivační člen</b> (nula dřív): přidá fázi kolem řezu. V podstatě reálné PD.</dd>
+<dt>Chybí zesílení dole</dt><dd><b>Integrační člen</b> (pól dřív): zvedne jen nízké kmitočty a řez nechá být. V podstatě PI s konečným zesílením.</dd>
+</dl></div>
+<div class="sim-ctl" id="w-lead-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-lead-k"></div></div><div><div id="w-lead-0"></div></div></div>
+<p>Vlevo samotný derivační člen, vpravo \( F_0 \) s ním a bez něj (čárkovaně). Zkus ho posunout <b>mimo</b> řez a sleduj, jak přestane pomáhat.</p>
+<div class="g2">
+<div class="card"><h4>Derivační (lead)</h4><p>\( F_K = \dfrac{\alpha Tp+1}{Tp+1},\ \alpha \gt 1 \)</p><p>Nejvíc fáze \( \varphi_m = \arcsin\dfrac{\alpha-1}{\alpha+1} \) v \( \omega_m = \dfrac{1}{T\sqrt\alpha} \). Vysoké kmitočty zvedne o \( 20\log\alpha \) (šum).</p></div>
+<div class="card"><h4>Integrační (lag)</h4><p>\( F_K = \dfrac{Tp+1}{\beta Tp+1},\ \beta \gt 1 \)</p><p>Po úpravě zesílení zvedne nízké kmitočty o \( 20\log\beta \). Fázi ubírá, proto zlomy dej aspoň dekádu pod řez.</p></div>
+</div>
+<h3 id="lead-postup">Postup: derivační člen na fázovou bezpečnost</h3>
+<ol class="steps">
+<li>Zesílení nastav podle ustálené odchylky.</li>
+<li>Kolik fáze chybí do \( M_P \)? Přidej 5–10° (řez se posune doprava).</li>
+<li>\( \alpha = \dfrac{1+\sin\varphi_m}{1-\sin\varphi_m} \).</li>
+<li>Nový řez je tam, kde \( |F_0| = -10\log\alpha \) dB. Polož tam střed: \( T = \dfrac{1}{\omega_ř\sqrt\alpha} \).</li>
+<li>Překresli a ověř.</li>
+</ol>
+<ul class="take">
+<li>Derivační člen miř <b>na</b> řez, integrační hluboko <b>pod</b> něj.</li>
+<li>Víc než asi 60° z jednoho členu nechtěj, zesílení šumu by bylo moc velké.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="om" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (metoda optimálního modulu, koeficienty A<sub>i</sub>, B<sub>i</sub>, příklad P a PI, tabulka pro (Tp+1)<sup>n</sup>), skripta kap. 8.2, cvičení 4. Ukázka vlastní.</span></div>
+<h2>Optimální modul: ať zesílení přenosu řízení zůstane 1 do co nejvyšších kmitočtů</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Ideál je \( F_w = 1 \): výstup okamžitě kopíruje žádanou hodnotu.</p>
+<dl>
+<dt>Problém</dt><dd>To nejde. Na vysokých kmitočtech každá soustava zaostane.</dd>
+<dt>Nápad</dt><dd>Drž \( |F_w(\mathrm{j}\omega)| \) na jedničce co nejdéle a pak ho nech klesat <b>bez převýšení</b> (převýšení = překmit).</dd>
+<dt>Jak</dt><dd>Srovnej koeficienty. Kolik má regulátor parametrů, tolik rovnic splníš.</dd>
+</dl></div>
+<div class="sim-ctl" id="w-om-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-om-f"></div></div><div><div id="w-om-s"></div></div></div>
+<h3>Výpočet</h3>
+<ol class="steps">
+<li>Napiš \( F_w = \dfrac{b_mp^m+\dots+b_0}{a_np^n+\dots+a_0} \).</li>
+<li>Spočítej \( A_0 = a_0^2,\ A_1 = a_1^2-2a_0a_2,\ A_2 = a_2^2-2a_1a_3+2a_0a_4,\ \dots \) a stejně \( B_i \) z \( b_i \). Jsou to koeficienty \( |F_w|^2 \) u \( \omega^{2i} \).</li>
+<li>Polož \( \dfrac{B_i}{A_i} = \dfrac{B_0}{A_0} \) pro <i>i</i> = 1, 2, … P a I jedna rovnice, PI a PD dvě, PID tři.</li>
+<li>Ověř stabilitu. Metoda ji <b>nezaručuje</b>.</li>
+</ol>
+<div class="box example" data-t="P regulátor pro soustavu z přednášky"><p>\( F_w = \dfrac{0{,}1K_R}{2{,}4p^3+3{,}8p^2+p+0{,}1K_R} \): \( B_1 = 0 \), \( A_1 = 1 - 0{,}76K_R \). Podmínka chce \( A_1 = 0 \), tedy \( K_R \approx 1{,}32 \). S PI by to nešlo: dva integrátory ve smyčce mají převýšení vždycky.</p></div>
+<h3 id="om-tabulka">Hotová tabulka pro stejné časové konstanty</h3>
+<p>\( F_S = \dfrac{k_S}{(Tp+1)^n} \), \( F_R = k_p + \dfrac{k_i}{p} + k_dp \):</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Typ</th><th data-l="k_p">\( k_p \)</th><th data-l="k_i">\( k_i \)</th><th data-l="k_d">\( k_d \)</th></tr></thead><tbody>
+<tr><td>P</td><td>\( \dfrac{1}{k_S(n-1)} \)</td><td>0</td><td>0</td></tr>
+<tr><td>I</td><td>0</td><td>\( \dfrac{1}{2nk_ST} \)</td><td>0</td></tr>
+<tr><td>PI</td><td>\( \dfrac{n+2}{4k_S(n-1)} \)</td><td>\( \dfrac{3}{4k_ST(n-1)} \)</td><td>0</td></tr>
+<tr><td>PID</td><td>\( \dfrac{7n+16}{16k_S(n-2)} \)</td><td>\( \dfrac{15}{16k_ST(n-2)} \)</td><td>\( \dfrac{T(n+1)(n+3)}{16k_S(n-2)} \)</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Hodí se pro rychlou odezvu na skok bez překmitu u statické soustavy nebo s jedním integrátorem.</li>
+<li>Nejde, má-li \( F_0 \) víc než jeden integrátor. Stabilitu vždy ověř.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="zn" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (metoda Ziegler–Nicholse, tabulka, kritické parametry z přechodové charakteristiky, výpočtem a relé), skripta kap. 8.4, sbírka př. 4.2, cvičení 5, zkouška 2019 (návrh Z–N a převod na PSD – styl úlohy). Ukázka vlastní.</span></div>
+<h2>Ziegler–Nichols: dostaň smyčku na mez stability a odečti zesílení a periodu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Dvě čísla z jednoho experimentu stačí na celý PID.</p>
+<dl>
+<dt>Experiment</dt><dd>Jen P regulátor. Zvyšuj zesílení, dokud smyčka nekmitá stále stejně. To je \( K_{krit} \), perioda kmitů je \( T_{krit} \).</dd>
+<dt>Proč to stačí</dt><dd>Víš, na jakém kmitočtu a s jakým zesílením projde křivka bodem −1.</dd>
+<dt>Cena</dt><dd>Překmit bývá 25–50 %. Rychlé a robustní, ne optimální.</dd>
+</dl></div>
+<div class="sim-ctl" id="w-zn-ctl" style="margin-top:0"></div>
+<div id="w-zn"></div>
+<p>Zvyšuj \( K_R \), až kmity přestanou doznívat. Pak přepni na regulátor z tabulky.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Regulátor</th><th data-l="K_R">\( K_R \)</th><th data-l="T_I">\( T_I \)</th><th data-l="T_D">\( T_D \)</th></tr></thead><tbody>
+<tr><td>P</td><td>\( 0{,}5\,K_{krit} \)</td><td>–</td><td>–</td></tr>
+<tr><td>PI</td><td>\( 0{,}45\,K_{krit} \)</td><td>\( 0{,}85\,T_{krit} \)</td><td>–</td></tr>
+<tr><td>PD</td><td>doladí se</td><td>–</td><td>\( 0{,}12\,T_{krit} \)</td></tr>
+<tr><td><b>PID</b></td><td>\( 0{,}6\,K_{krit} \)</td><td>\( 0{,}5\,T_{krit} \)</td><td>\( 0{,}125\,T_{krit} \)</td></tr>
+</tbody></table></div>
+<p>PID vyjde s <b>oběma nulami v jednom bodě</b> \( -4/T_{krit} \). Proto dobře vyrovnává poruchy.</p>
+<h3 id="zn-vypocet">Když máš model: spočítej to</h3>
+<ol class="steps">
+<li>\( \Delta(p) \) = jmenovatel \( F_S \) + \( K_R \)·čitatel \( F_S \).</li>
+<li>Hurwitz na mezi (rovnost) → \( K_{krit} \).</li>
+<li>\( \omega_{krit}^2 = a_1/a_3 \), nebo z podmínky fáze −180°. Pak \( T_{krit} = 2\pi/\omega_{krit} \).</li>
+<li>Kontrola: \( K_{krit} = 1/|F_S(\mathrm{j}\omega_{krit})| \).</li>
+</ol>
+<div class="box example" data-t="kritické parametry výpočtem"><p>\( F_S = \dfrac{2}{(2p+1)^3} \), \( \Delta = 8p^3+12p^2+6p+1+2K_R \).</p>
+<ul><li>Hurwitz: \( 12\cdot 6 = 8(1+2K_R) \Rightarrow K_{krit} = 4 \).</li>
+<li>Fáze: 3 × (−60°), \( \arctan 2\omega = 60^\circ \Rightarrow \omega_{krit} = \tfrac{\sqrt3}{2} \), \( T_{krit} \approx 7{,}26\,\mathrm{s} \).</li>
+<li>PID: \( K_R = 2{,}4,\ T_I \approx 3{,}63\,\mathrm{s},\ T_D \approx 0{,}91\,\mathrm{s} \).</li></ul></div>
+<details id="zn-prechodovka"><summary>Když smyčku rozkmitat nesmíš: přechodovka nebo relé</summary><div>
+<p>Z přechodové charakteristiky odečti \( T_u \) a \( T_n \) (soustava s jednotkovým zesílením):</p>
+\[ K_{krit} \doteq \frac{\pi}{2}\frac{T_n}{T_u} + 1,\qquad T_{krit} \doteq 4T_u \]
+<p><b>Relé</b> místo P regulátoru smyčku také rozkmitá, ale velikost kmitů určuje relé, takže nemůže utéct.</p>
+</div></details>
+<ul class="take">
+<li>PID: 0,6 – 0,5 – 0,125.</li>
+<li>Systém 1. a 2. řádu bez zpoždění rozkmitat nejde, metoda na něj nefunguje.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="poly" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (metoda požadovaného rozložení pólů, výseče tlumení, Whiteleyho standardní tvary, příklad PD), skripta kap. 8.5–8.6. Ukázka vlastní.</span></div>
+<h2>Póly uzavřené smyčky si lze předepsat: oblastí tlumení, nebo přímo tvarem polynomu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Odezvu dělají póly. Tak rovnou řekni, kde mají být.</p>
+<dl>
+<dt>Překmit</dt><dd>závisí na <b>úhlu</b> pólu: tlumení ξ odpovídá výseči \( \arccos\xi \) od záporné reálné osy.</dd>
+<dt>Rychlost</dt><dd>závisí na <b>vzdálenosti</b> od imaginární osy.</dd>
+<dt>Který pól</dt><dd>Ten nejblíž imaginární ose – <b>dominantní</b>.</dd>
+</dl></div>
+<div class="sim-ctl" id="w-poly-ctl" style="margin-top:0"></div>
+<div class="siso-grid n2"><div><div id="w-poly-p"></div></div><div><div id="w-poly-s"></div></div></div>
+<p>Pro představu: ξ = 0,5 → překmit asi 16 % (60° od reálné osy), ξ = 0,707 → 4 % (45°), ξ = 0,87 → 0,4 % (30°).</p>
+<p><b>Návrh:</b> v hodografu posouvej nuly, póly a zesílení regulátoru tak dlouho, až dominantní póly leží ve výseči a co nejvíc vlevo. Metoda předepisuje <b>oblast</b>; přesné místo všech pólů umí až stavový regulátor.</p>
+<h3 id="whiteley">Druhá možnost: standardní tvar polynomu (Whiteley)</h3>
+<p>Charakteristický polynom převeď na bezrozměrný tvar a porovnej s tabulkou. Vyděl \( a_0 \) a dosaď \( p = q\sqrt[n]{a_0/a_n} \), vyjde \( q^n + \alpha_{n-1}q^{n-1} + \dots + \alpha_1q + 1 \). Tabulka platí pro soustavy s jedním integrátorem:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Regulátor</th><th>n</th><th>koeficienty</th></tr></thead><tbody>
+<tr><td>P</td><td>2 / 3 / 4</td><td>1 1,4 1 / 1 2 2 1 / 1 2,6 3,4 2,6 1</td></tr>
+<tr><td>PD nebo PI</td><td>2 / 3 / 4</td><td>1 2,5 1 / 1 5,1 6,3 1 / 1 7,2 16 12 1</td></tr>
+<tr><td>PID</td><td>3 / 4</td><td>1 6,7 6,7 1 / 1 7,9 15 7,9 1</td></tr>
+</tbody></table></div>
+<details><summary>Příklad: PD regulátor ze standardního tvaru</summary><div>
+<p>PD \( K_r(Tp+1) \), \( F_S = \dfrac{0{,}1}{p(3p+1)(0{,}8p+1)} \): \( \Delta = 2{,}4p^3+3{,}8p^2+(1+K_0T)p+K_0 \), \( K_0 = 0{,}1K_r \). Po úpravě</p>
+\[ q^3 + \frac{3{,}8}{K_0}\left(\frac{K_0}{2{,}4}\right)^{2/3}q^2 + \frac{1+K_0T}{K_0}\left(\frac{K_0}{2{,}4}\right)^{1/3}q + 1 \]
+<p>Porovnání s 5,1 a 6,3 dá \( K_0 = 0{,}072 \), tedy \( K_r = 0{,}72 \) a \( T = 6{,}36 \).</p>
+</div></details>
+<ul class="take">
+<li>Úhel = překmit, vzdálenost od osy = rychlost.</li>
+<li>Whiteleyho tvary bývají silně tlumené a pomalé.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section id="diskretni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 11 (PSD regulátor, náhrada vzorkovače s tvarovačem zpožděním T/2), skripta kap. 4.3 a 10.4, sbírka kap. 5, cvičení 5 (zpoždění 1,5 periody) a 6 (PSD), dodatek ke korekčním členům, zkouška 2019 (volba periody vzorkování). Výklad přes stáří údaje a ukázky vlastní.</span></div>
+<h2>Číslicový regulátor pracuje se starým údajem – v průměru o T/2 až 3T/2</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Počítač se podívá jednou za periodu <i>T</i> a mezitím drží poslední zásah.</p>
+<dl>
+<dt>Držení</dt><dd>Zásah vychází z údaje, který je čerstvý jen na začátku periody. V průměru je starý <b>T/2</b>.</dd>
+<dt>Výpočet</dt><dd>Výsledek se obvykle pošle ven až v dalším taktu. Přibude <b>celá perioda</b>.</dd>
+<dt>Důsledek</dt><dd>Smyčka se chová jako spojitá se zpožděním T/2, nebo <b>3T/2</b>. Zpoždění ubírá fázi, takže <i>T</i> musí být krátké.</dd>
+</dl></div>
+
+<h3 id="zoh">První půlka periody: chceme sinusovku, dostaneme schody</h3>
+<p>Sinusovka je to, co <b>chceme</b> poslat do soustavy. Počítač z ní ale vezme jen vzorky a každý podrží do dalšího. Ven jdou <b>schody</b>. Soustava je vyhladí a zůstane z nich zase sinusovka, jenže <b>posunutá doprava asi o T/2</b>.</p>
+<div class="sim-ctl" id="w-zoh-ctl" style="margin-top:0"></div>
+<div id="w-zoh"></div>
+<p id="w-zoh-out" aria-live="polite"></p>
+<details id="zoh-odvozeni"><summary>Proč přesně T/2: výpočet</summary><div>
+<p>Tvarovač udělá ze vzorku obdélník délky <i>T</i>. Pro \( p = \mathrm{j}\omega \) (vzorkovač ještě dělí <i>T</i>):</p>
+\[ \frac{1-\e^{-\mathrm{j}\omega T}}{\mathrm{j}\omega T} = \underbrace{\e^{-\mathrm{j}\omega T/2}}_{\text{zpoždění } T/2}\cdot\underbrace{\frac{\sin(\omega T/2)}{\omega T/2}}_{\approx 1\ \text{pro krátké } T} \]
+<p>Proto se ve spojitém návrhu vzorkovač s tvarovačem nahrazuje členem \( \e^{-pT/2} \). Krok na výpočet je \( z^{-1} = \e^{-pT} \), dohromady \( \e^{-3pT/2} \).</p>
+</div></details>
+
+<h3 id="takt">Celá perioda navíc: výsledek čeká na další takt</h3>
+<p>Regulátor čte vstup a zapisuje výstup <b>ve stejném okamžiku</b>. V tu chvíli ale nový zásah ještě nemá spočítaný, takže ven pošle ten minulý. Pak chvíli počítá, a hotový výsledek <b>leží a čeká</b> na další takt. Spusť čas, nebo posouvej svislou čáru.</p>
+<div class="sim-ctl" id="w-takt-ctl" style="margin-top:0"></div>
+<div id="w-takt"></div>
+<div class="sim-bar" id="w-takt-bar"></div>
+<p id="w-takt-out" aria-live="polite"></p>
+<ul>
+<li><b>Rychlejší výpočet nepomůže.</b> V režimu „až v dalším taktu“ jen déle čeká.</li>
+<li><b>Proč se to tak dělá:</b> takt je pravidelný. Kdyby výstup šel ven hned po výpočtu, zpoždění by kolísalo podle toho, jak dlouho počítač zrovna počítal.</li>
+</ul>
+<div class="box warning" data-t="T/2, nebo 3T/2?"><p>Přednáška a skripta počítají s nulovou dobou výpočtu, tedy <b>T/2</b>. Cvičení počítá i s krokem navíc, tedy <b>3T/2</b>. Ve zkoušce napiš, kterou variantu bereš.</p></div>
+
+<h3 id="perioda">Jak krátká má perioda být</h3>
+<p>Zpoždění τ ubere v kmitočtu ω fázi \( \omega\tau \). Povol si ztrátu \( \Delta\varphi \) v řezu (u Z–N v kritickém kmitočtu) a dosaď v <b>radiánech</b>:</p>
+\[ T \le \frac{2\,\Delta\varphi}{\omega_ř}\ \ (\text{pro } T/2),\qquad\qquad T \le \frac{2\,\Delta\varphi}{3\,\omega_ř}\ \ (\text{pro } 3T/2) \]
+<div class="box example" data-t="perioda vzorkování z fáze"><p>\( F_S = \dfrac{3}{p(10p+1)^2} \), dovolená ztráta 3° = π/60. Fáze −180° je tam, kde každý setrvačný článek ubere 45°: \( \omega_{krit} = 0{,}1 \) rad/s. Vyjde \( T \le 1{,}05\,\mathrm{s} \), s krokem navíc \( T \le 0{,}35\,\mathrm{s} \).</p></div>
+<p>Stejný PID jako spojitý a jako číslicový; soustava \( 1/((5p+1)(p+1)) \):</p>
+<div class="sim-ctl" id="w-psd-ctl" style="margin-top:0"></div>
+<div id="w-psd"></div>
+
+<h3 id="psd">PSD regulátor: derivace je rozdíl, integrál je součet</h3>
+\[ x(k) = K_R\Big[\underbrace{e(k)}_{\text{P}} + \underbrace{\frac{T}{T_I}\sum_{i=0}^{k}e(i)}_{\text{S}} + \underbrace{\frac{T_D}{T}\big(e(k)-e(k-1)\big)}_{\text{D}}\Big] \]
+<p>V programu se celá historie nesčítá. Odečti rovnici pro <i>k</i> − 1 a zbude <b>přírůstkový tvar</b>:</p>
+\[ x(k) = x(k-1) + q_0e(k) + q_1e(k-1) + q_2e(k-2) \]
+\[ q_0 = K_R\left(1+\frac{T}{T_I}+\frac{T_D}{T}\right),\quad q_1 = -K_R\left(1+\frac{2T_D}{T}\right),\quad q_2 = K_R\frac{T_D}{T},\qquad F_R = \frac{q_0+q_1z^{-1}+q_2z^{-2}}{1-z^{-1}} \]
+<p>To platí pro obdélníky zprava (z nového vzorku). Náhrada zleva nebo lichoběžníkem dá trochu jiné koeficienty.</p>
+<h3 id="psd-identifikace">Typická úloha: co je to za regulátor?</h3>
+<p>Dívej se na odezvu na <b>jeden impuls</b> \( e = 1, 0, 0, \dots \):</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Regulátor</th><th>Odezva na impuls</th><th data-l="D(z)">\( D(z) \)</th><th>Spojitá obdoba</th></tr></thead><tbody>
+<tr><td>P</td><td>\( d_0 \), pak 0</td><td>\( d_0 \)</td><td>\( K_R \)</td></tr>
+<tr><td>PD</td><td>\( d_0,\ -d_1 \), pak <b>0</b></td><td>\( d_0 - d_1z^{-1} \)</td><td>\( K_R(1+T_Dp) \)</td></tr>
+<tr><td>S</td><td>\( d_0 \) pořád</td><td>\( \dfrac{d_0}{1-z^{-1}} \)</td><td>\( \dfrac{K_R}{T_Ip} \)</td></tr>
+<tr><td>PS</td><td>\( d_0 \), pak pořád \( d_0-d_1 \)</td><td>\( \dfrac{d_0-d_1z^{-1}}{1-z^{-1}} \)</td><td>\( K_R\left(1+\dfrac{1}{T_Ip}\right) \)</td></tr>
+<tr><td>PSD</td><td>\( d_0,\ d_0-d_1 \), pak pořád \( d_0-d_1+d_2 \)</td><td>\( \dfrac{d_0-d_1z^{-1}+d_2z^{-2}}{1-z^{-1}} \)</td><td>PID</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Skončí nulou</b> → bez sumační složky (P, PD).</li>
+<li><b>Skončí nenulovou konstantou</b> → sumační složka. V rovnici ji prozradí \( x(k-1) \).</li>
+</ul>
+<div class="box example" data-t="regulátor z naměřené odezvy"><p>Vstup 2, 2, 0, 0, … dal výstup 6, 2, −4, 0, … Odezněl, takže \( r_0+r_1z^{-1}+\dots \)</p>
+<ul><li>\( 6 = 2r_0 \Rightarrow r_0 = 3 \); \( 2 = 2r_0+2r_1 \Rightarrow r_1 = -2 \); \( -4 = 2r_1+2r_2 \Rightarrow r_2 = 0 \).</li>
+<li>\( F_R = 3-2z^{-1} = 1\cdot\left[1+2(1-z^{-1})\right] \): PD s \( K_R = 1 \), \( T_D/T = 2 \). Pro <i>T</i> = 0,2 s je \( T_D = 0{,}4\,\mathrm{s} \).</li></ul></div>
+<ul class="take">
+<li>Držení stojí T/2, čekání na takt další <i>T</i>.</li>
+<li>Perioda se volí z dovolené ztráty fáze v řezu, v radiánech.</li>
+<li>\( x(k-1) \) v rovnici = sumační složka.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 18 -->
+<section id="konecny" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 11 (návrh číslicového korekčního členu podle požadavku na přenos řízení a poruchy, konečný přechodný děj, nestabilní nuly a póly, omezení překmitu, dva korekční členy), skripta kap. 10.1–10.3, dodatek ke korekčním členům ze cvičení. Ukázky vlastní.</span></div>
+<h2>Číslicová regulace umí skončit v konečném počtu kroků</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Spojitý regulátor se k cíli jen blíží. Číslicový tam může za pár period <b>opravdu být</b>.</p>
+<dl>
+<dt>Nápad</dt><dd>Jdi odzadu. Zvol, jak má vypadat uzavřená smyčka \( F_w(z) \), a regulátor dopočítej.</dd>
+<dt>Podmínka</dt><dd>\( F_w \) je konečný polynom v \( z^{-1} \).</dd>
+<dt>Háček</dt><dd>\( F_w \) nesmí být libovolné – musí respektovat, co soustava dovolí.</dd>
+</dl></div>
+\[ D(z) = \frac{1}{F_C(z)}\cdot\frac{F_w(z)}{1-F_w(z)},\qquad F_C(z) = \frac{b(z)}{a(z)}\ \text{je soustava s tvarovačem} \]
+<h3 id="konecny-pozadavky">Čtyři věci, které musí F<sub>w</sub>(z) splnit</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Chci</th><th>Musí platit</th><th>Protože</th></tr></thead><tbody>
+<tr><td>jde to vůbec postavit</td><td>\( F_w \) začíná \( z^{-m} \)</td><td>soustava zpožďuje o <i>m</i> kroků a dřív se nic nestane</td></tr>
+<tr><td>nulová odchylka</td><td>\( 1-F_w = (1-z^{-1})^{k+1}G(z) \)</td><td>skok <i>k</i> = 0, rampa 1, parabola 2</td></tr>
+<tr><td>klid i mezi vzorky</td><td>\( F_w \) obsahuje celý čitatel \( b(z) \)</td><td>jinak se krátí v regulátoru a mezi vzorky to kmitá</td></tr>
+<tr><td>stabilita</td><td>nestabilní nuly v \( F_w \), nestabilní póly v \( 1-F_w \)</td><td>krátit se nesmí</td></tr>
+</tbody></table></div>
+<p><b>Minimální tvary</b> (soustava zpožďuje o 1 krok, nic navíc): skok \( z^{-1} \), rampa \( 2z^{-1}-z^{-2} \), parabola \( 3z^{-1}-3z^{-2}+z^{-3} \). Pozor, na obyčejný skok ty „vyšší“ přestřelí o 100 % a 200 %. Zmírní to volitelný polynom, např. \( 1-F_w = (1-z^{-1})^2(1+0{,}5z^{-1}) \).</p>
+<div class="sim-ctl" id="w-db-ctl" style="margin-top:0"></div>
+<div id="w-db"></div>
+<h3 id="konecny-prakticky">Jak to vypadá na skutečné spojité soustavě</h3>
+<p>Regulátor vidí jen tečky. Čára je to, co se opravdu děje. Právě mezi tečkami se pozná dobrý návrh.</p>
+<div class="sim-ctl" id="w-dbs-ctl"></div>
+<div id="w-dbs"></div>
+<p><b>Projdi si to v tomhle pořadí:</b></p>
+<ol class="steps">
+<li><b>Astatická, minimální pro skok.</b> V tečkách hotovo za krok, mezi nimi se to houpe. Regulátor krátí nulu u −1, má tam tedy pól a zásah střídá znaménko.</li>
+<li><b>Astatická, bez vlnění.</b> O krok delší, zato zásah se ustálí a výstup je v klidu i mezi tečkami.</li>
+<li><b>Třetí řád, minimální pro skok.</b> Nula soustavy leží mimo jednotkovou kružnici. Její krácení = nestabilní pól regulátoru a zásah roste nade všechny meze. V tečkách to přitom vypadá dobře!</li>
+<li><b>Vstup rampa, regulátor na skok.</b> Výstup jede pořád pozadu. Pak přepni na regulátor pro rampu.</li>
+<li><b>Model o 30 % vedle.</b> Konečný děj zmizí, zbude obyčejné doznívání.</li>
+<li><b>Zkracuj <i>T</i>.</b> Rychlejší děj, ale zásah roste zhruba jako \( 1/T^n \).</li>
+</ol>
+<details id="konecny-postup"><summary>Postup výpočtu na papíře (porovnání mocnin)</summary><div>
+<ol class="steps">
+<li>\( F_C(z) = \mathcal{Z}\left\{\frac{1-\e^{-Tp}}{p}F_S(p)\right\} \), čitatel a jmenovatel rozlož na kořeny.</li>
+<li>Sepiš \( F_w = z^{-m}b(z)R(z) \) a \( 1-F_w = (1-z^{-1})^{k+1}G(z) \).</li>
+<li>Stupně neznámých <i>R</i> a <i>G</i> zvol tak, aby rovnic (u stejných mocnin \( z^{-1} \)) bylo tolik co neznámých.</li>
+<li>Vyřeš, dosaď do \( D(z) \), zkontroluj odezvu <b>i velikost zásahu</b>.</li>
+</ol>
+</div></details>
+<details><summary>Návrh na poruchu a dva korekční členy</summary><div>
+<p><b>Na poruchu</b> stejně, jen s \( F_u = \dfrac{F_C}{1+DF_C} \): první člen \( F_u \) je první člen \( F_C \) (na poruchu lze reagovat až po vzniku odchylky), \( F_u = (1-z^{-1})G \), \( F_u = b(z)R(z) \), pak \( D = \dfrac{F_C-F_u}{F_CF_u} \).</p>
+<p><b>Dva členy</b> (2DOF): jeden regulátor neumí mít minimální \( F_w = k\,b(z) \) i \( F_u = (1-z^{-1})b(z) \), kde \( k = 1/\sum b_i \). S \( D_1 = \dfrac{k}{1-z^{-1}} \) v přímé větvi a \( D_2 = \dfrac{1-(1-z^{-1})a(z)}{k\,b(z)} \) ve zpětné to jde.</p>
+</div></details>
+<ul class="take">
+<li>Zvol \( F_w \), dopočítej \( D \).</li>
+<li>Nula ve vzorcích neznamená klid mezi vzorky. Do \( F_w \) dej celé \( b(z) \).</li>
+<li>Rychlost se platí velikostí zásahu; jakmile narazí na omezení, vzorce přestanou platit.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 19 -->
+<section id="rozvetvene" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 12 (rozvětvené obvody: pomocná regulovaná a akční veličina, měření poruchy a invariantnost, model soustavy, kompenzace dopravního zpoždění), skripta kap. 9. Ukázky vlastní.</span></div>
+<h2>Rozvětvené obvody přidávají další měření nebo model, aby regulátor věděl víc a dřív</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>U pomalé soustavy se chyba na výstupu ukáže pozdě. Zjisti ji dřív.</p>
+<dl>
+<dt>Kaskáda</dt><dd>Změř rychlejší veličinu uvnitř soustavy (pomocná regulovaná veličina).</dd>
+<dt>Dopředná vazba</dt><dd>Změř přímo poruchu a vyruš ji, než dorazí.</dd>
+<dt>Pomocný zásah</dt><dd>Přidej druhý akční člen blíž k výstupu.</dd>
+<dt>Model</dt><dd>Reguluj simulaci bez zpoždění a skutečnost jen dolaďuj.</dd>
+</dl></div>
+<h3 id="kaskada">Kaskáda: rychlá smyčka uvnitř, pomalá venku</h3>
+<div data-blocks='{"w":800,"h":220,"alt":"Kaskádní regulace: vnější regulátor R1, vnitřní regulátor R2, části soustavy S1 a S2, porucha u mezi nimi","nodes":{"w":{"x":14,"y":80,"t":"io","label":"w"},"s1":{"x":66,"y":80,"t":"sum"},"R1":{"x":152,"y":80,"label":"R_1"},"s2":{"x":242,"y":80,"t":"sum"},"R2":{"x":330,"y":80,"label":"R_2"},"S1":{"x":462,"y":80,"label":"S_1"},"b1":{"x":540,"y":80,"t":"pt"},"a":{"x":596,"y":80,"t":"sum"},"u":{"x":596,"y":22,"t":"io","label":"u"},"S2":{"x":684,"y":80,"label":"S_2"},"b2":{"x":756,"y":80,"t":"pt"},"y":{"x":792,"y":80,"t":"io","label":"y","side":"right"}},"edges":[["w","s1",{"sign":"+"}],["s1","R1",{"label":"e"}],["R1","s2",{"label":"x_1"}],["s2","R2"],["R2","S1"],["S1","b1",{"label":"x_2"}],["b1","a"],["u","a",{"sign":"+"}],["a","S2"],["S2","b2"],["b2","y"],["b1","s2",{"via":[[540,140],[242,140]],"sign":"−"}],["b2","s1",{"via":[[756,190],[66,190]],"sign":"−"}]]}'></div>
+<p>Vnitřní smyčka hlídá pomocnou veličinu \( x_2 \). Poruchu, která vstoupí <b>do ní</b>, vyrovná dřív, než dorazí na výstup. Vnější smyčka jí jen říká, kolik má chtít. Příklady: teplota pece → teplota u hořáku; poloha → otáčky → proud.</p>
+<div class="sim-ctl" id="w-kask-ctl" style="margin-top:0"></div>
+<div id="w-kask"></div>
+<p>Přepni místo poruchy <b>za</b> vnitřní smyčku: kaskáda přestane mít výhodu, protože o poruše také neví.</p>
+\[ F_w = \frac{R_1R_2S_1S_2}{1+R_2S_1+R_1R_2S_1S_2},\qquad F_u = \frac{S_2(1+R_2S_1)}{1+R_2S_1+R_1R_2S_1S_2} \]
+<h3>Další tři možnosti</h3>
+<div class="g3">
+<div class="card"><h4>Měření poruchy</h4><p>Porucha jde na výstup přes \( S_u \), regulátor R₂ pošle opak přes <i>S</i>. Úplně zmizí (<b>invariantnost</b>) pro \( R_2 = -S_u/S \). Bývá nerealizovatelné, pak aspoň v ustáleném stavu: \( -S_u(0)/S(0) \).</p><p>\( F_u = \dfrac{S_u+R_2S}{1+R_1S} \)</p><p>Příklad: topení podle venkovní teploty.</p></div>
+<div class="card"><h4>Pomocná akční veličina</h4><p>R₂ působí rovnou na pomalejší část. Lépe potlačí poruchu, ale obě vazby ovlivňují stabilitu.</p><p>\( F_u = \dfrac{S_2}{1+R_2S_2+R_1S_1S_2} \)</p><p>\( F_w = \dfrac{(R_1S_1+R_2)S_2}{1+R_2S_2+R_1S_1S_2} \)</p></div>
+<div class="card"><h4>Model (Smithův prediktor)</h4><p>Regulátor řídí model <i>M</i> bez zpoždění, rozdíl proti skutečnosti se vrací jako oprava. S přesným modelem <b>zpoždění zmizí z charakteristické rovnice</b>.</p><p>\( F_w = \dfrac{RS\,\e^{-\tau p}}{1+RM} \)</p></div>
+</div>
+<p>Smithův prediktor na soustavě \( \e^{-\tau p}/(2p+1) \). Zkus zpoždění zvětšit a pak odhad v modelu pokazit:</p>
+<div class="sim-ctl" id="w-smith-ctl" style="margin-top:0"></div>
+<div id="w-smith"></div>
+<ul class="take">
+<li>Kaskáda pomůže jen proti poruchám, které vnitřní smyčka vidí.</li>
+<li>Dopředná vazba ruší jen měřenou poruchu, zpětná vazba zůstává.</li>
+<li>Smithův prediktor stojí na přesném odhadu zpoždění.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 20 -->
+<section id="mimo" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 13 (vícerozměrové systémy, bloková algebra matic, autonomnost, invariantnost), skripta kap. 11, sbírka kap. 6, cvičení 6. Příklad vlastní.</span></div>
+<h2>Ve vícerozměrové soustavě hýbe každý vstup všemi výstupy – regulátor je musí rozplést</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Generátor má napětí a frekvenci. Sáhneš na jedno a pohneš oběma.</p>
+<dl>
+<dt>Popis</dt><dd>Soustava je <b>matice</b> přenosů, \( \vb{Y} = \mat{S}\vb{X} \).</dd>
+<dt>Cíl</dt><dd><b>Autonomnost</b>: <i>i</i>-tá žádaná hodnota hne jen <i>i</i>-tým výstupem.</dd>
+<dt>Jak</dt><dd>Regulátor vazby předem vyruší: \( \mat{S}\mat{R} = \mat\Delta \) (diagonální), tedy \( \mat{R} = \mat{S}^{-1}\mat\Delta \).</dd>
+</dl></div>
+<table class="formulas"><tbody>
+<tr><td>\( \mat{F}_0 = \mat{S}\mat{R} \)</td><td><b>obráceně</b>, než jdou bloky: signál projde nejdřív <b>R</b>. Prohození je nejčastější chyba.</td></tr>
+<tr><td>\( \mat{F}_w = \mat{S}\mat{R}(\mat I+\mat{S}\mat{R})^{-1} \)</td><td>místo dělení násobení inverzí</td></tr>
+<tr><td>\( \mat{F}_u = (\mat I+\mat{S}\mat{R})^{-1}\mat{V} \)</td><td>porucha přes matici <b>V</b></td></tr>
+</tbody></table>
+<div class="box example" data-t="autonomní regulátor 2 × 2"><p>První vstup hýbe oběma výstupy, druhý jen druhým:</p>
+\[ \mat{S} = \begin{bmatrix}\dfrac{1}{p+1} & 0\\[2mm] \dfrac{2}{p+1} & \dfrac{1}{p+3}\end{bmatrix},\qquad \mat{S}^{-1} = \begin{bmatrix} p+1 & 0\\ -2(p+3) & p+3\end{bmatrix} \]
+<p>Chceme, aby se každý kanál choval jako integrátor, \( \mat\Delta = \mathrm{diag}\left(\dfrac{K_1}{p},\ \dfrac{K_2}{p}\right) \):</p>
+\[ \mat{R} = \mat{S}^{-1}\mat\Delta = \begin{bmatrix}\dfrac{K_1(p+1)}{p} & 0\\[2mm] -\dfrac{2K_1(p+3)}{p} & \dfrac{K_2(p+3)}{p}\end{bmatrix} \]
+<p>Na diagonále PI regulátory, mimo ni oddělovací člen, který do druhého vstupu pošle přesně tolik, aby vyrušil vliv prvního.</p></div>
+<details><summary>Zpětná vazba s maticemi a druhy autonomnosti</summary><div>
+<p>Začni od výstupu a piš bloky proti směru signálu. Zpětná vazba: \( \mat{G}_1(\mat I+\mat{G}_2\mat{G}_1)^{-1} = (\mat I+\mat{G}_1\mat{G}_2)^{-1}\mat{G}_1 \).</p>
+<p>Autonomnost může být <b>úplná</b> (diagonální matice přenosů), jen <b>v ustáleném stavu</b> (pro \( p \to 0 \)), nebo <b>selektivní</b> (jen pro vybrané veličiny). Totéž pro poruchy se jmenuje invariantnost.</p>
+</div></details>
+<ul class="take">
+<li>Pořadí matic je opačné než pořadí bloků.</li>
+<li>\( \mat{R} = \mat{S}^{-1}\mat\Delta \): vyruš vazby, na diagonálu dej, co chceš.</li>
+</ul>
+</div>
+</section>
+
+<!-- EXAM TYPES: rendered from guide.js (Studovna.guide.exam) -->
+<section id="otazky" class="band">
+<div class="in">
+<h2>Typické úlohy ke zkoušce a kde najdeš postup</h2>
+<p>Zkouška je písemná, počítá se a kreslí na papíře. Seznam typů úloh je sestavený vlastními slovy podle témat přednášek, sbírky a zadání z minulých let; každá položka odkazuje na postup v této příručce. K procvičení slouží drill – včetně úloh, kde se kreslí do grafu.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards) -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-RR1 vytvořená z přednášek, skript a sbírky doc. P. Blahy a podkladů ze cvičení. Při rozporu mají přednost oficiální podklady a pokyny vyučujících.</p></div></footer>
 
 <script src="../../engine/content.js"></script>
 <script src="../../engine/plot.js"></script>
+<script src="../../engine/lti.js"></script>
 <script src="../../engine/sim.js"></script>
 <script src="guide.js"></script>
 <script src="../../engine/guide.js"></script>
