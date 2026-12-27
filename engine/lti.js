@@ -341,13 +341,15 @@ function nyqSamp(G,P,wa,o={}){const sc=Math.abs(P.fx(1)-P.fx(0))||1,[,w1]=L.wran
 /* does the outer part of the branch (0.6 R … R) still run more than 14° off its asymptotic direction? */
 function nyqOff(G,R){const w0=L.wrange(G)[0],ph0=L.bode(G,w0*1e-9).ph,a=L.freq(G,nyqCut(G,R)),b=L.freq(G,nyqCut(G,R*.6)),d=Math.atan2(a[1]-b[1],a[0]-b[0])-ph0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>14*PI/180}
 function nyqAxes(G,o){const mk=Math.max(0,...(o.marks||[]).map(m=>Math.hypot(m.x,m.y)).filter(finite))*1.06;const [w0,w1]=L.wrange(G),ms=[...G.z,...G.p].map(r=>Math.hypot(r[0],r[1])).filter(x=>x>1e-9);
- if(nyqInt(G)>0){let R=Math.max(nyqR(G,o),mk,nyqCross(G));
-  /* the plot must show where the curve comes from: the outer part of the branch (0.6 R … R) has to run within 14° of its
-     asymptotic direction −r·90°, so the view grows with the gain; the limit keeps the surroundings of −1 readable */
-  /* o.lim: a closer limit where the passage around −1 is what matters */
-  const lim=(o.lim||(o.unit?9:16))*Math.max(1,nyqCross(G)/1.3);
-  if(nyqOff(G,R)){let a=R,b=R;while(b<lim&&nyqOff(G,b)){a=b;b*=1.25}/* out of reach: the view stays close and nyqFar shows the direction */
-   if(b<=lim*1.25&&!nyqOff(G,b)){for(let i=0;i<12;i++){const m=Math.sqrt(a*b);if(nyqOff(G,m))a=m;else b=m}R=b}}
+ if(nyqInt(G)>0){const Rx=nyqCross(G);let R=Math.max(nyqR(G,o),mk,Rx);
+  /* the plot should show where the curve comes from: the outer part of the branch (0.6 R … R) has to run within 14° of its
+     asymptotic direction −r·90°, so the view grows with the gain. The radius b is searched from a size of the curve itself (crossing
+     of the real axis), never from the current view: then b and the decision scale with the gain and the view cannot jump while the
+     gain slider moves. Too far (the surroundings of −1 would be unreadable): the view stays close, nyqFar shows the direction.
+     o.lim: a closer limit where the passage around −1 is what matters */
+  const lim=o.lim||(o.unit?9:16),cap=Rx?Rx*lim/1.3:lim;let b=Rx||L.bode(G,ms.length?Math.min(...ms):1).mag,a=b;
+  if(b>0&&finite(b)&&cap>R&&nyqOff(G,b)){let off=true;while(b<cap&&off){a=b;b=Math.min(cap,b*1.25);off=nyqOff(G,b)}
+   if(off){if(!Rx)R=cap}else{for(let i=0;i<12;i++){const m=Math.sqrt(a*b);if(nyqOff(G,m))a=m;else b=m}R=Math.max(R,b)}}
   const e=R*1.12;return {x:{min:-e,max:e,label:'Re F(jω)'},y:{min:-e,max:e,label:'Im F(jω)'},equal:true,ratio:o.ratio||.62,h:o.h,R}}
  const ws=logs(w0/100,w1*100,900),pts=ws.map(w=>L.freq(G,w));
  const mx=Math.max(...pts.map(p=>Math.hypot(p[0],p[1])).filter(finite)),R=Math.max(o.r||Math.max(o.fit?0:1.5,mx*1.05),mk);
