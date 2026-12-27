@@ -12,7 +12,7 @@ Studovna.defineSubject({
   },
   required: false,
   group: 'control',
-  study: { level: 'bc', year: 2, semester: 'winter', kind: 'required', state: true },
+  study: { level: 'bc', year: 2, semester: 'summer', kind: 'required', state: true },
   tags: ['regulace', 'pid', 'nyquist', 'kořenový hodograf', 'psd'],
   colors: {
     acc:    ['#d81b3a', '#ed6178'],
