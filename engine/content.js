@@ -104,16 +104,22 @@ function wrapMath(root){
    last=i=e+cl.length;hit=true}
   if(!hit)continue;if(last<t.length)frag.appendChild(D.createTextNode(t.slice(last)));n.parentNode.replaceChild(frag,n)}
 }
+/* One formula. The HTML is cached: live results are rewritten on every slider move with mostly the same formulas. */
+const mathCache=new Map();
+function mathOne(el){const d=el.classList.contains('d'),t=el.dataset.tex,k=(d?'D':'I')+t;let h=mathCache.get(k);
+ if(h==null){try{h=katex.renderToString(t,{displayMode:d,throwOnError:false,strict:'ignore',macros:Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{}),trust:S.texTrust})}catch(e){h=''}
+  if(mathCache.size>3000)mathCache.clear();mathCache.set(k,h)}
+ if(h)el.innerHTML=h;else el.textContent=t;
+ el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',t,err.title)}}
 /* Yield between formulas so the browser can paint and handle input. */
-const mathQueue=new Set();let mathScheduled=false;
+const mathQueue=new Set();let mathScheduled=false,mathReady=false;
 const scheduleMath=()=>setTimeout(flushMath,0);
 function flushMath(){
- const start=performance.now(),macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
+ const start=performance.now();
  while(mathQueue.size){
   const el=mathQueue.values().next().value;mathQueue.delete(el);
   if(el.isConnected&&!el.dataset.done){
-   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:S.texTrust})}catch(e){el.textContent=el.dataset.tex}
-   el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',el.dataset.tex,err.title)}
+   mathOne(el);
   }
   if(performance.now()-start>4)break;
  }
@@ -124,7 +130,9 @@ function renderMath(root){
  const els=[...root.querySelectorAll('.tex:not([data-done])')];if(root.matches&&root.matches('.tex:not([data-done])'))els.push(root);
  if(!els.length){if(root.querySelector&&root.querySelector('.katex'))S.need('katex').catch(()=>{});return}
  for(const el of els)if(!el.dataset.tex)el.dataset.tex=el.textContent;
- S.need('katex').then(()=>{
+ /* a few formulas in a live result: typeset in the same task, so the raw LaTeX is never painted while dragging */
+ if(mathReady&&els.length<=24&&!(root.matches&&root.matches('section,body'))){for(const el of els)mathOne(el);return}
+ S.need('katex').then(()=>{mathReady=true;
   for(const el of els)if(!el.dataset.done)mathQueue.add(el);
   if(!mathScheduled&&mathQueue.size){mathScheduled=true;scheduleMath()}
  }).catch(()=>{for(const el of els)el.classList.add('tex-raw')});
@@ -601,6 +609,15 @@ S.fsm=(host,spec)=>{const W=spec.w||460,H=spec.h||220,ST=spec.states||{},r=spec.
   if(s.out!=null){stext(svg,s.label||k,{x:s.x,y:s.y-3,class:'dg-txt','text-anchor':'middle'});el('path',{d:`M${s.x-r+6},${s.y+2}H${s.x+r-6}`,class:'dg-wire thin'},svg);stext(svg,s.out,{x:s.x,y:s.y+17,class:'dg-txt','text-anchor':'middle'})}
   else stext(svg,s.label||k,{x:s.x,y:s.y+5,class:'dg-txt','text-anchor':'middle'})}
  return svg};
+
+/* ---------- headings ----------
+   The heading font has no ₀–₉ and ⁻¹: the browser borrowed them from another font and they looked out of place.
+   Real <sub>/<sup> keep the heading's own digits, so „F₀“ can be written normally in the text. */
+const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+S.typesetHooks.push(root=>{if(!root.querySelectorAll)return;for(const h of root.querySelectorAll('h1,h2,h3')){if(!/[₀-₉⁰¹²³⁴-⁹⁻⁺]/.test(h.textContent))continue;
+ const w=D.createTreeWalker(h,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(!w.currentNode.parentElement.closest('.tex,.katex,sub,sup,code'))ns.push(w.currentNode);
+ for(const n of ns){const ps=n.nodeValue.split(/([₀-₉]+|[⁰¹²³⁴-⁹⁻⁺]+)/);if(ps.length<2)continue;const f=D.createDocumentFragment();
+  ps.forEach((t,i)=>{if(!t)return;if(i%2===0){f.append(t);return}const sb=SUBD.includes(t[0]),e=D.createElement(sb?'sub':'sup');e.textContent=[...t].map(c=>c==='⁻'?'−':c==='⁺'?'+':(sb?SUBD:SUPD).indexOf(c)).join('');f.append(e)});n.replaceWith(f)}}});
 
 /* ---------- typeset ---------- */
 const core=root=>{wrapMath(root);renderMath(root);code(root);figs(root);

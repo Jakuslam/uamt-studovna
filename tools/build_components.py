@@ -92,6 +92,13 @@ item('Definice, věta, příklad',r'''
 <div class="box theorem" data-t="Hurwitz"><p>Lineární spojitý systém je asymptoticky stabilní, právě když všechny póly leží v levé polorovině, \( \operatorname{Re} p_i < 0 \).</p></div>
 <div class="box example"><p>\( F(p) = \frac{1}{p+2} \) má pól \( p = -2 \), je tedy stabilní.</p></div>
 ''')
+item('Hlavní myšlenka v bodech a Co si odnést',r'''
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Změř výstup, porovnej ho s tím, co chceš, a podle rozdílu uprav zásah.</p>
+<dl><dt>Problém</dt><dd>Soustava se mění a působí na ni poruchy, které neznáme.</dd>
+<dt>Cena</dt><dd>Zpětná vazba reaguje až na chybu, která už vznikla.</dd></dl></div>
+<ul class="take"><li>Regulace opraví i to, co nikdo nečekal.</li><li>Příliš horlivá zpětná vazba kmitá.</li></ul>
+''',note='<code>.big idea</code>: jedna věta a dvojice pojem – vysvětlení. <code>ul.take</code> patří na konec kapitoly, nadpis doplní styl.')
 item('Pozor, tip, poznámka',r'''
 <div class="box warning"><p>Integrátor \( \frac{1}{s} \) není asymptoticky stabilní – odezva na skok roste nade všechny meze.</p></div>
 <div class="box tip"><p>Při ručním kreslení Bodeho diagramu začni asymptotami.</p></div>
@@ -502,7 +509,7 @@ const p = Studovna.ui.controls(ctl, [
   { id: 'z',  label: 'Poměrné tlumení \\(\\zeta\\)', min: 0.05, max: 1.5, step: 0.05, value: 0.3 },
   { id: 'wn', label: 'Vlastní frekvence \\(\\omega_n\\)', min: 0.2, max: 3, step: 0.1, value: 1, unit: 'rad/s' }
 ], draw);
-draw(p);''',demo='<div id="i2" ></div>',note='Vzor pro vlastní widgety: <code>Studovna.ui.controls</code> vrací aktuální hodnoty a při změně volá funkci, která graf překreslí.')
+draw(p);''',demo='<div id="i2" ></div>',note='Vzor pro vlastní widgety: <code>Studovna.ui.controls</code> vrací aktuální hodnoty a při změně volá funkci, která graf překreslí. Posuvník jede spojitě, <code>step</code> je krok šipek na klávesnici. Pro celá čísla (řád, počet) přidej <code>int: true</code>.')
 item('Obecný graf',js=r'''
 Studovna.plot(document.getElementById('pl1'), {
   x: { label: 't [s]', min: 0, max: 10 },
@@ -514,6 +521,33 @@ Studovna.plot(document.getElementById('pl1'), {
   lines: [{ x: 2, label: 'τ = 2 s', c: 3 }],
   marks: [{ x: 2, y: 5 * (1 - Math.exp(-1)), shape: 'dot', c: 1, label: '63 %' }]
 });''',demo='<div id="pl1"></div>',note='Řady: <code>data:[[x,y],…]</code> nebo <code>fn</code>; <code>c</code> barva 1–6, <code>dash</code>, <code>area</code>, <code>step</code> (schodovitě, pro diskrétní signály). Osa <code>log:true</code>. <code>equal:true</code> drží stejné měřítko os.')
+
+# ---------------------------------------------------------------- lti
+sec('lti','Živé regulační grafy, sisotool a kreslení','<p><code>Studovna.lti</code> (soubor <code>engine/lti.js</code>) počítá a kreslí frekvenční charakteristiky, Nyquista, póly a nuly, kořenový hodograf a přechodové charakteristiky. Systém se zadává v <b>časových konstantách</b> jako v přednáškách: <code>{k, z:[[re,im]], p:[[re,im]], tau}</code> – kořen <i>r</i> znamená závorku (1 − p/r), kořen 0 znamená <i>p</i>, <code>im &gt; 0</code> komplexní pár. Jde i <code>{num, den, delay}</code> jako v MATLABu. Bode je kombinovaný podle konvence předmětu: fáze vpravo, osa obrácená (nahoru zápornější), −180° na čáře 0 dB a 20 dB odpovídá 90°. Křivky se překreslují bez nového SVG, takže tažení je plynulé.</p>')
+item('Statický graf: Bode s rezervami',js=r'''
+Studovna.lti.plot(document.getElementById('lt1'), {
+  kind: 'bode', k: 0.1, z: [], p: [[0, 0], [-1/3, 0], [-1.25, 0]],
+  asym: true, margins: true
+});''',demo='<div id="lt1"></div>',note='<code>kind</code>: <code>bode</code>, <code>nyquist</code> (plná ω &gt; 0, čárkovaně ω &lt; 0, tečkovaně uzavření přes ∞, <code>count:true</code> vypíše P, N, Z), <code>pz</code>, <code>rlocus</code>, <code>step</code> (<code>loop:true</code> = uzavřená smyčka). <code>more</code> přidá další systémy do stejného grafu, <code>marks</code>, <code>notes</code> a <code>curves</code> vlastní body a křivky. Výpočty: <code>L.bode(G, ω)</code>, <code>L.margins(G)</code> → <code>{pm, wgc, gm, wpc, mm, dm, P, N, Z, stable}</code>, <code>L.step</code>, <code>L.rlocus</code>, <code>L.closedPoles</code>, <code>L.tex(G)</code>. Deklarativně <code>&lt;div data-lti=\'{"kind":"bode",…}\'&gt;</code>.')
+item('Sisotool: tah za nuly, póly a zesílení',js=r'''
+Studovna.sisotool(document.getElementById('lt2'), {
+  plant: { k: 0.1, z: [], p: [[0, 0], [-1/3, 0], [-1.25, 0]] },
+  reg: { k: 2.5, z: [], p: [] },
+  views: ['rlocus', 'bode', 'step']
+});''',demo='<div id="lt2"></div>',note='Vše je nastavitelné: posuvník zesílení (logaritmický), dopravní zpoždění, předvolby regulátoru (P, I, PI, PD, PID, derivační a integrační korekce), přidání a odebrání pólu, nuly, páru a integrátoru. V hodografu a mapě pólů se táhne za kořeny regulátoru (s volbou „upravovat i soustavu“ i za kořeny soustavy) a za póly uzavřené smyčky podél větví; v Bodeho grafu za amplitudu (zesílení) a za značky zlomů. Odečty rezerv a překmitu jsou živá čísla. <code>loop:false</code> = rozbor jednoho systému bez smyčky (pz + bode + step).')
+item('Kreslení se zpětnou kontrolou',js=r'''
+const G = { k: 5, z: [], p: [[-0.5, 0], [-10, 0]] }, L = Studovna.lti;
+const w = L.logs(0.01, 1000, 160);
+const sk = Studovna.sketch(document.getElementById('lt3'), {
+  axes: { x: { log: true, min: 0.01, max: 1000, label: 'ω [rad/s]' },
+          y: { min: -60, max: 40, step: 20, label: '|F| [dB]' }, y2: { label: 'φ [°]' } },
+  given: [{ pts: w.map(x => [x, L.bode(G, x).db]), c: 1 }],
+  target: { type: 'fn', axis: 'y2', pts: w.map(x => [x, L.bode(G, x).deg]), tol: 22,
+            keys: [{ x: 0.5, y: -45, label: 'fáze ve zlomu' }] }
+});
+document.getElementById('lt3b').onclick = () => {
+  const r = sk.grade(); document.getElementById('lt3o').textContent = r.msg; sk.reveal();
+};''',demo='<div id="lt3"></div><p><button class="btn" id="lt3b">Zkontrolovat</button> <span id="lt3o" aria-live="polite"></span></p>',note='Student kreslí myší nebo prstem (víc tahů, Zpět, Smazat). <code>target.type</code>: <code>fn</code> = funkce x → y (kontrola pokrytí a přesnosti v toleranci <code>tol</code>, <code>axis:\'y2\'</code> = ve stupních fáze), <code>set</code> = křivka v rovině (Nyquist, hodograf; <code>branches</code> pro víc větví, kontrola úplnosti i toho, co je navíc), <code>points</code> s <code>mode:\'points\'</code> = klikání bodů. <code>keys</code> jsou klíčové body, které musí sedět. <code>grade()</code> vrací <code>{ok, msg}</code>, <code>reveal()</code> dokreslí správný průběh. V drillu stejná specifikace jako typ otázky <code>DR(…)</code>.')
 
 # ---------------------------------------------------------------- simulace
 sec('simulace','Simulace a 3D','<p><code>Studovna.sim</code> pro 2D (mechanika, robotika v rovině, regulační smyčky v čase), <code>Studovna.view3d</code> pro prostorové zobrazení (manipulátory, souřadné systémy). Souřadnice světa, osa <i>y</i> (2D) resp. <i>z</i> (3D) nahoru. Animace se spouští tlačítkem, nikdy sama.</p>')
@@ -593,7 +627,7 @@ sec('dalsi','Další pravidla','''
 
 # ---------------------------------------------------------------- výstup
 nav=''.join(f'<a href="#{s["id"]}">{s["title"].split(" ")[0] if s["id"]!="dalsi" else "Další"}</a>' for s in sections)
-navnames={'zasady':'Zásady','matematika':'Matematika','boxy':'Boxy','kod':'Kód','obrazky':'Obrázky','schemata':'Schémata','logika':'Logika','grafy':'Grafy','simulace':'Simulace a 3D','dalsi':'Další'}
+navnames={'zasady':'Zásady','matematika':'Matematika','boxy':'Boxy','kod':'Kód','obrazky':'Obrázky','schemata':'Schémata','logika':'Logika','grafy':'Grafy','lti':'Regulační grafy','simulace':'Simulace a 3D','dalsi':'Další'}
 nav='<a href="#top">Úvod</a>'+''.join(f'<a href="#{s["id"]}">{navnames[s["id"]]}</a>' for s in sections)
 body=[]
 scripts=[]
@@ -674,6 +708,7 @@ details.cmp-src>summary{{cursor:pointer;font-size:14px;font-weight:600;color:var
 </div>
 <script src="content.js"></script>
 <script src="plot.js"></script>
+<script src="lti.js"></script>
 <script src="sim.js"></script>
 <script src="guide.js"></script>
 <script src="search.js"></script>

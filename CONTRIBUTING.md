@@ -107,10 +107,12 @@ Studovna.defineSubject({
 | pneumatické schéma (válce, ventily, škrcení) | `<svg class="sch">` + značky `<use href="#pn-v52" x y>` (ISO 1219-1), vedení `sch-w` |
 | P&ID, mechanika, ostatní | vlastní inline SVG s třídami `dg-*` |
 | Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
+| živé regulační grafy v časových konstantách (Bode s obrácenou osou fáze, Nyquist, hodograf, přechodovka), tažení nul a pólů | `Studovna.lti.plot` / `<div data-lti='{…}'>`, interaktivně `Studovna.sisotool` (obojí `engine/lti.js`) |
+| student má něco nakreslit a zkontrolovat (Bode, Nyquist, přechodovka, hodograf, body) | `Studovna.sketch`, v drillu otázka `DR(…)` |
 | jiný graf (průběh funkce, body, model) | `Studovna.plot` – ne ručně kreslené SVG křivky |
 | 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku; čtvercový svět s `side:true` = kresba vlevo, ovládání a texty vpravo v `A.side`) |
 | 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
-| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla ve výsledcích jako hodnotový štítek `Studovna.nv(v, d, {sign, w})` (pevný počet míst a šířka, nic neodskakuje), v plátně a SVG `Studovna.num`, jinde `Studovna.fmt` |
+| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla ve výsledcích jako hodnotový štítek `Studovna.nv(v, d, {sign, w})` (pevný počet míst a šířka, nic neodskakuje), v plátně a SVG `Studovna.num`, jinde `Studovna.fmt`. Posuvník spojité veličiny jede **spojitě** sám (`step` je jen krok šipek na klávesnici); počet, řád nebo index dostane `int: true`, spojitá veličina s celočíselným krokem a bez jednotky `int: false` |
 | vědecká kalkulačka vedle příručky a drillu | Okno předmětu používá `Studovna.calculator`. Pro číselné otázky stačí běžné `NU(…)`. Tlačítko pro přenos výsledku se zobrazí samo a odpověď zkontroluje až student. |
 
 Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\unit{rad/s}`), osy grafů „veličina [jednotka]“, vektory `\vb{x}`, matice `\mat{A}`, imaginární jednotka `\j`. Barvy jen přes tokeny (`var(--ink)`, `var(--c1)`…`var(--c6)`), souřadné osy x/y/z = červená/zelená/modrá. Obrázky jen vlastní nebo s vhodnou licencí, vždy `alt` a zdroj. Animace se spouští tlačítkem, nikdy sama.
@@ -148,9 +150,10 @@ Každá kapitola má stejnou kostru (viz šablona):
 - úvodní hlavička `<header id="top">` – v panelu se z ní sama stane položka „Úvod“;
 - seznam kapitol `nav.sec` (odkazy na `id` sekcí, `class="reql"` = kapitola s penzem) se ve studovně sám přenese do levého panelu a zvýrazňuje kapitolu, ve které čtenář právě je; v samostatně otevřené příručce je to vodorovná lišta;
 - `<h2>` jako tvrzení („ISA-88: dávkové řízení oddělí recepturu od zařízení“), ne jen název tématu;
-- blok **Hlavní myšlenka** (`.big`) – 2 až 4 věty: k čemu, proč, jak to funguje;
+- blok **Hlavní myšlenka** (`.big`) – 2 až 4 věty: k čemu, proč, jak to funguje. U delší kapitoly raději `.big idea`: jedna věta a pod ní `<dl>` s dvojicemi Problém / Nápad / Cena;
 - karty **Z čeho se skládá / Proč / Výhody a nevýhody** (`.g3 .card`, seznamy `.pros` a `.cons` – engine k nim sám dá zelené „+“ a červené „−“ nezávisle na barvě předmětu; znaménka nepiš ručně a každý seznam výhod/nevýhod tak označ);
-- detaily, definice a odvození do `<details>` – stránka má jít přečíst „nahrubo“ a rozkliknout jen to potřebné.
+- detaily, definice a odvození do `<details>` – stránka má jít přečíst „nahrubo“ a rozkliknout jen to potřebné;
+- na konci volitelně **Co si odnést** (`<ul class="take">`, 2 až 4 krátké body; nadpis doplní engine).
 
 Pravidla:
 
@@ -203,9 +206,10 @@ Stavebnice (`engine/drill-api.js`):
 | `MT(otázka, [[levá, pravá], …], vysvětlení, [navíc])` | přiřaď |
 | `OR(otázka, [položky ve správném pořadí], vysvětlení)` | seřaď |
 | `NU(otázka, výsledek, tolerance, jednotka, postup)` | výpočet |
+| `DR(zadání, sketch, vysvětlení)` | nakresli do grafu – `sketch` je specifikace `Studovna.sketch` (osy, zadané křivky, `target` s tolerancí a klíčovými body); hodnotí se tvar, ne přesnost na decibel |
 | `cls(pool, kategorie, otázka(x), vysvětlení(p))` | zařazení do kategorií – střídá „vyber“ a „přiřaď“ |
 
-Pomocné funkce: `mtx(matice, desetinná místa)` vysází matici (KaTeX, čísla na středu buněk, minus je jen přidané vedle a nic neposune) – použij ji v matematice: `` `…výřez F?\\[ M=${mtx(m)},\\qquad F=${mtx(f)} \\]` ``, `R(n)` náhodné celé 0…n-1, `pick`, `shuf`, `sample(pole, n)`, `uniq`, `fmt(číslo, desetinná místa)` (česká čárka), `esc` (escapování textu), `svg(vnitřek, viewBox, šířka)` pro obrázek k otázce (předává se jako `{fig: …}` v posledním parametru).
+Pomocné funkce: `mtx(matice, desetinná místa)` vysází matici (KaTeX, čísla na středu buněk, minus je jen přidané vedle a nic neposune) – použij ji v matematice: `` `…výřez F?\\[ M=${mtx(m)},\\qquad F=${mtx(f)} \\]` ``, `R(n)` náhodné celé 0…n-1, `pick`, `shuf`, `sample(pole, n)`, `uniq`, `fmt(číslo, desetinná místa)` (česká čárka), `esc` (escapování textu), `svg(vnitřek, viewBox, šířka)` pro obrázek k otázce (předává se jako `{fig: …}` v posledním parametru), `ltiFig(spec)` pro graf z `Studovna.lti` (např. Bode, ze kterého se odečítá fázová bezpečnost).
 
 Zásady dobrých otázek:
 

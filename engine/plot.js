@@ -42,6 +42,10 @@ function axRange(vals,ax){let lo=ax.min,hi=ax.max;const lg=ax.log,v=vals.filter(
  return [lo,hi]}
 const tkLabel=(v,lg,f)=>{if(f)return f(v);if(lg){const e=Math.round(Math.log10(v));return e>=-2&&e<=3?fmt(v,3):'10^{'+String(e).replace('-','−')+'}'}return fmt(v,4)};
 
+/* K_R, F_w, J_min in a title or legend (HTML) → real subscript, as in the axis labels (SVG); formulas in \( … \) stay */
+const subs=t=>String(t).split(/(\\\(.*?\\\))/).map((x,i)=>i%2?x:x.replace(/(^|[^A-Za-zÀ-ž0-9_])([A-Za-zα-ωΑ-Ω])_(\{[^}]*\}|[A-Za-zÀ-ž0-9]+)/g,(m,a,b,c)=>a+'<em>'+b+'</em><sub>'+c.replace(/[{}]/g,'')+'</sub>')).join('');
+S.subs=subs;
+
 /* ---------- plot ---------- */
 /* S.plot on a host that already has a plot updates it (no second ResizeObserver and hover handler per redraw).
    Plots are coloured only by CSS classes, so a theme switch needs no redraw. */
@@ -128,9 +132,9 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
     const hr=host.getBoundingClientRect(),sr=svg.getBoundingClientRect();let lx=e.clientX-hr.left+14,ly=sr.top-hr.top+e.clientY-sr.top-tip.offsetHeight-10;
     if(lx+tip.offsetWidth>hr.width)lx=e.clientX-hr.left-tip.offsetWidth-14;if(ly<0)ly=e.clientY-hr.top+16;tip.style.left=lx+'px';tip.style.top=ly+'px'})}
   /* assembly */
-  const parts=[];if(sp.title){const t=D.createElement('div');t.className='pl-title';t.textContent=sp.title;parts.push(t)}parts.push(svg);
+  const parts=[];if(sp.title){const t=D.createElement('div');t.className='pl-title';t.innerHTML=subs(sp.title);parts.push(t)}parts.push(svg);
   const lg=ser.filter(s=>s.label&&s.legend!==false);if(sp.legend!==false&&lg.length>(sp.legend?0:1)){const d=D.createElement('div');d.className='pl-leg';d.style.marginLeft=narrow?L+'px':L*100/W+'%';
-   d.innerHTML=lg.map(s=>`<span><i class="c${s.c}${s.dash?' dash':''}"></i>${s.label}</span>`).join('');parts.push(d)}
+   d.innerHTML=lg.map(s=>`<span><i class="c${s.c}${s.dash?' dash':''}"></i><b>${subs(s.label)}</b></span>`).join('');parts.push(d)}
   if(sp.info){const d=D.createElement('div');d.className='pl-info';d.style.marginLeft=narrow?L+'px':L*100/W+'%';d.innerHTML=sp.info;parts.push(d)}
   host.replaceChildren(...parts);tip=null;
   if((sp.title||sp.info||lg.length)&&S.typeset)S.typeset(host)}

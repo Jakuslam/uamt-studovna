@@ -42,7 +42,7 @@ Zeptej se najednou, jen na to, co chybí:
 1. `CONTRIBUTING.md` – celé (pravidla, formáty dat, konvence obsahu).
 2. `templates/new-subject/` – všech 5 souborů (krátké).
 3. `engine/drill-api.js` – stavebnice otázek.
-4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
+4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/lti.js` (živé regulační grafy, sisotool, kreslení), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
 5. `subjects/mpc-aup/` (jediný předmět s plným obsahem) **jen cíleně** (grep na konkrétní vzor: interaktivní prvek, typ otázky, struktura kapitoly).
 6. Podklady v `materials/<id>/`: nejdřív `poznamky.md` a `zkouska/` (priority, penzum, otázky), pak **text** z `materials/<id>/text/` – PDF nečti přímo, viz Podklady níže.
 
@@ -90,6 +90,9 @@ Zeptej se najednou, jen na to, co chybí:
   - pořadí hodnot drž stejné jako v obrázku nebo vzorci a nepřidávej do řádku nové hodnoty podle stavu;
   - engine drží číslice, `+`, `−` i mezery doplnění stejně široké a výšku krátkého výsledku jen zvětšuje, takže zalomení stránkou nepohne – nespoléhej ale na to místo pevné struktury.
   Zkontroluj posunem každého posuvníku přes celý rozsah (s písmem Inter), že se štítky ani text za nimi nehýbou.
+- **Spojitá veličina = spojitý posuvník.** `S.ui.controls` to dělá samo (`step` je jen krok šipek). Skokový je jen počet, řád, index, bity (`int:true`). Hodnotu z posuvníku proto nikdy nevypisuj syrovou, vždy přes `nv`/`nf`, a nepoužívej ji jako index pole bez zaokrouhlení.
+- **Osy grafu se přizpůsobí datům.** Průběh musí být vidět při každém nastavení: měřítko počítej z dat, krátkou špičku ořízni a popiš, a co uživatel táhne, nesmí zmizet z obrazovky.
+- **Méně slov.** Kapitola: jedna věta hlavní myšlenky, ukázka, postup v bodech, na konci „Co si odnést“ (`ul.take`). Odvození a výjimky do `<details>`.
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
 - Řízení: obecný přenos **F(p)**, Laplaceova proměnná **p** (ne G(s)): `F(p) = Y(p)/U(p)`, frekvenční přenos F(jω), rovina p. Členy smyčky s indexem (F_R(p) regulátor, F_S(p) soustava). Engine (`ctrl.tex`, osy grafů) to dělá sám.
 - Časy v řízení: **časová konstanta T** (T₁, T₂…, setrvačný člen \( \frac{K}{Tp+1} \)), **dopravní zpoždění τ** (\( \mathrm{e}^{-\tau p} \), u dopravníku τ = l/v). Časové konstanty regulátoru T_I, T_D. Písmeno τ nepoužívej pro jiný čas (doba letu, integrační proměnná → t, t′); výjimky jen tam, kde je τ oborově jiná veličina (moment v robotice, trajektorie v RL).

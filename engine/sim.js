@@ -1,7 +1,8 @@
 /* Studovna – interactive 2D simulations and 3D views. Examples: engine/components.html.
 
    Studovna.ui.controls(el, defs, onChange) → object with the current values
-     defs: [{id, label, min, max, step, value, unit, digits}            slider
+     defs: [{id, label, min, max, step, value, unit, digits}            slider – moves continuously; step = arrow keys
+            {…, int:true}                                                slider over whole values (order n, count)
             {id, label, options:[[value,'label'],…], value}             select
             {id, label, type:'check', value:true}]                       checkbox
      label may contain \( … \) – typeset with KaTeX.
@@ -29,6 +30,14 @@ const S=window.Studovna,D=document,fmt=S.fmt;
 
 /* ---------- controls ---------- */
 S.ui=S.ui||{};
+/* Continuous quantities get a continuous slider: the step from the definition is only the keyboard step, the thumb moves
+   in ~1/500 of the range and the value is shown with a fixed number of decimals (nothing jumps while dragging).
+   Discrete = int:true, or an integer step from an integer minimum without a unit (order, count, bits, threshold 0–255) or
+   counted in pixels. int:false makes such a slider continuous again. */
+S.ui.fine=d=>{const whole=Number.isInteger(d.step)&&Number.isInteger(d.min);
+ if(d.int||d.int==null&&whole&&(!d.unit||/px|bit|krok/.test(d.unit)))return null;
+ const R=d.max-d.min,e=Math.floor(Math.log10(R/400)),m=R/400/10**e,step=(m>=5?5:m>=2?2:1)*10**e,dec=R<.03?4:R<.3?3:R<=10?2:R<100?1:0;
+ return {step:+step.toPrecision(1),dec:Math.max(dec,d.step&&!Number.isInteger(d.step)?Math.min(4,(String(d.step).split('.')[1]||'').length):0)}};
 /* a control with when:(values)=>bool is shown only while it applies (e.g. a threshold slider only for the manual method) */
 S.ui.controls=(host,defs,onChange0)=>{const v={},labs=[];host.classList.add('sim-ctl');host.replaceChildren();
  const vis=()=>{for(const [d,l] of labs)if(d.when)l.style.display=d.when(v)?'':'none'},onChange=(vv,id)=>{vis();onChange0&&onChange0(vv,id)};
@@ -37,9 +46,14 @@ S.ui.controls=(host,defs,onChange0)=>{const v={},labs=[];host.classList.add('sim
    s.addEventListener('change',()=>{const o=d.options.find(x=>String(x[0])===s.value);v[d.id]=o?o[0]:s.value;onChange&&onChange(v,d.id)});lab.appendChild(s)}
   else if(d.type==='check'){lab.className='chk';const c=D.createElement('input');c.type='checkbox';c.checked=!!d.value;lab.append(c);lab.insertAdjacentHTML('beforeend',`<span>${d.label}</span>`);
    c.addEventListener('change',()=>{v[d.id]=c.checked;onChange&&onChange(v,d.id)})}
-  else{lab.innerHTML=`<span>${d.label}</span><output></output>`;const r=D.createElement('input');r.type='range';Object.assign(r,{min:d.min,max:d.max,step:d.step||(d.max-d.min)/100,value:d.value});
-   const out=lab.querySelector('output'),show=()=>out.textContent=fmt(v[d.id],d.digits||3)+(d.unit?' '+d.unit:'');show();
-   r.addEventListener('input',()=>{v[d.id]=+r.value;show();onChange&&onChange(v,d.id)});lab.appendChild(r)}
+  else{lab.innerHTML=`<span>${d.label}</span><output></output>`;const r=D.createElement('input');r.type='range';const F=S.ui.fine(d);
+   Object.assign(r,{min:d.min,max:d.max,step:F?F.step:d.step||(d.max-d.min)/100,value:d.value});
+   const out=lab.querySelector('output'),show=()=>out.textContent=(F?S.num(v[d.id],F.dec):fmt(v[d.id],d.digits||3))+(d.unit?' '+d.unit:'');show();
+   const set=x=>{v[d.id]=x;show();onChange&&onChange(v,d.id)};r.addEventListener('input',()=>set(+r.value));
+   /* mouse and finger move continuously, the arrow keys keep the coarse step from the definition */
+   if(F)r.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!k||!d.step)return;e.preventDefault();
+    r.value=Math.min(d.max,Math.max(d.min,Math.round((+r.value+k*d.step)/d.step)*d.step));set(+r.value)});
+   lab.appendChild(r)}
   host.appendChild(lab)}
  vis();S.typeset&&S.typeset(host);return v};
 
