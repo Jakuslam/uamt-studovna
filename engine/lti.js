@@ -555,7 +555,7 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
   const stab=loop?cnt.stable:cl.every(r=>r[0]<-1e-9);const r=st.resp;const fin=loop?(stab?(nZero(G.p)>nZero(G.z)?1:(()=>{const k=G.k;return k/(1+k)})()):NaN):(stab?G.k:NaN);const si=r&&stab?L.stepInfo(r,fin):{};
   const dash=w=>S.nvNone(w);
   out.innerHTML=(loop?`<span>ω<sub>ř</sub> ${finite(m.wgc)?S.nv(m.wgc,3,{w:7}):dash(7)} rad/s</span><span>fázová bezpečnost ${finite(m.pm)?S.nv(m.pm,1,{sign:true,w:6}):dash(6)}°</span><span>amplitudová bezpečnost ${finite(m.gm)?S.nv(m.gm,1,{sign:true,w:6}):dash(6)} dB</span>`:'')+
-   `<span>${loop?'uzavřená smyčka':'systém'} <b class="nv siso-st ${stab?'ok':'bad'}">${stab?'stabilní':'nestabilní'}</b></span><span>překmit ${finite(si.os)?S.nv(si.os,1,{w:5}):dash(5)} %</span><span>doba regulace (5 %) ${finite(si.ts)?si.ts>=r.t[r.t.length-1]*.999?`&gt; ${S.nv(si.ts,0,{w:6})}`:S.nv(si.ts,2,{w:7}):dash(7)} s</span>`+
+   `<span>${loop?'uzavřená smyčka':'systém'} <b class="nv siso-st ${stab?'ok':'bad'}">${stab?'stabilní':'nestabilní'}</b></span><span>překmit ${finite(si.os)?S.nv(si.os,1,{w:5}):dash(5)} %</span><span>${loop?'doba regulace':'doba ustálení'} (5 %) ${finite(si.ts)?si.ts>=r.t[r.t.length-1]*.999?`&gt; ${S.nv(si.ts,0,{w:6})}`:S.nv(si.ts,2,{w:7}):dash(7)} s</span>`+
    (loop?`<span>ustálená odchylka ${stab?S.nv(1-fin,3,{w:6}):dash(6)}</span>`:'');
  }
  /* hit testing in the pole–zero planes */
