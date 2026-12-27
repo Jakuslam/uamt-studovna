@@ -1,7 +1,7 @@
 /* Data for the shared parts of the guide (rendered by engine/guide.js). */
 Studovna.guide = {
   required: [
-    ['1. Logické funkce a minimalizace', [
+    ['1. Logické funkce a minimalizace<br><small>vzorový příklad: <a href="#funkce-zkus">logické funkce</a>, <a href="#minimalizace-zkus">minimalizace</a></small>', [
       ['Vysvětlit logickou funkci a určit počet stavů a funkcí pro n proměnných', 'funkce-hradla'],
       ['Zapsat stejnou funkci tabulkou, výrazem i mapou, včetně neurčených stavů', 'funkce-zapis'],
       ['Upravit výraz zákony Booleovy algebry a zákon dokázat', 'funkce-algebra'],
@@ -13,7 +13,7 @@ Studovna.guide = {
       ['Využít při minimalizaci neurčené stavy', 'minimalizace-dc'],
       ['Popsat postup metody Quine–McCluskey', 'minimalizace-qm']
     ]],
-    ['2. Kombinační obvody a funkční bloky', [
+    ['2. Kombinační obvody a funkční bloky<br><small>vzorový příklad: <a href="#bloky-zkus">bloky</a>, <a href="#aritmetika-zkus">aritmetika</a>, <a href="#sbernice-zkus">sběrnice</a></small>', [
       ['Popsat dekodér 1 z N, povolovací vstup, spínač a řízený invertor', 'bloky-dekoder'],
       ['Popsat multiplexor, demultiplexor a skupinový multiplexor', 'bloky-mux'],
       ['Realizovat funkci multiplexorem nebo dekodérem', 'bloky-funkce'],
@@ -30,7 +30,7 @@ Studovna.guide = {
       ['Popsat připojení zařízení na sběrnici a vyloučit konflikt', 'sbernice-pripojeni'],
       ['Vysvětlit dominantní a recesivní úroveň na sběrnici I²C', 'sbernice-i2c']
     ]],
-    ['3. Přechodné děje a hazardy', [
+    ['3. Přechodné děje a hazardy<br><small><a href="#hazardy-zkus">vzorový příklad</a></small>', [
       ['Vysvětlit zpoždění hradla, délku cesty a rozdíl mezi setrvačným a dopravním zpožděním', 'hazardy-zpozdeni'],
       ['Ukázat, proč při přechodu vznikne falešný impuls', 'hazardy-glitch'],
       ['Rozlišit souběhový, statický a dynamický hazard', 'hazardy-druhy'],
@@ -38,7 +38,7 @@ Studovna.guide = {
       ['Najít hazard rozkladem výrazu a odstranit ho konsensem', 'hazardy-konsensus'],
       ['Vysvětlit, proč hazardy řeší registr a kdy falešný impuls vadí', 'hazardy-potlaceni']
     ]],
-    ['4. Klopné obvody a metastabilita', [
+    ['4. Klopné obvody a metastabilita<br><small><a href="#klopne-zkus">vzorový příklad</a></small>', [
       ['Rozlišit kombinační a sekvenční obvod, stabilní a nestabilní stav, AKO, MKO a BKO', 'klopne-sekvencni'],
       ['Popsat RS z hradel NOR a NAND a zakázanou kombinaci', 'klopne-rs'],
       ['Vysvětlit latch D, jeho průhlednost a hazard', 'klopne-hladinove'],
@@ -49,7 +49,7 @@ Studovna.guide = {
       ['Vysvětlit předstih, přesah a vznik metastability, určit nejvyšší kmitočet', 'klopne-metastabilita'],
       ['Ošetřit asynchronní vstup dvojitým vzorkovačem a detekovat hranu', 'klopne-vzorkovac']
     ]],
-    ['5. Registry, čítače a jejich popis v HDL', [
+    ['5. Registry, čítače a jejich popis v HDL<br><small>vzorový příklad: <a href="#procesy-zkus">procesy</a>, <a href="#registry-zkus">registry</a>, <a href="#citace-zkus">čítače</a></small>', [
       ['Vysvětlit rozdíl mezi souběžným a sekvenčním příkazem', 'procesy-proces'],
       ['Vysvětlit odložené a okamžité přiřazení, signál a proměnnou', 'procesy-prirazeni'],
       ['Říct, kdy se proces spustí a co patří do citlivostního seznamu', 'procesy-proces'],
@@ -70,7 +70,7 @@ Studovna.guide = {
       ['Vysvětlit výhodu Grayova čítače', 'citace-gray'],
       ['Popsat PWM z čítače a komparátoru', 'citace-pwm']
     ]],
-    ['6. Konečné automaty', [
+    ['6. Konečné automaty<br><small><a href="#automaty-zkus">vzorový příklad</a></small>', [
       ['Nakreslit obecný (Huffmanův) model a popsat jeho části', 'automaty-huffman'],
       ['Odlišit přechodovou, výstupní a budicí funkci', 'automaty-funkce'],
       ['Porovnat Mooreův, Mealyho a autonomní automat', 'automaty-typy'],
@@ -247,6 +247,7 @@ Studovna.guide = {
 const S = Studovna, $ = s => document.querySelector(s);
 /* two hosts inside a widget: controls and output */
 const parts = (id, n) => { const h = $(id); if (!h) return null; return [...Array(n)].map(() => h.appendChild(document.createElement('div'))) };
+const srcLine = id => { const p = document.createElement('p'); p.className = 'src'; $(id).append(p); return p };
 const chk = (id, label, value = false) => ({ id, label, type: 'check', value });
 const nvb = v => `<b class="nv">${+v}</b>`;
 const and = a => a.every(Boolean), or = a => a.some(Boolean), xor = a => a.filter(Boolean).length % 2 === 1;
@@ -296,13 +297,15 @@ const bits = (s, n) => [...Array(n)].map((_, i) => s >> (n - 1 - i) & 1);
   }
 }
 
+/* ---------- contacts: symbol (nc = normally closed), wire and node; on = conducts ---------- */
+const kCon = (x, y, nc, name, on) => `<use href="#sch-${nc ? 'nc' : 'no'}" x="${x}" y="${y}" class="${on ? 'hot' : ''}"/><text class="sch-tag" x="${x + 16}" y="${y + 25}">${name}</text>`;
+const kW = (d, on) => `<path class="sch-w${on ? ' hot' : ''}" d="${d}"/>`, kDot = (x, y) => `<circle class="sch-n" cx="${x}" cy="${y}" r="3"/>`;
+
 /* ---------- absorption of negation with contacts ---------- */
 { const P = parts('#fnCont', 3);
   if (P) {
     P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
-    const draw = ({ a, b }) => { const L = a || (!a && b), h = c => c ? ' hot' : '';
-      const con = (x, y, nc, name, on) => `<use href="#sch-${nc ? 'nc' : 'no'}" x="${x}" y="${y}" class="${on ? 'hot' : ''}"/><text class="sch-tag" x="${x + 16}" y="${y + 25}">${name}</text>`;
-      const w = (d, on) => `<path class="sch-w${h(on)}" d="${d}"/>`, dot = (x, y) => `<circle class="sch-n" cx="${x}" cy="${y}" r="3"/>`;
+    const draw = ({ a, b }) => { const L = a || (!a && b), con = kCon, w = kW, dot = kDot;
       const net = (x, title, second) => `<text class="sch-tag" x="${x + 40}" y="16" text-anchor="middle">${title}</text>` + w(`M${x},45V35H${x + 80}V45M${x + 40},35V25`, true) + dot(x + 40, 35)
         + con(x, 45, false, 'a', a) + w(`M${x},85V135`, a) + second(x + 80) + w(`M${x},135H${x + 40}`, a) + w(`M${x + 80},135H${x + 40}V145`, L) + dot(x + 40, 135)
         + `<use href="#sch-lamp" x="${x + 40}" y="145" class="${L ? 'hot' : ''}"/>`;
@@ -311,6 +314,21 @@ const bits = (s, n) => [...Array(n)].map((_, i) => s >> (n - 1 - i) & 1);
         + net(220, 'a + b', x => con(x, 45, false, 'b', b) + w(`M${x},85V135`, b)) + '</svg>'; S.schematic();
       P[2].innerHTML = `levá žárovka ${nvb(L)}, pravá žárovka ${nvb(a || b)}` };
     draw(S.ui.controls(P[0], [chk('a', 'a = 1'), chk('b', 'b = 1', true)], draw));
+  }
+}
+
+/* ---------- staircase light: two changeover contacts ---------- */
+{ const P = parts('#fnStair', 3);
+  if (P) {
+    P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = srcLine('#fnStair');
+    const draw = ({ a, b, k }) => { const x = k === 'xnor', p1 = !a && (x ? !b : b), p2 = a && (x ? b : !b), L = p1 || p2;
+      P[1].innerHTML = `<svg class="sch" viewBox="0 0 240 235" width="240" role="img" aria-label="Schodišťové zapojení dvou přepínacích kontaktů">`
+        + kW('M100,10V25M60,45V25H140V45', true) + kDot(100, 25) + kCon(60, 45, true, 'ā', !a) + kCon(140, 45, false, 'a', a)
+        + kW('M60,85V115', !a) + kW('M140,85V115', a) + kCon(60, 115, x, x ? 'b̄' : 'b', x ? !b : b) + kCon(140, 115, !x, x ? 'b' : 'b̄', x ? b : !b)
+        + kW('M60,155V175H100', p1) + kW('M140,155V175H100', p2) + kW('M100,175V185', L) + kDot(100, 175) + `<use href="#sch-lamp" x="100" y="185" class="${L ? 'hot' : ''}"/></svg>`; S.schematic();
+      P[2].innerHTML = `levá cesta ${nvb(p1)}, pravá cesta ${nvb(p2)}, žárovka ${nvb(L)}`;
+      note.textContent = 'Zvýrazněné kontakty vedou. ' + (x ? 'Levá cesta je ā·b̄, pravá a·b. Svítí při stejné poloze obou vypínačů.' : 'Levá cesta je ā·b, pravá a·b̄. Svítí při různé poloze vypínačů.') };
+    draw(S.ui.controls(P[0], [chk('a', 'dole přepnuto (a = 1)'), chk('b', 'nahoře přepnuto (b = 1)', true), { id: 'k', label: 'Propojení', value: 'xor', options: [['xor', 'a ⊕ b'], ['xnor', 'opačné']] }], draw));
   }
 }
 
@@ -470,6 +488,19 @@ const addrRails = (a1, a0) => { const nodes = { a1: { t: 'in', x: 60, y: 40, lab
     nodes.or = { t: 'or', x: 300, y: 165, n: 4 }; nodes.y = { t: 'out', x: 380, y: 165 }; wires.push(['or', 'y']);
     S.logic(h, { w: 440, h: 310, style: 'iec', sim: true, trace: ['a1', 'a0', 'x0', 'x1', 'x2', 'x3', 'y'], nodes, wires, alt: 'Multiplexor 4 : 1 z hradel AND a OR' }) }
 }
+/* ---------- barrel shifter: 3 rows of 2 : 1 multiplexers, arithmetic shift right ---------- */
+{ const P = parts('#blShift', 3);
+  if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = srcLine('#blShift'), X = b => 170 + 60 * (7 - b), Y = [30, 100, 185, 300];
+    const draw = v => { const rows = [bits(v.d & 255, 8).reverse()], sel = [0, 1, 2].map(j => v.s >> j & 1), src = (b, j) => Math.min(7, b + (1 << j)); sel.forEach((on, j) => rows.push(rows[j].map((_, b) => rows[j][on ? src(b, j) : b])));
+      const line = (j, from, to, on) => `<path class="${on ? 'dg-acc' : 'dg-wire thin'}" d="M${X(from)},${Y[j] + 13}L${X(to)},${Y[j + 1] - 13}"/>`, B = [0, 1, 2, 3, 4, 5, 6, 7];
+      const path = on => sel.map((s, j) => B.map(b => on ? line(j, s ? src(b, j) : b, b, 1) : line(j, s ? b : src(b, j), b, 0)).join('')).join('');
+      P[1].innerHTML = `<svg class="dg los-shift" viewBox="0 -6 620 326" width="620" style="min-width:560px" role="img" aria-label="Posouvač ze tří stupňů po osmi multiplexorech">${path(0) + path(1)}${B.map(b => `<text x="${X(b)}" y="10" text-anchor="middle">${b}</text>`).join('')}${rows.map((r, j) => `<text x="8" y="${Y[j] + 5}">${j ? `o ${1 << j - 1}: s${'₀₁₂'[j - 1]} = ${sel[j - 1]}` : 'vstup d'}</text>` + r.map((q, b) => `<rect class="${q ? 'on' : 'off'}" x="${X(b) - 17}" y="${Y[j] - 13}" width="34" height="26"/><text x="${X(b)}" y="${Y[j] + 5}" text-anchor="middle">${q}</text>`).join('')).join('')}</svg>`;
+      P[2].innerHTML = `d = ${S.nv(v.d, 0, { sign: true, w: 4 })}, po posunu o ${S.nv(v.s, 0)} je y = ${S.nv(v.d >> v.s, 0, { sign: true, w: 4 })}` };
+    note.textContent = 'Každý čtvereček pod horní řadou je multiplexor 2 : 1. Vedou do něj dva vodiče, zvýrazněný je ten, který vybírá řídicí bit.';
+    draw(S.ui.controls(P[0], [{ id: 'd', label: 'Číslo d', min: -128, max: 127, step: 1, value: -90 }, { id: 's', label: 'Posun s', min: 0, max: 7, step: 1, value: 5 }], draw));
+  }
+}
+
 /* ---------- priority encoder 4 → 2 ---------- */
 { const h = $('#blPri');
   if (h) S.logic(h, { w: 400, h: 285, style: 'iec', sim: true, trace: ['x3', 'x2', 'x1', 'x0', 'y1', 'y0', 'z'], alt: 'Prioritní kodér 4 na 2 s výstupem platnosti',
@@ -525,7 +556,7 @@ const addrRails = (a1, a0) => { const nodes = { a1: { t: 'in', x: 60, y: 40, lab
 }
 
 /* ==================== 4. binary arithmetic ==================== */
-const bin = (v, n) => bits(v & (1 << n) - 1, n).join(''), sgn = (v, n) => (v &= (1 << n) - 1) >> (n - 1) ? v - (1 << n) : v, SUB = '₀₁₂₃₄';
+const bin = (v, n) => bits(v & (1 << n) - 1, n).join(''), sgn = (v, n) => (v &= (1 << n) - 1) >> (n - 1) ? v - (1 << n) : v, SUB = '₀₁₂₃₄₅₆';
 
 /* ---------- number circle: 4-bit addition and subtraction ---------- */
 { const P = parts('#arRing', 3);
@@ -724,7 +755,6 @@ const state = (x, y, on) => tx(x, y, on ? 'vede' : 'nevede', 'start', 'sch-note'
 /* ==================== 6. hazards ==================== */
 /* neighbouring cells of the set that no single loop of the cover A holds together = static hazards */
 const hazPairs = (A, set, n) => set.flatMap(m => [...Array(n).keys()].filter(b => !(m >> b & 1) && set.includes(m | 1 << b)).map(b => [m, m | 1 << b])).filter(([p, q]) => !A.some(c => has(c, p) && has(c, q)));
-const srcLine = id => { const p = document.createElement('p'); p.className = 'src'; $(id).append(p); return p };
 
 /* ---------- path length ---------- */
 { const h = $('#hzPath');
@@ -812,6 +842,25 @@ const srcLine = id => { const p = document.createElement('p'); p.className = 'sr
       const bad = [...Array(16).keys()].filter(m => !(m >> b & 1) && any(A, m) && any(B, m) && !any(C, m));
       P[1].innerHTML = `\\[ y=${sum(T)} \\]\\[ A=${sum(A)},\\qquad B=${sum(B)},\\qquad C=${sum(C)} \\]<p style="min-height:3em">${bad.length ? `<b>Hazard při změně \\(x_${b}\\).</b> Podmínka \\(A\\cdot B\\cdot\\overline{C}=1\\) platí pro přechody mezi poli ${bad.map(m => `${m} a ${m | 1 << b}`).join(', ')}.` : !A.length || !B.length ? `<b>Bez hazardu při změně \\(x_${b}\\).</b> Ve výrazu není \\(x_${b}\\) zároveň přímo i negovaně, součin \\(A\\cdot B\\) je 0.` : `<b>Bez hazardu při změně \\(x_${b}\\).</b> Kdykoli je \\(A\\cdot B=1\\), je i \\(C=1\\) a drží výstup v 1.`}</p>`; S.typeset(P[1]) };
     draw(S.ui.controls(P[0], [{ id: 'x', label: 'Mění se', value: 2, options: [3, 2, 1, 0].map(b => [b, 'x' + SUB[b]]) }, chk('c', 'přidat konsensus x₃x₀')], draw));
+  }
+}
+
+/* ---------- the same expansion for every variable in turn, with the condition of the hazard ---------- */
+{ const P = parts('#hzAll', 3);
+  if (P) { P[1].className = 'scroll'; P[2].className = 'los-eq'; P[2].setAttribute('aria-live', 'polite'); let v;
+    const F = { a: ['0-1--', '1--10', '-1--1'], b: ['01--', '0-1-', '1--1'], c: ['01-', '1-1', '-11'] };
+    /* cubes as strings, highest variable first */
+    const cb = s => ({ d: parseInt(s.replace(/[01]/g, '0').replace(/-/g, '1'), 2), v: parseInt(s.replace(/-/g, '0'), 2) });
+    const calc = () => { const T = F[v.f].map(cb), n = F[v.f][0].length, on = [...Array(1 << n).keys()].filter(m => T.some(c => has(c, m))), H = hazPairs(T, on, n);
+      return { T, n, rows: [...Array(n).keys()].reverse().map(b => { const cut = val => T.filter(c => !(c.d >> b & 1) && (c.v >> b & 1) === val).map(c => ({ d: c.d | 1 << b, v: c.v & ~(1 << b) })), set = H.filter(([p, q]) => (p ^ q) === 1 << b).flat(); return { b, A: cut(0), B: cut(1), C: T.filter(c => c.d >> b & 1), h: set.length ? coversOf(set, primesOf(set, [], n), n)[0].sort((p, q) => q.v - p.v) : [] } }) } };
+    const cond = (c, b, n) => [...Array(n).keys()].reverse().map(i => i === b ? `x_${i}{\\updownarrow}` : c.d >> i & 1 ? `\\tilde{x}_${i}` : c.v >> i & 1 ? `x_${i}` : `\\overline{x_${i}}`).join('\\,');
+    const draw = i => { const { T, n, rows } = calc(), sum = a => a.length ? a.map(c => termTex(c, n, 0)).join('+') : '0', t = s => `\\(${s}\\)`, all = rows.flatMap(r => r.h), k = i - 1, r = rows[k];
+      P[1].innerHTML = `<table class="truth"><thead><tr><th>mění se</th><th class="sep">A</th><th>B</th><th>C</th><th class="sep">${t('A\\cdot B\\cdot\\overline{C}')}</th><th>podmínka</th></tr></thead><tbody>${rows.map((q, j) => `<tr${j === k ? ' class="hi"' : ''}><td>${t('x_' + q.b)}</td>${(j < i ? [sum(q.A), sum(q.B), sum(q.C), sum(q.h), q.h.length ? q.h.map(c => cond(c, q.b, n)).join('\\)<br>\\(') : '\\text{–}'] : Array(5).fill('\\phantom{0}')).map((s, c) => `<td${c === 0 || c === 3 ? ' class="sep"' : ''}>${t(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      P[2].innerHTML = `\\[ y=${sum(T)}${i > n && all.length ? `+${all.map(c => `\\boldsymbol{${termTex(c, n, 0)}}`).join('+')}` : ''} \\]<p style="min-height:4.8em">` + (!i ? 'Pro každou proměnnou se výraz roztřídí na A (u negované), B (u přímé) a C (bez ní).'
+        : i > n ? (all.length ? `<b>Hotovo.</b> Tučné jsou opravné termy, počet: ${all.length}. Každý drží výstup v 1 při jednom z nalezených přechodů.` : '<b>Hotovo.</b> Žádný řádek podmínku nesplnil, obvod statický hazard nemá.')
+        : r.h.length ? `<b>Hazard při změně ${t('x_' + r.b)}.</b> Opraví ho ${r.h.map(c => t(termTex(c, n, 0))).join(' a ')}, tedy podmínka bez měněné proměnné a bez proměnných s vlnovkou.${r.h.length > 1 ? ' Součin A · B se roznásobil na dva termy a potřeba jsou oba.' : ''}`
+        : !r.A.length || !r.B.length ? `<b>Bez hazardu.</b> ${t('x_' + r.b)} je ve výrazu jen v jednom tvaru, takže součin A · B je 0.` : `<b>Bez hazardu.</b> A · B sice vyjde 1, ale tehdy je 1 i C a výstup drží.`) + '</p>'; S.typeset(P[1]); S.typeset(P[2]) };
+    const go = stepper($('#hzAll'), () => F[v.f][0].length + 1, draw); v = S.ui.controls(P[0], [{ id: 'f', label: 'Funkce', value: 'a', options: [['a', 'pět proměnných'], ['b', 'dva opravné termy'], ['c', 'C drží výstup']] }], x => { v = x; go(0) }); go(0);
   }
 }
 
@@ -1061,6 +1110,36 @@ const dff = (i, s) => { if (i.C === 1 && s.c === 0) s.q = i.D; s.c = i.C; s.q ??
     wires: [['D', 'm.D'], ['clk', 'p'], ['p', 'm.E', { via: [[130, 68]] }], ['p', 's.E', { via: [[305, 120], [305, 68]] }], ['m.Q', 's.D', { label: 'q' }], ['s.Q', 'Q']] }) }
 }
 
+/* ---------- latch D from four NAND gates and the master–slave flip-flop from two of them ----------
+   one latch: x = left edge of the input gates, d / e = sources of D and E, p = prefix of the node names */
+const nandLatch = (p, x, d, e) => ({
+  nodes: { [p + 'e']: { t: 'pt', x: x - 70, y: 140 }, [p + '1']: { t: 'nand', x, y: 50, init: 1 }, [p + '2']: { t: 'nand', x, y: 130, init: 1 }, [p + 's']: { t: 'pt', x: x + 85, y: 50 }, [p + '3']: { t: 'nand', x: x + 160, y: 60, init: 0 }, [p + '4']: { t: 'nand', x: x + 160, y: 120, init: 1 }, [p + 'q']: { t: 'pt', x: x + 250, y: 60 } },
+  wires: [d, e, [p + 'e', p + '2.1'], [p + 'e', p + '1.1', { via: [[x - 70, 60]] }], [p + '1', p + 's'], [p + 's', p + '3.0'], [p + 's', p + '2.0', { via: [[x + 85, 90], [x - 30, 90], [x - 30, 120]] }], [p + '2', p + '4.1'], [p + '3', p + 'q'], [p + 'q', p + '4.0', { via: [[x + 250, 78], [x + 135, 102], [x + 135, 110]] }]] });
+{ const h = $('#klNand');
+  if (h) { h.classList.add('scroll'); const L = nandLatch('a', 190, ['D', 'a1.0'], ['E', 'ae']); S.logic(h, { w: 560, h: 170, style: 'iec', sim: true, labelW: 50, trace: ['D', 'E', ['a1', '/S'], ['a2', '/R'], 'Q', 'Q*'], alt: 'Latch D ze čtyř hradel NAND, druhé vstupní hradlo bere výstup prvního',
+    nodes: { D: { t: 'in', x: 80, y: 40, v: 1 }, E: { t: 'in', x: 80, y: 140 }, ...L.nodes, an: { t: 'pt', x: 440, y: 120 }, Q: { t: 'out', x: 490, y: 60 }, 'Q*': { t: 'out', x: 490, y: 120 } },
+    wires: [...L.wires.map(w => w[1] === 'a3.0' ? [...w, { label: '/S' }] : w[1] === 'a4.1' ? [...w, { label: '/R' }] : w), ['aq', 'Q'], ['a4', 'an'], ['an', 'Q*'], ['an', 'a3.1', { via: [[440, 102], [325, 78], [325, 70]] }]] });
+    srcLine('#klNand').textContent = 'Horní vstupní hradlo dává /S, dolní /R. Pravá dvojice je paměť RS z hradel NAND.' }
+}
+{ const h = $('#klGate');
+  if (h) { h.classList.add('scroll'); const fb = (p, x) => [p + '4', p + '3.1', { via: [[x + 250, 120], [x + 250, 102], [x + 135, 78], [x + 135, 70]] }], A = nandLatch('a', 230, ['D', 'a1.0'], ['i', 'ae', { via: [[160, 170]] }]), B = nandLatch('b', 590, ['aq', 'b1.0', { via: [[480, 40]], label: 'q' }], ['c', 'be', { via: [[520, 200]] }]);
+    S.logic(h, { w: 940, h: 220, style: 'iec', sim: true, labelW: 50, trace: ['D', 'clk', ['a1', '/S₁'], ['a2', '/R₁'], ['a3', 'q'], ['b1', '/S₂'], ['b2', '/R₂'], 'Q'], alt: 'Klopný obvod D typu master–slave z osmi hradel NAND a invertoru',
+      nodes: { D: { t: 'in', x: 60, y: 40, v: 1 }, clk: { t: 'in', x: 60, y: 200 }, c: { t: 'pt', x: 85, y: 200 }, i: { t: 'not', x: 95, y: 170 }, ...A.nodes, ...B.nodes, Q: { t: 'out', x: 880, y: 60 } },
+      wires: [['clk', 'c'], ['c', 'i.0', { via: [[85, 170]] }], ...[...A.wires, ...B.wires].map(w => ({ 'a3.0': '/S₁', 'a4.1': '/R₁', 'b3.0': '/S₂', 'b4.1': '/R₂' })[w[1]] ? [w[0], w[1], { label: ({ 'a3.0': '/S₁', 'a4.1': '/R₁', 'b3.0': '/S₂', 'b4.1': '/R₂' })[w[1]] }] : w), fb('a', 230), fb('b', 590), ['bq', 'Q']] }) }
+}
+/* ---------- table of the inner signals, one column per step ---------- */
+{ const P = parts('#klTab', 2);
+  if (P) { P[0].className = 'scroll'; P[1].className = 'src'; P[1].setAttribute('aria-live', 'polite'); P[1].style.minHeight = '4.8em'; const q = 'q_{t-1}', nq = '\\overline{q_{t-1}}', Q = 'Q_{t-1}';
+    const K = [['\\overline{clk}', ['1', '1', '0'], 'Povolení prvního latche. Druhý bere přímo clk, takže je vždy otevřený jen jeden.'],
+      ['/S_1', ['1', '0', '1'], 'NAND(D, clk̄). Při clk = 0 je to opak D, při clk = 1 vždy 1.'], ['/R_1', ['0', '1', '1'], 'NAND(/S₁, clk̄). Při clk = 0 vyjde D, při clk = 1 vždy 1.'],
+      ['q', ['0', '1', q], 'Paměť z hradel NAND: /S₁ = 0 nastaví 1, /R₁ = 0 nastaví 0. Když jsou oba 1, drží. Do řádku paměti proto patří předchozí hodnota téhož výstupu.'],
+      ['/S_2', ['1', '1', nq], 'NAND(q, clk). Při clk = 0 vždy 1, při clk = 1 opak q.'], ['/R_2', ['1', '1', q], 'NAND(/S₂, clk). Při clk = 0 vždy 1, při clk = 1 totéž co q.'],
+      ['Q', [Q, Q, q], 'Při clk = 0 druhý latch drží, zapíše se předchozí hodnota Q. Při clk = 1 opisuje q, a to je hodnota D těsně před náběžnou hranou.']];
+    const draw = i => { P[0].innerHTML = `<table class="truth"><thead><tr><th>clk</th><th>D</th>${K.map(([n], j) => `<th${[0, 1, 4].includes(j) ? ' class="sep"' : ''}>\\(${n}\\)</th>`).join('')}</tr></thead><tbody>${[['0', '0'], ['0', '1'], ['1', '–']].map((r, y) => `<tr><td>${r[0]}</td><td>${r[1]}</td>${K.map(([, c], j) => `<td class="${[0, 1, 4].includes(j) ? 'sep' : ''}${j === i - 1 ? ' hi' : ''}">\\(${j < i ? c[y] : '\\phantom{Q_{t-1}}'}\\)</td>`).join('')}</tr>`).join('')}</tbody></table>`; S.typeset(P[0]);
+      P[1].textContent = i ? K[i - 1][2] : 'Nejdřív doplň sloupec sám podle schématu, potom dej Krok. Pomlčka u D znamená, že na něm nezáleží.' };
+    stepper($('#klTab'), () => K.length, draw)(0) }
+}
+
 /* ---------- clock input marks ---------- */
 { const h = $('#klMarks');
   if (h) { h.classList.add('scroll'); const M = [['E', 'úroveň 1'], ['!E', 'úroveň 0'], ['>C', 'náběžná hrana'], ['>!C', 'sestupná hrana']]; S.logic(h, { w: 600, h: 100, style: 'iec', alt: 'Čtyři značky vstupu hodin: úroveň 1, úroveň 0, náběžná a sestupná hrana', nodes: Object.fromEntries(M.map(([c], i) => ['k' + i, { t: 'box', x: 45 + 145 * i, y: 8, w: 70, title: '', l: ['D', c], r: ['Q'], h: 58 }])), wires: [] });
@@ -1120,6 +1199,20 @@ const dff = (i, s) => { if (i.C === 1 && s.c === 0) s.q = i.D; s.c = i.C; s.q ??
       P[2].innerHTML = `t<sub>pd</sub> + t<sub>komb</sub> + t<sub>su</sub> = ${S.nv(sum, 0, { w: 2 })} ns, rezerva = ${S.nv(v.T - sum, 0, { sign: true, w: 3 })} ns, f<sub>max</sub> = ${S.nv(1000 / sum, 1, { w: 5 })} MHz`;
       note.textContent = (v.T >= sum ? 'Data jsou ustálená před začátkem předstihu (čára před další hranou). Obvod funguje.' : 'Data se ustálí pozdě, druhý registr může uložit špatnou hodnotu. Pomůže delší perioda nebo kratší logika.') + ' Čas 0 je začátek obrázku, první hrana je v 6 ns.' };
     draw(S.ui.controls(P[0], [{ id: 'p', label: 't_pd [ns]', min: 1, max: 4, step: 1, value: 2 }, { id: 'k', label: 't_komb [ns]', min: 1, max: 12, step: 1, value: 6 }, { id: 's', label: 't_su [ns]', min: 1, max: 3, step: 1, value: 2 }, { id: 'T', label: 'Perioda [ns]', min: 6, max: 20, step: 1, value: 12 }], draw));
+  }
+}
+
+/* ---------- length of a button press in clock periods ---------- */
+{ const P = parts('#klPress', 3);
+  if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = srcLine('#klPress'), n = 88, C = ckW(n, 8), E = edgesOf(C);
+    const draw = v => { const a = 9 + v.o, X = C.map((_, i) => +(i >= a && i < a + v.l)), W = { q1: [], q2: [], q3: [], rise: [], fall: [] }, cnt = [], len = []; let q1 = 0, q2 = 0, q3 = 0, c = 0, m = 0;
+      for (let i = 0; i < n; i++) { if (E.includes(i)) { const r = q2 && !q3, f = !q2 && q3; if (f) m = c; c = r ? 1 : q2 ? c + 1 : c; [q1, q2, q3] = [X[i - 1], q1, q2] }
+        W.q1.push(q1); W.q2.push(q2); W.q3.push(q3); W.rise.push(+(q2 && !q3)); W.fall.push(+(!q2 && q3)); cnt.push(c); len.push(m) }
+      const bus = d => ({ d: d.map((x, i) => !i || x !== d[i - 1] ? '=' : '.').join(''), data: d.filter((x, i) => !i || x !== d[i - 1]) });
+      S.wave(P[1], { cell: 8, labelW: 90, marks: E.filter(i => X[i - 1]).map(at => ({ at, c: 2 })), alt: 'Měření délky stisku tlačítka', signals: [{ name: 'clk', d: C.join(''), c: 1 }, { name: 'tlačítko', d: X.join(''), c: 2 }, { name: 'Q₂', d: W.q2.join(''), c: 3 }, { name: 'Q₃', d: W.q3.join(''), c: 3 }, { name: 'náběžná', d: W.rise.join(''), c: 4 }, { name: 'sestupná', d: W.fall.join(''), c: 4 }, { name: 'čítač', ...bus(cnt), c: 5 }, { name: 'výsledek', ...bus(len), c: 6 }] });
+      P[2].innerHTML = `stisk trval ${S.nv(v.l / 8, 2)} periody, naměřeno ${S.nv(m, 0)}` };
+    note.textContent = 'Čárkované jsou hrany, při kterých bylo tlačítko stisknuté. Měň jen začátek: délka je stejná, výsledek se může o jedničku lišit. Stisk kratší než perioda se může ztratit úplně.';
+    draw(S.ui.controls(P[0], [{ id: 'l', label: 'Délka stisku (osminy periody)', min: 4, max: 44, step: 1, value: 28 }, { id: 'o', label: 'Začátek (osminy periody)', min: 0, max: 7, step: 1, value: 2 }], draw));
   }
 }
 
@@ -1229,6 +1322,27 @@ const planTab = (h, cur, plan) => { const K = Object.keys(cur), c = (v, on) => `
   }
 }
 
+/* ---------- the same converter written in five ways ---------- */
+{ const P = parts('#prFive', 5);
+  if (P) { P[2].className = 'kl-tabs'; const [fig, tab] = [0, 1].map(() => P[2].appendChild(document.createElement('div'))); fig.className = 'scroll'; fig.style.cssText = 'flex:1 1 420px;min-width:0'; P[3].className = 'src'; P[3].setAttribute('aria-live', 'polite'); const OUT = ['000', '001', '011', '111'];
+    /* l = code, on(k) = active lines for lvl = k and en, bad = typical mistake */
+    const Z = {
+      r: { l: ['led(2) <= en AND lvl(1) AND lvl(0);', 'led(1) <= en AND lvl(1);', 'led(0) <= en AND (lvl(1) OR lvl(0));'], on: () => [], bad: ['led(1) = en AND lvl(1);'], why: '<code>=</code> je porovnání, ne přiřazení. Do signálu se přiřazuje <code>&lt;=</code>, tady překlad skončí chybou.' },
+      w: { l: ['led <= "000" WHEN en = \'0\'   ELSE', '       "111" WHEN lvl = "11" ELSE', '       "011" WHEN lvl = "10" ELSE', '       "001" WHEN lvl = "01" ELSE', '       "000";'], on: (e, k) => [e ? 4 - k : 0], bad: ['led <= "000" WHEN en = \'0\'   ELSE', '       "111" WHEN lvl = "11" ELSE', '       "011" WHEN lvl = "10" ELSE', '       "001" WHEN lvl = "01";'], why: 'Chybí poslední hodnota bez podmínky. Kód se přeloží, ale pro lvl = "00" si led drží starou hodnotu a vznikne <a href="#procesy-latch">latch</a>.' },
+      s: { l: ['adr <= en & lvl;                 -- pomocný signál, 3 bity', 'WITH adr SELECT', '    led <= "001" WHEN "101",', '           "011" WHEN "110",', '           "111" WHEN "111",', '           "000" WHEN OTHERS;'], on: (e, k) => [e && k ? k + 1 : 5], bad: ['WITH adr SELECT', '    led <= "000" WHEN "0--",', '           "001" WHEN "101",', '           "011" WHEN "110",', '           "111" WHEN OTHERS;'], why: 'Obyčejný <code>SELECT</code> bere pomlčku doslova jako hodnotu <code>\'-\'</code>. Vzor "0--" se proto nikdy nevybere a při en = 0 svítí všechny LED. Pomlčka jako „cokoli“ platí jen v <code>SELECT?</code>.' },
+      i: { l: ['PROCESS(ALL)', 'BEGIN', '    IF en = \'0\' THEN       led <= "000";', '    ELSIF lvl = "11" THEN  led <= "111";', '    ELSIF lvl = "10" THEN  led <= "011";', '    ELSIF lvl = "01" THEN  led <= "001";', '    ELSE                   led <= "000";', '    END IF;', 'END PROCESS;'], on: (e, k) => [e ? 6 - k : 2], bad: ['ARCHITECTURE Chyba OF Bar_led IS', 'BEGIN', '    IF en = \'0\' THEN led <= "000";', '    ELSE led <= "111";', '    END IF;', 'END Chyba;'], why: '<code>IF</code> i <code>CASE</code> jsou sekvenční příkazy. Přímo v architektuře stát nesmí, patří dovnitř <code>PROCESS</code>.' },
+      c: { l: ['adr <= en & lvl;                 -- mimo proces', 'PROCESS(ALL)', 'BEGIN', '    CASE adr IS', '        WHEN "101"  => led <= "001";', '        WHEN "110"  => led <= "011";', '        WHEN "111"  => led <= "111";', '        WHEN OTHERS => led <= "000";', '    END CASE;', 'END PROCESS;'], on: (e, k) => [e && k ? k + 3 : 7], bad: ['CASE lvl IS', '    WHEN "00" => led <= "000";', '    WHEN "01" => led <= "001";', '    WHEN "10" => led <= "011";', '    WHEN "11" => led <= "111";', 'END CASE;'], why: 'Vypadá to úplně, ale <code>std_logic</code> má devět hodnot, takže dvoubitový vektor jich má 81. Bez <code>WHEN OTHERS</code> překlad skončí chybou.' } };
+    const draw = v => { const e = +v.en, k = 2 * v.l1 + +v.l0, z = Z[v.z], o = e ? OUT[k] : '000', a = +v.l1, b = +v.l0;
+      codeBox(P[1], z.l, z.on(e, k)); const I = (y, n, q) => ({ t: 'in', x: 95, y, label: `${n} = ${q}` }), O = (y, i) => ({ t: 'out', x: 420, y, label: `led(${i}) = ${o[2 - i]}` });
+      S.logic(fig, { w: 510, h: 235, style: 'iec', alt: 'Převodník ze dvou bitů na sloupec tří LED z hradel AND a OR', nodes: { en: I(40, 'en', e), l1: I(120, 'lvl(1)', a), l0: I(210, 'lvl(0)', b), e0: { t: 'pt', x: 120, y: 40 }, e1: { t: 'pt', x: 120, y: 100 }, pa: { t: 'pt', x: 145, y: 120 }, pb: { t: 'pt', x: 170, y: 210 },
+          g2: { t: 'and', n: 3, x: 300, y: 40, hot: +o[0] }, g1: { t: 'and', x: 300, y: 110, hot: +o[1] }, o: { t: 'or', x: 200, y: 200, hot: a | b }, g0: { t: 'and', x: 300, y: 190, hot: +o[2] }, y2: O(40, 2), y1: O(110, 1), y0: O(190, 0) },
+        wires: [['en', 'e0', { hot: e }], ['e0', 'g2.0', { via: [[120, 20]], hot: e }], ['e0', 'e1', { hot: e }], ['e1', 'g1.0', { hot: e }], ['e1', 'g0.0', { via: [[120, 180]], hot: e }], ['l1', 'pa', { hot: a }], ['pa', 'g1.1', { hot: a }], ['pa', 'g2.1', { via: [[145, 40]], hot: a }], ['pa', 'o.0', { via: [[145, 190]], hot: a }], ['l0', 'pb', { hot: b }], ['pb', 'o.1', { hot: b }], ['pb', 'g2.2', { via: [[170, 60]], hot: b }], ['o', 'g0.1', { hot: a | b }], ['g2', 'y2', { hot: +o[0] }], ['g1', 'y1', { hot: +o[1] }], ['g0', 'y0', { hot: +o[2] }]] });
+      tab.innerHTML = `<table class="truth"><thead><tr><th>en</th><th>lvl</th><th class="sep">led</th></tr></thead><tbody>${[...Array(8).keys()].map(m => `<tr${m === 4 * e + k ? ' class="hi"' : ''}><td>${m >> 2}</td><td>${m >> 1 & 1}${m & 1}</td><td class="sep">${m >> 2 ? OUT[m & 3] : '000'}</td></tr>`).join('')}</tbody></table>`;
+      P[3].innerHTML = `<b>Typická chyba.</b> ${z.why}`; codeBox(P[4], z.bad, []) };
+    draw(S.ui.controls(P[0], [{ id: 'z', label: 'Zápis', value: 'r', options: [['r', 'logické rovnice'], ['w', 'WHEN–ELSE'], ['s', 'WITH–SELECT'], ['i', 'IF–ELSIF–ELSE'], ['c', 'CASE']] }, chk('en', 'en', true), chk('l1', 'lvl(1)', true), chk('l0', 'lvl(0)')], draw));
+  }
+}
+
 /* ==================== 12. Shift registers ==================== */
 /* bits are numbers written q(N−1)…q0, a shift moves them to higher positions, the new bit enters at q0 */
 const bstr = (s, n) => s.toString(2).padStart(n, '0'), parity = s => { let p = 0; for (; s; s &= s - 1) p ^= 1; return p };
@@ -1246,12 +1360,12 @@ const nvs = s => `<b class="nv">${s}</b>`;
 /* ---------- load, direction and reset: which branch runs on the next edge ---------- */
 { const P = parts('#rgVar', 4);
   if (P) { P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); P[3].className = 'sim-bar'; const note = srcLine('#rgVar'), d = 10; let q = 5, v;
-    const L = ["IF arst = '1' THEN", "    q_i <= (OTHERS => '0');", 'ELSIF rising_edge(clk) THEN', "    IF load = '1' THEN", '        q_i <= d;', "    ELSIF dir = '1' THEN", '        q_i <= q_i(2 DOWNTO 0) & sd;      -- doleva', '    ELSE', '        q_i <= sd & q_i(3 DOWNTO 1);      -- doprava', '    END IF;', 'END IF;'];
+    const L = ["IF arst = '1' THEN", "    q_i <= (OTHERS => '0');", 'ELSIF rising_edge(clk) THEN', "    IF load = '1' THEN", '        q_i <= d;', "    ELSIF dir = '1' THEN", '        q_i <= q_i(2 DOWNTO 0) & sd;      -- k vyšším bitům', '    ELSE', '        q_i <= sd & q_i(3 DOWNTO 1);      -- k nižším bitům', '    END IF;', 'END IF;'];
     const next = () => v.arst ? 0 : v.load ? d : v.dir ? (q << 1 | +v.sd) & 15 : +v.sd << 3 | q >> 1;
     const draw = () => { if (v.arst) q = 0; codeBox(P[1], L, [v.arst ? 1 : v.load ? 4 : v.dir ? 6 : 8]); P[2].innerHTML = `d = ${nvs(bstr(d, 4))}, q_i teď = ${nvs(bstr(q, 4))}, q_i po hraně = ${nvs(bstr(next(), 4))}`;
-      note.textContent = v.arst ? 'Asynchronní reset nečeká na hodiny a drží nulu, dokud je aktivní.' : v.load ? 'Načtení má přednost před posunem, sd ani dir teď nerozhodují.' : v.dir ? 'Nejvyšší bit při hraně vypadne, sd přijde zprava.' : 'Nejnižší bit při hraně vypadne, sd přijde zleva.' };
+      note.textContent = v.arst ? 'Asynchronní reset nečeká na hodiny a drží nulu, dokud je aktivní.' : v.load ? 'Načtení má přednost před posunem, sd ani dir teď nerozhodují.' : v.dir ? 'Posun k vyšším bitům: nejvyšší bit při hraně vypadne, sd přijde na místo nejnižšího.' : 'Posun k nižším bitům: nejnižší bit při hraně vypadne, sd přijde na místo nejvyššího.' };
     const b = P[3].appendChild(document.createElement('button')); b.type = 'button'; b.textContent = 'Hrana hodin'; b.onclick = () => { q = next(); draw() };
-    v = S.ui.controls(P[0], [chk('arst', 'arst'), chk('load', 'load'), chk('dir', 'dir (1 = doleva)', true), chk('sd', 'sd', true)], x => { v = x; draw() }); draw();
+    v = S.ui.controls(P[0], [chk('arst', 'arst'), chk('load', 'load'), chk('dir', 'dir (1 = k vyšším bitům)', true), chk('sd', 'sd', true)], x => { v = x; draw() }); draw();
   }
 }
 
@@ -1294,18 +1408,18 @@ const nvs = s => `<b class="nv">${s}</b>`;
 }
 
 /* ---------- Fibonacci and Galois side by side: x⁴ + x³ + 1 ---------- */
-{ const P = parts('#rgGal', 4), gal = s => (s << 1 & 15) ^ (s >> 3 ? 3 : 0);
+{ const C = parts('#rgGal', 1), P = parts('#rgGal', 4), gal = s => (s << 1 & 15) ^ (s >> 3 ? 3 : 0);
   if (P) { P[0].className = P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
-    const box = (x, t) => ({ t: 'box', x, y: 50, w: 60, title: t, l: ['D'], r: ['Q'] }), start = 9;
+    const box = (x, t) => ({ t: 'box', x, y: 50, w: 60, title: t, l: ['D'], r: ['Q'] }); let start = 15;
     /* Galois start that gives the same output stream */
-    const out = (s, f) => [...Array(15)].map(() => { const b = s >> 3; s = f(s); return b }).join(''), fib = s => lfsr(s, 4, 12), g0 = [...Array(16).keys()].find(s => out(s, gal) === out(start, fib));
+    const out = (s, f) => [...Array(15)].map(() => { const b = s >> 3; s = f(s); return b }).join(''), fib = s => lfsr(s, 4, 12), same = () => [...Array(16).keys()].find(s => out(s, gal) === out(start, fib)); let g0 = same();
     const draw = i => { let a = start, b = g0, o = '', p = ''; for (let k = 0; k < i; k++) { o += a >> 3; p += b >> 3; a = fib(a); b = gal(b) } const A = bits(a, 4).reverse().map(Boolean), B = bits(b, 4).reverse().map(Boolean), fb = A[3] !== A[2];
       S.logic(P[0], { w: 620, h: 130, style: 'iec', alt: 'Fibonacciho LFSR: XOR ve zpětné vazbě', nodes: { g: { t: 'xor', x: 70, y: 78, hot: fb }, F0: box(160, 'q0'), F1: box(260, 'q1'), F2: box(360, 'q2'), m: { t: 'pt', x: 440, y: 78 }, F3: box(460, 'q3'), e: { t: 'pt', x: 545, y: 78 }, o: { t: 'out', x: 570, y: 78, label: 'výst.' } },
         wires: [['g', 'F0.D', { hot: fb }], ['F0.Q', 'F1.D', { hot: A[0] }], ['F1.Q', 'F2.D', { hot: A[1] }], ['F2.Q', 'm', { hot: A[2] }], ['m', 'F3.D', { hot: A[2] }], ['F3.Q', 'e', { hot: A[3] }], ['e', 'o', { hot: A[3] }], ['m', 'g.0', { hot: A[2], via: [[440, 34], [50, 34], [50, 68]] }], ['e', 'g.1', { hot: A[3], via: [[545, 16], [34, 16], [34, 88]] }]] });
       S.logic(P[1], { w: 620, h: 130, style: 'iec', alt: 'Galoisův LFSR: XOR mezi klopnými obvody', nodes: { F0: box(72, 'q0'), g: { t: 'xor', x: 185, y: 88, hot: B[0] !== B[3] }, F1: { ...box(270, 'q1'), y: 60 }, F2: { ...box(365, 'q2'), y: 60 }, F3: { ...box(460, 'q3'), y: 60 }, e: { t: 'pt', x: 545, y: 88 }, o: { t: 'out', x: 570, y: 88, label: 'výst.' }, r: { t: 'pt', x: 165, y: 16 } },
         wires: [['F0.Q', 'g.1', { hot: B[0], via: [[155, 78], [155, 98]] }], ['g', 'F1.D', { hot: B[0] !== B[3] }], ['F1.Q', 'F2.D', { hot: B[1] }], ['F2.Q', 'F3.D', { hot: B[2] }], ['F3.Q', 'e', { hot: B[3] }], ['e', 'o', { hot: B[3] }], ['e', 'r', { hot: B[3], via: [[545, 16]] }], ['r', 'g.0', { hot: B[3], via: [[165, 78]] }], ['r', 'F0.D', { hot: B[3], via: [[40, 16], [40, 78]] }]] });
       P[2].innerHTML = `Fibonacci: stav ${nvs(bstr(a, 4))}, vysunuto ${nvs(o.padEnd(15, '·'))}<br>Galois: stav ${nvs(bstr(b, 4))}, vysunuto ${nvs(p.padEnd(15, '·'))}` };
-    srcLine('#rgGal').textContent = 'Hodiny nejsou nakreslené, jsou společné všem klopným obvodům. Zvýrazněné vodiče mají hodnotu 1.'; stepper(P[3], () => 15, draw)(0);
+    srcLine('#rgGal').textContent = 'Hodiny nejsou nakreslené, jsou společné všem klopným obvodům. Zvýrazněné vodiče mají hodnotu 1.'; const go = stepper(P[3], () => 15, draw); S.ui.controls(C[0], [{ id: 's', label: 'Počáteční stav Fibonacciho q3 q2 q1 q0', value: '1111', options: ['1111', '1001', '0110', '0001'].map(s => [s, s]) }], v => { start = parseInt(v.s, 2); g0 = same(); go(0) }); go(0);
   }
 }
 
@@ -1313,13 +1427,13 @@ const nvs = s => `<b class="nv">${s}</b>`;
 const flip = q0 => (i, s) => { s.q ??= q0; return dff(i, s) };
 const clkIn = (x, y) => ({ t: 'in', x, y, clk: true, label: 'clk' });
 /* synchronous 3-bit counter: state on the rails q2 q1 q0, logic from cfg, D flip-flops on the right.
-   cfg.taps[b] = gate pins fed from the rail of bit b as [pin, y] */
-const syncCnt = (cfg, q0) => { const Y = [10, 100, 200], RX = [115, 100, 85], CX = 340, H = 372, nodes = { clk: clkIn(60, 300), ...cfg.nodes }, wires = [...cfg.wires];
+   cfg.taps[b] = gate pins fed from the rail of bit b as [pin, y]; cfg.Y = tops of the flip-flops 0–2, cfg.clkY = clock wire */
+const syncCnt = (cfg, q0) => { const Y = cfg.Y ?? [10, 100, 200], K = cfg.clkY ?? 300, RX = [115, 100, 85], CX = 340, H = K + 72, nodes = { clk: clkIn(60, K), ...cfg.nodes }, wires = [...cfg.wires];
   Y.forEach((y, b) => { Object.assign(nodes, { ['F' + b]: { t: 'box', x: 370, y, w: 70, title: 'KO ' + b, l: ['D', '>C'], r: ['Q'], f: flip(q0 >> b & 1) }, ['e' + b]: { t: 'pt', x: 492 - 14 * b, y: y + 28 }, ['Q' + b]: { t: 'out', x: 515, y: y + 28, label: 'q' + b } }); wires.push([`F${b}.Q`, 'e' + b], ['e' + b, 'Q' + b]);
-    let from = 'e' + b, via = [[492 - 14 * b, 322 + 16 * b], [RX[b], 322 + 16 * b]]; const T = [...cfg.taps[b]].sort((p, q) => q[1] - p[1]);
+    let from = 'e' + b, via = [[492 - 14 * b, K + 22 + 16 * b], [RX[b], K + 22 + 16 * b]]; const T = [...cfg.taps[b]].sort((p, q) => q[1] - p[1]);
     T.forEach(([pin, ty], i) => { if (i === T.length - 1) wires.push([from, pin, { via: [...via, [RX[b], ty]] }]); else { const k = `t${b}${i}`; nodes[k] = { t: 'pt', x: RX[b], y: ty }; wires.push([from, k, { via }], [k, pin]); from = k; via = [] } }) });
   nodes.c2 = { t: 'pt', x: CX, y: Y[2] + 48 }; nodes.c1 = { t: 'pt', x: CX, y: Y[1] + 48 };
-  wires.push(['clk', 'c2', { via: [[CX, 300]] }], ['c2', 'F2.C'], ['c2', 'c1'], ['c1', 'F1.C'], ['c1', 'F0.C', { via: [[CX, Y[0] + 48]] }]);
+  wires.push(['clk', 'c2', { via: [[CX, K]] }], ['c2', 'F2.C'], ['c2', 'c1'], ['c1', 'F1.C'], ['c1', 'F0.C', { via: [[CX, Y[0] + 48]] }]);
   return { w: 590, h: H, nodes, wires } };
 /* asynchronous 3-bit counter: the next stage is clocked by Q* (up) or Q (down) */
 const asyncCnt = (up, q0) => { const nodes = { clk: clkIn(50, 98) }, wires = [['clk', 'F0.C']];
@@ -1344,23 +1458,31 @@ const ripple = (s, n) => { const out = [s]; for (let b = 0; b < n; b++) { s ^= 1
 { const P = parts('#ctGlitch', 3);
   if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
     const draw = v => { const a = +v.s, W = ripple(a, 3), at = i => W[Math.min(W.length - 1, i < 4 ? 0 : 1 + Math.floor((i - 4) / 3))], n = 18, cells = [...Array(n).keys()], b = W.at(-1), first = i => i === 0 || at(i) !== at(i - 1);
-      S.wave(P[1], { cell: 26, labelW: 80, marks: [{ at: 1, c: 1, label: 'hrana' }], alt: 'Přechod asynchronního a synchronního čítače do dalšího stavu', signals: [{ name: 'clk', d: cells.map(i => +(i >= 1 && i < 11)).join(''), c: 1 }, ...[0, 1, 2].map(k => ({ name: 'q' + k, d: cells.map(i => at(i) >> k & 1).join(''), c: k + 2 })),
+      S.wave(P[1], { cell: 26, labelW: 98, marks: [{ at: 1, c: 1, label: 'hrana' }], alt: 'Přechod asynchronního a synchronního čítače do dalšího stavu', signals: [{ name: 'clk', d: cells.map(i => +(i >= 1 && i < 11)).join(''), c: 1 }, ...[0, 1, 2].map(k => ({ name: `q${SUB[k]} (async.)`, d: cells.map(i => at(i) >> k & 1).join(''), c: k + 2 })),
         { name: 'async.', d: cells.map(i => first(i) ? '=' : '.').join(''), data: W.map(x => bstr(x, 3)), c: 5 }, { name: 'sync.', d: cells.map(i => i === 0 || i === 4 ? '=' : '.').join(''), data: [bstr(a, 3), bstr(b, 3)], c: 6 }] });
       P[2].innerHTML = `průchod: ${nvs(W.map(x => bstr(x, 3)).join(' → ').padEnd(21, ' ').replace(/ /g, '\u00a0'))}, doba ustálení ${S.nv(W.length - 1, 0)} · t<sub>pd</sub>` };
     draw(S.ui.controls(P[0], [{ id: 's', label: 'Výchozí stav', value: '3', options: [...Array(8).keys()].map(x => [String(x), `${bstr(x, 3)} (${x})`]) }], draw));
   }
 }
 
-/* ---------- design of a synchronous counter modulo M ---------- */
+/* excitation of a flip-flop (q → n) and its next state from the inputs */
+const EXC = { D: (q, n) => [n], T: (q, n) => [q ^ n], JK: (q, n) => q ? ['–', 1 - n] : [n, '–'] }, NEXT = { D: (q, [d]) => d, T: (q, [t]) => q ^ t, JK: (q, [j, k]) => q ? 1 - k : j };
+
+/* ---------- design of a synchronous counter: order of states, type of flip-flops ---------- */
 { const P = parts('#ctDesign', 3);
-  if (P) { P[1].className = 'kl-tabs'; const [tab, map] = [0, 1].map(() => P[1].appendChild(document.createElement('div'))), eq = document.createElement('div'); eq.className = 'ct-eq'; const note = srcLine('#ctDesign'); let v;
-    const TX = ['Tabulka: vlevo současný stav, vpravo příští. Ten je u klopného obvodu D přímo budicím signálem.', 'D₀: vyšší bity na něm nic nemění, bit 0 se překlápí v každém taktu, pokud ho nezastaví konec cyklu.', 'D₁: do smyček se berou i neurčené stavy, když tím smyčka naroste.', 'D₂: poslední funkce, tím je logika hotová.'];
-    const draw = i => { const M = v.M, on = b => [...Array(M).keys()].filter(s => (s + 1) % M >> b & 1), dc = [...Array(8).keys()].filter(s => s >= M), sol = [0, 1, 2].map(b => coversOf(on(b), primesOf(on(b), dc, 3), 3)[0]), ev = s => sol.reduce((r, c, b) => r | +c.some(q => has(q, s)) << b, 0), k = i - 1;
-      tab.innerHTML = `<table class="truth"><thead><tr><th>q₂q₁q₀</th>${[2, 1, 0].map(b => `<th${b === 2 ? ' class="sep"' : ''}>D${SUB[b]}</th>`).join('')}</tr></thead><tbody>${[...Array(8).keys()].map(s => `<tr><td>${bstr(s, 3)}</td>${[2, 1, 0].map(b => `<td class="${b === 2 ? 'sep' : ''}${b === k ? ' hi' : ''}">${s < M ? (s + 1) % M >> b & 1 : i > 3 ? ev(s) >> b & 1 : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-      const b = Math.max(0, Math.min(2, k)); S.kmap(map, { vars: ['q₂', 'q₁', 'q₀'], f: 'D' + SUB[b], ones: on(b), dc, idx: true, groups: i ? sol[b].map(c => ({ cells: cellsOf(c, 3) })) : [], alt: 'Karnaughova mapa funkce D' + SUB[b] }); map.appendChild(eq);
-      eq.innerHTML = sol.map((c, j) => i > j ? `\\[ D_${j}=${formTex(c, 3).replace(/x_/g, 'q_')} \\]` : '').join(''); S.typeset(eq);
-      note.textContent = i < 4 ? TX[i] : !dc.length ? 'Všech osm stavů je pracovních, není co kontrolovat.' : 'Kontrola nepracovních stavů: rovnice jim nějaký příští stav přidělily. ' + dc.map(s => { const w = [s]; while (w.at(-1) >= M && w.length < 9) w.push(ev(w.at(-1))); return w.map(x => bstr(x, 3)).join(' → ') + (w.at(-1) < M ? '' : ' (nevrátí se!)') }).join(', ') + '.' };
-    const go = stepper(P[2], () => 4, draw); v = S.ui.controls(P[0], [{ id: 'M', label: 'Modulo M', min: 5, max: 8, step: 1, value: 6 }], x => { v = x; go(0) }); go(0);
+  if (P) { P[1].className = 'kl-tabs'; const [tab, map] = [0, 1].map(() => P[1].appendChild(document.createElement('div'))), eq = document.createElement('div'); tab.className = 'scroll'; eq.className = 'ct-eq'; const note = srcLine('#ctDesign'), OWN = [0, 3, 5, 1, 6, 2]; let v;
+    const model = () => { const seq = v.o === 'own' ? OWN : [...Array(v.M).keys()], nx = s => seq[(seq.indexOf(s) + 1) % seq.length], all = [...Array(8).keys()], ok = s => seq.includes(s), dc = all.filter(s => !ok(s));
+      const F = [0, 1, 2].flatMap(b => [...v.k].map((L, j) => { const f = s => ok(s) ? EXC[v.k](s >> b & 1, nx(s) >> b & 1)[j] : '–', on = all.filter(s => f(s) === 1), x = all.filter(s => f(s) === '–'); return { b, j, n: L + SUB[b], tex: `${L}_${b}`, f, on, dc: x, sol: coversOf(on, primesOf(on, x, 3), 3)[0] } }));
+      return { seq, nx, all, ok, dc, F, ev: s => [0, 1, 2].reduce((r, b) => r | NEXT[v.k](s >> b & 1, F.filter(f => f.b === b).map(f => +f.sol.some(c => has(c, s)))) << b, 0) } };
+    const draw = i => { const { seq, nx, all, ok, dc, F, ev } = model(), k = i - 2, L = v.k.length, cols = [2, 1, 0].flatMap(b => F.slice(b * L, b * L + L)), cur = F[Math.max(0, Math.min(F.length - 1, k))], end = i === F.length + 2;
+      tab.innerHTML = `<table class="truth"><thead><tr><th>q₂q₁q₀</th><th class="sep">příště</th>${cols.map(f => `<th${f.j ? '' : ' class="sep"'}>${f.n}</th>`).join('')}</tr></thead><tbody>${[...seq, ...dc].map(s => `<tr><td>${bstr(s, 3)}</td><td class="sep${!i ? ' hi' : ''}">${ok(s) ? bstr(nx(s), 3) : end ? bstr(ev(s), 3) : '–'}</td>${cols.map(f => `<td class="${f.j ? '' : 'sep'}${i === 1 || f === F[k] ? ' hi' : ''}">${i ? f.f(s) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      S.kmap(map, { vars: ['q₂', 'q₁', 'q₀'], f: cur.n, ones: cur.on, dc: cur.dc, idx: true, groups: i > 1 ? cur.sol.map(c => ({ cells: cellsOf(c, 3) })) : [], alt: 'Karnaughova mapa funkce ' + cur.n }); map.appendChild(eq);
+      eq.innerHTML = F.slice(0, Math.max(0, i - 1)).map(f => `\\[ ${f.tex}=${formTex(f.sol, 3).replace(/x_/g, 'q_')} \\]`).join(''); S.typeset(eq);
+      note.textContent = !i ? 'Řádky jdou v pořadí, v jakém čítač stavy prochází. Příští stav je tedy vždy v dalším řádku a poslední vede na první.' + (dc.length ? ' Dole jsou nepracovní stavy.' : '')
+        : i === 1 ? { D: 'Obvod D: budicí signál je přímo příští hodnota bitu.', T: 'Obvod T: jednička patří tam, kde se bit mění.', JK: 'Obvod JK: při q = 0 rozhoduje jen J, při q = 1 jen K. Druhý vstup je neurčený, odtud pomlčky.' }[v.k]
+        : !end ? `Mapa pro ${cur.n}. Neurčené stavy (v mapě X) se do smyčky berou, jen když ji zvětší.` : !dc.length ? 'Všech osm stavů je pracovních, není co kontrolovat.'
+        : 'Kontrola nepracovních stavů: rovnice jim nějaký příští stav přidělily. ' + dc.map(s => { const w = [s]; while (!ok(w.at(-1)) && w.length < 9) w.push(ev(w.at(-1))); return w.map(x => bstr(x, 3)).join(' → ') + (ok(w.at(-1)) ? '' : ' (nevrátí se!)') }).join(', ') + '.' };
+    const go = stepper(P[2], () => 3 * v.k.length + 2, draw); v = S.ui.controls(P[0], [{ id: 'k', label: 'Klopné obvody', value: 'D', options: [['D', 'D'], ['T', 'T'], ['JK', 'JK']] }, { id: 'o', label: 'Pořadí stavů', value: 'bin', options: [['bin', 'binární'], ['own', '0, 3, 5, 1, 6, 2']] }, { id: 'M', label: 'Modulo M', min: 5, max: 8, step: 1, value: 6, when: x => x.o === 'bin' }], x => { v = x; go(0) }); go(0);
   }
 }
 
@@ -1389,6 +1511,30 @@ const ripple = (s, n) => { const out = [s]; for (let b = 0; b < n; b++) { s ^= 1
       note.textContent = (v.z === 'ceo' ? 'Správně: q₂ se změní na stejné hraně, na které q₁ přeteče, a jen jednou.' : v.z === 'tc' ? (v.ce === 'half' ? 'Chyba: TC₁ trvá dva takty, protože q₁ čeká na povolení. Druhý čítač se posune dvakrát.' : 'Když je CE₁ trvale 1, je TC₁ totéž co CEO₁ a chyba není vidět.') : 'Chyba: q₂ se posune, už když q₁ dosáhne trojky, a ne až při jeho přetečení. Navíc má vlastní, zpožděné hodiny.') + ' Čárkované čáry jsou hrany, po kterých se mění q₂.' };
     draw(S.ui.controls(P[0], [{ id: 'z', label: 'Druhý čítač', value: 'ceo', options: [['ceo', 'CE₂ = CEO₁'], ['tc', 'CE₂ = TC₁'], ['clk', 'hodiny z TC₁']] }, { id: 'ce', label: 'CE₁', value: 'half', options: [['half', 'každý druhý takt'], ['all', 'trvale 1']] }], draw));
   }
+}
+
+/* ---------- reversible counter modulo 6: tables, maps, circuit ---------- */
+{ const P = parts('#ctRev', 2);
+  if (P) { P[1].className = 'kl-tabs'; const [tab, map] = [0, 1].map(() => P[1].appendChild(document.createElement('div'))), eq = document.createElement('div'); tab.className = 'scroll'; const note = srcLine('#ctRev'), nx = (u, q) => (q + (u ? 1 : 5)) % 6, st = [0, 1, 2, 3, 4, 5];
+    const FN = { TC: ['TC', (u, q) => +(q === (u ? 5 : 0))], ...Object.fromEntries([0, 1, 2].map(b => ['D' + b, ['D' + SUB[b], (u, q) => nx(u, q) >> b & 1]])) };
+    const draw = v => { const [nm, f] = FN[v.f], on = [0, 1].flatMap(u => st.filter(q => f(u, q)).map(q => 8 * u + q)), dc = [6, 7, 14, 15], sol = coversOf(on, primesOf(on, dc, 4), 4)[0];
+      tab.innerHTML = `<table class="truth"><thead><tr><th rowspan="2">q₂q₁q₀</th><th class="sep" colspan="2">dir = 1 (nahoru)</th><th class="sep" colspan="2">dir = 0 (dolů)</th></tr><tr><th class="sep">příště</th><th>${nm}</th><th class="sep">příště</th><th>${nm}</th></tr></thead><tbody>${st.map(q => `<tr><td>${bstr(q, 3)}</td>${[1, 0].map(u => `<td class="sep">${bstr(nx(u, q), 3)}</td><td class="hi">${f(u, q)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      S.kmap(map, { vars: ['dir ', 'q₂', 'q₁', 'q₀'], f: nm, ones: on, dc, idx: true, groups: sol.map(c => ({ cells: cellsOf(c, 4) })), alt: 'Karnaughova mapa funkce ' + nm }); map.appendChild(eq);
+      eq.innerHTML = `\\[ ${v.f === 'TC' ? 'TC' : 'D_' + v.f[1]}=${formTex(sol, 4).replace(/x_3/g, 'dir').replace(/x_/g, 'q_')} \\]`; S.typeset(eq) };
+    note.textContent = 'Stavy 110 a 111 nenastanou, v mapě jsou neurčené (X). Když se do nich obvod přesto dostane, vrátí se do cyklu nejvýš po dvou hranách.';
+    draw(S.ui.controls(P[0], [{ id: 'f', label: 'Funkce', value: 'D2', options: [['D2', 'D₂'], ['D1', 'D₁'], ['D0', 'D₀'], ['TC', 'TC']] }], draw));
+  }
+}
+{ const h = $('#ctRevC');
+  if (h) { h.classList.add('scroll'); const and = (y, n, neg) => ({ t: 'and', n, x: 150, y, neg }), U = [['a1.0', 80], ['a2.0', 160], ['a3.0', 220], ['a4.0', 280], ['b1.0', 350], ['b2.0', 410], ['b3.0', 470], ['b4.0', 530], ['t1.0', 610]], un = {}, uw = [];
+    /* rail of dir: junctions going down, the last pin ends it */
+    U.forEach(([pin, y], i) => { const from = i ? 'u' + (i - 1) : 'dir'; if (i === U.length - 1) uw.push([from, pin, { via: [[70, y]] }]); else { un['u' + i] = { t: 'pt', x: 70, y }; uw.push([from, 'u' + i, i ? {} : { via: [[70, 20]] }], ['u' + i, pin]) } });
+    S.logic(h, { style: 'iec', sim: true, labelW: 50, trace: ['clk', 'dir', ['F2.Q', 'q2'], ['F1.Q', 'q1'], ['F0.Q', 'q0'], ['tc', 'TC']], alt: 'Vratný čítač modulo 6 z klopných obvodů D a hradel', ...syncCnt({ Y: [10, 182, 432], clkY: 680,
+      nodes: { ...un, dir: { t: 'in', x: 50, y: 20, v: 1 }, g0: { t: 'not', x: 250, y: 38 }, a1: and(110, 4, [1, 2]), a2: and(180, 3, [2]), a3: and(240, 3, [0]), a4: and(300, 3, [0, 2]), o1: { t: 'or', n: 4, x: 255, y: 210 },
+        b1: and(370, 3, []), b2: and(430, 3, [2]), b3: and(490, 3, [0]), b4: and(560, 4, [0, 1, 2, 3]), o2: { t: 'or', n: 4, x: 255, y: 460 }, p: { t: 'pt', x: 236, y: 560 }, t1: and(630, 3, []), tc: { t: 'or', x: 255, y: 620 }, TC: { t: 'out', x: 405, y: 620 } },
+      wires: [...uw, ['g0', 'F0.D'], ['a1', 'o1.0', { mid: 236 }], ['a2', 'o1.1', { mid: 222 }], ['a3', 'o1.2', { mid: 222 }], ['a4', 'o1.3', { mid: 236 }], ['o1', 'F1.D'], ['b1', 'o2.0', { mid: 236 }], ['b2', 'o2.1', { mid: 222 }], ['b3', 'o2.2', { mid: 222 }], ['b4', 'p'], ['p', 'o2.3', { via: [[236, 490]] }], ['o2', 'F2.D'], ['p', 'tc.0', { via: [[236, 610]] }], ['t1', 'tc.1'], ['tc', 'TC']],
+      taps: [[['g0.0', 38], ['a1.3', 140], ['a2.2', 200], ['a3.2', 260], ['a4.2', 320], ['b1.2', 390], ['b2.2', 450], ['b3.2', 510], ['b4.3', 590], ['t1.2', 650]], [['a1.2', 120], ['a2.1', 180], ['a3.1', 240], ['b1.1', 370], ['b4.2', 570]], [['a1.1', 100], ['a4.1', 300], ['b2.1', 430], ['b3.1', 490], ['b4.1', 550], ['t1.1', 630]]] }, 4) });
+    srcLine('#ctRevC').textContent = 'Svislé vodiče vlevo jsou zleva dir, q₂, q₁ a q₀. Čítač začíná na 100.' }
 }
 
 /* ---------- binary × Gray counter read by foreign clocks ---------- */
@@ -1467,18 +1613,32 @@ const FSA_T = { id: 't', label: 'Automat', value: 'moore', options: [['moore', '
   }
 }
 
+/* ---------- Moore detector of 011 or 110, without and with overlap ---------- */
+{ const P = parts('#auTwo', 4);
+  if (P) { P[1].className = 'scroll'; P[2].className = 'pr-msg src'; P[2].setAttribute('aria-live', 'polite'); P[3].className = 'scroll'; let v;
+    const A = { no: { nx: [[1, 3], [1, 2], [1, 5], [1, 4], [5, 4], [1, 3]], pos: [[60, 185], [200, 95], [350, 95], [200, 275], [350, 275], [490, 185]] }, ov: { nx: [[1, 3], [1, 2], [1, 5], [1, 4], [6, 4], [6, 4], [1, 2]], pos: [[60, 185], [200, 95], [350, 95], [200, 275], [350, 275], [490, 95], [490, 275]] } };
+    const MEM = ['nic', 'konec 0', 'konec 01', 'konec 1', 'konec 11'], nm = s => 'S' + SUB[s], out = s => +(s > 4), LOOP = ['', 'top', '', '', 'bottom'];
+    const draw = i => { const { nx, pos } = A[v.m], w = [...v.w].map(Number), st = [0]; w.forEach(x => st.push(nx[st.at(-1)][x])); const s = st[i], cut = st.slice(0, i + 1), n = w.length + 1;
+      S.fsm(P[1], { w: 560, h: 370, init: nm(0), hot: nm(s), hotEdge: i ? 2 * st[i - 1] + w[i - 1] : -1, states: Object.fromEntries(pos.map(([x, y], q) => [nm(q), { x, y, out: String(out(q)) }])), edges: nx.flatMap((r, q) => r.map((t, x) => [nm(q), nm(t), String(x), t === q ? { loop: LOOP[q] } : q > 4 && x ? { bend: v.m === 'no' ? -.12 : q === 5 ? -.25 : .25 } : {}])), alt: 'Stavový diagram detektoru posloupností 011 a 110' });
+      const mem = s < 5 ? `Pamatuje si: ${MEM[s]}.` : v.m === 'no' ? 'Posloupnost je nalezená, hledání začíná znovu.' : `Posloupnost ${s === 5 ? '011' : '110'} je nalezená, z ní se dál použije konec ${s === 5 ? '11' : '0'}.`;
+      P[2].innerHTML = `Stav ${nm(s)}, výstup ${nvs(out(s))}, nálezů zatím ${nvs(cut.filter(out).length)}. ${mem}`;
+      S.wave(P[3], { cell: 48, labelW: 50, tick: 'takt', alt: 'Průběh vstupu, stavu a výstupu', signals: [{ name: 'clk', d: 'p'.repeat(i + 1).padEnd(n, ' '), c: 1 }, { name: 'x', d: w.slice(0, i + 1).join('').padEnd(n, ' '), c: 2 }, { name: 'stav', d: '='.repeat(i + 1).padEnd(n, ' '), data: cut.map(nm), c: 3 }, { name: 'y', d: cut.map(out).join('').padEnd(n, ' '), c: 4 }] }) };
+    const go = stepper(P[2].parentNode.insertBefore(document.createElement('div'), P[2]), () => v.w.length, draw);
+    v = S.ui.controls(P[0], [{ id: 'm', label: 'Hledání', value: 'no', options: [['no', 'bez překryvu'], ['ov', 's překryvem']] }, { id: 'w', label: 'Vstupní slovo', value: '0110110', options: ['0110110', '11001101', '01111010'].map(w => [w, w]) }], q => { v = q; go(0) }); go(0);
+  }
+}
+
 /* ---------- design table: next state, excitation, maps ---------- */
 { const P = parts('#auDes', 3);
   if (P) { P[1].className = 'kl-tabs'; const [tab, map] = [0, 1].map(() => P[1].appendChild(document.createElement('div'))), eq = document.createElement('div'); tab.className = 'scroll'; map.className = 'au-side'; eq.className = 'ct-eq'; const note = srcLine('#auDes'); let v;
-    const EX = { D: (q, n) => [n], T: (q, n) => [q ^ n], JK: (q, n) => q ? ['–', 1 - n] : [n, '–'] }, step = { D: (q, [d]) => d, T: (q, [t]) => q ^ t, JK: (q, [j, k]) => q ? 1 - k : j };
     const fns = () => { const A = FSA[v.t], cell = f => m => { const s = m >> 1; return s < A.nx.length ? f(s, m & 1) : '–' };
-      return [...[1, 0].flatMap(b => [...v.k].map((L, j) => ({ n: L + SUB[b], tex: `${L}_${b}`, f: cell((s, x) => EX[v.k](s >> b & 1, A.nx[s][x] >> b & 1)[j]) }))), { n: 'y', tex: 'y', f: cell(A.out) }].map(F => { const all = [...Array(8).keys()], on = all.filter(m => F.f(m) === 1), dc = all.filter(m => F.f(m) === '–'); return { ...F, on, dc, sol: coversOf(on, primesOf(on, dc, 3), 3)[0] } }) };
+      return [...[1, 0].flatMap(b => [...v.k].map((L, j) => ({ n: L + SUB[b], tex: `${L}_${b}`, f: cell((s, x) => EXC[v.k](s >> b & 1, A.nx[s][x] >> b & 1)[j]) }))), { n: 'y', tex: 'y', f: cell(A.out) }].map(F => { const all = [...Array(8).keys()], on = all.filter(m => F.f(m) === 1), dc = all.filter(m => F.f(m) === '–'); return { ...F, on, dc, sol: coversOf(on, primesOf(on, dc, 3), 3)[0] } }) };
     const total = () => 2 + 2 * v.k.length + 1 + (v.t === 'mealy' ? 1 : 0);
     const draw = i => { const A = FSA[v.t], M = A.nx.length, F = fns(), k = i - 3, cur = F[Math.min(k, F.length - 1)], td = (x, c) => `<td class="${c}">${x}</td>`;
       tab.innerHTML = `<table class="truth"><thead><tr><th>stav</th><th class="sep">q₁q₀</th><th>x</th><th class="sep">q₁q₀ příště</th>${F.map((f, j) => `<th${j === 0 || f.n === 'y' ? ' class="sep"' : ''}>${f.n}</th>`).join('')}</tr></thead><tbody>${[...Array(8).keys()].map(m => { const s = m >> 1, x = m & 1, ok = s < M; return `<tr>${td(ok ? 'S' + SUB[s] : '–', '')}${td(bstr(s, 2), 'sep')}${td(x, '')}${td(i < 1 ? '' : ok ? bstr(A.nx[s][x], 2) : '– –', 'sep' + (i === 1 ? ' hi' : ''))}${F.map((f, j) => td(i < 2 ? '' : f.f(m), (j === 0 || f.n === 'y' ? 'sep' : '') + (i === 2 || j === k ? ' hi' : ''))).join('')}</tr>` }).join('')}</tbody></table>`;
       if (k < 0) fsaFig(map, v.t); else { map.classList.remove('scroll'); S.kmap(map, { vars: ['q₁', 'q₀', 'x'], f: cur.n, ones: cur.on, dc: cur.dc, idx: true, groups: cur.sol.map(c => ({ cells: cellsOf(c, 3) })), alt: 'Karnaughova mapa funkce ' + cur.n }); map.appendChild(eq);
         eq.innerHTML = F.slice(0, k + 1).map(f => `\\[ ${f.tex}=${formTex(f.sol, 3).replace(/x_(\d)/g, (_, d) => ['x', 'q_0', 'q_1'][d])} \\]`).join(''); S.typeset(eq) }
-      note.textContent = i === 0 ? 'Vlevo jsou všechny kombinace současného stavu a vstupu.' + (M < 4 ? ' Kód 11 nepatří žádnému stavu.' : '') : i === 1 ? 'Příští stav se opíše z diagramu a zakóduje.' : i === 2 ? (v.k === 'D' ? 'U obvodu D jsou budicí signály totéž co příští stav.' : v.k === 'T' ? 'T je 1 tam, kde se bit mění.' : 'JK: při q = 0 rozhoduje jen J, při q = 1 jen K. Odtud pomlčky.') + ' Výstup y je z diagramu.' : k < F.length ? `Mapa pro ${cur.n}. Pomlčky (v mapě X) se do smyčky berou, jen když ji zvětší.` : 'Kontrola nepracovního stavu 11 dosazením do rovnic: ' + [0, 1].map(x => { const val = F.map(f => +f.sol.some(c => has(c, 6 | x))), L = v.k.length; return `při x = ${x} přejde do ${[0, 1].map(b => step[v.k](1, val.slice(b * L, b * L + L))).join('')} a výstup je ${val.at(-1)}` }).join(', ') + '.' };
+      note.textContent = i === 0 ? 'Vlevo jsou všechny kombinace současného stavu a vstupu.' + (M < 4 ? ' Kód 11 nepatří žádnému stavu.' : '') : i === 1 ? 'Příští stav se opíše z diagramu a zakóduje.' : i === 2 ? (v.k === 'D' ? 'U obvodu D jsou budicí signály totéž co příští stav.' : v.k === 'T' ? 'T je 1 tam, kde se bit mění.' : 'JK: při q = 0 rozhoduje jen J, při q = 1 jen K. Odtud pomlčky.') + ' Výstup y je z diagramu.' : k < F.length ? `Mapa pro ${cur.n}. Pomlčky (v mapě X) se do smyčky berou, jen když ji zvětší.` : 'Kontrola nepracovního stavu 11 dosazením do rovnic: ' + [0, 1].map(x => { const val = F.map(f => +f.sol.some(c => has(c, 6 | x))), L = v.k.length; return `při x = ${x} přejde do ${[0, 1].map(b => NEXT[v.k](1, val.slice(b * L, b * L + L))).join('')} a výstup je ${val.at(-1)}` }).join(', ') + '.' };
     const go = stepper(P[2], total, draw); v = S.ui.controls(P[0], [FSA_T, { id: 'k', label: 'Klopné obvody', value: 'D', options: [['D', 'D'], ['T', 'T'], ['JK', 'JK']] }], x => { v = x; go(0) }); go(0);
   }
 }
@@ -1494,6 +1654,28 @@ const FSA_T = { id: 't', label: 'Automat', value: 'moore', options: [['moore', '
       note.textContent = v.t === 'moore' ? 'Výstup se počítá jen z q1 a q0, změna x bez hodin ho neovlivní.' : 'Do posledního hradla vede přímo x. Ve stavu 10 proto výstup kopíruje vstup i bez hodin.' };
     draw(S.ui.controls(P[0], [FSA_T], draw));
   }
+}
+
+/* ---------- complete tasks on paper: diagrams, maps and circuits of the solutions ---------- */
+{ const fig = (id, f) => { const h = $(id); if (h) { if (id !== '#apB2' && id !== '#apB3') h.classList.add('scroll'); f(h) } };
+  /* flip-flop of any type: nx(inputs, q) = next state */
+  const ffT = nx => (i, s) => { s.q ??= 0; if (i.C === 1 && s.c === 0) s.q = nx(i, s.q); s.c = i.C; return { Q: s.q } };
+  const jk = ffT((i, q) => q ? 1 - i.K : i.J), tff = ffT((i, q) => q ^ i.T);
+  fig('#apA1', h => S.fsm(h, { w: 420, h: 190, init: 'S₀', states: { 'S₀': { x: 110, y: 110, out: '0' }, 'S₁': { x: 310, y: 110, out: '1' } }, edges: [['S₀', 'S₁', '00'], ['S₁', 'S₀', '11'], ['S₀', 'S₀', '10, 11', { loop: 'top' }], ['S₁', 'S₁', '00, 10', { loop: 'top' }]], alt: 'Stavový diagram čerpadla' }));
+  fig('#apA2', h => S.logic(h, { w: 580, h: 200, style: 'iec', sim: true, labelW: 40, trace: ['clk', 'd', 'h', ['F.Q', 'y']], alt: 'Zapojení řízení čerpadla s klopným obvodem D',
+    nodes: { d: { t: 'in', x: 60, y: 40 }, h: { t: 'in', x: 60, y: 90 }, a: { t: 'and', x: 170, y: 100, neg: [0] }, o: { t: 'or', x: 270, y: 50, neg: [0] }, F: { t: 'box', x: 380, y: 22, w: 70, title: 'KO', l: ['D', '>C'], r: ['Q'], f: dff }, clk: clkIn(60, 180), e: { t: 'pt', x: 480, y: 50 }, y: { t: 'out', x: 515, y: 50 } },
+    wires: [['d', 'o.0'], ['h', 'a.0'], ['a', 'o.1', { mid: 245 }], ['o', 'F.D'], ['clk', 'F.C', { via: [[350, 180], [350, 70]] }], ['F.Q', 'e'], ['e', 'y'], ['e', 'a.1', { via: [[480, 150], [130, 150], [130, 110]] }]] }));
+  fig('#apB1', h => S.fsm(h, { w: 560, h: 260, init: 'S₀', states: { 'S₀': { x: 100, y: 130, out: '0' }, 'S₁': { x: 290, y: 130, out: '0' }, 'S₂': { x: 480, y: 130, out: '1' } }, edges: [['S₀', 'S₁', '–1'], ['S₁', 'S₀', '1–'], ['S₁', 'S₂', '01'], ['S₂', 'S₁', '–1'], ['S₂', 'S₀', '–0', { bend: .32 }], ['S₀', 'S₀', '–0', { loop: 'top' }], ['S₁', 'S₁', '00', { loop: 'top' }]], alt: 'Stavový diagram výdejníku' }));
+  for (const [id, f, on, dc] of [['#apB2', 'J₁', [5], [8, 9, 10, 11, 12, 13, 14, 15]], ['#apB3', 'K₀', [5, 6, 7], [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15]]]) fig(id, h => S.kmap(h, { vars: ['q₁', 'q₀', 'v', 'z'], f, ones: on, dc, idx: true, groups: coversOf(on, primesOf(on, dc, 4), 4)[0].map(c => ({ cells: cellsOf(c, 4) })), alt: 'Karnaughova mapa funkce ' + f }));
+  fig('#apB4', h => { const box = (y, t) => ({ t: 'box', x: 370, y, w: 70, title: t, l: ['J', '>C', 'K'], r: ['Q'], f: jk }); S.logic(h, { w: 600, h: 310, style: 'iec', sim: true, labelW: 40, trace: ['clk', 'z', 'v', ['F1.Q', 'q1'], ['F0.Q', 'q0']], alt: 'Zapojení výdejníku s klopnými obvody JK',
+    nodes: { z: { t: 'in', x: 60, y: 28 }, v: { t: 'in', x: 60, y: 48 }, one: { t: 'in', x: 310, y: 88, v: 1, label: '1' }, clk: clkIn(60, 290), a: { t: 'and', n: 3, x: 200, y: 48, neg: [1] }, o: { t: 'or', x: 200, y: 218 }, F1: box(20, 'KO 1'), F0: box(150, 'KO 0'), z1: { t: 'pt', x: 100, y: 28 }, z2: { t: 'pt', x: 100, y: 178 }, v1: { t: 'pt', x: 120, y: 48 }, c: { t: 'pt', x: 340, y: 198 }, e: { t: 'pt', x: 480, y: 178 }, y: { t: 'out', x: 520, y: 48 }, q0: { t: 'out', x: 520, y: 178 } },
+    wires: [['z', 'z1'], ['z1', 'a.0'], ['z1', 'z2'], ['z2', 'F0.J'], ['z2', 'o.0', { via: [[100, 208]] }], ['v', 'v1'], ['v1', 'a.1'], ['v1', 'o.1', { via: [[120, 228]] }], ['a', 'F1.J'], ['one', 'F1.K'], ['o', 'F0.K'], ['clk', 'c', { via: [[340, 290]] }], ['c', 'F0.C'], ['c', 'F1.C', { via: [[340, 68]] }], ['F1.Q', 'y'], ['F0.Q', 'e'], ['e', 'q0'], ['e', 'a.2', { via: [[480, 262], [150, 262], [150, 68]] }]] });
+    srcLine('#apB4').textContent = 'Jednička u K obvodu KO 1 je konstanta, nech ji zapnutou.' });
+  fig('#apC1', h => S.fsm(h, { w: 460, h: 200, init: 'S₀', states: { 'S₀': { x: 120, y: 120 }, 'S₁': { x: 330, y: 120 } }, edges: [['S₀', 'S₁', '11/0'], ['S₁', 'S₀', '00/1'], ['S₀', 'S₀', '00/0, 01/1, 10/1', { loop: 'top' }], ['S₁', 'S₁', '01/0, 10/0, 11/1', { loop: 'top' }]], alt: 'Stavový diagram sériové sčítačky' }));
+  fig('#apC2', h => S.logic(h, { w: 620, h: 330, style: 'iec', sim: true, labelW: 40, trace: ['clk', 'a', 'b', ['F.Q', 'q'], ['x', 's']], alt: 'Zapojení sériové sčítačky s klopným obvodem T',
+    nodes: { a: { t: 'in', x: 60, y: 40 }, b: { t: 'in', x: 60, y: 60 }, clk: clkIn(60, 310), g: { t: 'and', n: 3, x: 220, y: 60, neg: [2] }, k: { t: 'and', n: 3, x: 220, y: 140, neg: [0, 1] }, o: { t: 'or', x: 310, y: 100 }, x: { t: 'xor', n: 3, x: 220, y: 230 }, F: { t: 'box', x: 410, y: 72, w: 70, title: 'KO', l: ['T', '>C'], r: ['Q'], f: tff },
+      a1: { t: 'pt', x: 100, y: 40 }, a2: { t: 'pt', x: 100, y: 120 }, b1: { t: 'pt', x: 125, y: 60 }, b2: { t: 'pt', x: 125, y: 140 }, e: { t: 'pt', x: 510, y: 100 }, e1: { t: 'pt', x: 150, y: 250 }, e2: { t: 'pt', x: 150, y: 160 }, q: { t: 'out', x: 550, y: 100 }, s: { t: 'out', x: 550, y: 230 } },
+    wires: [['a', 'a1'], ['a1', 'g.0'], ['a1', 'a2'], ['a2', 'k.0'], ['a2', 'x.0', { via: [[100, 210]] }], ['b', 'b1'], ['b1', 'g.1'], ['b1', 'b2'], ['b2', 'k.1'], ['b2', 'x.1', { via: [[125, 230]] }], ['g', 'o.0', { mid: 290 }], ['k', 'o.1', { mid: 290 }], ['o', 'F.T'], ['clk', 'F.C', { via: [[385, 310], [385, 120]] }], ['F.Q', 'e'], ['e', 'q'], ['e', 'e1', { via: [[510, 280], [150, 280]] }], ['e1', 'x.2'], ['e1', 'e2'], ['e2', 'k.2'], ['e2', 'g.2', { via: [[150, 80]] }], ['x', 's']] }));
 }
 
 /* ==================== 15. FSM transformations ==================== */

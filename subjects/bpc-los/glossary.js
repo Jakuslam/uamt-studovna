@@ -35,7 +35,7 @@ same('Poloviční sčítačka (half adder) – sečte dva bity, přenos zdola ne
 same('Úplná sčítačka (full adder) – sečte dva bity a přenos z nižšího řádu.', 'FA', 'úplná sčítačka', 'úplných sčítaček', 'Úplnou sčítačku');
 same('Sčítačka s postupným přenosem: přenos prochází všemi stupni po řadě.', 'ripple-carry');
 same('Carry look-ahead – generátor přenosů, počítá všechny přenosy přímo ze vstupů.', 'CLA');
-same('Doplňkové tranzistory P-MOS a N-MOS: jedna síť táhne výstup k napájení, druhá k zemi, nikdy obě.', 'CMOS');
+same('Doplňkové tranzistory P-MOS a N-MOS: jedna síť táhne výstup k napájení, druhá k zemi, v ustáleném stavu nikdy obě (při přepínání krátce vedou obě).', 'CMOS');
 same('Dioda a tranzistor – starší logické obvody, diody tvoří funkci a tranzistor neguje.', 'DTL');
 same('Výstup se dvěma tranzistory nad sebou: horní dává 1, dolní 0.', 'totem-pole', 'Totem-pole', 'push-pull');
 same('Výstup jen s dolním tranzistorem: umí 0, nebo vodič pustit. U MOS open drain.', 'otevřený kolektor', 'Otevřený kolektor', 'otevřeným kolektorem', 'otevřeného kolektoru', 'open collector', 'open drain');
@@ -83,7 +83,7 @@ same('Signál, do kterého se nic nepřiřadilo, si nechá starou hodnotu. Obvod
 same('Linear-Feedback Shift Register: posuvný registr, do kterého se vrací XOR vybraných bitů.', 'LFSR');
 same('Posuvný registr s negovaným posledním bitem na vstupu, N bitů dá 2N stavů.', 'Johnsonův čítač', 'Johnsonova čítače');
 same('Posuvný registr, jehož poslední bit se vrací na vstup, takže obsah obíhá dokola.', 'kruhový registr', 'Kruhový registr');
-same('Stav, do kterého se obvod při správné činnosti nedostane, jen poruchou nebo po zapnutí.', 'nepracovní stavy', 'nepracovní stav', 'Nepracovní stavy', 'nepracovních stavů');
+same('Nepracovní stav je takový, do kterého se obvod při správné činnosti nedostane, jen poruchou nebo po zapnutí.', 'nepracovní stavy', 'nepracovní stav', 'Nepracovní stavy', 'nepracovních stavů');
 same('Počet stavů, po kterých se cyklus čítače opakuje.', 'modulo', 'Modulo', 'modula');
 same('Clock enable: povolení, bez něj obvod hranu hodin ignoruje.', 'CE');
 same('Terminal count: čítač je na své nejvyšší hodnotě.', 'TC');
@@ -101,7 +101,7 @@ same('Stavy, které žádná vstupní posloupnost nerozliší podle výstupů, t
 same('Shoda dvou stavů neúplně určeného automatu všude, kde jsou oba určené.', 'pseudoekvivalence', 'Pseudoekvivalence', 'pseudoekvivalentní');
 same('Kód, ve kterém je v každém stavu právě jedna jednička.', '1 z N', 'one-hot');
 same('Kód, ve kterém jsou v každém stavu právě dvě jedničky.', '2 z N', 'two-hot');
-same('Vložení registru do cesty signálu. Tady na výstup automatu, aby se měnil jen na hraně.', 'pipelining', 'Pipelining');
+same('Vložení registru do cesty signálu, typicky na výstup automatu, aby se měnil jen na hraně.', 'pipelining', 'Pipelining');
 same('Aritmeticko-logická jednotka: část procesoru, která počítá.', 'ALU');
 Studovna.glossary = G;
 }
