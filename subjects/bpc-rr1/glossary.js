@@ -1,2 +1,30 @@
 /* Glossary of abbreviations and terms. */
-Studovna.glossary = {};
+Studovna.glossary={
+ 'SISO':'Single Input Single Output – systém s jedním vstupem a jedním výstupem.',
+ 'MIMO':'Multiple Input Multiple Output – vícerozměrový systém s více vstupy a výstupy.',
+ 'TITO':'Two Input Two Output – vícerozměrový systém se dvěma vstupy a dvěma výstupy.',
+ 'DOF':'Degree of freedom – stupeň volnosti regulátoru (1DOF = jen odchylka, 2DOF = zvlášť žádaná hodnota a výstup).',
+ 'ZOH':'Zero-order hold – tvarovač nultého řádu: drží hodnotu vzorku až do dalšího vzorkovacího okamžiku.',
+ 'PSD':'Proporcionálně-sumačně-diferenční regulátor – číslicová obdoba PID.',
+ 'PID':'Proporcionálně-integračně-derivační regulátor.',
+ 'ITAE':'Integral of Time multiplied by Absolute Error – integrální kritérium ∫ t·|e(t)| dt.',
+ 'IAE':'Integral of Absolute Error – usměrněné lineární kritérium ∫ |e(t)| dt.',
+ 'ISE':'Integral of Squared Error – kvadratické kritérium ∫ e²(t) dt.',
+ 'GMK':'Geometrické místo kořenů – kořenový hodograf.',
+ 'Z–N':'Metoda Ziegler–Nicholse – nastavení regulátoru z kritického zesílení a kritické periody.',
+ 'OZ':'Operační zesilovač.',
+ 'kmitočet řezu':'Kmitočet ω_ř, při kterém má otevřená smyčka zesílení 1 (0 dB); v něm se čte fázová bezpečnost.',
+ 'kmitočtu řezu':'Kmitočet ω_ř, při kterém má otevřená smyčka zesílení 1 (0 dB); v něm se čte fázová bezpečnost.',
+ 'fázová bezpečnost':'Zásoba stability ve fázi M_P = 180° + φ(ω_ř): o kolik lze ubrat fázi otevřené smyčky do meze stability.',
+ 'amplitudová bezpečnost':'Zásoba stability v amplitudě M_G: kolikrát lze zvětšit zesílení otevřené smyčky do meze stability.',
+ 'astatismus':'Integrátor (pól v počátku) v otevřené smyčce; řád astatismu = počet integrátorů.',
+ 'astatismu':'Integrátor (pól v počátku) v otevřené smyčce; řád astatismu = počet integrátorů.',
+ 'neminimální fází':'Systém s nulou v pravé polorovině – při stejné amplitudové charakteristice má větší fázové zpoždění; přechodová charakteristika podkmitá.',
+ 'dopravní zpoždění':'Čisté zpoždění signálu o τ: přenos e^(−τp), amplitudu nemění, fázi ubírá ωτ.',
+ 'realizační konstanta':'Malá časová konstanta ε ve jmenovateli PD/PID (εp + 1), která omezí zesílení derivace na vysokých kmitočtech.',
+ 'Hurwitzova':'Hurwitzovo kritérium: všechny hlavní subdeterminanty Hurwitzovy matice z koeficientů charakteristického polynomu musí být kladné.',
+ 'Routh–Schurova':'Algebraické kritérium stability: postupná redukce řady koeficientů, všechny prvky musí mít stejné znaménko.',
+ 'tvarovač':'Člen, který z posloupnosti vzorků vytvoří spojitý signál; tvarovač nultého řádu drží hodnotu po celou periodu.',
+ 'Padého aproximace':'Náhrada e^(−τp) podílem polynomů se stejnou (jednotkovou) amplitudou a podobnou fází.',
+ 'Smithův prediktor':'Regulace s modelem soustavy, který odstraní dopravní zpoždění z charakteristické rovnice.'
+};
