@@ -211,6 +211,7 @@ S.svg={el,text:stext};
       'int' integrator 1/p | 'der' derivative p | 'tf' transfer function (num, den) | 'gain' gain in a box like the lectures (k)
       'sat' saturation | 'dz' dead zone | 'relay' relay with hysteresis | 'step' step source | 'const' constant (text)
       'scope' scope | 'mul' product | 'delay' transport delay (text, default e^{-τp}) | 'zoh' zero-order hold
+   hot:true on a node or an edge ({hot:true}) draws it in the accent colour – the branch the text is about.
    label, num, den, text may contain _ and ^ (F_R(p)) and Greek letters (\omega).
    Look (as in the FEKT lectures): every plain block of one diagram has the same size; a subtracted input of a summing
    junction is a black sector of the ⊗ on its side, an added one has no mark (signs:'text' puts +/− beside the arrows);
@@ -220,6 +221,7 @@ S.blocks=(host,spec)=>{
  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg blocks',role:'img','aria-label':spec.alt||'Blokové schéma'});
  host.replaceChildren(svg);const id='ar'+Math.random().toString(36).slice(2,8);
  const defs=el('defs',{},svg),mk=el('marker',{id,viewBox:'0 0 10 10',refX:9.5,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse'},defs);el('path',{d:'M0,1 L10,5 L0,9 L2.6,5 z',class:'dg-arrow'},mk);
+ const mh=mk.cloneNode(true);mh.id=id+'h';for(const k of ['markerWidth','markerHeight'])mh.setAttribute(k,6.6);/* the thicker line would scale the arrowhead up */mh.firstChild.setAttribute('class','dg-arrow hot');defs.appendChild(mh);
  const tl=v=>String(v==null?'':v).replace(/\\[A-Za-z]+/g,'x').replace(/[_^{}]/g,'').length;
  const ICON={sat:'M-14,9H-6L6,-9H14',dz:'M-14,9L-5,0H5L14,-9',relay:'M-14,8H4V-8M-4,8V-8H14',step:'M-13,9H-2V-9H13',zoh:'M-14,9H-7V3H0V-3H7V-9H14',scope:'M-12,-9H12V9H-12ZM-9,4L-4,-3L1,2L5,-5L9,0'};
  /* sizes: one standard block (52×44) for everything short – integrator, derivative, gain, icons, constant, product –
@@ -242,10 +244,10 @@ S.blocks=(host,spec)=>{
  const sect=[];
  for(const [a,b,o={}] of spec.edges||[]){const A=N[a],B=N[b];if(!A||!B){console.warn('blocks: neznámý uzel',a,b);continue}
   const via=o.via||[];const p0=clip(A,...(via[0]||[B.x,B.y])),p1=clip(B,...(via.length?via[via.length-1]:[A.x,A.y]));
-  const pts=[p0,...via,p1];el('polyline',{points:pts.map(p=>p.join(',')).join(' '),class:'dg-wire'+(o.dash?' dash':''),'marker-end':B.t==='pt'?null:`url(#${id})`},svg);
+  const pts=[p0,...via,p1];el('polyline',{points:pts.map(p=>p.join(',')).join(' '),class:'dg-wire'+(o.dash?' dash':'')+(o.hot?' hot':''),'marker-end':B.t==='pt'?null:`url(#${id}${o.hot?'h':''})`},svg);
   if(o.label){let bi=0,bl=-1;for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(l>bl){bl=l;bi=i}}
    const [x1,y1]=pts[bi],[x2,y2]=pts[bi+1],hor=Math.abs(y2-y1)<Math.abs(x2-x1);
-   stext(svg,o.label,{x:(x1+x2)/2+(hor?0:9),y:(y1+y2)/2+(hor?-9:5),class:'dg-lbl','text-anchor':hor?'middle':'start'})}
+   stext(svg,o.label,{x:(x1+x2)/2+(hor?0:12),y:(y1+y2)/2+(hor?-14:5),class:'dg-lbl','text-anchor':hor?'middle':'start'})}
   if(o.sign&&B.t==='sum'){const q=pts[pts.length-2],dx=q[0]-B.x,dy=q[1]-B.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,r=13,neg=/^[-−]/.test(o.sign);
    if(spec.signs==='text'){/* sign beside the arrowhead, never on it: above a horizontal input, right of a vertical one */
     const hor=Math.abs(ux)>=Math.abs(uy);el('text',{x:hor?B.x+ux*(r+9):B.x+11,y:hor?B.y-9:B.y+uy*(r+9)+5,class:'dg-sign','text-anchor':'middle'},svg).textContent=o.sign.replace('-','−')}
@@ -253,8 +255,8 @@ S.blocks=(host,spec)=>{
     const a=Math.atan2(uy,ux),p=t=>[B.x+r*Math.cos(t),B.y+r*Math.sin(t)],[ax,ay]=p(a-Math.PI/4),[bx,by]=p(a+Math.PI/4);
     sect.push(`M${B.x},${B.y}L${ax},${ay}A${r},${r} 0 0 1 ${bx},${by}Z`)}}}
  for(const [k,n] of Object.entries(N)){const t=n.t||'blk',b=box(n);
-  if(t==='blk'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:2,class:'dg-blk'},svg);stext(svg,n.label!=null?n.label:k,{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'})}
-  else if(t!=='sum'&&t!=='pt'&&t!=='io'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:3,class:'dg-blk'},svg);
+  if(t==='blk'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:2,class:'dg-blk'+(n.hot?' hot':'')},svg);stext(svg,n.label!=null?n.label:k,{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'})}
+  else if(t!=='sum'&&t!=='pt'&&t!=='io'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:3,class:'dg-blk'+(n.hot?' hot':'')},svg);
    const fr=(num,den)=>{stext(svg,num,{x:n.x,y:n.y-8,class:'dg-txt','text-anchor':'middle'});el('path',{d:`M${n.x-b.w/2+7},${n.y+1}H${n.x+b.w/2-7}`,class:'dg-wire thin'},svg);stext(svg,den,{x:n.x,y:n.y+19,class:'dg-txt','text-anchor':'middle'})};
    if(t==='int')fr(n.num||'1',n.den||'p');else if(t==='tf')fr(n.num!=null?n.num:'1',n.den||'p');
    else if(t==='der'||t==='const'||t==='delay'||t==='mul'||t==='gain')stext(svg,txt(n,t),{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'});
@@ -266,7 +268,7 @@ S.blocks=(host,spec)=>{
    else{/* a vertical stub (input from above or below): name beside its end instead of above it */
     const e=(spec.edges||[]).find(e=>e[0]===k||e[1]===k),o=e&&N[e[0]===k?e[1]:e[0]],v=o&&Math.abs(o.y-n.y)>Math.abs(o.x-n.x);
     if(v)stext(svg,n.label,{x:n.x+8,y:n.y+(o.y>n.y?12:-2),class:'dg-txt','text-anchor':'start'});
-    else stext(svg,n.label,{x:n.x+(r?-2:2),y:n.y-9,class:'dg-txt','text-anchor':r?'end':'start'})}}
+    else stext(svg,n.label,{x:n.x+(r?-2:2),y:n.y-13,class:'dg-txt','text-anchor':r?'end':'start'})}}
   else if(t!=='blk'&&n.label)stext(svg,n.label,{x:n.x,y:(b.r!=null?n.y-b.r:n.y-b.h/2)-7,class:'dg-lbl','text-anchor':'middle'})}
  return svg};
 

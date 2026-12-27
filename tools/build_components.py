@@ -534,7 +534,7 @@ Studovna.sisotool(document.getElementById('lt2'), {
   plant: { k: 0.1, z: [], p: [[0, 0], [-1/3, 0], [-1.25, 0]] },
   reg: { k: 2.5, z: [], p: [] },
   views: ['rlocus', 'bode', 'step']
-});''',demo='<div id="lt2"></div>',note='Vše je nastavitelné: posuvník zesílení (logaritmický), dopravní zpoždění, předvolby regulátoru (P, I, PI, PD, PID, derivační a integrační korekce), přidání a odebrání pólu, nuly, páru a integrátoru. V hodografu a mapě pólů se táhne za kořeny regulátoru (s volbou „upravovat i soustavu“ i za kořeny soustavy) a za póly uzavřené smyčky podél větví; v Bodeho grafu za amplitudu (zesílení) a za značky zlomů. Odečty rezerv a překmitu jsou živá čísla. <code>loop:false</code> = rozbor jednoho systému bez smyčky (pz + bode + step).')
+});''',demo='<div id="lt2"></div>',note='Nahoře jsou karty <b>Soustava</b> a <b>Regulátor</b> se vzorcem a seznamem toho, co v nich je (zesílení, nuly, póly). Upravuje se vždy jen jedna, přepíná se tlačítkem „upravit“ a hodnoty jdou i napsat. Dál posuvník zesílení (logaritmický), dopravní zpoždění, předvolby regulátoru (P, I, PI, PD, PID, derivační a integrační korekce) a přidání nuly, pólu, páru a integrátoru. V hodografu a mapě pólů se táhne za nuly a póly upravované části, v Bodeho grafu za amplitudu (zesílení) a za značky zlomů. Póly uzavřené smyčky se jen zobrazují. Čtyři pohledy mají stejně velké a zarovnané grafy. Odečty rezerv a překmitu jsou živá čísla. <code>editPlant:false</code> zakáže úpravy soustavy, <code>loop:false</code> = rozbor jednoho systému bez smyčky (pz + bode + step).')
 item('Kreslení se zpětnou kontrolou',js=r'''
 const G = { k: 5, z: [], p: [[-0.5, 0], [-10, 0]] }, L = Studovna.lti;
 const w = L.logs(0.01, 1000, 160);

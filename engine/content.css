@@ -6,6 +6,8 @@
 .tex .katex{font-size:1.08em}
 .tex.d .katex-display{margin:0}
 .tex-err{outline:2px dashed var(--acc);outline-offset:2px}
+/* the raw LaTeX is never painted while the formula waits for KaTeX */
+.tex:not([data-done]):not(.tex-raw){visibility:hidden}
 .tex-raw{font:14px ui-monospace,Consolas,monospace;color:var(--mut)}
 .eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
 
@@ -90,10 +92,13 @@ dialog.lb p{margin:8px 0 0;font-size:14px;color:var(--mut);text-align:center}
 .dg-host{overflow-x:auto}
 svg.dg{display:block;width:100%;max-width:var(--dg-max,560px);height:auto;margin:0 auto;font:15px "Source Serif 4",Georgia,serif}
 svg.dg[width]{width:auto;max-width:100%}
+@media(max-width:600px){.dg-wide svg.dg[width]{max-width:none;width:580px}}/* large diagrams scroll sideways on a phone instead of shrinking the text */
 .dg-wire{fill:none;stroke:var(--ink);stroke-width:1.6}.dg-wire.thin{stroke-width:1.1}.dg-wire.dash{stroke-dasharray:6 4}
 .dg-arrow{fill:var(--ink)}
 .dg-blk{fill:var(--pan2);stroke:var(--ink);stroke-width:1.6}
 .dg-fill{fill:var(--pan)}
+.takt-link{stroke:var(--acc2)}.takt-sw{stroke-width:3}.takt-sw.on{stroke:var(--acc)}svg.blocks .dg-lbl.takt-cap{fill:var(--acc2);font-weight:600}
+.dg-wire.hot,.dg-blk.hot{stroke:var(--acc2);stroke-width:2.2}.dg-arrow.hot{fill:var(--acc2)}
 .dg-dot{fill:var(--ink)}.dg-neg{fill:var(--ink);stroke:none}
 .dg-txt{fill:var(--ink);font-style:italic}
 svg.blocks text{font-family:"Source Serif 4",Georgia,serif;font-size:16px}svg.blocks .dg-lbl{font-size:15px;fill:var(--ink)}svg.blocks .dg-sign{font-family:Inter,system-ui,sans-serif;font-size:15px}
@@ -216,7 +221,7 @@ svg.logic .sch-w.lvx{stroke:var(--mut);stroke-dasharray:5 4}svg.logic .sch-w.lvz
 .lp-gap{stroke:var(--cc);stroke-width:3.2;stroke-linecap:round;stroke-opacity:.7}
 .lp-hit{fill:transparent;stroke:none;pointer-events:all;touch-action:none}
 .lp-hitline{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;touch-action:none}
-.lp-mk.lp-drag{cursor:grab}.lp-mk.lp-fixed{opacity:.75}
+.lp-mk.lp-drag{cursor:grab}.lp-mk.lp-fixed,.pl-note.lp-fixed{opacity:.6}
 .lp-sel{fill:none;stroke:var(--c4);stroke-width:2;stroke-dasharray:3 3}
 .lp-mk .pl-mk{stroke:var(--cc,var(--ink))}
 .lp-user{stroke:var(--c4);stroke-width:2.8}.lp-user.ok{stroke:var(--ok)}.lp-user.bad{stroke:var(--no)}
@@ -238,9 +243,30 @@ svg.logic .sch-w.lvx{stroke:var(--mut);stroke-dasharray:5 4}svg.logic .sch-w.lvz
 .siso-h{font:600 13px Inter,system-ui,sans-serif;color:var(--mut)}
 .siso-out{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-top:10px}
 .siso-st{display:inline-block;min-width:9ch;text-align:center}.siso-st.ok{color:var(--ok)}.siso-st.bad{color:var(--no)}
-.siso-tex{display:flex;flex-wrap:wrap;gap:4px 32px;margin-top:6px;font-size:15px;min-height:3em;align-items:center}
+/* a worked calculation that follows a choice in the controls above it */
+.calc-box{border:1px solid var(--line);border-radius:12px;padding:4px 18px 8px;margin:12px 0 18px}.calc-box ol.steps{margin:.6em 0}.calc-box .scroll{margin:.5em 0}
+.calc-f{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 0}
+@media(max-width:600px){.calc-box{padding:2px 10px 6px}.calc-f{font-size:.86em}}
+tr.calc-on>td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.siso-cards{display:grid;gap:12px 20px;grid-template-columns:minmax(0,1fr);margin:0 0 12px}
+@media(min-width:780px){.siso-cards.n2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.siso-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px}.siso-card.on{border-color:var(--acc)}
+.siso-ch{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.siso-ch button{min-height:30px;padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mut);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.siso-ch button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.siso-f{min-height:3.4em;display:flex;align-items:center;font-size:16px;overflow-x:auto;overflow-y:hidden}
+.siso-card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;align-items:start;font-size:14px}
+.siso-card dt{color:var(--mut);font-weight:400;line-height:32px;margin:0}.siso-card dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;min-height:32px;align-items:center}
+.siso-chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;white-space:nowrap;cursor:default;box-sizing:border-box}
+.siso-chip.sel{border-color:var(--c4);box-shadow:0 0 0 1px var(--c4)}
+.siso-chip i{font:700 16px/1 Inter,system-ui,sans-serif}.siso-at{color:var(--mut);font-size:13px}.siso-no{color:var(--mut)}
+.siso-chip .nv{background:none;color:inherit;padding:0;text-align:left;font-weight:500}
+.siso-k sub,.siso-chip sub{line-height:0}
+.siso-chip input{width:4.9em;min-height:26px;height:26px;padding:0 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;box-sizing:border-box}
+.siso-chip button{width:26px;height:26px;min-height:0;margin-right:-5px;padding:0;border:0;border-radius:5px;background:none;color:var(--mut);font-size:13px;cursor:pointer}
+@media (hover:hover){.siso-chip button:hover,.siso-ch button:hover{color:var(--acc)}}
 .sketch-svg{touch-action:none;cursor:crosshair}
-.sketch-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.sketch-bar[hidden]{display:none}.sketch-bar:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .sketch-tip{font-size:13px;color:var(--mut)}
 h1 sub,h2 sub,h3 sub,h1 sup,h2 sup,h3 sup{font-size:.6em;line-height:0}
 .pl-leg b{font-weight:400}

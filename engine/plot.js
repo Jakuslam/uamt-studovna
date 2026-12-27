@@ -1,7 +1,8 @@
 /* Studovna – plots and control theory. Examples: engine/components.html.
 
    Studovna.plot(el, spec) → {update(spec), spec}
-     spec = { title, h (height px), equal (same axis scale), legend, tip (true), info (HTML below the plot),
+     spec = { title, h (height px), left (min. left margin px – aligns the time axes of plots under each other),
+       equal (same axis scale), legend, tip (true), info (HTML below the plot),
        x:{label, log, min, max, step, ticks:[…], fmt}, y:{…},
        series:[{data:[[x,y],…] | fn:x=>y, n, c:1–6, dash:'dash'|'dot', label, area, step, thin, tip}],
        marks:[{x, y, shape:'x'|'o'|'dot'|'sq'|'arrow', dir:[dx,dy], c, label, size}],
@@ -64,7 +65,7 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
   let [x0,x1]=axRange(xs,X),[y0,y1]=axRange(ys,Y);
   const yt0=Y.log?ticksLog(y0,y1):ticksLin(y0,y1,Y.step);const lab=Y.ticks||yt0.t;
   /* left margin: widest tick label + room for the rotated axis title, so they never touch */
-  const L=Math.max(40,Math.max(...lab.map(v=>tkLabel(v,Y.log,Y.fmt).replace(/[{}^]/g,'').length))*7+(Y.label?30:18)),R=14,T=10,B=X.label?44:26;
+  const L=Math.max(sp.left||40,Math.max(...lab.map(v=>tkLabel(v,Y.log,Y.fmt).replace(/[{}^]/g,'').length))*7+(Y.label?30:18)),R=14,T=10,B=X.label?44:26;
   let pw=W-L-R,narrow=false;
   if(sp.equal&&!X.log&&!Y.log){if(!sp.h)H=Math.round(Math.min(460,Math.max(240,pw*(y1-y0)/(x1-x0)+T+B)));const need=(H-T-B)*(x1-x0)/(y1-y0);if(need<pw-10){pw=Math.round(need);W=L+R+pw;narrow=true}}
   const ph=H-T-B,nx=Math.max(3,Math.min(10,Math.round(pw/90))),ny=Math.max(3,Math.min(8,Math.round(ph/48)));

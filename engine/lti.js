@@ -24,15 +24,18 @@
        'xy'      plain axes for own curves: spec.curves = [{pts, c, dash, label}]
        every kind: curves (extra), marks [{x,y,shape:'x'|'o'|'dot'|'sq'|'+',c,label}], h, title, info
      Declarative (also in drill questions): <div data-lti='{"kind":"bode","num":[1],"den":[1,1,0],"margins":true}'></div>
-   Studovna.sisotool(el, spec) – design tool in the spirit of MATLAB sisotool: drag poles and zeros of the regulator
-     (and of the plant if allowed) in the root locus, drag the magnitude curve up/down (gain), drag break points in the Bode
-     plot along ω, move the closed-loop poles along the locus. Everything recomputes every frame.
-     spec = { plant:System, reg:System, loop:true (false = analyse one system: pz + bode + step), editPlant, views:['rlocus',
-              'bode','step','nyquist'], presets:true, tau:true (delay slider) }
+   Studovna.sisotool(el, spec) – design tool in the spirit of MATLAB sisotool. On top the regulator and the plant with their
+     formula and a list of what is in them (gain, zeros, poles; exact values can be typed in), exactly one of them is being
+     edited. Its poles and zeros are dragged in the root locus or along ω in the Bode plot, the gain by the slider or by
+     dragging the magnitude curve. The closed-loop poles are only shown. Four views form a grid of equal, aligned plots.
+     spec = { plant:System, reg:System, loop:true (false = analyse one system: pz + bode + step), editPlant:true (the plant is
+              the edited one at the start; false = it cannot be edited), views:['rlocus',
+              'bode','step','nyquist'], presets:true, tau:true (delay slider),
+              onEdit:changed=>… (called when the system starts / stops differing from the initial one) }
    Studovna.sketch(el, spec) – drawing pad for drill questions ('draw' type): the student draws a curve or places points,
      grade() compares with the reference within a tolerance band (shape and key points, not decibels).
      spec = { axes:{x,y,y2,equal}, given:[{pts,c,dash,axis}], target:{type:'fn'|'set'|'points', pts|branches, axis:'y'|'y2',
-              tol, keys:[{x,y,tol,label}]}, mode:'free'|'points', n } – plain data, so drill sessions can be stored. */
+              tol, keys:[{x,y,tol,label}]}, mode:'free'|'points'|'poly' (corners joined by straight lines – asymptotes), n } – plain data, so drill sessions can be stored. */
 (()=>{
 const S=window.Studovna,D=document,{el,text:stext}=S.svg;
 const PI=Math.PI,R2D=180/PI,LN10=Math.log(10),EPS=1e-12;
@@ -123,10 +126,14 @@ L.margins=G=>{G=L.sys(G);const [w0,w1]=L.wrange(G),ws=logs(w0/100,w1*100,2400),d
  r.dm=r.pm>0&&finite(r.wgc)?r.pm/R2D/r.wgc:NaN;
  Object.assign(r,L.nyquistCount(G));return r};
 L.nyquistCount=G=>{G=L.sys(G);const P=rhp(expand(G.p)),r=nZero(G.p)-nZero(G.z);
- const [w0,w1]=L.wrange(G),ws=logs(w0/1e3,w1*1e3*(G.tau?50:1),G.tau?9000:5000);
- let th=null,prev=null,acc=0;
- for(const w of ws){const f=L.freq(G,w),a=Math.atan2(f[1],f[0]+1);if(prev!==null){let d=a-prev;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;acc+=d}else th=a;prev=a}
+ const [w0,w1]=L.wrange(G),wa=w0/1e3,wb=w1*1e3*(G.tau?50:1),ang=w=>{const f=L.freq(G,w);return Math.atan2(f[1],f[0]+1)};
  const wrap=x=>{while(x>PI)x-=2*PI;while(x<=-PI)x+=2*PI;return x};
+ let th=null,prev=null,acc=0;
+ if(G.tau)for(const w of logs(wa,wb,9000)){const a=ang(w);if(prev!==null)acc+=wrap(a-prev);else th=a;prev=a}
+ else{/* coarse grid, denser around lightly damped roots; an interval is halved while the angle seen from −1 turns too much */
+  const ws=logs(wa,wb,600);for(const q of [...G.z,...G.p]){const m=Math.hypot(q[0],q[1]);if(q[1]>EPS)for(const c of [0,.3,1,2,4,8])for(const sg of [1,-1]){const x=m*(1+sg*c*Math.max(1e-4,Math.abs(q[0])/m));if(x>wa&&x<wb)ws.push(x)}}ws.sort((a,b)=>a-b);
+  const turn=(u,au,v,av,d)=>{const t=wrap(av-au);if(Math.abs(t)<.35||d>22)return t;const m=Math.sqrt(u*v),am=ang(m);return turn(u,au,m,am,d+1)+turn(m,am,v,av,d+1)};
+  prev=th=ang(ws[0]);for(let i=1;i<ws.length;i++){const a=ang(ws[i]);acc+=turn(ws[i-1],prev,ws[i],a,0);prev=a}}
  const arc=r>0?-PI*r+wrap(2*th+PI*r):0,N=Math.round((2*acc+arc)/(2*PI)),Z=P-N;
  let cl=null;try{cl=L.closedPoles(G)}catch(e){}
  return {P,N,Z,stable:G.tau?Z===0:(cl?rhp(cl)===0&&!cl.some(q=>Math.abs(q[0])<1e-9):Z===0)}};
@@ -207,7 +214,7 @@ function LP(host,o={}){
   let H=ax.h||Math.round(clamp(W*(ax.ratio||.56),220,ax.hmax||380));
   const X=ax.x,Y=ax.y,Y2=ax.y2;
   const yt=Y.ticks||tickLin(Y.min,Y.max,Y.step),lw=Math.max(...yt.map(v=>(Y.fmt?Y.fmt(v):fmtTick(v)).length))*7;
-  const Lm=Math.max(36,lw+(Y.label?26:12)),Rm=Y2?Math.max(38,Math.max(...yt.map(v=>fmtTick(Y2.map(v)).length))*7+(Y2.label?26:12)):14,Tm=10,Bm=X.label?40:24;
+  const Lm=Math.max(36,ax.ml||0,lw+(Y.label?26:12)),Rm=Math.max(ax.mr||0,Y2?Math.max(38,Math.max(...yt.map(v=>fmtTick(Y2.map(v)).length))*7+(Y2.label?26:12)):14),Tm=10,Bm=X.label?40:24;
   let x0=X.min,x1=X.max,y0=Y.min,y1=Y.max,pw=W-Lm-Rm,ph=H-Tm-Bm;
   if(ax.equal){const kx=pw/(x1-x0),ky=ph/(y1-y0);if(kx>ky){const c=(x0+x1)/2,h=pw/ky/2;x0=c-h;x1=c+h}else{const c=(y0+y1)/2,h=ph/kx/2;y0=c-h;y1=c+h}}
   const s2=JSON.stringify([W,H,x0,x1,y0,y1,X.log,X.label,Y.label,Y2&&Y2.label,ax.zero,ax.shade,ax.unit]);P.W=W;P.H=H;
@@ -219,10 +226,10 @@ function LP(host,o={}){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);Object.entries({x:Lm,y:Tm,width:pw,height:ph}).forEach(([k,v])=>crect.setAttribute(k,v));
   gGrid.replaceChildren();
   if(ax.shade){const s=ax.shade;const a0=s.x0??x0,a1=s.x1??x1;el('rect',{x:P.fx(Math.max(a0,x0)),y:Tm,width:Math.max(0,P.fx(Math.min(a1,x1))-P.fx(Math.max(a0,x0))),height:ph,class:'pl-area c3'},gGrid)}
-  if(ax.unit){const c=P.fx(0),r=Math.abs(P.fx(1)-P.fx(0)),ry=Math.abs(P.fy(1)-P.fy(0));el('ellipse',{cx:c,cy:P.fy(0),rx:r,ry,class:ax.unit==='zone'?'pl-area c3':'pl-grid','stroke-dasharray':ax.unit==='zone'?null:'4 3'},gGrid);if(ax.unit==='zone')el('ellipse',{cx:c,cy:P.fy(0),rx:r,ry,class:'pl-ann c3'},gGrid)}
+  if(ax.unit){const c=P.fx(0),r=Math.abs(P.fx(1)-P.fx(0)),ry=Math.abs(P.fy(1)-P.fy(0));el('ellipse',{cx:c,cy:P.fy(0),rx:r,ry,class:ax.unit==='zone'?'pl-area c3':'pl-grid','stroke-dasharray':ax.unit==='zone'?null:'4 3'},gGrid);if(ax.unit==='zone')el('ellipse',{cx:c,cy:P.fy(0),rx:r,ry,fill:'none',class:'pl-ann c3'},gGrid)}
   if(X.log){const e0=Math.floor(lx0+1e-9),e1=Math.ceil(lx1-1e-9);for(let e=e0;e<=e1;e++){const v=10**e;for(let k=2;k<10;k++){const m=k*v;if(m>x0&&m<x1){const p=P.fx(m);el('line',{x1:p,x2:p,y1:Tm,y2:Tm+ph,class:'pl-grid minor'},gGrid)}}
     if(v>=x0*.999&&v<=x1*1.001){const p=P.fx(v);el('line',{x1:p,x2:p,y1:Tm,y2:Tm+ph,class:'pl-grid'},gGrid);stext(gGrid,logLab(v),Y2&&p>Lm+pw-6?{x:p+3,y:Tm+ph+17,class:'pl-tk','text-anchor':'end'}:{x:p,y:Tm+ph+16,class:'pl-tk','text-anchor':'middle'})}}}
-  else for(const v of X.ticks||tickLin(x0,x1,X.step)){const p=P.fx(v);el('line',{x1:p,x2:p,y1:Tm,y2:Tm+ph,class:'pl-grid'},gGrid);stext(gGrid,X.fmt?X.fmt(v):fmtTick(v),{x:p,y:Tm+ph+16,class:'pl-tk','text-anchor':'middle'})}
+  else for(const v of X.ticks||tickLin(x0,x1,X.step)){const p=P.fx(v);el('line',{x1:p,x2:p,y1:Tm,y2:Tm+ph,class:'pl-grid'},gGrid);const lb=X.fmt?X.fmt(v):fmtTick(v),over=p+String(lb).length*3.6>W-2;stext(gGrid,lb,{x:over?W-2:p,y:Tm+ph+16,class:'pl-tk','text-anchor':over?'end':'middle'})}
   for(const v of (ax.equal?tickLin(y0,y1,Y.step):yt)){if(v<y0-1e-9||v>y1+1e-9)continue;const p=P.fy(v);el('line',{x1:Lm,x2:Lm+pw,y1:p,y2:p,class:'pl-grid'},gGrid);stext(gGrid,Y.fmt?Y.fmt(v):fmtTick(v),{x:Lm-6,y:p+4,class:'pl-tk','text-anchor':'end'});
    if(Y2)stext(gGrid,fmtTick(Y2.map(v)),{x:Lm+pw+6,y:p+4,class:'pl-tk c2',style:'fill:var(--cc)'})}
   if(ax.zero!==false){if(!X.log&&x0<0&&x1>0)el('line',{x1:P.fx(0),x2:P.fx(0),y1:Tm,y2:Tm+ph,class:'pl-zero'},gGrid);if(y0<0&&y1>0)el('line',{x1:Lm,x2:Lm+pw,y1:P.fy(0),y2:P.fy(0),class:Y2?'pl-zero lp-crit':'pl-zero'},gGrid)}
@@ -282,7 +289,7 @@ function bodeAxes(Gs,o){const w=o.w||L.wrange(...Gs),ws=logs(w[0],w[1],160);let 
  for(const G of Gs)for(const x of ws){const b=L.bode(G,x);if(o.mag!==false&&finite(b.db)){lo=Math.min(lo,b.db);hi=Math.max(hi,b.db)}
   if(o.phase!==false&&finite(b.deg)){const e=-(b.deg+180)/4.5;lo=Math.min(lo,e);hi=Math.max(hi,e)}}
  if(!finite(lo)){lo=-40;hi=40}hi=Math.min(hi,100);lo=Math.max(lo,-100,hi-140);
- let a=niceDn(Math.min(lo,-5),20),b=niceUp(Math.max(hi,5),20);if(b-a<40){a-=20;b+=20}if(o.db){a=o.db[0];b=o.db[1]}
+ let a=niceDn(Math.min(lo,-5),20),b=niceUp(Math.max(hi,5),20);if(lo-a<1.5&&lo>-99)a-=20;if(b-hi<1.5&&hi<99)b+=20;/* a curve on the frame itself would not be visible */if(b-a<40){a-=20;b+=20}if(o.db){a=o.db[0];b=o.db[1]}
  return {x:{log:true,min:w[0],max:w[1],label:'ω [rad/s]'},y:{min:a,max:b,step:20,label:o.mag===false?'':'|F| [dB]'},y2:o.phase===false?null:{map:v=>-180-4.5*v,label:'φ [°]'},ratio:o.ratio||.56,h:o.h}}
 const DB2PH=d=>-(d+180)/4.5;
 function drawBode(P,G,o,pre='m'){const ws=logs(P.x0,P.x1,o.n||420),c=o.c||1;
@@ -292,9 +299,13 @@ function drawBode(P,G,o,pre='m'){const ws=logs(P.x0,P.x1,o.n||420),c=o.c||1;
  if(o.asym&&o.mag!==false)P.path(pre+'as',ws.map(w=>[w,L.asym(G,w)]),`pl-s c${c} dash thin`);
  if(o.margins){const m=L.margins(G);
   if(finite(m.wgc)){P.vline(pre+'gcl',m.wgc,'pl-ann c3');const yph=DB2PH(L.bode(G,m.wgc).deg);P.line(pre+'pma',m.wgc,0,m.wgc,yph,'lp-gap c3',{top:true});
-   P.text(pre+'pmt',m.wgc,yph/2,'M_P = '+S.num(m.pm,0)+'°',' c3',{dx:-7,dy:4,anchor:'end'})}
+   const left=P.fx(m.wgc)-P.Lm>78&&!(finite(m.wpc)&&m.wpc<m.wgc);/* the two labels never point at each other */
+   if(m.wgc>P.x0&&m.wgc<P.x1)P.text(pre+'pmt',m.wgc,yph/2,'M_P = '+S.num(m.pm,0)+'°',' c3',{dx:left?-7:7,dy:4,anchor:left?'end':'start'})}
   if(finite(m.wpc)){P.vline(pre+'pcl',m.wpc,'pl-ann c5');const ym=L.bode(G,m.wpc).db;P.line(pre+'gma',m.wpc,0,m.wpc,ym,'lp-gap c5',{top:true});
-   P.text(pre+'gmt',m.wpc,ym/2,'M_G = '+S.num(m.gm,1)+' dB',' c5',{dx:6,dy:4})}
+   const left=(finite(m.wgc)&&m.wpc<m.wgc&&P.fx(m.wpc)-P.Lm>100)||P.Lm+P.pw-P.fx(m.wpc)<100;
+   /* on a narrow plot both labels can end up between the two lines: the second one goes below the first */
+   const dy=finite(m.wgc)&&left&&P.fx(m.wpc)-P.fx(m.wgc)<100?P.fy(ym/2)-P.fy(DB2PH(L.bode(G,m.wgc).deg)/2):99,low=Math.abs(dy)<17?17-dy:0;
+   if(m.wpc>P.x0&&m.wpc<P.x1)P.text(pre+'gmt',m.wpc,ym/2,'M_G = '+S.num(m.gm,1)+' dB',' c5',{dx:left?-6:6,dy:4+low,anchor:left?'end':'start'})}
   return m}}
 /* Nyquist plot helpers.
    Sampling is adaptive: a segment is split until the phase step is ≤ 4° and the chord ≤ 3 px, so a dead time
@@ -327,12 +338,41 @@ function nyqSamp(G,P,wa,o={}){const sc=Math.abs(P.fx(1)-P.fx(0))||1,[,w1]=L.wran
  for(let i=1;i<base.length&&!stop;i++){add(a,base[i],0);a=base[i]}
  return out.map(p=>p.m<=lim?[p.x,p.y]:[NaN,NaN])}
 /* a marked point (o.marks, e.g. the running ω) outside the usual range enlarges the view and with it the closing arc */
+/* does the outer part of the branch (0.6 R … R) still run more than 14° off its asymptotic direction? */
+function nyqOff(G,R){const w0=L.wrange(G)[0],ph0=L.bode(G,w0*1e-9).ph,a=L.freq(G,nyqCut(G,R)),b=L.freq(G,nyqCut(G,R*.6)),d=Math.atan2(a[1]-b[1],a[0]-b[0])-ph0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>14*PI/180}
 function nyqAxes(G,o){const mk=Math.max(0,...(o.marks||[]).map(m=>Math.hypot(m.x,m.y)).filter(finite))*1.06;const [w0,w1]=L.wrange(G),ms=[...G.z,...G.p].map(r=>Math.hypot(r[0],r[1])).filter(x=>x>1e-9);
- if(nyqInt(G)>0){const R=Math.max(nyqR(G,o),mk,nyqCross(G)),e=R*1.12;return {x:{min:-e,max:e,label:'Re F(jω)'},y:{min:-e,max:e,label:'Im F(jω)'},equal:true,ratio:o.ratio||.62,h:o.h,R}}
+ if(nyqInt(G)>0){let R=Math.max(nyqR(G,o),mk,nyqCross(G));
+  /* the plot must show where the curve comes from: the outer part of the branch (0.6 R … R) has to run within 14° of its
+     asymptotic direction −r·90°, so the view grows with the gain; the limit keeps the surroundings of −1 readable */
+  /* o.lim: a closer limit where the passage around −1 is what matters */
+  const lim=(o.lim||(o.unit?9:16))*Math.max(1,nyqCross(G)/1.3);
+  if(nyqOff(G,R)){let a=R,b=R;while(b<lim&&nyqOff(G,b)){a=b;b*=1.25}/* out of reach: the view stays close and nyqFar shows the direction */
+   if(b<=lim*1.25&&!nyqOff(G,b)){for(let i=0;i<12;i++){const m=Math.sqrt(a*b);if(nyqOff(G,m))a=m;else b=m}R=b}}
+  const e=R*1.12;return {x:{min:-e,max:e,label:'Re F(jω)'},y:{min:-e,max:e,label:'Im F(jω)'},equal:true,ratio:o.ratio||.62,h:o.h,R}}
  const ws=logs(w0/100,w1*100,900),pts=ws.map(w=>L.freq(G,w));
- const mx=Math.max(...pts.map(p=>Math.hypot(p[0],p[1])).filter(finite)),R=Math.max(o.r||Math.max(1.5,mx*1.05),mk);
- const vis=pts.filter(p=>Math.hypot(p[0],p[1])<=R).concat((o.marks||[]).map(m=>[m.x,m.y]));let x0=Math.min(-1.2,...vis.map(p=>p[0])),x1=Math.max(.3,...vis.map(p=>p[0])),y=Math.max(.6,...vis.map(p=>Math.abs(p[1])));
+ const mx=Math.max(...pts.map(p=>Math.hypot(p[0],p[1])).filter(finite)),R=Math.max(o.r||Math.max(o.fit?0:1.5,mx*1.05),mk);
+ const vis=pts.filter(p=>Math.hypot(p[0],p[1])<=R).concat((o.marks||[]).map(m=>[m.x,m.y]));/* o.fit: the view follows the curve alone, −1 need not be in it */
+ let x0=Math.min(o.fit?-.12*mx:-1.2,...vis.map(p=>p[0])),x1=Math.max(o.fit?.12*mx:.3,...vis.map(p=>p[0])),y=Math.max(o.fit?.3*mx:.6,...vis.map(p=>Math.abs(p[1])));
  const pad=(x1-x0)*.08;return {x:{min:x0-pad,max:x1+pad,label:'Re F(jω)'},y:{min:-y*1.12,max:y*1.12,label:'Im F(jω)'},equal:true,ratio:o.ratio||.62,h:o.h,R}}
+/* Every curve that comes from ∞ gets a small second view "z dálky", again in true scale and radius, zoomed out until the
+   branch lies within 4° of its asymptote (and at least 5×): it shows from which side the curve comes and how it closes. It takes the free strip beside the closing
+   circle, else a spot inside it that no branch crosses; without any room the direction is written at the branch start. */
+function nyqFar(P,G,{pre,c,p0,r,w,R,pos,neg}){let wf=w;for(let i=0,v=w;i<60;i++,v/=1.4){const b=L.bode(G,v);if(Math.abs(b.ph-p0)>4*PI/180||b.mag<5*R)wf=v/1.4}/* the phase may cross the asymptotic value on the way, so the whole tail is checked */
+ const cx=P.fx(0),cy=P.fy(0),rp=P.fx(R)-cx,bot=P.Tm+P.ph,pts=[...pos,...neg].filter(p=>finite(p[0])).map(p=>[P.fx(p[0]),P.fy(p[1])]);
+ let s=Math.min(140,cx-rp-P.Lm-18,P.ph-60),box=s>=64?[P.Lm+8,bot-s-8]:null;
+ if(!box){s=Math.min(100,rp*.62);const g=.1*rp;if(s>=46)box=[[cx+g,cy-s/2],[cx-g-s,cy-s/2],[cx-s/2,cy-g-s],[cx-s/2,cy+g]].find(b=>!pts.some(p=>p[0]>b[0]-5&&p[0]<b[0]+s+5&&p[1]>b[1]-16&&p[1]<b[1]+s+5))}
+ if(!box){const q=pos[0];let g=Math.round(p0*R2D);while(g>0)g-=360;while(g<=-360)g+=360;P.text(pre+'dir',q[0],q[1],'z ∞ ze směru '+String(g).replace('-','−')+'°',' c'+c,{dx:8,dy:q[1]>0?-4:14});return}
+ const [x,y]=box,X=x+s/2,Y=y+s/2,k=s*.42,b0=L.bode(G,wf),pt=(m,a)=>[X+k*m*Math.cos(a),Y-k*m*Math.sin(a)],d=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+ const br=logs(wf,Math.max(wf*1e3,L.wrange(G)[1]*10),260).map(v=>{const b=L.bode(G,v);return [b.mag/b0.mag,b.ph]}),a0=2*p0+r*PI-b0.ph,n=Math.max(40,Math.ceil(Math.abs(b0.ph-a0)/.06)),arc=Array.from({length:n+1},(_,i)=>a0+(b0.ph-a0)*i/n);
+ const tri=(p,q)=>{const a=Math.atan2(q[1]-p[1],q[0]-p[0]),z=5.5,v=t=>(p[0]+z*Math.cos(a+t)).toFixed(1)+','+(p[1]+z*Math.sin(a+t)).toFixed(1);return `M${v(0)}L${v(2.5)}L${v(-2.5)}Z`};
+ const T={top:true},m=br.findIndex(p=>p[0]<.55),h=Math.round(n*.3);
+ P.path(pre+'fb',[],'pl-frame',{d:`M${x},${y}h${s}v${s}h${-s}Z`,top:true,style:'fill:var(--bg)'});
+ P.path(pre+'fx',[],'pl-grid',{d:`M${x},${Y}h${s}M${X},${y}v${s}`,top:true});
+ P.path(pre+'fc',[],`pl-s c${c} dot thin`,{d:d(arc.map(a=>pt(1,a))),...T});
+ P.path(pre+'fn',[],`pl-s c${c} dash thin`,{d:d(br.map(p=>pt(p[0],-p[1]))),...T});
+ P.path(pre+'fp',[],`pl-s c${c}`,{d:d(br.map(p=>pt(p[0],p[1]))),...T});
+ P.path(pre+'fa',[],`pl-mk dot c${c}`,{d:tri(pt(br[m][0],br[m][1]),pt(br[m+2][0],br[m+2][1]))+tri(pt(1,arc[h]),pt(1,arc[h+1])),...T});
+ P.text(pre+'ft',0,0,'z dálky',' c'+c,{px:X,py:y-5,anchor:'middle'})}
 function drawNyq(P,G,o,pre='n'){const [w0]=L.wrange(G),c=o.c||1,r=nyqInt(G);
  /* closing radius: from the layout (o.R), else the largest circle the current view shows; always around −1 */
  let R1=0,R2=0,sweep=0,ws1=w0/1e3,ws2=w0/1e3;
@@ -343,7 +383,7 @@ function drawNyq(P,G,o,pre='n'){const [w0]=L.wrange(G),c=o.c||1,r=nyqInt(G);
  /* arrows along the positive branch at ~25 % and ~60 % of the visible length, and on the mirrored branch */
  if(o.arrows!==false){const inV=p=>p[0]>P.x0&&p[0]<P.x1&&p[1]>P.y0&&p[1]<P.y1;const vis=[];pos.forEach((p,i)=>{if(finite(p[0])&&inV(p))vis.push(i)});
   let len=0;const cum=[0];for(let j=1;j<vis.length;j++){const a=pos[vis[j-1]],b=pos[vis[j]];len+=Math.hypot(P.fx(b[0])-P.fx(a[0]),P.fy(b[1])-P.fy(a[1]));cum.push(len)}
-  [.3,.68].forEach((f,k)=>{const j=cum.findIndex(x=>x>=f*len);if(j<1||len<30){P.path(pre+'ar'+k,[],'');P.path(pre+'arn'+k,[],'');return}const i=vis[j],a=pos[Math.max(0,i-3)],b=pos[Math.min(pos.length-1,i+3)],m=pos[i];
+  [.3,.68].forEach((f,k)=>{const j=cum.findIndex(x=>x>=f*len);if(j<1||len<70){P.path(pre+'ar'+k,[],'');P.path(pre+'arn'+k,[],'');return}const i=vis[j],a=pos[Math.max(0,i-3)],b=pos[Math.min(pos.length-1,i+3)],m=pos[i];
    const ang=Math.atan2(-(P.fy(b[1])-P.fy(a[1])),P.fx(b[0])-P.fx(a[0])),X=P.fx(m[0]),Y=P.fy(m[1]),s=7;
    const tri=(X,Y,an)=>`M${X+s*Math.cos(an)},${Y-s*Math.sin(an)}L${X+s*Math.cos(an+2.5)},${Y-s*Math.sin(an+2.5)}L${X+s*Math.cos(an-2.5)},${Y-s*Math.sin(an-2.5)}Z`;
    P.path(pre+'ar'+k,[],`pl-mk dot c${c}`,{d:tri(X,Y,ang),top:true});P.path(pre+'arn'+k,[],`pl-mk dot c${c}`,{d:tri(X,P.fy(-m[1]),-ang+PI),top:true,style:'opacity:.55'})})}
@@ -355,22 +395,36 @@ function drawNyq(P,G,o,pre='n'){const [w0]=L.wrange(G),c=o.c||1,r=nyqInt(G);
   P.path(pre+'arc',arc,`pl-s c${c} dot thin`);
   const k=Math.round(n*Math.min(.5,.25/Math.max(.5,Math.abs(sweep)/(2*PI)))),A=arc[Math.max(1,k-2)],B=arc[k+2],M=arc[k],ang=Math.atan2(-(P.fy(B[1])-P.fy(A[1])),P.fx(B[0])-P.fx(A[0])),X=P.fx(M[0]),Y=P.fy(M[1]),s=6;
   P.path(pre+'arA',[],`pl-mk dot c${c}`,{d:`M${X+s*Math.cos(ang)},${Y-s*Math.sin(ang)}L${X+s*Math.cos(ang+2.5)},${Y-s*Math.sin(ang+2.5)}L${X+s*Math.cos(ang-2.5)},${Y-s*Math.sin(ang-2.5)}Z`,top:true,style:'opacity:.7'});
-  const mid=arc[Math.round(n/2)],MX=P.fx(mid[0]),out=mid[0]<0?MX>110:P.W-MX>110,left=mid[0]<0===out;
-  /* label outside the arc when the plot has room for it there, otherwise inside, away from the curve */
-  P.text(pre+'arct',mid[0],mid[1],'uzavření přes ∞',' c'+c,{dx:left?-8:8,dy:mid[1]<0?16:-8,anchor:left?'end':'start'})}
+  /* label in the upper corner on the side of the arc – there is always room outside the circle */
+  const lf=r===1&&arc[Math.round(n/2)][0]<0,lb=(k,t,y)=>P.text(pre+k,0,0,t,' c'+c,{px:lf?P.Lm+6:P.Lm+P.pw-6,py:P.Tm+y,anchor:lf?'start':'end'});lb('arct','uzavření',16);lb('arcu','přes ∞',30);
+  nyqFar(P,G,{pre,c,p0,r,w:ws1,R:R1,pos,neg})}
  else{P.path(pre+'arc',[],'');P.path(pre+'arA',[],'');P.text(pre+'arct',0,0,'','')}
- P.mark(pre+'m1',-1,0,'+','');P.text(pre+'m1t',-1,0,'−1','',{dx:-4,dy:16,anchor:'end'});
+ if(P.x0<-1){P.mark(pre+'m1',-1,0,'+','');P.text(pre+'m1t',-1,0,'−1','',{dx:-4,dy:16,anchor:'end'})}
  if(o.unit)P.path(pre+'uc',Array.from({length:91},(_,i)=>[Math.cos(i*PI/45),Math.sin(i*PI/45)]),'lp-uc')}
 function pzAxes(Gs,o,extra=[]){const all=[...Gs.flatMap(G=>[...expand(G.p),...expand(G.z)]),...extra];let m=Math.max(1,...all.map(r=>Math.max(Math.abs(r[0]),Math.abs(r[1]))))*1.35;if(o.r)m=o.r;
  /* o.flat: roots only, no branches – real roots do not need a tall plane */
- const ym=o.flat&&!o.r?Math.max(m*.42,...all.map(r=>Math.abs(r[1])*1.25)):m*.8;
+ const ym=o.flat&&!o.r?Math.max(m*.42,...all.map(r=>Math.abs(r[1])*1.25)):o.r?m*.8:Math.max(m*.8,...all.map(r=>Math.abs(r[1])*1.25));
  const xr=Math.max(m*.35,...all.map(r=>r[0]*1.3+.2));
  return {x:{min:-m,max:o.disc?Math.max(1.4,xr):xr,label:o.disc?'Re z':'Re p'},y:{min:-ym,max:ym,label:o.disc?'Im z':'Im p'},equal:true,ratio:o.ratio||.7,h:o.h,shade:o.disc?null:{x1:0},unit:o.disc?'zone':null,hmax:o.hmax||420}}
-function drawPZ(P,G,o,pre='z',cls){const ps=expand(G.p),zs=expand(G.z);ps.forEach((r,i)=>P.mark(pre+'p'+i,r[0],r[1],'x',cls||'c2',{size:o.size||6}));zs.forEach((r,i)=>P.mark(pre+'z'+i,r[0],r[1],'o',cls||'c1',{size:o.size||6}))}
+/* multiplicity: a small number at the lower right of a mark that stands for several equal roots */
+L.mult=(P,key,roots,cls)=>{const g=[];roots.forEach(r=>{const q=g.find(q=>Math.hypot(q.r[0]-r[0],q.r[1]-r[1])<1e-6);if(q)q.n++;else g.push({r,n:1})});g.forEach((q,i)=>{if(q.n>1)P.text(key+i,q.r[0],q.r[1],String(q.n),' '+cls,{dx:8,dy:15})})};
+function drawPZ(P,G,o,pre='z',cls){const ps=expand(G.p),zs=expand(G.z);ps.forEach((r,i)=>P.mark(pre+'p'+i,r[0],r[1],'x',cls||'c2',{size:o.size||6}));zs.forEach((r,i)=>P.mark(pre+'z'+i,r[0],r[1],'o',cls||'c1',{size:o.size||6}));L.mult(P,pre+'mp',ps,cls||'c2');L.mult(P,pre+'mz',zs,cls||'c1')}
 function drawDamping(P,xi,pre='dm'){if(!xi){P.path(pre,[],'');return}const a=Math.acos(clamp(xi,0,1)),R=Math.max(-P.x0,P.y1)*3;
- P.path(pre,[[-R*Math.cos(a),R*Math.sin(a)],[0,0],[-R*Math.cos(a),-R*Math.sin(a)]],'pl-ann c4');P.text(pre+'t',-.6*P.y1/Math.tan(a)*Math.cos(0),P.y1*.6,'ξ = '+S.num(xi,2),' c4',{dx:-6,anchor:'end'})}
+ P.path(pre,[[-R*Math.cos(a),R*Math.sin(a)],[0,0],[-R*Math.cos(a),-R*Math.sin(a)]],'pl-ann c4');const t=Math.min(.6*P.y1/Math.max(Math.sin(a),1e-3),.62*-P.x0/Math.max(Math.cos(a),1e-3));/* stays inside the view for a narrow sector too */
+ P.text(pre+'t',-t*Math.cos(a),t*Math.sin(a),'ξ = '+S.num(xi,2),' c4',a<.6?{dy:-9,anchor:'middle'}:{dx:-6,anchor:'end'})}
+/* points where branches of the root locus meet: double roots of D + k·N, i.e. D'N = DN' with k = −D/N real and of the right
+   sign; b = number of branches meeting there. k in time-constant form, pairs off the real axis once (im > 0) */
+L.meet=G=>{const R=rational(G),B=polyTC(R.z),A=polyTC(R.p),sgn=Math.sign(G.k)||1,der=q=>q.slice(0,-1).map((c,i)=>c*(q.length-1-i));
+ const ev=(q,x)=>q.reduce((u,c)=>[u[0]*x[0]-u[1]*x[1]+c,u[0]*x[1]+u[1]*x[0]],[0,0]),out=[];if(A.length<2)return out;
+ for(const x of roots(addP(L.conv(der(A),B),B.length>1?L.conv(A,der(B)).map(c=>-c):[0]))){const a=ev(A,x),b=ev(B,x),w=b[0]*b[0]+b[1]*b[1];if(w<1e-12)continue;
+  const k=-sgn*(a[0]*b[0]+a[1]*b[1])/w,ki=(a[1]*b[0]-a[0]*b[1])/w,e=1e-2*Math.max(1e-3,Math.hypot(x[0],x[1]));if(!(k>1e-7)||Math.abs(ki)>1e-3*k||x[1]<-e)continue;
+  const o=out.find(q=>Math.hypot(q.x-x[0],q.y-x[1])<2*e);if(o)o.b++;else out.push({x:x[0],y:Math.abs(x[1])<e?0:x[1],k,b:2})}
+ return out.sort((p,q)=>p.k-q.k)};
 /* root locus by continuation in the gain: warm-started roots keep the branches apart, the step adapts to the motion */
-L.rlocus=(G,o={})=>{const R=rational(G),Nn=polyTC(R.z),Dd=polyTC(R.p),sgn=Math.sign(G.k)||1,n=Dd.length-1;
+L.rlocus=(G,o={})=>{/* a pole cancelled exactly by a zero does not move: a constant branch, the rest is computed without the pair */
+ for(let i=0;i<G.p.length;i++){const j=G.z.findIndex(z=>Math.hypot(z[0]-G.p[i][0],z[1]-G.p[i][1])<1e-9);if(j<0)continue;const r=G.p[i],q=L.rlocus({...G,p:G.p.filter((_,k)=>k!==i),z:G.z.filter((_,k)=>k!==j)},o);
+  if(!q.ks.length)q.ks=[0,1];for(const y of r[1]?[r[1],-r[1]]:[0])q.br.push(q.ks.map(()=>[r[0],y]));return q}
+ const R=rational(G),Nn=polyTC(R.z),Dd=polyTC(R.p),sgn=Math.sign(G.k)||1,n=Dd.length-1;
  const ch=K=>addP(Dd,Nn.map(c=>c*K*sgn));const start=expand(R.p);if(start.length!==n)return {br:[],ks:[]};
  let scale=Math.max(1,...[...expand(R.p),...expand(R.z)].map(r=>Math.hypot(r[0],r[1])));const view=o.view||scale*4;
  const br=start.map(r=>[[r[0],r[1]]]),ks=[0];let cur=start.map(r=>[...r]),u=-7,du=.06,K0=Math.abs(G.k)||1,guard=0;
@@ -381,6 +435,10 @@ L.rlocus=(G,o={})=>{const R=rational(G),Nn=polyTC(R.z),Dd=polyTC(R.p),sgn=Math.s
   let dmin=Infinity;for(let i=0;i<n;i++)if(Math.hypot(cur[i][0],cur[i][1])<view*1.5)for(let j=i+1;j<n;j++)dmin=Math.min(dmin,Math.hypot(cur[i][0]-cur[j][0],cur[i][1]-cur[j][1]));
   if((mv>view*.025||mv>.5*dmin&&mv>view*1e-4)&&du>2e-4){du/=2;continue}
   nx.forEach((r,i)=>br[i].push(r));ks.push(Kof(un));cur=nx;u=un;if(mv<view*.008)du=Math.min(du*1.6,.25)}
+ /* the steps jump over the exact meeting points, which would leave a small notch: add them (br and ks stay aligned) */
+ for(const q of L.meet(G)){const i=ks.findIndex(k=>k>q.k);if(i<1)continue;const to=new Map();
+  for(const y of q.y?[q.y,-q.y]:[0])br.map((b,n)=>[Math.max(...[i-1,i].map(j=>Math.hypot(b[j][0]-q.x,b[j][1]-y))),n]).sort((u,v)=>u[0]-v[0]).slice(0,q.b).forEach(([d,n])=>{if(d<view*.08)to.set(n,[q.x,y])});
+  br.forEach((b,n)=>b.splice(i,0,to.get(n)||[(b[i-1][0]+b[i][0])/2,(b[i-1][1]+b[i][1])/2]));ks.splice(i,0,q.k)}
  return {br,ks,sgn}};
 
 /* the public one-shot plot */
@@ -417,65 +475,78 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
  const loop=spec.loop!==false,init=()=>({plant:L.sys(spec.plant||{k:1,p:[[-1,0]]}),reg:L.sys(spec.reg||{k:1}),tau:+(spec.plant&&spec.plant.tau||0)});
  let st=init();st.plant.tau=0;
  const views=spec.views||(loop?['rlocus','bode','step','nyquist']:['pz','bode','step']);
+ const cards=D.createElement('div');cards.className='siso-cards'+(loop?' n2':'');host.appendChild(cards);
  /* toolbar */
  const bar=D.createElement('div');bar.className='siso-bar';host.appendChild(bar);
  const grid=D.createElement('div');grid.className='siso-grid n'+views.length;host.appendChild(grid);
  const out=D.createElement('div');out.className='siso-out';out.setAttribute('aria-live','polite');host.appendChild(out);
- const ftex=D.createElement('div');ftex.className='siso-tex';host.appendChild(ftex);
  const cells={},P={};for(const v of views){const c=D.createElement('div');c.className='siso-cell';const t=D.createElement('div');t.className='siso-h';
-  t.textContent={rlocus:'Kořenový hodograf – póly uzavřené smyčky ■',pz:'Póly × a nuly ○ v rovině p',bode:'Bodeho charakteristika: |F| modře, φ červeně',step:loop?'Přechodová charakteristika uzavřené smyčky':'Přechodová charakteristika',nyquist:'Frekvenční charakteristika v komplexní rovině'}[v];
+  t.textContent={rlocus:'Kořenový hodograf, ■ póly uzavřené smyčky',pz:'Póly × a nuly ○ v rovině p',bode:`${loop?'Bode otevřené smyčky':'Bodeho charakteristika'}: |F| modře, φ červeně`,step:loop?'Přechodová charakteristika uzavřené smyčky':'Přechodová charakteristika',nyquist:'Otevřená smyčka v komplexní rovině'}[v];
   const h=D.createElement('div');c.append(t,h);grid.appendChild(c);cells[v]=h;P[v]=LP(h,{alt:t.textContent})}
  const LOOP=()=>loop?L.series(st.reg,st.plant,{k:1,z:[],p:[],tau:st.tau}):L.series(st.plant,{k:1,z:[],p:[],tau:st.tau});
- const owner=()=>loop?st.reg:st.plant;/* the gain slider acts on the regulator (or on the system itself) */
+ /* the edited part: 'reg' or 'plant' */
+ let tgt=loop&&!(spec.editPlant===true)?'reg':'plant';const part=w=>w==='reg'?st.reg:st.plant,owner=()=>part(tgt);
  /* controls: gain (log), delay, preset, add/remove */
  const mk=(tag,attrs,txt)=>{const e=D.createElement(tag);Object.assign(e,attrs||{});if(txt!=null)e.textContent=txt;return e};
- const gl=mk('label',{className:'siso-k'});gl.innerHTML='<span>'+(loop?'Zesílení regulátoru K<sub>R</sub>':'Zesílení K')+'</span>';const gk=mk('input',{type:'range',min:-3,max:3,step:.001});const go=mk('output');gl.append(go,gk);bar.appendChild(gl);
+ const gl=mk('label',{className:'siso-k'});gl.innerHTML='<span></span>';const gk=mk('input',{type:'range',min:-3,max:3,step:.001});const go=mk('output');gl.append(go,gk);bar.appendChild(gl);
  let tl=null,tk=null,to=null;if(spec.tau!==false){tl=mk('label',{className:'siso-k'});tl.innerHTML='<span>Dopravní zpoždění τ</span>';tk=mk('input',{type:'range',min:0,max:spec.tauMax||2,step:.005,value:0});to=mk('output');tl.append(to,tk);bar.appendChild(tl)}
  const row=mk('div',{className:'siso-btns'});bar.appendChild(row);
  let preset=null;if(loop&&spec.presets!==false){preset=mk('select',{'aria-label':'Typ regulátoru'});preset.innerHTML=[['','Regulátor…'],['P','P'],['I','I'],['PI','PI'],['PD','PD (reálný)'],['PID','PID (reálný)'],['lead','korekční člen – derivační'],['lag','korekční člen – integrační']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('');row.appendChild(preset);
-  preset.addEventListener('change',()=>{const t=preset.value;if(!t)return;const ms=st.plant.p.map(r=>Math.hypot(r[0],r[1])).filter(x=>x>1e-9).sort((a,b)=>a-b);
-   const a=ms[0]||1,b=ms[1]||a*2,f=ms[ms.length-1]||a;/* zeros cancel the slowest poles, realisation poles 10× faster than the fastest one */
-   const R={P:[[],[]],I:[[],[[0,0]]],PI:[[[-a,0]],[[0,0]]],PD:[[[-a,0]],[[-10*f,0]]],PID:[[[-a,0],[-b,0]],[[0,0],[-10*f,0]]],lead:[[[-a,0]],[[-6*a,0]]],lag:[[[-a/2,0]],[[-a/10,0]]]}[t];
-   st.reg={k:st.reg.k,z:R[0],p:R[1],tau:0};sel=null;relayout();render()})}
+  preset.addEventListener('change',()=>{const t=preset.value;if(!t)return;tgt='reg';const ms=st.plant.p.map(r=>Math.hypot(r[0],r[1])).filter(x=>x>1e-9).sort((a,b)=>a-b);
+   const a=ms[0]||1,ast=nZero(st.plant.p)>nZero(st.plant.z),b=ast?a/10:ms[1]||a*2,f=ms[ms.length-1]||a;/* zeros cancel the slowest poles, realisation poles 10× faster than the fastest one;
+    with an integrator in the plant the zero that goes with the I part lies a decade below, two cancelled poles would leave a bare double integrator */
+   const R={P:[[],[]],I:[[],[[0,0]]],PI:[[[ast?-a/10:-a,0]],[[0,0]]],PD:[[[-a,0]],[[-10*f,0]]],PID:[[[-a,0],[-b,0]],[[0,0],[-10*f,0]]],lead:[[[-a,0]],[[-6*a,0]]],lag:[[[-a/2,0]],[[-a/10,0]]]}[t];
+   /* the gain is recalculated so that the crossover stays where it was; tuning is up to the user */
+   const w=L.margins(LOOP()).wgc,m=w>0&&finite(w)?L.bode(st.reg,w).mag:0,nr={k:st.reg.k,z:R[0],p:R[1],tau:0};if(m>0)nr.k*=m/L.bode(nr,w).mag;st.reg=nr;sel=null;relayout();render()})}
  const btn=(t,f,title)=>{const b=mk('button',{type:'button',title:title||''},t);b.addEventListener('click',f);row.appendChild(b);return b};
- const target=()=>loop&&!(edP&&edP.checked&&sel&&sel.who==='plant')?st.reg:st.plant;
  const scaleR=()=>Math.max(.5,...[...st.plant.p,...st.plant.z].map(r=>Math.hypot(r[0],r[1])))/2;
- btn('+ pól',()=>{target().p.push([-scaleR(),0]);relayout();render()},'Přidat reálný pól');btn('+ nula',()=>{target().z.push([-scaleR(),0]);relayout();render()},'Přidat reálnou nulu');
- btn('+ pár pólů',()=>{target().p.push([-scaleR(),scaleR()]);relayout();render()},'Komplexně sdružené póly');btn('+ pár nul',()=>{target().z.push([-scaleR(),scaleR()]);relayout();render()},'Komplexně sdružené nuly');
- btn('+ integrátor',()=>{target().p.push([0,0]);relayout();render()},'Pól v počátku');
- const rm=btn('Odebrat vybraný',()=>{if(!sel)return;const G=sel.who==='reg'?st.reg:st.plant;G[sel.kind].splice(sel.i,1);sel=null;relayout();render()},'Nejdřív klikni na pól nebo nulu v grafu');rm.disabled=true;
- const edP=loop&&spec.editPlant!==false?(()=>{const l=mk('label',{className:'chk'});const c=mk('input',{type:'checkbox',checked:!!spec.editPlant});l.append(c,mk('span',{},'upravovat i soustavu'));row.appendChild(l);c.addEventListener('change',()=>render());return c})():null;
- btn('Výchozí',()=>{st=init();st.plant.tau=0;if(tk){tk.value=st.tau;}sel=null;relayout();render()});
- const setGainUI=()=>{const k=owner().k;gk.value=clamp(Math.log10(Math.abs(k)||1e-3),-3,3);go.innerHTML=S.nv(k,Math.abs(k)>=100?0:Math.abs(k)>=10?1:Math.abs(k)>=1?2:3,{w:6});if(tk){tk.value=st.tau;to.innerHTML=S.nv(st.tau,2,{w:4})+' s'}};
+ const add=(k,r)=>()=>{owner()[k].push(r());if(preset)preset.value='';sel={who:tgt,kind:k,i:owner()[k].length-1};relayout();render()};
+ btn('+ nula',add('z',()=>[-scaleR(),0]),'Přidat reálnou nulu');btn('+ pól',add('p',()=>[-scaleR(),0]),'Přidat reálný pól');
+ btn('+ pár nul',add('z',()=>[-scaleR(),scaleR()]),'Komplexně sdružené nuly');btn('+ pár pólů',add('p',()=>[-scaleR(),scaleR()]),'Komplexně sdružené póly');
+ btn('+ integrátor',add('p',()=>[0,0]),'Pól v počátku');
+ btn('Výchozí',()=>{st=init();st.plant.tau=0;if(tk)tk.value=st.tau;if(preset)preset.value='';sel=null;relayout();render()});
+ const setGainUI=()=>{const k=owner().k,t=!loop?'Zesílení K':tgt==='reg'?'Zesílení regulátoru K<sub>R</sub>':'Zesílení soustavy K<sub>S</sub>';if(gl._t!==t)gl.firstChild.innerHTML=gl._t=t;gk.value=clamp(Math.log10(Math.abs(k)||1e-3),-3,3);go.innerHTML=S.nv(k,Math.abs(k)>=100?0:Math.abs(k)>=10?1:Math.abs(k)>=1?2:3,{w:6});if(tk){tk.value=st.tau;to.innerHTML=S.nv(st.tau,2,{w:4})+' s'}};
  gk.addEventListener('input',()=>{owner().k=(owner().k<0?-1:1)*10**(+gk.value);render()});gk.addEventListener('change',()=>relayout(true,true));
  if(tk){tk.addEventListener('input',()=>{st.tau=+tk.value;render()});tk.addEventListener('change',()=>relayout(true,true))}
  /* selection and dragging */
- let sel=null,drag=null,rlc=null;
+ let sel=null,drag=null;
  const roots_of=()=>{const o=[];const add=(G,who)=>{G.p.forEach((r,i)=>o.push({who,kind:'p',i,r}));G.z.forEach((r,i)=>o.push({who,kind:'z',i,r}))};if(loop)add(st.reg,'reg');add(st.plant,'plant');return o};
- const editable=q=>!loop||q.who==='reg'||(edP&&edP.checked);
+ const editable=q=>q.who===tgt,FIX=5;/* marks of the other part: smaller, and dimmed by .lp-fixed */
  /* new axis ranges for the current system; anim → the view zooms smoothly to them */
+ /* the same height and the same side margins, so all the frames are equal and in line (the third of three views is wide) */
+ const even=v=>{if(views.length<3||views.length===3&&v===views[2])return null;const w=cells[views[0]].clientWidth||560,two=getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length>1;return {h:Math.round(clamp(w*.62,230,370)),ml:62,mr:two&&views.length===4?56:14}};
  function relayout(after,anim){const G=LOOP();
-  for(const v of views){const p=anim?{layout:ax=>P[v].tween(ax,render)}:P[v];
-   if(v==='bode')p.layout(bodeAxes(loop?[G,st.plant]:[G],{w:L.wrange(G,st.plant)}));
-   else if(v==='nyquist')p.layout(nyqAxes(G,{ratio:.72}));
-   else if(v==='rlocus'||v==='pz'){let cl=[];try{if(loop)cl=compact(L.closedPoles(G))}catch(e){}const far=2.5*Math.max(1,...[...expand(G.p),...expand(G.z)].map(r=>Math.hypot(r[0],r[1])));p.layout(pzAxes([G],{ratio:.62,hmax:380,flat:v==='pz'},cl.filter(r=>Math.hypot(r[0],r[1])<far)))}
+  for(const v of views){const ev=even(v);const p={layout:ax=>{if(ev)ax={...ax,...ev};if(anim)P[v].tween(ax,render);else P[v].layout(ax)}};
+   if(v==='bode')p.layout(bodeAxes([G],{w:L.wrange(G)}));
+   else if(v==='nyquist')p.layout(nyqAxes(G,{ratio:.72,unit:true}));
+   else if(v==='rlocus'){let cl=[];try{cl=compact(L.closedPoles(G))}catch(e){}const m=r=>Math.hypot(r[0],r[1]),far=2.5*Math.max(1,...[...expand(G.p),...expand(G.z)].map(m));cl=cl.filter(r=>m(r)<far);
+    /* fast real poles far to the left (realisation constants) would squeeze the interesting part around the origin into one spot:
+       cut the view at a gap of 4× or more in the distances; draw() notes them at the edge */
+    const all=[...G.p,...G.z,...cl].filter(r=>m(r)>1e-9).sort((a,b)=>m(b)-m(a));let lim=Infinity;for(let i=0;i<all.length-1&&!all[i][1]&&all[i][0]<0;i++)if(m(all[i])>4*m(all[i+1])&&m(all[i])>4){lim=m(all[i+1])*1.001;break}
+    const cut=q=>q.filter(r=>m(r)<=lim);p.layout(pzAxes([{...G,p:cut(G.p),z:cut(G.z)}],{ratio:.62,hmax:380},cut(cl)))}
+   else if(v==='pz'){let cl=[];const far=2.5*Math.max(1,...[...expand(G.p),...expand(G.z)].map(r=>Math.hypot(r[0],r[1])));p.layout(pzAxes([G],{ratio:.62,hmax:380,flat:v==='pz'},cl.filter(r=>Math.hypot(r[0],r[1])<far)))}
    else if(v==='step'){const r=L.step(G,{loop});const ys=r.y.filter(finite);let lo=Math.min(0,...ys),hi=Math.max(1.1,...ys);hi=Math.min(hi,loop?3:Math.max(3,hi));lo=Math.max(lo,-2);const s=nice((hi-lo)/5);
-    p.layout({x:{min:0,max:r.T,label:'t [s]'},y:{min:niceDn(lo,s),max:niceUp(hi,s),label:'y(t)'},ratio:.56,hmax:330})}}
-  if(after!==false)setTex()}
+    p.layout({x:{min:0,max:r.T,label:'t [s]'},y:{min:niceDn(lo,s),max:niceUp(hi,s),label:'y(t)'},ratio:.56,hmax:330})}}}
  let raf=0;const render=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
- function draw(){const G=LOOP();setGainUI();rm.disabled=!sel;let m=null;const ring=sel||null;
+ /* spec.onEdit(changed): tells the page whether the system still is the one it was started with */
+ const keyOf=s=>JSON.stringify([s.plant,s.reg].map(g=>[g.k,g.z,g.p]).concat(s.tau),(k,v)=>typeof v==='number'?+v.toFixed(9)+0:v),key0=keyOf(init());let edited=false;
+ function draw(){const G=LOOP(),key=keyOf(st);if(spec.onEdit){const e=key!==key0;if(e!==edited)spec.onEdit(edited=e)}setGainUI();list();if(key!==texKey)setTex(key);let m=null;const ring=sel||null;
   /* root locus / pz */
   for(const v of ['rlocus','pz'])if(P[v]){const p=P[v];p.begin();
-   if(v==='rlocus'){const view=Math.max(p.x1-p.x0,p.y1-p.y0);rlc=L.rlocus(G,{view});rlc.br.forEach((b,i)=>p.path('br'+i,b,'pl-s c1 thin'));
-    let cl=[];try{cl=L.closedPoles(G)}catch(e){}cl.forEach((r,i)=>p.mark('cl'+i,r[0],r[1],'sq','c4 lp-drag',{size:5,hit:true}))}
-   roots_of().forEach(q=>{const ed=editable(q),cls=(q.who==='reg'?'c5':q.kind==='p'?'c2':'c1')+(ed?' lp-drag':' lp-fixed');[q.r,...(q.r[1]>EPS?[[q.r[0],-q.r[1]]]:[])].forEach((r,h)=>p.mark(`r${q.who}${q.kind}${q.i}_${h}`,r[0],r[1],q.kind==='p'?'x':'o',cls,{size:7,hit:ed}))});
+   if(v==='rlocus'){const view=Math.max(p.x1-p.x0,p.y1-p.y0);L.rlocus(G,{view}).br.forEach((b,i)=>p.path('br'+i,b,'pl-s c1 thin'));
+    let cl=[];try{cl=L.closedPoles(G)}catch(e){}cl.forEach((r,i)=>p.mark('cl'+i,r[0],r[1],'sq','c4',{size:4.5}))}
+   roots_of().sort((a,b)=>editable(a)-editable(b)).forEach(q=>{const ed=editable(q),cls=(q.kind==='p'?'c2':'c1')+(ed?' lp-drag':' lp-fixed');[q.r,...(q.r[1]>EPS?[[q.r[0],-q.r[1]]]:[])].forEach((r,h)=>p.mark(`r${q.who}${q.kind}${q.i}_${h}${ed?'e':''}`,r[0],r[1],q.kind==='p'?'x':'o',cls,{size:ed?7.5:FIX,hit:ed}))});
+   for(const k of ['p','z'])L.mult(p,'mu'+k,roots_of().filter(q=>q.kind===k).flatMap(q=>q.r[1]>EPS?[q.r,[q.r[0],-q.r[1]]]:[q.r]),k==='p'?'c2':'c1');
+   if(v==='rlocus')roots_of().filter(q=>q.r[0]<p.x0).forEach((q,i)=>p.text('off'+i,0,0,`← ${q.kind==='p'?'×':'○'} v ${inp(q.r[0],3)}`,(q.kind==='p'?'c2':'c1')+(editable(q)?'':' lp-fixed'),{px:p.Lm+8,py:p.fy(0)-10-16*i}));
    if(ring){const r=(ring.who==='reg'?st.reg:st.plant)[ring.kind][ring.i];if(r){p.mark('sel',r[0],r[1],'ring','c4');if(r[1]>EPS)p.mark('selc',r[0],-r[1],'ring','c4')}}
    p.end()}
-  if(P.bode){const p=P.bode;p.begin();if(loop)drawBode(p,st.plant,{c:6,cp:6,thin:true,dash:true,mag:true,phase:false},'s');m=drawBode(p,G,{margins:loop},'m');
+  if(P.bode){const p=P.bode;p.begin();m=drawBode(p,G,{margins:loop},'m');
    p.path('hitmag',logs(p.x0,p.x1,200).map(w=>[w,L.bode(G,w).db]),'lp-hitline');
-   /* break points of the editable roots on the magnitude curve */
-   roots_of().filter(editable).forEach(q=>{const w=Math.hypot(q.r[0],q.r[1]);if(w<1e-9)return;const db=L.bode(G,w).db;p.mark(`bk${q.who}${q.kind}${q.i}`,w,db,q.kind==='p'?'x':'o',(q.who==='reg'?'c5':q.kind==='p'?'c2':'c1')+' lp-drag',{size:6,hit:true});
-    if(ring&&ring.who===q.who&&ring.kind===q.kind&&ring.i===q.i){p.vline('selw',w,'pl-ann c4');p.mark('selb',w,db,'ring','c4')}});
+   /* break points of all the roots on the magnitude curve; only those of the edited part can be dragged, so they are drawn on top */
+   const bk=roots_of().map(q=>({...q,w:Math.hypot(q.r[0],q.r[1])})).filter(q=>q.w>1e-9).map(q=>({...q,db:L.bode(G,q.w).db})).sort((a,b)=>editable(a)-editable(b));
+   bk.forEach(q=>{const ed=editable(q);p.mark(`bk${q.who}${q.kind}${q.i}${ed?'e':''}`,q.w,q.db,q.kind==='p'?'x':'o',(q.kind==='p'?'c2':'c1')+(ed?' lp-drag':' lp-fixed'),{size:ed?7:FIX,hit:ed});
+    if(ring&&ring.who===q.who&&ring.kind===q.kind&&ring.i===q.i){p.vline('selw',q.w,'pl-ann c4');p.mark('selb',q.w,q.db,'ring','c4')}});
+   for(const k of ['p','z'])L.mult(p,'bm'+k,bk.filter(q=>q.kind===k).map(q=>[q.w,q.db]),k==='p'?'c2':'c1');
    p.end()}
   if(P.nyquist){const p=P.nyquist;p.begin();drawNyq(p,G,{unit:true});p.end()}
   if(P.step){const p=P.step;p.begin();const r=L.step(G,{loop,t:p.x1,n:loop&&st.tau?1200:600});p.hline('w',loop?1:G.k,'pl-ann c0');p.path('y',r.t.map((t,i)=>[t,r.y[i]]),'pl-s c1');p.end();st.resp=r}
@@ -484,7 +555,7 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
   const stab=loop?cnt.stable:cl.every(r=>r[0]<-1e-9);const r=st.resp;const fin=loop?(stab?(nZero(G.p)>nZero(G.z)?1:(()=>{const k=G.k;return k/(1+k)})()):NaN):(stab?G.k:NaN);const si=r&&stab?L.stepInfo(r,fin):{};
   const dash=w=>S.nvNone(w);
   out.innerHTML=(loop?`<span>ω<sub>ř</sub> ${finite(m.wgc)?S.nv(m.wgc,3,{w:7}):dash(7)} rad/s</span><span>fázová bezpečnost ${finite(m.pm)?S.nv(m.pm,1,{sign:true,w:6}):dash(6)}°</span><span>amplitudová bezpečnost ${finite(m.gm)?S.nv(m.gm,1,{sign:true,w:6}):dash(6)} dB</span>`:'')+
-   `<span>${loop?'uzavřená smyčka':'systém'} <b class="nv siso-st ${stab?'ok':'bad'}">${stab?'stabilní':'nestabilní'}</b></span><span>překmit ${finite(si.os)?S.nv(si.os,1,{w:5}):dash(5)} %</span><span>doba regulace (5 %) ${finite(si.ts)?S.nv(si.ts,2,{w:7}):dash(7)} s</span>`+
+   `<span>${loop?'uzavřená smyčka':'systém'} <b class="nv siso-st ${stab?'ok':'bad'}">${stab?'stabilní':'nestabilní'}</b></span><span>překmit ${finite(si.os)?S.nv(si.os,1,{w:5}):dash(5)} %</span><span>doba regulace (5 %) ${finite(si.ts)?si.ts>=r.t[r.t.length-1]*.999?`&gt; ${S.nv(si.ts,0,{w:6})}`:S.nv(si.ts,2,{w:7}):dash(7)} s</span>`+
    (loop?`<span>ustálená odchylka ${stab?S.nv(1-fin,3,{w:6}):dash(6)}</span>`:'');
  }
  /* hit testing in the pole–zero planes */
@@ -495,14 +566,12 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
   arr[drag.h.i]=r[1]>EPS?[x,Math.max(Math.abs(y),1e-3)]:[Math.abs(x)<.02*(p.x1-p.x0)?0:x,0];render()};
  let zoomT=0;const zoomOut=p=>{zoomT=0;if(!drag||!drag.h||!drag.out)return;const a=p.ax,f=1.018;
   if(p.x1-p.x0<2e4){p.layout({...a,x:{...a.x,min:a.x.min*f,max:a.x.max*f},y:{...a.y,min:a.y.min*f,max:a.y.max*f}});moveRoot(p,drag.out)}zoomT=requestAnimationFrame(()=>zoomOut(p))};
- /* end of a drag: the highlight goes away (a plain click keeps it – that is the selection for „Odebrat vybraný“) and all views zoom to fit */
+ /* end of a drag: the highlight goes away (a plain click keeps it, the item stays marked in the list too) and all views zoom to fit */
  const release=()=>{const d=drag;drag=null;if(d&&(d.moved||!d.h&&!d.bk))sel=null;relayout(true,true);render()};
  for(const v of ['rlocus','pz'])if(P[v]){const p=P[v];
   p.onDown=q=>{const h=hitRoot(p,q,roots_of().filter(editable));if(h){sel={who:h.who,kind:h.kind,i:h.i};drag={v,h,x:q.px,y:q.py};render();return true}
-   if(v==='rlocus'){let cl=[];try{cl=L.closedPoles(LOOP())}catch(e){}if(cl.some(r=>Math.hypot(p.fx(r[0])-q.px,p.fy(r[1])-q.py)<16)){drag={v,cl:true};return true}}
    if(sel){sel=null;render()}return false};
-  p.onMove=q=>{if(!drag)return;if(drag.cl){/* nearest point of the locus → gain */if(!rlc)return;let best=null,bd=Infinity;rlc.br.forEach(b=>b.forEach((r,i)=>{const d=Math.hypot(p.fx(r[0])-q.px,p.fy(r[1])-q.py);if(d<bd){bd=d;best=i}}));
-     if(best!=null&&rlc.ks[best]>0){const tot=L.series(...(loop?[st.reg,st.plant]:[st.plant])).k;const kk=rlc.ks[best]*Math.sign(tot||1);owner().k=owner().k*kk/tot}render();return}
+  p.onMove=q=>{if(!drag)return;
    if(Math.hypot(q.px-drag.x,q.py-drag.y)>3)drag.moved=true;moveRoot(p,q);
    /* pointer outside the plot: the root stays at the edge and the view keeps zooming out, so it is never lost */
    drag.out=q.px<p.Lm||q.px>p.Lm+p.pw||q.py<p.Tm||q.py>p.Tm+p.ph?q:null;if(drag.out&&!zoomT)zoomT=requestAnimationFrame(()=>zoomOut(p))};
@@ -515,8 +584,32 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
    if(Math.abs(q.px-drag.x)>3)drag.moved=true;const o=drag.bk,G=o.who==='reg'?st.reg:st.plant,w=clamp(q.x,p.x0,p.x1);G[o.kind][o.i]=[w*Math.cos(drag.ang),Math.max(0,w*Math.sin(drag.ang))];render()};
   p.onUp=release;
   p.onHover=q=>{const G=LOOP();let c='';for(const o of roots_of().filter(editable)){const w=Math.hypot(o.r[0],o.r[1]);if(w>1e-9&&Math.hypot(p.fx(w)-q.px,p.fy(L.bode(G,w).db)-q.py)<16)c='ew-resize'}if(!c&&Math.abs(p.fy(L.bode(G,q.x).db)-q.py)<14)c='ns-resize';p.svg.style.cursor=c}}
- function setTex(){clearTimeout(setTex.t);setTex.t=setTimeout(()=>{const parts=loop?[`\\(${L.tex(st.reg,'F_R')}\\)`,`\\(${L.tex({...st.plant,tau:st.tau},'F_S')}\\)`]:[`\\(${L.tex({...st.plant,tau:st.tau},'F')}\\)`];
-  ftex.innerHTML=parts.map(x=>`<span>${x}</span>`).join('');S.typeset&&S.typeset(ftex)},60)}
+ /* ---- the two cards: formula and list of the gain, zeros and poles; rebuilt when the structure changes, else only the numbers */
+ const inp=(v,n=4)=>String(+(+v).toPrecision(n)).replace('.',',').replace('-','−'),num=t=>{const x=parseFloat(String(t).trim().replace(/[−–]/g,'-').replace(',','.'));return Number.isFinite(x)?x:null};
+ const nvS=v=>S.nv(v,Math.abs(v)>=10?1:Math.abs(v)>=1?2:3,{w:6}),done=()=>{relayout(true,true);render()};let sig='',upd=[],F={},texKey=null,texT=0;
+ const field=(box,get,set,name)=>{const e=mk('input',{type:'text',inputMode:'decimal',autocomplete:'off'});e.setAttribute('aria-label',name);box.append(e);upd.push(()=>{if(D.activeElement!==e||e._ok){e.value=inp(get());e._ok=false}});
+  e.addEventListener('change',()=>{const x=num(e.value);if(x!==null)set(x);e._ok=true;done()});e.addEventListener('keydown',k=>{if(k.key==='Enter')e.blur()});return e};
+ const card=who=>{const G=part(who),on=who===tgt,c=mk('div',{className:'siso-card'+(on&&loop?' on':'')}),h=mk('div',{className:'siso-ch'});h.append(mk('b',{},who==='reg'?'Regulátor':loop?'Soustava':'Systém'));
+  if(loop&&spec.editPlant!==false){const b=mk('button',{type:'button'},on?'upravuješ':'upravit');b.setAttribute('aria-pressed',on);b.addEventListener('click',()=>{tgt=who;sel=null;render()});h.append(b)}
+  const f=F[who]=mk('div',{className:'siso-f'}),l=mk('dl');c.append(h,f,l);const row=t=>{const d=mk('dd');l.append(mk('dt',{},t),d);return d};
+  const g=row('Zesílení'),gc=mk('span',{className:'siso-chip'});gc.append(mk('span',{},who==='reg'?'K_R':loop?'K_S':'K'));gc.firstChild.innerHTML=who==='reg'?'K<sub>R</sub>':loop?'K<sub>S</sub>':'K';g.append(gc);
+  if(on)field(gc,()=>part(who).k,x=>{if(x)part(who).k=x},'Zesílení');else{const v=mk('span');gc.append(v);upd.push(()=>{v.textContent=inp(part(who).k)})}
+  if(who==='plant'&&tk){const t=mk('span',{className:'siso-chip'});g.append(t);upd.push(()=>{t.style.display=st.tau>0?'':'none';t.innerHTML='τ '+S.nv(st.tau,2,{w:4})+' s'})}
+  for(const k of ['z','p']){const d=row(k==='z'?'Nuly':'Póly');if(!G[k].length)d.append(mk('span',{className:'siso-no'},'žádné'));
+   G[k].forEach((r0,i)=>{const e=mk('span',{className:'siso-chip'}),get=()=>part(who)[k][i]||r0,set=v=>{part(who)[k][i]=v},ic=mk('i',{className:k==='z'?'z':'p'},k==='z'?'○':'×');ic.style.color=`var(--c${k==='p'?2:1})`;e.append(ic);
+    if(r0[1]>EPS){if(on){field(e,()=>get()[0],x=>set([x,get()[1]]),'Reálná část');e.append('±');field(e,()=>get()[1],x=>{if(x)set([get()[0],Math.abs(x)])},'Imaginární část');e.append('j')}else{const v=mk('span');e.append(v);upd.push(()=>{const r=get();v.textContent=inp(r[0])+' ± '+inp(r[1])+'j'})}}
+    else if(Math.abs(r0[0])<1e-12)e.append(k==='p'?'0 (integrátor)':'0 (derivace)');
+    else{const at=mk('span'),t=mk('span',{className:'siso-at'},'T =');e.append(at,t);
+     if(on){field(e,()=>-1/get()[0],x=>{if(x)set([-1/x,0])},'Časová konstanta v sekundách');upd.push(()=>{at.innerHTML=nvS(get()[0])})}else{const v=mk('span');e.append(v);upd.push(()=>{at.textContent=inp(get()[0],3);v.textContent=inp(-1/get()[0],3)})}e.append('s')}
+    if(on){const b=mk('button',{type:'button',title:k==='z'?'Odebrat nulu':'Odebrat pól'},'✕');b.setAttribute('aria-label',b.title);b.addEventListener('click',ev=>{ev.stopPropagation();part(who)[k].splice(i,1);if(preset)preset.value='';sel=null;relayout();render()});e.append(b)}
+    const mark=()=>{sel={who,kind:k,i};render()};e.addEventListener('click',mark);e.addEventListener('focusin',ev=>{if(ev.target.tagName==='INPUT')mark()});
+    upd.push(()=>e.classList.toggle('sel',!!sel&&sel.who===who&&sel.kind===k&&sel.i===i));d.append(e)})}
+  return c};
+ function list(){const parts=loop?['plant','reg']:['plant'],k=JSON.stringify([tgt,parts.map(w=>['z','p'].map(q=>part(w)[q].map(r=>r[1]>EPS?2:Math.abs(r[0])<1e-12?0:1)))]);
+  if(k!==sig){sig=k;upd=[];cards.replaceChildren(...parts.map(card));texKey=null}upd.forEach(f=>f())}
+ /* the formula follows a drag about ten times per second */
+ function setTex(key){const go=()=>{texT=performance.now();texKey=keyOf(st);const put=(w,t)=>{if(!F[w])return;F[w].innerHTML=`\\(${t}\\)`;S.typeset&&S.typeset(F[w])};if(loop)put('reg',L.tex(st.reg,'F_R'));put('plant',L.tex({...st.plant,tau:st.tau},loop?'F_S':'F'))};
+  clearTimeout(setTex.t);if(texKey===null||performance.now()-texT>90)go();else setTex.t=setTimeout(go,100)}
  for(const v of views)P[v].onResize=()=>{relayout(false);draw()};
  st.tau=+(spec.plant&&spec.plant.tau||0);if(tk)tk.value=st.tau;
  const start=()=>{relayout();draw()};
@@ -528,11 +621,12 @@ S.sketch=(host,spec)=>{host.classList.add('sketch');host.replaceChildren();
  const wrap=D.createElement('div');host.appendChild(wrap);const P=LP(wrap,{alt:spec.alt||'Kreslicí plocha'});
  const ax=spec.axes;const toY2=ax.y2?v=>DB2PH(v):null;/* phase values are drawn on the dB axis through the 20 dB ↔ 90° mapping */
  const layout=()=>P.layout({x:ax.x,y:ax.y,y2:ax.y2?{map:v=>-180-4.5*v,label:ax.y2.label||'φ [°]'}:null,equal:ax.equal,ratio:ax.ratio||(ax.equal?.75:.58),h:ax.h,shade:ax.shade,unit:ax.unit});
- const tg=spec.target,yAxis=tg.axis==='y2';
+ const tg=spec.target,yAxis=tg.axis==='y2',poly=spec.mode==='poly';/* poly: corners of a broken line (asymptotes), kept sorted by x in one stroke */
  const bar=D.createElement('div');bar.className='sketch-bar';host.appendChild(bar);
- const tip=D.createElement('span');tip.className='sketch-tip';tip.textContent=spec.mode==='points'?`Klikni na ${spec.n||1} ${(spec.n||1)===1?'bod':'body'} (bod jde přetáhnout).`:'Kresli myší nebo prstem; křivku můžeš skládat z více tahů.';
+ const tip=D.createElement('span');tip.className='sketch-tip';tip.textContent=spec.mode==='points'?`Klikni na ${spec.n||1} ${(spec.n||1)===1?'bod':'body'} (bod jde přetáhnout).`:poly?'Klikáním přidávej body, čára je spojí sama. Bod jde přetáhnout.':tg.type==='fn'?'Kresli myší nebo prstem. Část opravíš tím, že ji překreslíš.':'Kresli myší nebo prstem; křivku můžeš skládat z více tahů.';
  const undo=D.createElement('button');undo.type='button';undo.textContent='Zpět';const clr=D.createElement('button');clr.type='button';clr.textContent='Smazat';bar.append(undo,clr,tip);
- let strokes=spec.strokes?JSON.parse(JSON.stringify(spec.strokes)):[],cur=null,locked=false,shown=null;
+ let strokes=spec.strokes?JSON.parse(JSON.stringify(spec.strokes)):[],cur=null,locked=false,shown=null,past=[];
+ const remember=()=>{past.push(JSON.stringify(strokes));if(past.length>60)past.shift()},undoStep=()=>{if(locked)return;if(past.length)strokes=JSON.parse(past.pop());else if(poly&&strokes[0]&&strokes[0].length>1)strokes[0].pop();else strokes.pop();cur=null;draw();changed()};
  /* stored coordinates: x in axis units, y in left-axis units (phase converted) */
  const conv=pt=>yAxis?[pt[0],-180-4.5*pt[1]]:pt;/* left (dB) → target units */
  function draw(){P.begin();
@@ -541,16 +635,23 @@ S.sketch=(host,spec)=>{host.classList.add('sketch');host.replaceChildren();
   if(shown){const yf=yAxis?v=>P.fy(DB2PH(v)):null;
    if(tg.type==='fn'){const band=[...shown.ref.map(p=>[p[0],p[1]+shown.tol(p[0])]),...shown.ref.slice().reverse().map(p=>[p[0],p[1]-shown.tol(p[0])])];P.path('band',band,'lp-band',{yf,area:true});P.path('ref',shown.ref,'pl-s c3',{yf})}
    else if(tg.type==='set')(tg.branches||[tg.pts]).forEach((b,i)=>P.path('ref'+i,b,'pl-s c3 lp-refset'));
-   (tg.keys||[]).forEach((k,i)=>{P.mark('k'+i,k.x,yAxis?DB2PH(k.y):k.y,'o','c3',{size:5});if(k.label)P.text('kt'+i,k.x,yAxis?DB2PH(k.y):k.y,k.label,' c3',{dx:8,dy:-8})});
+   (tg.keys||[]).forEach((k,i)=>{P.mark('k'+i,k.x,yAxis?DB2PH(k.y):k.y,'o','c3',{size:5});if(k.label)P.text('kt'+i,k.x,yAxis?DB2PH(k.y):k.y,k.label,' c3',P.fx(k.x)>P.W*.6?{dx:-8,dy:18,anchor:'end'}:{dx:8,dy:-8})});
    if(tg.type==='points')tg.pts.forEach((k,i)=>P.mark('tp'+i,k[0],k[1],'o','c3',{size:7}))}
   if(spec.mode==='points')strokes.forEach((s,i)=>P.mark('u'+i,s[0][0],s[0][1],'dot',shown?(shown.okPts&&shown.okPts[i]?'c3':'c2'):'c4',{size:8,hit:!locked}));
   else strokes.forEach((s,i)=>P.path('u'+i,s,'pl-s lp-user'+(shown?(shown.okStroke?' ok':' bad'):'')));
+  if(poly&&strokes[0])strokes[0].forEach((p,i)=>P.mark('v'+i,p[0],p[1],'dot',shown?(shown.okStroke?'c3':'c2'):'c4',{size:6,hit:!locked}));
   P.end()}
- P.onDown=q=>{if(locked)return false;if(spec.mode==='points'){const i=strokes.findIndex(s=>Math.hypot(P.fx(s[0][0])-q.px,P.fy(s[0][1])-q.py)<16);if(i>=0){cur=i;return true}if(strokes.length>=(spec.n||1))strokes.shift();strokes.push([[q.x,q.y]]);cur=strokes.length-1;draw();changed();return true}
+ P.onDown=q=>{if(locked)return false;remember();
+  if(poly){if(!strokes.length)strokes=[[]];const s=strokes[0];let i=s.findIndex(p=>Math.hypot(P.fx(p[0])-q.px,P.fy(p[1])-q.py)<16);if(i<0){i=s.findIndex(p=>p[0]>q.x);if(i<0)i=s.length;s.splice(i,0,[Math.min(P.x1,Math.max(P.x0,q.x)),q.y])}cur=i;draw();return true}
+  if(spec.mode==='points'){const i=strokes.findIndex(s=>Math.hypot(P.fx(s[0][0])-q.px,P.fy(s[0][1])-q.py)<16);if(i>=0){cur=i;return true}if(strokes.length>=(spec.n||1))strokes.shift();strokes.push([[q.x,q.y]]);cur=strokes.length-1;draw();changed();return true}
   cur=[[q.x,q.y]];strokes.push(cur);draw();return true};
- P.onMove=q=>{if(locked||cur==null)return;if(spec.mode==='points'){strokes[cur]=[[q.x,q.y]];draw();return}const l=cur[cur.length-1];if(Math.hypot(P.fx(l[0])-q.px,P.fy(l[1])-q.py)>=2.5){cur.push([q.x,q.y]);draw()}};
- P.onUp=()=>{cur=null;changed()};
- undo.addEventListener('click',()=>{if(locked)return;strokes.pop();draw();changed()});clr.addEventListener('click',()=>{if(locked)return;strokes=[];draw();changed()});
+ P.onMove=q=>{if(locked||cur==null)return;
+  if(poly){const s=strokes[0],lo=cur?s[cur-1][0]:P.x0,hi=cur<s.length-1?s[cur+1][0]:P.x1;s[cur]=[Math.min(hi,Math.max(lo,q.x)),q.y];draw();return}if(spec.mode==='points'){strokes[cur]=[[q.x,q.y]];draw();return}const l=cur[cur.length-1];if(Math.hypot(P.fx(l[0])-q.px,P.fy(l[1])-q.py)>=2.5){cur.push([q.x,q.y]);draw()}};
+ P.onUp=()=>{
+  /* a mere tap draws nothing; a new stroke replaces the older ones in its x range, so a part is corrected by drawing it again */
+  if(Array.isArray(cur)){if(cur.length<2){strokes.pop();past.pop()}else if(tg.type==='fn'){const xs=cur.map(p=>p[0]),lo=Math.min(...xs),hi=Math.max(...xs),keep=[];for(const s of strokes)if(s!==cur){let part=[];for(const p of s){if(p[0]<lo||p[0]>hi)part.push(p);else{if(part.length>1)keep.push(part);part=[]}}if(part.length>1)keep.push(part)}strokes=[...keep,cur]}draw()}
+  cur=null;changed()};
+ undo.addEventListener('click',undoStep);clr.addEventListener('click',()=>{if(locked)return;if(strokes.length)remember();strokes=[];draw();changed()});
  const changed=()=>{if(spec.onChange)spec.onChange(strokes)};
  P.onResize=draw;layout();draw();wrap.querySelector('svg').classList.add('sketch-svg');
  /* ---- grading ---- */
@@ -562,9 +663,9 @@ S.sketch=(host,spec)=>{host.classList.add('sketch');host.replaceChildren();
    const okPts=strokes.map(s=>tg.pts.some(t=>{const u=s[0];const sx=(P.x1-P.x0),sy=(P.y1-P.y0);return ax.x.log?Math.abs(Math.log10(u[0]/t[0]))<=(t[2]??tg.tol??.15)&&Math.abs(u[1]-t[1])<=(t[3]??tg.tolY??sy*.06):Math.hypot((u[0]-t[0])/sx,(u[1]-t[1])/sy)<=(tg.tol||.05)}));
    res.ok=ok.every(Boolean)&&strokes.length>=tg.pts.length;res.score=ok.filter(Boolean).length/tg.pts.length;res.msg=`Správně umístěné body: ${ok.filter(Boolean).length} z ${tg.pts.length}.`;shown={okPts};return res}
   if(!strokes.some(s=>s.length>1)){res.msg='Nic nenakresleno.';shown={ref:tg.pts,tol:tolF,okStroke:false};return res}
-  if(tg.type==='fn'){const ref=tg.pts,x0=Math.max(ref[0][0],P.x0),x1=Math.min(ref[ref.length-1][0],P.x1),M=80;let cov=0,good=0,n=0;
-   for(let i=0;i<=M;i++){const x=ax.x.log?x0*(x1/x0)**(i/M):x0+(x1-x0)*i/M,r=interp(ref,x);if(!finite(r))continue;n++;const u0=userY(x);if(!finite(u0))continue;cov++;const u=conv([x,u0])[1];if(Math.abs(u-r)<=tolF(x))good++}
-   const keys=(tg.keys||[]).map(k=>{const u0=userY(k.x),u=finite(u0)?conv([k.x,u0])[1]:NaN;return {...k,ok:finite(u)&&Math.abs(u-k.y)<=(k.tol??tolF(k.x))}});
+  if(tg.type==='fn'){const ref=tg.pts,x0=Math.max(ref[0][0],P.x0),x1=Math.min(ref[ref.length-1][0],P.x1),M=80,vis=v=>{const y=yAxis?DB2PH(v):v;return y>=P.y0-1&&y<=P.y1+1};let cov=0,good=0,n=0;/* only where the reference is inside the plot */
+   for(let i=0;i<=M;i++){const x=ax.x.log?x0*(x1/x0)**(i/M):x0+(x1-x0)*i/M,r=interp(ref,x);if(!finite(r)||!vis(r))continue;n++;const u0=userY(x);if(!finite(u0))continue;cov++;const u=conv([x,u0])[1];if(Math.abs(u-r)<=tolF(x))good++}
+   const keys=(tg.keys||[]).filter(k=>vis(k.y)).map(k=>{const u0=userY(k.x),u=finite(u0)?conv([k.x,u0])[1]:NaN;return {...k,ok:finite(u)&&Math.abs(u-k.y)<=(k.tol??tolF(k.x))}});
    const c=n?cov/n:0,a=cov?good/cov:0;res.score=c*a;res.ok=c>=.85&&a>=.8&&keys.every(k=>k.ok);
    res.msg=`Pokrytý rozsah ${Math.round(c*100)} %, v toleranci ${Math.round(a*100)} % nakreslené části.`+(keys.length?' Klíčové body: '+keys.map(k=>`${k.label||'bod'} ${k.ok?'✓':'✗'}`).join(', ')+'.':'');
    shown={ref,tol:tolF,okStroke:res.ok};return res}
@@ -578,7 +679,7 @@ S.sketch=(host,spec)=>{host.classList.add('sketch');host.replaceChildren();
   res.score=rec*pre;res.ok=rec>=.8&&pre>=.8&&keys.every(k=>k.ok);
   res.msg=`Nakreslená křivka pokrývá ${Math.round(rec*100)} % správného průběhu, mimo něj leží ${Math.round((1-pre)*100)} % tvé kresby.`+(keys.length?' Klíčové body: '+keys.map(k=>`${k.label||'bod'} ${k.ok?'✓':'✗'}`).join(', ')+'.':'');
   shown={okStroke:res.ok};return res}
- return {grade(){const r=grade();locked=true;draw();return r},reveal(){if(tg.type==='fn')shown={ref:tg.pts,tol:tolF,okStroke:false};else if(tg.type==='points')shown={okPts:strokes.map(()=>false)};else shown={okStroke:false};locked=true;draw()},
+ return {undo:undoStep,grade(){const r=grade();locked=true;bar.hidden=true;draw();return r},reveal(){if(tg.type==='fn')shown={ref:tg.pts,tol:tolF,okStroke:false};else if(tg.type==='points')shown={okPts:strokes.map(()=>false)};else shown={okStroke:false};locked=true;bar.hidden=true;draw()},
   get strokes(){return strokes},set strokes(s){strokes=s||[];draw()},lock(){locked=true}}};
 
 /* ---------- declarative ---------- */
