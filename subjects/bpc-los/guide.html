@@ -169,12 +169,12 @@
 <tr><td data-l="Obvod"><b>Kombinační</b></td><td data-l="Závisí na">jen na současných hodnotách vstupů</td><td data-l="Příklad">hradlo, multiplexor, sčítačka</td></tr>
 <tr><td data-l="Obvod"><b>Sekvenční</b></td><td data-l="Závisí na">podle vstupů a podle toho, co bylo předtím. Má paměť, její obsah je <b>stav</b>.</td><td data-l="Příklad">klopný obvod, čítač, automat</td></tr>
 </tbody></table></div>
-<p>Sekvenční obvody se ještě dělí podle toho, <b>kdo řekne „teď změň stav“</b>:</p>
+<p>U sekvenčních obvodů se ještě říká, jestli jsou synchronní, nebo asynchronní. Vždy to znamená <b>vůči nějakému signálu</b>, a může to být kterýkoli signál, nejen hodiny:</p>
 <ul>
-<li><b>Synchronní:</b> všechny paměťové prvky poslouchají jeden společný hodinový signál (<i>clk</i>) a stav mění naráz na jeho hraně. Je to jako řada lidí, kteří udělají krok na stejné tlesknutí.</li>
-<li><b>Asynchronní:</b> společné hodiny chybí. Změnu může spustit kterýkoli signál, na který je daný prvek zapojený: tlačítko, čidlo nebo výstup sousedního klopného obvodu. Je to jako domino, každý kus padá, až do něj strčí ten předchozí. Tak pracuje třeba <a href="#citace-asynchronni">asynchronní čítač</a>.</li>
+<li><b>Synchronní</b> vůči signálu: změna se děje jen v rytmu toho signálu, typicky na jeho hraně. Obvod na něj čeká.</li>
+<li><b>Asynchronní</b> vůči signálu: změna na ten signál nečeká a může přijít kdykoli, bez ohledu na něj.</li>
 </ul>
-<p>Slovo asynchronní tedy neznamená „nemá žádný řídicí signál“. Znamená, že změny neřídí jedny společné hodiny.</p>
+<p>Tentýž obvod tak může být vůči jednomu signálu synchronní a vůči druhému asynchronní. Když klopný obvod dostává na hodinový vstup signál z tlačítka, mění se synchronně s tlačítkem, ale asynchronně vůči <i>clk</i>, který běží ve zbytku zapojení. Proto se vždy ptej: <b>vůči čemu?</b> Když to nikdo neřekne, myslí se obvykle hlavní hodinový signál <i>clk</i>. Tak je to i v názvech <a href="#citace-asynchronni">asynchronní čítač</a> nebo asynchronní reset.</p>
 <p>Kombinační a sekvenční obvod rozlišíš jednoduchou otázkou: <b>stačí mi znát současné vstupy, abych určil výstup?</b> U schodišťového vypínače ovládaného dvěma přepínači ano, je to kombinační obvod. U tlačítka, které světlo střídavě rozsvěcí a zhasíná, ne. Musíš vědět, jestli svítilo, a to si obvod musí pamatovat.</p>
 <p>Celá tato kapitola je o kombinačních obvodech v ustáleném stavu. Předstíráme, že hradla reagují okamžitě. Jejich zpoždění řeší až kapitola o hazardech.</p>
 
