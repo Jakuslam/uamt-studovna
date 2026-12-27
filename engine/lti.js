@@ -125,6 +125,8 @@ L.margins=G=>{G=L.sys(G);const [w0,w1]=L.wrange(G),ws=logs(w0/100,w1*100,2400),d
  r.mm=Math.min(...d.map(b=>Math.hypot(b.mag*Math.cos(b.ph)+1,b.mag*Math.sin(b.ph))));
  r.dm=r.pm>0&&finite(r.wgc)?r.pm/R2D/r.wgc:NaN;
  Object.assign(r,L.nyquistCount(G));return r};
+/* colour of a closed-loop pole ■: green in the stable region, red outside (disc: the unit circle of the z plane) */
+L.poleCls=(r,disc)=>(disc?Math.hypot(r[0],r[1])<1-1e-6:r[0]<-1e-6)?'c3':'c2';
 L.nyquistCount=G=>{G=L.sys(G);const P=rhp(expand(G.p)),r=nZero(G.p)-nZero(G.z);
  const [w0,w1]=L.wrange(G),wa=w0/1e3,wb=w1*1e3*(G.tau?50:1),ang=w=>{const f=L.freq(G,w);return Math.atan2(f[1],f[0]+1)};
  const wrap=x=>{while(x>PI)x-=2*PI;while(x<=-PI)x+=2*PI;return x};
@@ -455,12 +457,12 @@ L.plot=(host,spec)=>{const P=LP(host,{alt:spec.alt});let sp=null,G=null;
  function draw(){P.begin();const k=sp.kind||'bode';let info=sp.info||'';
   if(k==='bode'){const m=drawBode(P,G,sp);(sp.more||[]).forEach((g,i)=>drawBode(P,L.sys(g),{...sp,margins:false,c:i+3,cp:i+3,thin:true,dash:true},'b'+i));
    if(sp.margins&&m&&!sp.info)info=`Fázová bezpečnost ${finite(m.pm)?S.num(m.pm,1)+'°':'∞'}${finite(m.wgc)?' při ω<sub>ř</sub> = '+S.fmt(m.wgc,3)+' rad/s':''}, amplitudová bezpečnost ${finite(m.gm)?S.num(m.gm,1)+' dB':'∞'}${finite(m.wpc)?' při ω = '+S.fmt(m.wpc,3)+' rad/s':''}.`}
-  else if(k==='nyquist'){drawNyq(P,G,{...sp,R:sp._R});if(sp.count){const c=L.nyquistCount(G);info=info||`P = ${c.P} (nestabilní póly otevřené smyčky), N = ${String(c.N).replace('-','−')} (oběhy kolem −1 v kladném směru) → Z = P − N = ${c.Z}: uzavřená smyčka je <b>${c.Z===0?'stabilní':'nestabilní'}</b>.`}}
+  else if(k==='nyquist'){drawNyq(P,G,{...sp,R:sp._R});if(sp.count){const c=L.nyquistCount(G);info=info||`P = ${c.P} (nestabilní póly otevřené smyčky), N = ${String(c.N).replace('-','−')} (oběhy kolem −1 v kladném směru) → Z = P − N = ${c.Z}: uzavřená smyčka je ${S.verdict(c.Z===0)}`}}
   else if(k==='pz'){drawPZ(P,G,sp);(sp.more||[]).forEach((g,i)=>drawPZ(P,L.sys(g),sp,'m'+i,'c'+(i+3)));drawDamping(P,sp.damping)}
   else if(k==='rlocus'){const rl=L.rlocus(G,{view:Math.max(P.x1-P.x0,P.y1-P.y0)});rl.br.forEach((b,i)=>P.path('br'+i,b,'pl-s c1'));drawPZ(P,{...G,z:G.z,p:G.p},sp);
    if(sp.asym){const n=expand(G.p).length,m=expand(G.z).length,d=n-m;if(d>0){const sg=(expand(G.p).reduce((s,r)=>s+r[0],0)-expand(G.z).reduce((s,r)=>s+r[0],0))/d,R=Math.max(P.x1-P.x0,P.y1-P.y0)*2;
     for(let i=0;i<d;i++){const a=((rl.sgn>0?180:0)+360*i)/d/R2D;P.line('as'+i,sg,0,sg+R*Math.cos(a),R*Math.sin(a),'pl-ann c4')}P.mark('asc',sg,0,'dot','c4',{size:5});P.text('asct',sg,0,'σ = '+S.num(sg,2),' c4',{dy:-10,anchor:'middle'})}}
-   if(sp.gain!=null){const cl=roots(L.charPoly({...G,k:sp.gain}));cl.forEach((r,i)=>P.mark('cl'+i,r[0],r[1],'sq','c4',{size:5}))}
+   if(sp.gain!=null){const cl=roots(L.charPoly({...G,k:sp.gain}));cl.forEach((r,i)=>P.mark('cl'+i,r[0],r[1],'sq',L.poleCls(r),{size:5}))}
    drawDamping(P,sp.damping)}
   else if(k==='step'){const r=api.resp;if(sp.ref!==false)P.hline('ref',sp.loop?1:L.sys(sp.sys||sp).k,'pl-ann c0');P.path('y',r.t.map((t,i)=>[t,r.y[i]]),'pl-s c1');
    (sp.more||[]).forEach((g,i)=>{const q=L.step(L.sys(g),{loop:sp.loop,t:r.T});P.path('ym'+i,q.t.map((t,j)=>[t,q.y[j]]),`pl-s c${i+3}`)})}
@@ -536,7 +538,7 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
   /* root locus / pz */
   for(const v of ['rlocus','pz'])if(P[v]){const p=P[v];p.begin();
    if(v==='rlocus'){const view=Math.max(p.x1-p.x0,p.y1-p.y0);L.rlocus(G,{view}).br.forEach((b,i)=>p.path('br'+i,b,'pl-s c1 thin'));
-    let cl=[];try{cl=L.closedPoles(G)}catch(e){}cl.forEach((r,i)=>p.mark('cl'+i,r[0],r[1],'sq','c4',{size:4.5}))}
+    let cl=[];try{cl=L.closedPoles(G)}catch(e){}cl.forEach((r,i)=>p.mark('cl'+i,r[0],r[1],'sq',L.poleCls(r),{size:4.5}))}
    roots_of().sort((a,b)=>editable(a)-editable(b)).forEach(q=>{const ed=editable(q),cls=(q.kind==='p'?'c2':'c1')+(ed?' lp-drag':' lp-fixed');[q.r,...(q.r[1]>EPS?[[q.r[0],-q.r[1]]]:[])].forEach((r,h)=>p.mark(`r${q.who}${q.kind}${q.i}_${h}${ed?'e':''}`,r[0],r[1],q.kind==='p'?'x':'o',cls,{size:ed?7.5:FIX,hit:ed}))});
    for(const k of ['p','z'])L.mult(p,'mu'+k,roots_of().filter(q=>q.kind===k).flatMap(q=>q.r[1]>EPS?[q.r,[q.r[0],-q.r[1]]]:[q.r]),k==='p'?'c2':'c1');
    if(v==='rlocus')roots_of().filter(q=>q.r[0]<p.x0).forEach((q,i)=>p.text('off'+i,0,0,`← ${q.kind==='p'?'×':'○'} v ${inp(q.r[0],3)}`,(q.kind==='p'?'c2':'c1')+(editable(q)?'':' lp-fixed'),{px:p.Lm+8,py:p.fy(0)-10-16*i}));
@@ -557,7 +559,7 @@ S.sisotool=(host,spec={})=>{host.classList.add('siso');host.replaceChildren();
   const stab=loop?cnt.stable:cl.every(r=>r[0]<-1e-9);const r=st.resp;const fin=loop?(stab?(nZero(G.p)>nZero(G.z)?1:(()=>{const k=G.k;return k/(1+k)})()):NaN):(stab?G.k:NaN);const si=r&&stab?L.stepInfo(r,fin):{};
   const dash=w=>S.nvNone(w);
   out.innerHTML=(loop?`<span>ω<sub>ř</sub> ${finite(m.wgc)?S.nv(m.wgc,3,{w:7}):dash(7)} rad/s</span><span>fázová bezpečnost ${finite(m.pm)?S.nv(m.pm,1,{sign:true,w:6}):dash(6)}°</span><span>amplitudová bezpečnost ${finite(m.gm)?S.nv(m.gm,1,{sign:true,w:6}):dash(6)} dB</span>`:'')+
-   `<span>${loop?'uzavřená smyčka':'systém'} <b class="nv siso-st ${stab?'ok':'bad'}">${stab?'stabilní':'nestabilní'}</b></span><span>překmit ${finite(si.os)?S.nv(si.os,1,{w:5}):dash(5)} %</span><span>${loop?'doba regulace':'doba ustálení'} (5 %) ${finite(si.ts)?si.ts>=r.t[r.t.length-1]*.999?`&gt; ${S.nv(si.ts,0,{w:6})}`:S.nv(si.ts,2,{w:7}):dash(7)} s</span>`+
+   `<span>${loop?'uzavřená smyčka':'systém'} ${S.verdict(stab)}</span><span>překmit ${finite(si.os)?S.nv(si.os,1,{w:5}):dash(5)} %</span><span>${loop?'doba regulace':'doba ustálení'} (5 %) ${finite(si.ts)?si.ts>=r.t[r.t.length-1]*.999?`&gt; ${S.nv(si.ts,0,{w:6})}`:S.nv(si.ts,2,{w:7}):dash(7)} s</span>`+
    (loop?`<span>ustálená odchylka ${stab?S.nv(1-fin,3,{w:6}):dash(6)}</span>`:'');
  }
  /* hit testing in the pole–zero planes */

@@ -237,7 +237,7 @@ C.nyquist=(host,G,o={})=>{const w=o.w||autoW([G]),ws=S.logspace(Math.log10(w[0])
 C.step=(host,Gs,o={},kind='step')=>{Gs=arr(Gs);const T=o.t||autoT(Gs),ser=Gs.map((G,i)=>({data:C.response(G,T,kind),c:i+1,label:o.labels&&o.labels[i]}));let info=o.info,lines=[];
  if(kind==='step'&&o.info!==false&&Gs.length===1){const si=C.stepinfo(Gs[0],T);
   if(si.stable&&isFinite(si.final)){lines.push({y:si.final,c:0});info=info||`Ustálená hodnota <b>${fmt(si.final,4)}</b>, překmit <b>${fmt(si.overshoot,3)} %</b>, doba náběhu (10–90 %) <b>${fmt(si.rise,3)} s</b>, doba regulace (±${Math.round(si.tol*100)} %) <b>${fmt(si.settling,3)} s</b>`}
-  else if(!si.stable)info=info||'Systém <b>není asymptoticky stabilní</b> – odezva se neustálí.'}
+  else if(!si.stable)info=info||'Systém <b style="color:var(--no)">není asymptoticky stabilní</b> – odezva se neustálí.'}
  return S.plot(host,{title:o.title,h:o.h,x:{label:'t [s]',min:0,max:T},y:{label:o.ylabel||(kind==='step'?'h(t)':'g(t)'),min:o.ymin,max:o.ymax},series:ser,lines,info})};
 C.impulse=(host,Gs,o={})=>C.step(host,Gs,o,'impulse');
 C.pzmap=(host,Gs,o={})=>{Gs=arr(Gs);const marks=[];Gs.forEach((G,i)=>{for(const p of C.poles(G))marks.push({x:p[0],y:p[1],shape:'x',c:Gs.length>1?i+1:2});for(const z of C.zeros(G))marks.push({x:z[0],y:z[1],shape:'o',c:Gs.length>1?i+1:1})});

@@ -92,6 +92,12 @@ item('Definice, věta, příklad',r'''
 <div class="box theorem" data-t="Hurwitz"><p>Lineární spojitý systém je asymptoticky stabilní, právě když všechny póly leží v levé polorovině, \( \operatorname{Re} p_i < 0 \).</p></div>
 <div class="box example"><p>\( F(p) = \frac{1}{p+2} \) má pól \( p = -2 \), je tedy stabilní.</p></div>
 ''')
+item('Očíslovaná pravidla k naučení',r'''
+<div class="rules">
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Větev jde z pólu do nuly"><path class="b" d="M30,48L104,48"/><path class="p" d="M25,43L35,53M35,43L25,53"/><circle class="z" cx="110" cy="48" r="5"/></svg><div><h4><span class="rn">1</span>Odkud kam</h4><p>Z pólů do nul.</p></div></div>
+<div class="rule x"><svg viewBox="0 0 140 96" role="img" aria-label="Stabilní a nestabilní polorovina"><rect class="gz" x="4" y="4" width="66" height="88"/><rect class="rz" x="70" y="4" width="66" height="88"/><path class="x" d="M70,4L70,92"/></svg><div><h4><span class="rn">2</span>Kde smí póly být</h4><p>Vlevo od imaginární osy.</p></div></div>
+</div>
+''',note='Malý obrázek, číslo, název a jedna věta. <code>.rule.w</code> je přes celou šířku, <code>.rule.x</code> doplňková skupina s dutým číslem.')
 item('Hlavní myšlenka v bodech a Co si odnést',r'''
 <div class="big idea"><b class="k">Hlavní myšlenka</b>
 <p>Změř výstup, porovnej ho s tím, co chceš, a podle rozdílu uprav zásah.</p>

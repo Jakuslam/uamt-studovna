@@ -52,6 +52,8 @@ S.num=(v,d=2,o={})=>{if(typeof v!=='number'||!isFinite(v))return S.fmt(v);let r=
 S.nv=(v,d=2,o={})=>{const t=S.num(v,d,o);return `<b class="nv" style="min-width:${t.length}ch">${t}</b>`};
 /* the box is at least as wide as its characters (in ch, right-aligned): even if a font draws some glyph narrower, the words around stay put */
 S.nvNone=(w=4)=>`<b class="nv" style="min-width:${w}ch">\u2012</b>`;
+/* Verdict chip: green when ok, red when not, amber for a limit case (ok = null). Every "stabilní / nestabilní" that depends on a control uses it. */
+S.verdict=(ok,t)=>`<b class="nv siso-st ${ok==null?'mid':ok?'ok':'bad'}">${t||(ok==null?'na mezi stability':ok?'stabilní':'nestabilní')}</b>`;
 /* Live results ([aria-live]) only grow: their height is kept at the largest seen until the width changes,
    so a line that wraps differently does not make the page below jump. */
 (()=>{if(typeof MutationObserver==='undefined')return;
