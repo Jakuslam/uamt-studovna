@@ -614,26 +614,28 @@
 </dl></div>
 
 <h3 id="gmk-pravidla">Pravidla konstrukce – seřazená podle důležitosti</h3>
-<p>Příklady jdou od lehkých po exotické a všechny se dají načrtnout rukou. Vyber si, <b>nakresli to na papír</b> a krok po kroku zkontroluj.</p>
+<p class="rules-h"><b>Na náčrt stačí těchto pět</b></p>
+<div class="rules">
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Horní větev a její zrcadlo pod reálnou osou"><path class="x" d="M4,48L136,48"/><path class="x" d="M104,4L104,92"/><path class="b" d="M46,26C66,26 92,20 126,8"/><path class="b n" d="M46,70C66,70 92,76 126,88"/><path class="a" d="M87.9,20.6L77.1,19.1L78.2,25.6Z"/><path class="a" d="M87.9,75.4L78.2,70.4L77.1,76.9Z"/><path class="p" d="M41,21L51,31M51,21L41,31"/><path class="p" d="M41,65L51,75M51,65L41,75"/></svg><div><h4><span class="rn">1</span>Symetrie</h4><p>Dole je <b>zrcadlo</b> podle reálné osy. Stačí kreslit horní polovinu.</p></div></div>
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Tři póly a z každého vychází jedna větev"><path class="x" d="M4,48L136,48"/><path class="x" d="M112,4L112,92"/><path class="b" d="M84,48L14,48"/><path class="b" d="M52,26C74,26 92,20 118,8"/><path class="b" d="M52,70C74,70 92,76 118,88"/><path class="a" d="M24.0,48.0L34.4,51.3L34.4,44.7Z"/><path class="a" d="M93.8,19.0L82.9,18.4L84.5,24.8Z"/><path class="a" d="M93.8,77.0L84.5,71.2L82.9,77.6Z"/><path class="p" d="M79,43L89,53M89,43L79,53"/><path class="p" d="M47,21L57,31M57,21L47,31"/><path class="p" d="M47,65L57,75M57,65L47,75"/><text class="n" x="60" y="43" text-anchor="middle">1</text><text class="n" x="40" y="24" text-anchor="middle">2</text><text class="n" x="40" y="82" text-anchor="middle">3</text></svg><div><h4><span class="rn">2</span>Počet větví</h4><p>Tolik větví, <b>kolik je pólů</b>.</p></div></div>
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Jedna větev jde z pólu do nuly, druhá z pólu do nekonečna"><path class="b" d="M30,32L104,32"/><path class="b" d="M30,72L104,72"/><path class="a" d="M76.0,32.0L65.6,28.7L65.6,35.3Z"/><path class="a" d="M76.0,72.0L65.6,68.7L65.6,75.3Z"/><path class="p" d="M25,27L35,37M35,27L25,37"/><circle class="z" cx="110" cy="32" r="5"/><path class="p" d="M25,67L35,77M35,67L25,77"/><text class="i" x="118" y="77" text-anchor="middle">∞</text><text class="" x="30" y="20" text-anchor="middle">K = 0</text><text class="" x="110" y="20" text-anchor="middle">K → ∞</text></svg><div><h4><span class="rn">3</span>Odkud kam</h4><p><b>Z pólů do nul.</b> Na kterou větev nula nezbude, ta jde do nekonečna.</p></div></div>
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Úseky reálné osy s lichým počtem pólů a nul napravo patří hodografu"><path class="x" d="M4,48L136,48"/><path class="b" d="M4,48L35,48"/><path class="b" d="M80,48L112,48"/><circle class="z" cx="40" cy="48" r="5"/><path class="p" d="M75,43L85,53M85,43L75,53"/><path class="p" d="M107,43L117,53M117,43L107,53"/><text class="m" x="127" y="38" text-anchor="middle">0</text><text class="g" x="96" y="38" text-anchor="middle">1</text><text class="m" x="60" y="38" text-anchor="middle">2</text><text class="g" x="18" y="38" text-anchor="middle">3</text><text class="m" x="70" y="72" text-anchor="middle">kolik jich je napravo</text></svg><div><h4><span class="rn">4</span>Reálná osa</h4><p>Patří tam úseky, které mají napravo <b>lichý počet</b> reálných pólů a nul dohromady.</p></div></div>
+<div class="rule w"><svg viewBox="0 0 140 96" role="img" aria-label="Tři asymptoty vycházejí z těžiště pod úhly 60, 180 a 300 stupňů"><path class="x" d="M4,48L136,48"/><path class="s" d="M64,48L88,6"/><path class="s" d="M64,48L88,90"/><path class="s" d="M64,48L6,48"/><path class="r" d="M80,48A16,16 0 0 0 72,34.1"/><circle class="e" cx="64" cy="48" r="3.5"/><text class="o" x="58" y="64" text-anchor="middle">σ</text><text class="o" x="90" y="38" text-anchor="middle">60°</text></svg><div><h4><span class="rn">5</span>Asymptoty</h4><p>Větve do nekonečna jdou podél asymptot. Všechny vycházejí z těžiště σ:</p><p class="rfs"><span class="rf">\( \sigma = \dfrac{\sum\text{póly}-\sum\text{nuly}}{\text{počet pólů}-\text{počet nul}} \)</span><span class="rf">\( \varphi_i = \dfrac{180^\circ+i\cdot360^\circ}{\text{počet pólů}-\text{počet nul}} \)</span></p>
+<div class="scroll"><table class="rt"><tbody><tr><th>pólů víc než nul o</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>úhly asymptot</th><td>180°</td><td>±90°</td><td>±60°, 180°</td><td>±45°, ±135°</td></tr></tbody></table></div>
+<p class="rnote">Póly jsou ve vzorci nahoře i dole první. Když je omylem prohodíš v obou řádcích, σ vyjde stejně.</p></div></div>
+</div>
+<p class="rules-h"><b>Další tři, když je potřeba přesnost</b></p>
+<div class="rules">
+<div class="rule x"><svg viewBox="0 0 140 96" role="img" aria-label="Větve přejdou přes imaginární osu z levé do pravé poloroviny"><rect class="gz" x="4" y="4" width="80" height="88"/><rect class="rz" x="84" y="4" width="52" height="88"/><path class="x" d="M4,48L136,48"/><path class="x" d="M84,4L84,92"/><path class="b" d="M34,48C34,28 66,24 124,10"/><path class="b" d="M34,48C34,68 66,72 124,86"/><circle class="d" cx="84" cy="20.6" r="3.5"/><circle class="d" cx="84" cy="75.4" r="3.5"/><text class="" x="80" y="14" text-anchor="end">±jω</text></svg><div><h4><span class="rn">6</span>Průsečík s imaginární osou</h4><p>Tady se láme stabilita. <b>Kritické <i>K</i></b> dá Hurwitz, kmitočet dostaneš dosazením \( p = \mathrm{j}\omega \).</p></div></div>
+<div class="rule x"><svg viewBox="0 0 140 96" role="img" aria-label="Dvě větve se na reálné ose potkají a odbočí kolmo"><path class="x" d="M4,48L136,48"/><path class="b" d="M34,48L106,48"/><path class="b" d="M70,8L70,88"/><path class="a" d="M56.0,48.0L45.6,44.7L45.6,51.3Z"/><path class="a" d="M84.0,48.0L94.4,51.3L94.4,44.7Z"/><path class="a" d="M70.0,16.0L66.7,26.4L73.3,26.4Z"/><path class="a" d="M70.0,80.0L73.3,69.6L66.7,69.6Z"/><path class="p" d="M29,43L39,53M39,43L29,53"/><path class="p" d="M101,43L111,53M111,43L101,53"/><circle class="d" cx="70" cy="48" r="3.5"/><text class="" x="77" y="64" text-anchor="start">x</text></svg><div><h4><span class="rn">7</span>Odbočení z reálné osy</h4><p>Kde se dvě větve potkají, tam odbočí <b>kolmo</b> (α póly, β nuly):</p><p class="rfs"><span class="rf">\( \sum\dfrac{1}{x-\alpha_i} = \sum\dfrac{1}{x-\beta_j} \)</span></p></div></div>
+<div class="rule w x"><svg viewBox="0 0 140 96" role="img" aria-label="Větev opouští komplexní pól pod úhlem gama"><path class="x" d="M4,48L136,48"/><path class="x" d="M118,4L118,92"/><path class="x d" d="M62,30L104,30"/><path class="b" d="M62,30L38,8"/><path class="a" d="M37.6,7.6L43.0,17.1L47.5,12.3Z"/><path class="r" d="M78,30A16,16 0 0 0 50.2,19.2"/><path class="p" d="M57,25L67,35M67,25L57,35"/><path class="p" d="M57,61L67,71M67,61L57,71"/><text class="o" x="80" y="15" text-anchor="middle">γ</text></svg><div><h4><span class="rn">8</span>Výstup z komplexního pólu</h4><p>180° <b>minus</b> úhly od ostatních pólů <b>plus</b> úhly od nul:</p><p class="rfs"><span class="rf">\( \gamma_k = 180^\circ - \sum_{i\ne k}\angle(\alpha_k-\alpha_i) + \sum\angle(\alpha_k-\beta_j) \)</span></p></div></div>
+</div>
+<h3 id="gmk-krok">Vyzkoušej si to: nakresli, pak zkontroluj krok po kroku</h3>
+<p>Příklady jdou od lehkých po exotické a všechny se dají načrtnout rukou. Vyber si jeden a <b>nakresli ho na papír</b>. Pak jdi po krocích, čísla pravidel sedí s přehledem nahoře, nebo si nech rovnou <b>ukázat řešení</b>.</p>
 <div class="sim-ctl" id="w-gmk-ctl" style="margin-top:0"></div>
 <div id="w-gmk"></div>
 <div class="sim-bar" id="w-gmk-bar"></div>
 <p id="w-gmk-txt" aria-live="polite" style="min-height:3.2em"></p>
-<p><b>Na náčrt stačí prvních pět:</b></p>
-<ol class="steps">
-<li><b>Symetrie</b> podle reálné osy.</li>
-<li><b>Počet větví</b> = počet pólů <i>n</i>.</li>
-<li><b>Odkud kam:</b> z pólů (<i>K</i> = 0) do nul (<i>K</i> → ∞), zbytek jde do nekonečna.</li>
-<li><b>Reálná osa:</b> bod na ni patří, když je <b>napravo</b> od něj <b>lichý</b> počet reálných pólů a nul.</li>
-<li><b>Asymptoty</b> vycházejí z těžiště σ pod úhly φ:<br><span style="display:inline-block;margin:.5em 1.8em .5em 0">\( \sigma = \dfrac{\sum\text{póly}-\sum\text{nuly}}{\text{počet pólů}-\text{počet nul}} \)</span><span style="display:inline-block;margin:.5em 1.8em .5em 0">\( \varphi_i = \dfrac{180^\circ+i\cdot360^\circ}{\text{počet pólů}-\text{počet nul}} \)</span><br>Póly jsou nahoře i dole první. Když pořadí omylem prohodíš v obou řádcích, σ vyjde stejně: vršek i spodek se jen vynásobí −1.</li>
-</ol>
-<details><summary>Další tři pravidla, když je potřeba přesnost</summary><div>
-<ol class="steps" start="6">
-<li><b>Průsečík s imaginární osou:</b> kritické <i>K</i> dá Hurwitz.</li>
-<li><b>Odbočení z reálné osy:</b> \( \sum\dfrac{1}{x-\alpha_i} = \sum\dfrac{1}{x-\beta_j} \) (α póly, β nuly). Větve odbočí kolmo.</li>
-<li><b>Výstup z komplexního pólu:</b> \( \gamma_k = 180^\circ - \sum_{i\ne k}\angle(\alpha_k-\alpha_i) + \sum\angle(\alpha_k-\beta_j) \).</li>
-</ol>
-</div></details>
 <h3 id="gmk-tvary">Tři tvary, které stojí za zapamatování</h3>
 <div class="g3">
 <div class="card"><h4>Dva póly</h4><p>Potkají se uprostřed a odbočí kolmo. Stabilní vždy, s rostoucím <i>K</i> kmitá víc.</p></div>
@@ -645,7 +647,7 @@
 <p>Pořád hledáš kořeny rovnice \( A + K\,B = 0 \). Té je jedno, jestli se proměnná jmenuje <i>p</i>, nebo <i>z</i>. Ze stejných pólů a nul proto vyjdou <b>stejné větve</b>. Liší se až to, <b>kde smí póly ležet</b>.</p>
 <div class="sim-ctl" id="w-gmkz-ctl"></div>
 <div class="siso-grid n2" style="margin-top:12px"><div><p style="margin:0 0 4px"><b>Spojitě</b>: stabilní vlevo od osy</p><div id="w-gmkz"></div></div><div><p style="margin:0 0 4px"><b>Diskrétně</b>: stabilní uvnitř kružnice</p><div id="w-gmkz-z"></div></div></div>
-<p>Zvětšuj <i>K</i>: póly ■ jsou v obou grafech na stejných místech, ale stabilita se liší. I tady si hodograf nejdřív nakresli sám a odhadni, <b>kudy opustí kružnici</b>.</p>
+<p>Zvětšuj <i>K</i>: póly ■ jsou v obou grafech na stejných místech, ale stabilita se liší (zelený pól je ve stabilní oblasti, červený mimo ni). I tady si hodograf nejdřív nakresli sám a odhadni, <b>kudy opustí kružnici</b>.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Hledisko</th><th>Rovina p</th><th>Rovina z</th></tr></thead><tbody>
 <tr><td><b>Kreslení větví</b></td><td>podle pravidel výše</td><td>podle stejných pravidel</td></tr>
 <tr><td><b>Stabilní póly</b></td><td>vlevo od imaginární osy</td><td>uvnitř jednotkové kružnice</td></tr>
@@ -679,7 +681,7 @@
 </dl></div>
 <p>Navrhni si regulátor sám. Vyber typ, táhni jeho nuly a póly nebo rovnou <b>napiš hodnoty</b> do seznamu nahoře. Zesílení měň posuvníkem nebo tahem za modrou křivku v Bodeho grafu.</p>
 <div id="w-siso"></div>
-<p style="font-size:14px;color:var(--mut)">Póly jsou červené ×, nuly modré ○. V Bodeho grafu leží na zlomech, integrátor tam zlom nemá. Táhnout jde vždy jen to, co má nahoře „upravuješ“, druhá část je menší a tlumená. Oranžové ■ jsou póly uzavřené smyčky a posouvají se samy podle zesílení. Kliknutí na položku v seznamu ji zvýrazní v grafech.</p>
+<p style="font-size:14px;color:var(--mut)">Póly jsou červené ×, nuly modré ○. V Bodeho grafu leží na zlomech, integrátor tam zlom nemá. Táhnout jde vždy jen to, co má nahoře „upravuješ“, druhá část je menší a tlumená. ■ jsou póly uzavřené smyčky: zelené leží ve stabilní oblasti, červené mimo ni. Posouvají se samy podle zesílení. Kliknutí na položku v seznamu ji zvýrazní v grafech.</p>
 <h3 id="navrh-priklad">Příklad z přednášky: co umí P, PD, PI a PID</h3>
 <p>\( F_S = \dfrac{0{,}1}{p(3p+1)(0{,}8p+1)} \), chceme \( M_P = 45^\circ \). Každý krok si nastav v grafu výš.</p>
 <ol class="steps">

@@ -265,18 +265,18 @@ hot('w-rs',host=>{const EX=[['1 6 11 6 5','4. řád: p⁴ + 6p³ + 11p² + 6p + 
   const shown=Math.floor(step/2);/* full reductions written so far; an odd step = underlining and α of the current row */
   plan.R.forEach((r,k)=>{if(k>shown)return;const off=n-r.a.length,cur=k===shown,mark=r.al!=null&&(!cur||step%2===1),fin=k===plan.R.length-1;
    h+=`<tr${k?' style="border-top:1.5px solid var(--ink)"':''}>`+Array.from({length:n},(_,i)=>{const j=i-off;if(j<0)return td(j===-1?'<span style="color:var(--mut)">0</span>'+gap(i,0):'');const x=r.a[j],u=mark&&j%2===1,neg=!(x>1e-9);
-     return td(u?`<span style="position:relative;border-bottom:2px solid var(--red)">${f(x)}<span aria-hidden="true" style="position:absolute;left:-13px;bottom:-15px;color:var(--red);font-size:15px">↙</span></span>`+gap(i,x):f(x)+gap(i,x),(neg?'color:var(--red);font-weight:700;':fin&&!plan.bad?'color:var(--ok);font-weight:700;':'')+(cur?'':''))}).join('')+td(mark?`α<sub>${k+1}</sub> = ${f(r.a[0])} / ${f(r.a[1])} = <b${r.al<0?' style="color:var(--red)"':''}>${f(r.al)}</b>`:'','text-align:left;padding-left:18px;color:var(--mut)')+'</tr>';
+     return td(u?`<span style="position:relative;border-bottom:2px solid var(--red)">${f(x)}<span aria-hidden="true" style="position:absolute;left:-13px;bottom:-15px;color:var(--red);font-size:15px">↙</span></span>`+gap(i,x):f(x)+gap(i,x),(neg?'color:var(--no);font-weight:700;':fin&&!plan.bad?'color:var(--ok);font-weight:700;':'')+(cur?'':''))}).join('')+td(mark?`α<sub>${k+1}</sub> = ${f(r.a[0])} / ${f(r.a[1])} = <b${r.al<0?' style="color:var(--no)"':''}>${f(r.al)}</b>`:'','text-align:left;padding-left:18px;color:var(--mut)')+'</tr>';
    if(k<shown)h+='<tr>'+Array.from({length:n},(_,i)=>{const j=i-off;return td(j>=0&&r.sub[j]!=null?(r.sub[j]<0?'+'+f(-r.sub[j]):'−'+f(r.sub[j]))+gap(i,r.sub[j]):'','color:var(--red);padding-bottom:9px')}).join('')+td('odečteme','text-align:left;padding-left:18px;color:var(--mut)')+'</tr>'});
   wrap.innerHTML=`<table style="border-collapse:collapse;width:auto;margin:0" aria-label="Routh–Schurova redukce"><tbody>${h}</tbody></table>`;
   const r=plan.R[shown],ord=r.a.length-1,end=step===last();let t;
-  if(end){const rs=L.roots(plan.R[0].a),cz=rs.filter(q=>q[0]>1e-7).length,no=cz||!rs.some(q=>Math.abs(q[0])<=1e-7)?'nestabilní':'na mezi stability',chip=(x,ok)=>`<span style="white-space:nowrap"><b class="nv siso-st ${ok?'ok':'bad'}">${x}</b>.</span>`;
+  if(end){const rs=L.roots(plan.R[0].a),cz=rs.filter(q=>q[0]>1e-7).length,no=cz||!rs.some(q=>Math.abs(q[0])<=1e-7)?false:null,chip=ok=>`<span style="white-space:nowrap">${S.verdict(ok)}.</span>`;
    const q=plan.R[shown].a,aneg=plan.R.some(z=>z.al<0),cestou=plan.R.slice(0,-1).some(z=>z.a.some(x=>!pos(x)));
-   t=!plan.bad?`Zbyl druhý řád a všechno je kladné. Smyčka je ${chip('stabilní',true)}`
-    :plan.zero?`Druhý koeficient vyšel nula a tou se dělit nedá, postup končí. Smyčka je ${chip(no,false)}`
-    :q.every(pos)||aneg&&q.every(x=>!pos(x))?`V druhém řádu mají čísla stejné znaménko, ale cestou vyšla záporná α. Smyčka je ${chip(no,false)}`
-    :`V druhém řádu není všechno kladné${cestou?' (mínus nebo nula se objevily už cestou)':''}. Smyčka je ${chip(no,false)}`;
+   t=!plan.bad?`Zbyl druhý řád a všechno je kladné. Smyčka je ${chip(true)}`
+    :plan.zero?`Druhý koeficient vyšel nula a tou se dělit nedá, postup končí. Smyčka je ${chip(no)}`
+    :q.every(pos)||aneg&&q.every(x=>!pos(x))?`V druhém řádu mají čísla stejné znaménko, ale cestou vyšla záporná α. Smyčka je ${chip(no)}`
+    :`V druhém řádu není všechno kladné${cestou?' (mínus nebo nula se objevily už cestou)':''}. Smyčka je ${chip(no)}`;
    t+=` Kontrola kořenů: ${cz?`${cz} ${cz===1?'leží':cz<5?'leží':'leží'} vpravo`:rs.some(q=>Math.abs(q[0])<=1e-7)?'některé leží přímo na imaginární ose':'všechny leží vlevo'}, největší reálná část je ${f(Math.max(...rs.map(q=>q[0])))}.`}
-  else if(step%2===0)t=(step?'První koeficient se vyrušil, ':'Koeficienty vedle sebe, ')+`${step?'zbyl':'je to'} ${ord}. řád. `+(r.a.every(pos)?step?'Všechno je kladné, pokračuj. ':'':'<b style="color:var(--red)">Není tu všechno kladné, stabilní už nebude.</b> Můžeš skončit, nebo dopočítat: projeví se to v druhém řádu, nebo zápornou α. ')+'Teď podtrhni každý druhý.';
+  else if(step%2===0)t=(step?'První koeficient se vyrušil, ':'Koeficienty vedle sebe, ')+`${step?'zbyl':'je to'} ${ord}. řád. `+(r.a.every(pos)?step?'Všechno je kladné, pokračuj. ':'':'<b style="color:var(--no)">Není tu všechno kladné, stabilní už nebude.</b> Můžeš skončit, nebo dopočítat: projeví se to v druhém řádu, nebo zápornou α. ')+'Teď podtrhni každý druhý.';
   else t=`α<sub>${shown+1}</sub> = první / druhý = ${f(r.al)}. Podtržené vynásob α, napiš je o jedno místo doleva a odečti.`;
   txt.innerHTML=t}
  sel.addEventListener('change',()=>{const e=EX[+sel.value][0];if(e)inp.value=e;else inp.focus();load()});
@@ -291,7 +291,7 @@ hot('w-stab-m',()=>{const M=$('w-stab-m'),St=$('w-stab-s');const out=D.createEle
   S.plot(M,{h:260,title:'Oblast stability v rovině (T, K)',x:{label:'T [s]',min:0,max:5},y:{label:'K',min:0,max:30},series:[{data:[...Ts.map(t=>[t,Math.min(40,10/(5-2*t))]),[2.5,40],[5,40]],c:3,area:true,label:'hranice stability',tip:false}],
    marks:[{x:T,y:K,shape:'o',c:stab?3:2,size:7}],notes:[{x:3.7,y:15,text:'stabilní pro každé K',c:3,anchor:'middle'},{x:.9,y:26,text:'nestabilní',c:2,anchor:'middle'}]});
   const G={k:.2*K,z:T>0?[[-1/T,0]]:[],p:[[0,0],[-.2,0],[-.2,0]]};L.plot(St,{kind:'step',...G,loop:true,t:80,ycap:[-1.5,3.5],ylabel:'y(t)'});
-  out.innerHTML=`Hurwitz: \\(10(1+0{,}2KT) - 25\\cdot 0{,}2K\\) = ${nv(10*(1+.2*K*T)-5*K,2,{sign:true,w:8})} → smyčka je <b class="nv siso-st ${stab?'ok':'bad'}">${stab?'stabilní':'nestabilní'}</b>`;S.typeset&&S.typeset(out)}
+  out.innerHTML=`Hurwitz: \\(10(1+0{,}2KT) - 25\\cdot 0{,}2K\\) = ${nv(10*(1+.2*K*T)-5*K,2,{sign:true,w:8})} → smyčka je ${S.verdict(stab)}`;S.typeset&&S.typeset(out)}
  draw()});
 
 /* ---------- 11: Cauchy mapping ---------- */
@@ -330,7 +330,7 @@ hot('w-zas-b',()=>{const B=L.plot($('w-zas-b'),{kind:'bode',k:1}),N=L.plot($('w-
   B.set({kind:'bode',...G,margins:true,info:' ',w:[.01,100]});
   const circ=finite(m.mm)?Array.from({length:91},(_,i)=>[-1+m.mm*Math.cos(i*PI/45),m.mm*Math.sin(i*PI/45)]):[];
   N.set({kind:'nyquist',...G,unit:true,r:3,ratio:.85,curves:[{pts:circ,c:6,thin:true,dash:true}]});
-  out.innerHTML=`<span>\\(\\omega_ř\\) ${finite(m.wgc)?nv(m.wgc,3,{w:6}):S.nvNone(6)} rad/s</span><span>\\(M_P\\) ${finite(m.pm)?nv(m.pm,1,{sign:true,w:6}):S.nvNone(6)}°</span><span>\\(M_G\\) ${finite(m.gm)?nv(m.gm,1,{sign:true,w:6}):S.nvNone(6)} dB (${finite(m.gm)?nv(10**(m.gm/20),2,{w:5}):S.nvNone(5)}×)</span><span>\\(M_M\\) ${nv(m.mm,2,{w:5})}</span><span>\\(M_D\\) ${finite(m.dm)?nv(m.dm,2,{w:5}):S.nvNone(5)} s</span><span>uzavřená smyčka <b class="nv siso-st ${m.stable?'ok':'bad'}">${m.stable?'stabilní':'nestabilní'}</b></span>`;S.typeset&&S.typeset(out)}
+  out.innerHTML=`<span>\\(\\omega_ř\\) ${finite(m.wgc)?nv(m.wgc,3,{w:6}):S.nvNone(6)} rad/s</span><span>\\(M_P\\) ${finite(m.pm)?nv(m.pm,1,{sign:true,w:6}):S.nvNone(6)}°</span><span>\\(M_G\\) ${finite(m.gm)?nv(m.gm,1,{sign:true,w:6}):S.nvNone(6)} dB (${finite(m.gm)?nv(10**(m.gm/20),2,{w:5}):S.nvNone(5)}×)</span><span>\\(M_M\\) ${nv(m.mm,2,{w:5})}</span><span>\\(M_D\\) ${finite(m.dm)?nv(m.dm,2,{w:5}):S.nvNone(5)} s</span><span>uzavřená smyčka ${S.verdict(m.stable)}</span>`;S.typeset&&S.typeset(out)}
  draw()});
 
 /* ---------- 14: integral criteria ---------- */
@@ -389,7 +389,7 @@ hot('w-gmk',host=>{const box=$('w-gmk-ctl');const pickS=groupSel('Otevřená smy
  const kh=D.createElement('div');box.appendChild(kh);let kc=logCtl(kh,{label:'zesílení K',min:.1,max:1000,value:5},()=>draw());box.append(...kh.children);kh.remove();
  const bar=$('w-gmk-bar'),txt=$('w-gmk-txt');let step=0,s,a;
  const mkb=(t,f)=>{const b=D.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',f);bar.appendChild(b);return b};
- const prev=mkb('◀ Zpět',()=>{step=Math.max(0,step-1);draw()}),next=mkb('Další krok ▶',()=>{step=Math.min(a.steps.length-1,step+1);draw()});const reset=mkb('Od začátku',()=>{step=0;draw()}),lab=D.createElement('span');lab.style.cssText='font-size:14px;color:var(--mut)';bar.appendChild(lab);
+ const prev=mkb('◀ Zpět',()=>{step=Math.max(0,step-1);draw()}),next=mkb('Další krok ▶',()=>{step=Math.min(a.steps.length-1,step+1);draw()});const solve=mkb('Ukázat řešení',()=>{step=a.steps.length-1;draw()}),reset=mkb('Od začátku',()=>{step=0;draw()}),lab=D.createElement('span');lab.style.cssText='font-size:14px;color:var(--mut)';bar.appendChild(lab);
  const P=L.LP(host,{alt:'Konstrukce kořenového hodografu'});
  sel.addEventListener('change',()=>{step=0;load();draw()});
  function load(){s=pickS.s;a=analysis(s);kc.set(s.K||5);view()}
@@ -406,9 +406,9 @@ hot('w-gmk',host=>{const box=$('w-gmk-ctl');const pickS=groupSel('Otevřená smy
   const an=(u,v)=>Math.atan2(u[1]-v[1],u[0]-v[0])*180/PI,nr=x=>{x=((x%360)+360)%360;return x>180?x-360:x},ang=[];
   for(const q of s.p)if(q[1])ang.push({r:q,pole:true,g:nr(base-ps.filter(r=>r!==q).reduce((x,r)=>x+an(q,r),0)+zs.reduce((x,r)=>x+an(q,r),0))});
   for(const q of s.z)if(q[1])ang.push({r:q,g:nr(base+ps.reduce((x,r)=>x+an(q,r),0)-zs.filter(r=>r!==q).reduce((x,r)=>x+an(q,r),0))});
-  return {multi:[s.p,s.z].some(q=>q.some((r,i)=>!r[1]&&q.some((u,j)=>j<i&&u[0]===r[0]&&!u[1]))),ps,zs,n,m,d,sig,sp:sum(ps,0),sz:sum(zs,0),seg,br,ang,as:Array.from({length:d},(_,i)=>(base+360*i)/d),st:stabK(s),steps:['roots','real','asym',...(ang.length?['ang']:[]),'br','cross','all']}}
+  return {multi:[s.p,s.z].some(q=>q.some((r,i)=>!r[1]&&q.some((u,j)=>j<i&&u[0]===r[0]&&!u[1]))),ps,zs,n,m,d,sig,sp:sum(ps,0),sz:sum(zs,0),seg,br,ang,as:Array.from({length:d},(_,i)=>(base+360*i)/d),st:stabK(s),steps:['roots','real','asym','cross','br',...(ang.length?['ang']:[]),'all']}}
  const sh=shK,jm=y=>Math.abs(y-1)<.005?'j':sh(y)+'j',cj=(x,y)=>(Math.abs(x)<.005?'':sh(x)+' + ')+jm(y);
- const STEP={roots:'Póly × a nuly ○ otevřené smyčky',real:'Úseky na reálné ose',asym:'Asymptoty a jejich těžiště',ang:'Úhly u komplexních pólů a nul',br:'Kde se větve potkají',cross:'Průsečík s imaginární osou',all:'Celý hodograf a póly uzavřené smyčky ■'};
+ const STEP={roots:'Póly × a nuly ○ (pravidla 1 až 3)',real:'Reálná osa (pravidlo 4)',asym:'Asymptoty a těžiště (pravidlo 5)',ang:'Úhly u komplexních pólů a nul (pravidlo 8)',br:'Kde se větve potkají (pravidlo 7)',cross:'Průsečík s imaginární osou (pravidlo 6)',all:'Celý hodograf a póly uzavřené smyčky ■'};
  const cx=(x,y)=>sh(x)+(y?' ± '+jm(y):''),inf=x=>Math.abs(x)>=1e3?(x<0?'−∞':'∞'):sh(x),many=b=>['','','dvě větve','tři větve','čtyři větve'][b]||b+' větví';
  function draw(){const K=kc.v,on=k=>step>=a.steps.indexOf(k)&&a.steps.includes(k),w=P.x1-P.x0;P.begin();
   if(on('real'))a.seg.forEach((g,i)=>P.line('sg'+i,Math.max(g[0],P.x0-1),0,Math.min(g[1],P.x1+1),0,'lp-gap c1'));
@@ -416,18 +416,19 @@ hot('w-gmk',host=>{const box=$('w-gmk-ctl');const pickS=groupSel('Otevřená smy
   if(on('ang'))a.ang.forEach((q,i)=>{const l=w*.045,c=Math.cos(q.g*PI/180),e=Math.sin(q.g*PI/180);for(const u of [1,-1])P.line('an'+i+u,q.r[0],u*q.r[1],q.r[0]+l*c,u*(q.r[1]+l*e),'lp-gap c3');P.text('ant'+i,q.r[0],q.r[1],S.num(q.g,0)+'°',' c3',{dx:c>0?-12:12,dy:a.ang.some(u=>u.r[1]>q.r[1])?18:-10,anchor:c>0?'end':'start'})});
   if(on('br'))a.br.forEach((q,i)=>{const near=a.br.some((u,j)=>j<i&&!u.y&&Math.abs(P.fx(u.x)-P.fx(q.x))<40);for(const u of q.y?[1,-1]:[1])P.mark('br'+i+u,q.x,u*q.y,'o','c6',{size:5});P.text('brt'+i,q.x,q.y,cx(q.x,q.y),' c6',q.y?{dx:-12,dy:4,anchor:'end'}:{dy:near?34:20,anchor:'middle'})});
   if(on('cross'))a.st.cross.forEach((q,i)=>{for(const u of q.w?[1,-1]:[1])P.mark('cr'+i+u,0,u*q.w,'dot','c5',{size:6});const t=(q.w?'±'+jm(q.w)+', ':'')+'K = '+sh(q.K),left=P.fx(0)+8+t.length*6.6>P.W-4;P.text('crt'+i,0,q.w,t,' c5',{dx:left?-8:8,dy:-8,anchor:left?'end':'start'})});
-  if(on('all')){locus(s,w).forEach((b,i)=>P.path('lb'+i,b,'pl-s c1'));closed(s,K).forEach((r,i)=>P.mark('cl'+i,r[0],r[1],'sq','c4',{size:5}))}
+  if(on('all')){locus(s,w).forEach((b,i)=>P.path('lb'+i,b,'pl-s c1'));closed(s,K).forEach((r,i)=>P.mark('cl'+i,r[0],r[1],'sq',L.poleCls(r),{size:5}))}
   a.ps.forEach((r,i)=>P.mark('p'+i,r[0],r[1],'x','c2',{size:7}));a.zs.forEach((r,i)=>P.mark('z'+i,r[0],r[1],'o','c1',{size:7}));L.mult(P,'mp',a.ps,'c2');L.mult(P,'mz',a.zs,'c1');P.end();
   const N=a.steps.length,k=a.steps[step];
-  lab.textContent=`Krok ${step+1}/${N}: ${STEP[k]}`;prev.disabled=step===0;next.disabled=step===N-1;reset.disabled=step===0;box.querySelectorAll('input[type=range]').forEach(i=>i.disabled=step<N-1);
+  lab.textContent=`Krok ${step+1}/${N}: ${STEP[k]}`;prev.disabled=step===0;next.disabled=solve.disabled=step===N-1;reset.disabled=step===0;box.querySelectorAll('input[type=range]').forEach(i=>i.disabled=step<N-1);
   const T={roots:()=>`Hodograf má ${a.n} ${a.n===1?'větev':a.n<5?'větve':'větví'} (tolik, kolik je pólů). Začínají v pólech (K = 0)${a.m?a.m===a.n?' a všechny končí v nulách':` a ${a.m} z nich ${a.m===1?'končí v nule':'končí v nulách'}`:''}${a.d?a.m?`, ${a.d} ${a.d===1?'odchází':'odcházejí'} do nekonečna`:', všechny odcházejí do nekonečna':''}.${a.multi?' Číslo u značky říká, kolikrát tam pól nebo nula leží.':''}`,
    real:()=>a.seg.length?`Na hodografu je každý bod reálné osy, napravo od kterého je ${s.neg?'sudý (kvůli mínusu u p)':'lichý'} počet reálných pólů a nul: ${a.seg.map(g=>`(${inf(g[0])}; ${inf(g[1])})`).join(', ')}.${a.multi?' Násobný kořen počítej tolikrát, kolikrát tam je.':''}`:'Na reálné ose neleží žádná větev.',
    asym:()=>a.d?`Těžiště σ = (součet pólů − součet nul)/(počet pólů − počet nul) = (${sh(a.sp)} − ${a.sz<0?`(${sh(a.sz)})`:sh(a.sz)})/(${a.n} − ${a.m}) = ${sh(a.sig)}, úhly asymptot (${s.neg?'0°':'180°'} + i·360°)/${a.d}: ${a.as.map(g=>S.num(g,0)+'°').join(', ')}.`:'Žádné asymptoty, každá větev končí v nule.',
    ang:()=>a.ang.map(q=>q.pole?`Z pólu ${cj(...q.r)} vyjde větev pod úhlem ${S.num(q.g,0)}°.`:`Do nuly ${cj(...q.r)} větev přijde ze směru ${S.num(q.g,0)}°.`).join(' ')+` U pólu: ${s.neg?'0°':'180°'} − úhly od ostatních pólů + úhly od nul. U nuly mají součty opačná znaménka. Dolní polovina je zrcadlo.`,
    br:()=>a.br.length?`Podmínka Σ 1/(x − α) = Σ 1/(x − β) vyjde pro ${a.br.map(q=>`x ≈ ${cx(q.x,q.y)} (${many(q.b)}, K ≈ ${sh(q.K)})`).join(', ')}. ${a.br.some(q=>q.b>2)?'Větve se tam srazí a rozejdou pod stejnými rozestupy.':'Větve se tam srazí a odbočí kolmo.'}`:'Žádné dvě větve se cestou nepotkají.',
-   cross:()=>(a.st.cross.length?`Přes imaginární osu větve přejdou ${a.st.cross.map(q=>(q.w?`v ±${jm(q.w)}`:'v počátku')+` pro K ≈ ${sh(q.K)}`).join(', ')}. `:'Větve imaginární osu nepřejdou. ')+(a.st.text==='žádné K'?'Smyčka není stabilní pro žádné K.':`Smyčka je stabilní pro ${a.st.text}.`)+(a.st.cross.length?' Totéž dá Hurwitz.':''),
-   all:()=>`Čeho si všimnout: ${s.n} Posuvníkem měň K a sleduj póly uzavřené smyčky ■.${closed(s,K).some(r=>r[0]<P.x0||r[0]>P.x1||Math.abs(r[1])>P.y1)?' Pro tohle K už některé leží mimo graf.':''}`};
-  txt.textContent=T[k]()}
+   cross:()=>(a.st.cross.length?`Přes imaginární osu větve přejdou ${a.st.cross.map(q=>(q.w?`v ±${jm(q.w)}`:'v počátku')+` pro K ≈ ${sh(q.K)}`).join(', ')}. `:'Větve imaginární osu nepřejdou. ')+(a.st.cross.length?'Stejné K dá Hurwitz. ':''),
+   all:()=>`Čeho si všimnout: ${s.n} Posuvníkem měň K a sleduj póly uzavřené smyčky ■ (zelené jsou stabilní, červené ne).${closed(s,K).some(r=>r[0]<P.x0||r[0]>P.x1||Math.abs(r[1])>P.y1)?' Pro tohle K už některé leží mimo graf.':''}`};
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),no=a.st.text==='žádné K',rng=`Smyčka je ${S.verdict(!no)} pro ${no?'každé K':esc(a.st.text)}.`;
+  txt.innerHTML=k==='cross'?esc(T[k]())+rng:k==='all'?`Pro K = ${nv(K,K<10?2:K<100?1:0,{w:4})} je smyčka ${S.verdict(closed(s,K).every(r=>r[0]<-1e-6))}. ${esc(T[k]())}`:esc(T[k]())}
  P.onResize=()=>{if(host.clientWidth<500!==slim)view();draw()};load();draw()});
 
 /* ---------- 15b: the same root locus read in p and in z ---------- */
@@ -455,8 +456,8 @@ hot('w-gmkz',host=>{const SY=[['Základ',{
  let s,br,ps,zs,tp,tz;
  function load(){s=pickS.s;kc.set(s.K||.4);br=locus(s,4);ps=conjAll(s.p);zs=conjAll(s.z);tp=stabK(s).text;tz=stabK(s,true).text;note.innerHTML='<b>Čeho si všimnout:</b> '+s.n}
  function draw(){const cl=closed(s,kc.v),re=Math.max(...cl.map(r=>r[0])),ab=Math.max(...cl.map(r=>Math.hypot(r[0],r[1]))),okP=re<-1e-6,okZ=ab<1-1e-6;
-  for(const [P,ok] of [[A,okP],[B,okZ]]){P.begin();br.forEach((b,i)=>P.path('b'+i,b,'pl-s c1'));ps.forEach((r,i)=>P.mark('p'+i,r[0],r[1],'x','c2',{size:7}));zs.forEach((r,i)=>P.mark('z'+i,r[0],r[1],'o','c1',{size:7}));L.mult(P,'mp',ps,'c2');L.mult(P,'mz',zs,'c1');cl.forEach((r,i)=>P.mark('c'+i,r[0],r[1],'sq',ok?'c4':'c2',{size:6}));P.end()}
-  const w=ok=>ok?'<b class="nv siso-st ok">stabilní</b>':'<b class="nv siso-st bad">nestabilní</b>',rng=t=>` <span style="color:var(--mut)">(${t==='žádné K'?'stabilitu nedá':'stabilitu dá'} ${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')})</span>`;
+  for(const P of [A,B]){P.begin();br.forEach((b,i)=>P.path('b'+i,b,'pl-s c1'));ps.forEach((r,i)=>P.mark('p'+i,r[0],r[1],'x','c2',{size:7}));zs.forEach((r,i)=>P.mark('z'+i,r[0],r[1],'o','c1',{size:7}));L.mult(P,'mp',ps,'c2');L.mult(P,'mz',zs,'c1');cl.forEach((r,i)=>P.mark('c'+i,r[0],r[1],'sq',L.poleCls(r,P===B),{size:6}));P.end()}
+  const w=S.verdict,rng=t=>` <span style="color:var(--mut)">(${t==='žádné K'?'stabilitu nedá':'stabilitu dá'} ${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')})</span>`;
   out.innerHTML=`<span>spojitě: největší Re p = ${nv(re,2,{w:5})} → ${w(okP)}${rng(tp)}</span><span>diskrétně: největší |z| = ${nv(ab,2,{w:4})} → ${w(okZ)}${rng(tz)}</span>`+(cl.some(c=>Math.abs(c[1])>1.5||c[0]<-2.4)?'<span style="color:var(--mut)">póly ■ už jsou mimo graf</span>':'')}
  const lay=()=>{A.layout(ax('p'));B.layout(ax('z'))};A.onResize=B.onResize=()=>draw();sel.addEventListener('change',()=>{load();draw()});lay();load();draw()});
 
@@ -520,7 +521,7 @@ const kND=({kp=0,ki=0,kd=0})=>{const e=kd?Math.max(.01,Math.abs(kd/(kp||1))/20):
 /* finely simulated, but only some 800 points are kept: the plots are redrawn while a slider moves */
 const simK=(P,k,o={})=>{const r=loop({S:[revT(P.b),revT(P.a)],R:kND(k),T:P.T,dt:P.T/8000,tau:P.tau||0,...o}),n=Math.max(1,Math.round((r.t.length-1)/800)),f=a=>a.filter((_,i)=>i%n===0);return {t:f(r.t),y:f(r.y)}};
 const selBox=(box,label,opts,val,cb)=>{const l=D.createElement('label');l.innerHTML=`<span>${label}</span><select>${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;box.classList.add('sim-ctl');box.appendChild(l);const s=l.querySelector('select');s.value=val;s.addEventListener('change',cb);return s};
-const mth=t=>`\\(${t}\\)`,dsp=t=>`<span class="calc-f">\\(\\displaystyle ${t}\\)</span>`,verd=(ok,t)=>`<b class="nv siso-st ${ok?'ok':'bad'}">${t||(ok?'stabilní':'nestabilní')}</b>`;
+const mth=t=>`\\(${t}\\)`,dsp=t=>`<span class="calc-f">\\(\\displaystyle ${t}\\)</span>`,verd=S.verdict;
 const putCalc=(h,steps)=>{h.innerHTML=`<ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;S.typeset&&S.typeset(h)};
 const cmpTable=(h,head,rows,sel)=>{h.innerHTML=`<div class="scroll"><table><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${r[0]===sel?' class="calc-on"':''}><td><b style="color:var(--c${RC[r[0]]})">${r[0]}</b></td>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;S.typeset&&S.typeset(h)};
 const tsT=(x,T)=>x>.998*T?'&gt; '+T+' s':shw(x)+' s',shw=x=>x==null?'–':finite(x)?S.num(+x.toPrecision(3),Math.max(0,Math.min(4,2-Math.floor(Math.log10(Math.abs(x)||1))))).replace(/(,\d*?)0+$/,'$1').replace(/,$/,''):'–';
@@ -562,7 +563,7 @@ hot('w-om-f',()=>{const box=$('w-om-ctl'),ids=['d2','d3','d4','nm','k1','k2','a3
   draw()}
  function draw(){const m=mc.v,ts=rs.value,off=Math.abs(m-1)>.005&&cur.k,M=[],Y=[],ys=[];
   /* the modulus of an unstable loop looks fine but means nothing: shown only when chosen, and marked */
-  for(const t in base.mag){const me=t===ts,ok=all[t].ok;if(me&&off||!ok&&!me)continue;const lb=ok?t:t+' (nestabilní)',d=ok?{}:{dash:'dash'};M.push({data:base.mag[t],c:RC[t],thin:!me,label:lb,...d});Y.push(ser(base.y[t],'y',RC[t],lb,{thin:!me,...d}));if(all[t].ok)ys.push(base.y[t].y)}
+  for(const t in base.mag){const me=t===ts,ok=all[t].ok;if(me&&off||!ok&&!me)continue;const lb=ok?t:t+' (<span style="color:var(--no)">nestabilní</span>)',d=ok?{}:{dash:'dash'};M.push({data:base.mag[t],c:RC[t],thin:!me,label:lb,...d});Y.push(ser(base.y[t],'y',RC[t],lb,{thin:!me,...d}));if(all[t].ok)ys.push(base.y[t].y)}
   if(off){const k=Object.fromEntries(Object.entries(cur.k).map(([q,x])=>[q,x*m])),o=simK(P,k);M.push({data:base.mag[ts],c:RC[ts],thin:true,dash:'dash',label:ts+' vypočtený'},{data:ws.map(w=>[w,omMag(cur,w,m)]),c:RC[ts],label:ts+' upravený'});Y.push(ser(base.y[ts],'y',RC[ts],ts+' vypočtený',{thin:true,dash:'dash'}),ser(o,'y',RC[ts],ts+' upravený'));ys.push(o.y)}
   S.plot($('w-om-f'),{h:290,title:'|F_w(jω)|: má zůstat rovná co nejdéle',x:{log:true,min:.01,max:10,label:'ω [rad/s]'},y:{label:'|F_w|',min:0,max:Math.max(1.6,Math.min(4,Math.ceil(Math.max(...M.filter(q=>!/nestab/.test(q.label)).flatMap(q=>q.data.map(p=>p[1])),1)*5.25)/5))},lines:[{y:1,c:0}],series:M,legend:true});
   S.plot($('w-om-s'),{h:290,title:'Odezva na skok žádané hodnoty',x:{label:'t [s]',min:0,max:P.T},y:{label:'y(t)',...yr(ys.length?ys:[[0,1]],{lo:-1,hi:2.5})},lines:[{y:1,c:0}],series:Y,legend:true})}
@@ -572,7 +573,7 @@ hot('w-om-f',()=>{const box=$('w-om-ctl'),ids=['d2','d3','d4','nm','k1','k2','a3
 hot('w-zn',host=>{const out=D.createElement('div');out.className='siso-out';out.setAttribute('aria-live','polite');host.after(out);
  const v=ctl('w-zn-ctl',[{id:'K',label:'zesílení P regulátoru \\(K_R\\)',min:.5,max:6,step:.05,value:2,digits:2}],()=>draw());const Kk=4;
  function draw(){const o=loop({S:[[2],[8,12,6,1]],R:pidND(v.K,Infinity,0),T:60,dt:.01}),d=v.K-Kk;S.plot(host,{h:260,x:{label:'t [s]',min:0,max:60},y:{label:'y(t)',...yr([o.y],{lo:-1.5,hi:3.5})},lines:[{y:1,c:0}],series:[ser(o,'y',1,'výstup')]});
-  out.innerHTML=`<span>\\(K_R\\) = ${nv(v.K,2,{w:5})}: kmity ${Math.abs(d)<.026?'<b>zůstávají stejné, tohle je \\(K_{krit}\\)</b>':d<0?'doznívají, přidej':'rostou, uber'}</span>`;S.typeset&&S.typeset(out)}
+  out.innerHTML=`<span>\\(K_R\\) = ${nv(v.K,2,{w:5})}: kmity ${Math.abs(d)<.026?S.verdict(null,'zůstávají stejné')+' tohle je <b>\\(K_{krit}\\)</b>':d<0?S.verdict(true,'doznívají')+' přidej':S.verdict(false,'rostou')+' uber'}</span>`;S.typeset&&S.typeset(out)}
  draw()});
 /* ---------- 19b: Z–N on various plants ---------- */
 /* ultimate gain and frequency: first crossing of the negative real axis by F_S(jω) */
@@ -746,9 +747,9 @@ hot('w-dbs',host=>{const out=D.createElement('p');out.setAttribute('aria-live','
   const zeros=Z.b.length===2?[zr]:Z.b.length===3?(()=>{const [c0,c1,c2]=Z.b,dd=c1*c1-4*c2*c0;return dd>=0?[(-c1+Math.sqrt(dd))/(2*c0),(-c1-Math.sqrt(dd))/(2*c0)]:[]})():[];
   /* zeros of b(z): b0 z^k + b1 z^(k-1) + … = 0 */
   const zt=zeros.length?'Nuly čitatele \\(b(z)\\) soustavy s tvarovačem: '+zeros.map(z=>`\\(z = ${S.num(z,2).replace(',','{,}')}\\)`).join(', ')+(zeros.some(z=>Math.abs(z)>1)?' – jedna je <b>mimo jednotkovou kružnici</b>.':'.'):'Čitatel \\(b(z)\\) nemá žádnou nulu (soustava 1. řádu).';
-  let verdict;if(grow||o.stopped)verdict='<b>Nefunguje:</b> akční zásah roste nade všechny meze'+(o.stopped?` (simulace zastavena v ${nv(o.t[o.t.length-1],1)} s, výstup už byl daleko mimo).`:'.');
+  let verdict;if(grow||o.stopped)verdict='<b style="color:var(--no)">Nefunguje:</b> akční zásah roste nade všechny meze'+(o.stopped?` (simulace zastavena v ${nv(o.t[o.t.length-1],1)} s, výstup už byl daleko mimo).`:'.');
   else if(!settled){const ea=ek.map(Math.abs),e1=ea[np-1],e0=ea[Math.floor(np/2)];
-   verdict='<b>Konečný děj se nekoná:</b> '+(e1<.2*e0?'odchylka ve vzorcích jen postupně klesá k nule, jako u spojitého regulátoru.':e1>1.5*e0?'odchylka ve vzorcích roste.':`odchylka ve vzorcích se ustálí na ${nv(ek[np-1],3,{w:5})}.`)}
+   verdict='<b>Konečný děj se nekoná:</b> '+(e1<.2*e0?'odchylka ve vzorcích jen postupně klesá k nule, jako u spojitého regulátoru.':e1>1.5*e0?'<span style="color:var(--no)">odchylka ve vzorcích roste</span>.':`odchylka ve vzorcích se ustálí na ${nv(ek[np-1],3,{w:5})}.`)}
   else if(rip>.02*sc)verdict=`Ve vzorcích je odchylka nulová od kroku ${ks}, ale <b>mezi vzorky výstup kmitá</b> až o ${nv(rip,3,{w:5})}.`;
   else verdict=`Odchylka je nulová od kroku ${ks} <b>i mezi vzorky</b>.`;
   out.innerHTML=`${verdict} Největší akční zásah ${nv(Math.max(...xa),1,{w:7})}. ${zt}`;S.typeset&&S.typeset(out)}
