@@ -40,7 +40,7 @@
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#okruhy" class="reql">Okruhy</a><a href="#otazky">Otázky</a><a href="#funkce" class="reql">Logické funkce</a><a href="#minimalizace" class="reql">Minimalizace</a><a href="#bloky" class="reql">Kombinační bloky</a><a href="#aritmetika" class="reql">Aritmetika</a><a href="#sbernice" class="reql">Výstupy a sběrnice</a><a href="#hazardy" class="reql">Hazardy</a><a href="#pld">Programovatelné obvody</a><a href="#vhdl">Základy VHDL</a><a href="#popis">Popis obvodů ve VHDL</a><a href="#klopne" class="reql">Klopné obvody</a><a href="#procesy" class="reql">Procesy ve VHDL</a><a href="#registry" class="reql">Posuvné registry</a><a href="#citace" class="reql">Čítače</a><a href="#automaty" class="reql">Konečné automaty</a><a href="#upravy">Úpravy automatů</a><a href="#projekt">Od zadání k desce</a><a href="#kviz">Kartičky</a>
+<a href="#okruhy" class="reql">Okruhy</a><a href="#otazky">Otázky</a><a href="#funkce" class="reql">Logické funkce</a><a href="#minimalizace" class="reql">Minimalizace</a><a href="#hazardy" class="reql">Hazardy</a><a href="#bloky" class="reql">Kombinační bloky</a><a href="#aritmetika" class="reql">Aritmetika</a><a href="#sbernice" class="reql">Výstupy a sběrnice</a><a href="#pld">Programovatelné obvody</a><a href="#vhdl">Základy VHDL</a><a href="#popis">Popis obvodů ve VHDL</a><a href="#klopne" class="reql">Klopné obvody</a><a href="#procesy" class="reql">Procesy ve VHDL</a><a href="#registry" class="reql">Posuvné registry</a><a href="#citace" class="reql">Čítače</a><a href="#automaty" class="reql">Konečné automaty</a><a href="#upravy">Úpravy automatů</a><a href="#projekt">Od zadání k desce</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- STATE EXAM TOPICS (highlighted set): rendered from guide.js (Studovna.guide.required) -->
@@ -564,7 +564,162 @@
 </div>
 </section>
 
-<!-- ===================== 3. KOMBINACNI BLOKY ===================== -->
+<!-- ===================== 3. HAZARDY ===================== -->
+<style>
+#hazardy td .katex{white-space:nowrap}
+#hazardy svg.wave{min-width:520px}#hzSim svg.logic,#hzPath svg.logic,#hzDyn svg.logic{min-width:480px}
+</style>
+<section id="hazardy" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Okruh 3</span><span class="src">Zdroje: přednáška 2 (zpoždění, druhy hazardů, mapa, rozklad, konsensus), přednáška 13 (registr na výstupu), laboratoř 1 (statický hazard). Příklady jsou vlastní. Doplněné jsou hazardy v součinovém tvaru, chování LUT v FPGA a tabulka, kde falešný impuls vadí.</span></div>
+<h2>Správná rovnice nestačí: než se obvod ustálí, může výstup na okamžik lhát</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Rovnice říká, co vyjde, až se všechno ustálí. Hradla ale nereagují okamžitě. Když se změna vstupu dostane k výstupu dvěma různě dlouhými cestami, chvíli si navzájem „nerozumějí“ a na výstupu problikne špatná hodnota. Ten krátký falešný impuls je <b>glitch</b> a situace, ve které může vzniknout, je <b>hazard</b>. Jeden druh odstraníš hradlem navíc (<b>konsensus</b>). Na všechny funguje přečíst výstup až po ustálení, tedy přes registr.</div>
+<p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednášky 2 a 13. Potřebuješ znát: smyčky v mapě a zákon konsensu.</p>
+<p><b>Začni dvěma posly.</b> Pošleš po dvou lidech opačné zprávy: „první končí“ a „druhý začíná“. Když ten s první zprávou doběhne dřív, na chvíli nepracuje nikdo, i když podle plánu má vždy pracovat právě jeden. Přesně to se stane, když jedno hradlo zhasne dřív, než se druhé rozsvítí.</p>
+
+<h3 id="hazardy-zpozdeni">Zpoždění: každé hradlo reaguje později</h3>
+<p>Hradlo potřebuje na reakci pár nanosekund. Říká se tomu zpoždění \(t_\mathrm{p}\) a měří se zvlášť pro každý směr výstupu:</p>
+<ul>
+<li>\(t_\mathrm{pLH}\): výstup jde z 0 do 1,</li>
+<li>\(t_\mathrm{pHL}\): výstup jde z 1 do 0.</li>
+</ul>
+<p>Písmena LH a HL popisují, co dělá <b>výstup</b>, ne vstup. Obě hodnoty se mohou lišit až o 30 %, obvykle je \(t_\mathrm{pLH}\gt t_\mathrm{pHL}\). Zpoždění celého obvodu pak závisí na tom, kolika hradly změna projde, tedy na <b>délce cesty</b>.</p>
+<p>V ukázce mají všechna hradla zpoždění 1. Klikni na jeden vstup, krokuj a před dalším pokusem dej Reset: změna \(a\) dorazí na výstup po třech krocích, změna \(c\) po dvou a změna \(d\) po jednom.</p>
+<div class="sim" id="hzPath"></div>
+<div class="box example" data-t="zpoždění nejdelší cesty"><p>\(b=c=d=1\), každé hradlo má \(t_\mathrm{pLH}=12\) ns a \(t_\mathrm{pHL}=9\) ns. Mění se jen \(a\).</p></div>
+<ol class="steps">
+<li>\(a\) roste. Výstupy hradel jdou postupně dolů, nahoru, dolů: \(9+12+9=30\) ns.</li>
+<li>\(a\) klesá. Výstupy jdou nahoru, dolů, nahoru: \(12+9+12=33\) ns.</li>
+<li>Návrh musí počítat s horším případem, tedy 33 ns.</li>
+</ol>
+<p>Když výraz algebraicky upravíš, ustálené hodnoty zůstanou, ale změní se počet hradel na cestách. <b>Upravený obvod má proto jiná zpoždění a může mít i jiné hazardy.</b></p>
+<h4 id="hazardy-setrvacne">Setrvačné a dopravní zpoždění</h4>
+<ul>
+<li><b>Dopravní</b> (transport) zpoždění průběh jen posune, i ten nejkratší impuls projde. Tak se chová vodič, jako trubka: co do ní pustíš, to na konci vyteče.</li>
+<li><b>Setrvačné</b> (inertial) navíc pohltí impulsy kratší než zpoždění. Tak se chová hradlo. Je jako těžké dveře: když do nich jen krátce ťukneš, nestihnou se otevřít.</li>
+</ul>
+<div class="sim" id="hzDelay"></div>
+<p>Ve VHDL (výklad začíná v <a href="#vhdl">osmé kapitole</a>) je bez uvedení druhu zpoždění setrvačné. První řádek říká „y1 je zpožděná kopie a“. Zápis slouží jen pro simulaci, syntéza ho ignoruje:</p>
+<pre><code class="language-vhdl">y1 &lt;= a AFTER 3 ns;             -- setrvačné
+y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
+
+<h3 id="hazardy-glitch">Proč během přechodu neplatí a + ā = 1</h3>
+<p>V algebře platí \(a+\overline{a}=1\) vždy. V obvodu ne. Negaci vyrábí invertor a ten je pozadu. Po dobu jeho zpoždění mají \(a\) i \(\overline{a}\) <b>stejnou</b> hodnotu:</p>
+<ul>
+<li>Když \(a\) <b>klesne</b>, jsou chvíli oba 0. Součet \(a+\overline{a}\) spadne na 0.</li>
+<li>Když \(a\) <b>vzroste</b>, jsou chvíli oba 1. Součin \(a\cdot\overline{a}\) vyskočí na 1.</li>
+</ul>
+<p>Falešný impuls tedy vznikne jen na jedné z hran a trvá přesně tak dlouho, o kolik je invertor pozadu.</p>
+<div class="sim" id="hzGlitch"></div>
+<p>Totéž platí pro všechna pravidla, která z komplementu vycházejí, třeba pro spojování termů \(ab+a\overline{b}=a\) nebo absorpci negace \(a+\overline{a}b=a+b\). Obě strany vyjdou po ustálení stejně, ale obvod vlevo může cestou problesknout a obvod vpravo ne.</p>
+
+<h3 id="hazardy-druhy">Tři druhy hazardů</h3>
+<p>Hazardy se dělí podle dvou otázek: mění se jeden vstup, nebo víc? A má se výstup vůbec změnit?</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Druh</th><th>Mění se</th><th>Výstup má</th><th>Výstup udělá</th><th>Odstranění</th></tr></thead><tbody>
+<tr><td><b>Souběhový</b></td><td data-l="Mění se">víc vstupů najednou</td><td data-l="Má">zůstat, nebo se jednou změnit</td><td data-l="Udělá">projde hodnotou mezistavu</td><td data-l="Odstranění">měnit vždy jen jeden vstup, nebo registr</td></tr>
+<tr><td><b>Statický</b></td><td data-l="Mění se">jeden vstup</td><td data-l="Má">zůstat stejný</td><td data-l="Udělá">1→0→1 nebo 0→1→0</td><td data-l="Odstranění">přidaný term</td></tr>
+<tr><td><b>Dynamický</b></td><td data-l="Mění se">jeden vstup</td><td data-l="Má">změnit se jednou</td><td data-l="Udělá">změní se třikrát (obecně lichý počet)</td><td data-l="Odstranění">dvoustupňová struktura bez statických hazardů, nebo registr</td></tr>
+</tbody></table></div>
+<h4 id="hazardy-soubeh">Souběhový: závod dvou signálů</h4>
+<p>Dva vstupy se nikdy nezmění přesně naráz, jeden je vždy o chlup rychlejší. Přechod 01 → 10 proto ve skutečnosti vede přes 11, nebo přes 00. Když má funkce v tomhle mezistavu jinou hodnotu, na výstupu problikne. Posouvej \(b\) proti \(a\):</p>
+<div class="sim" id="hzRace"></div>
+<p>Opravit to hradlem navíc nejde. Mezistav je skutečné pole mapy a obvod v něm počítá správně, jen se v něm neměl ocitnout. Přidaný term by změnil funkci. Souběhový hazard proto v kombinačním obvodu neodstraníš. Pomůže nechat měnit vždy jen jeden bit, a proto se používá <a href="#minimalizace-mapa">Grayův kód</a>.</p>
+<h4 id="hazardy-dynamicky">Dynamický: aspoň tři různě dlouhé cesty</h4>
+<p>Tady se má výstup změnit jednou, ale změní se třikrát. Signál \(a\) vede na výstup třemi cestami: přímo do hradla AND, přes invertor a přes pomalou větev. Součin \(a\cdot\overline{a}\) nejdřív udělá glitch a teprve potom dorazí skutečná změna. Klikni na \(a\) a krokuj.</p>
+<div class="sim" id="hzDyn"></div>
+<p>Vzestupná hrana \(a\) dá na výstupu 0→1→0→1, sestupná jen jednu změnu. Ustálená funkce je přitom obyčejné \(y=a\).</p>
+
+<h3 id="hazardy-mapa">Statický hazard v mapě: smyčky se dotýkají, ale nepřekrývají</h3>
+<p>Statický hazard se dá najít přímo v mapě. Platí to za dvou podmínek:</p>
+<ul>
+<li>mění se <b>jediná</b> vstupní proměnná,</li>
+<li>obvod je <b>dvoustupňový</b>: AND–OR (tedy NAND–NAND), nebo OR–AND (NOR–NOR).</li>
+</ul>
+<p>Každá smyčka v mapě je jedno hradlo AND, které drží výstup v jedničce. Dokud se pohybuješ uvnitř jedné smyčky, drží ho pořád totéž hradlo a nic se nestane. Když ale přejdeš na sousední jedničku v <b>jiné</b> smyčce, předává se štafeta: jedno hradlo pouští a druhé chytá. Když první pustí dřív, výstup na chvíli spadne na 0.</p>
+<ol class="steps">
+<li>Projdi všechny dvojice sousedních jedniček, i přes okraj mapy.</li>
+<li>Leží dvojice celá aspoň v jedné smyčce? Pak hazard nemá.</li>
+<li>Neleží? Proměnná, ve které se pole liší, vyvolá statický hazard.</li>
+<li>Přidej smyčku, která pokryje obě pole. Udělej ji co největší, může opravit víc dvojic najednou.</li>
+</ol>
+<div class="sim" id="hzMap"></div>
+<p>U tvaru z nul je postup stejný, jen se hledají sousední nuly. Falešný impuls je tam opačný, 0→1→0.</p>
+<div class="box note" data-t="co minimalizace udělala"><p>Přidaná smyčka je přesně ta, kterou bys při minimalizaci vyhodil jako zbytečnou. Pro ustálený stav zbytečná je. Při přechodu ale drží výstup, než si ostatní předají štafetu. Obvod bez hazardů tak obvykle není minimální.</p></div>
+
+<h3 id="hazardy-konsensus">Hledání bez mapy: rozklad podle proměnné a konsensus</h3>
+<p>U pěti a víc proměnných už mapa nepomůže, ale jde to i výpočtem. Problém dělá jen proměnná, která je ve výrazu přímo i negovaně, protože \(x\) a \(\overline{x}\) se předávají. Roztřiď proto termy na tři hromádky:\[ y=\overline{x}\cdot A+x\cdot B+C \]</p>
+<ul>
+<li>\(A\): co zbude z termů s \(\overline{x}\), \(B\): co zbude z termů s \(x\), \(C\): termy bez \(x\).</li>
+<li>Co když je \(A=B=1\) a \(C=0\)? Zbude \(y=\overline{x}+x\), a to je přesně obvod, který dělá glitch.</li>
+</ul>
+<p>Hazard tedy je, když existuje kombinace ostatních proměnných, pro kterou \(A\cdot B\cdot\overline{C}=1\). Oprava je přidat <b>konsensuální term</b> \(A\cdot B\). Neobsahuje \(x\), takže výstup při předávání podrží:\[ \overline{x}A+xB=\overline{x}A+xB+AB \]</p>
+<details class="deriv"><summary>Proč term A·B funkci nezmění</summary><div>
+<ol class="steps">
+<li>\(AB=AB(x+\overline{x})=xAB+\overline{x}AB\)</li>
+<li>\(xAB\) je pohlcený termem \(xB\), protože \(xB+xB\cdot A=xB\).</li>
+<li>\(\overline{x}AB\) je stejně pohlcený termem \(\overline{x}A\).</li>
+</ol>
+<p>V ustáleném stavu tedy term nic nepřidá. Při změně \(x\) ale drží výstup v 1 bez přerušení.</p>
+</div></details>
+<p>Vyber proměnnou a sleduj rozklad funkce \(y=x_3\overline{x_2}+x_2x_0\), stejné jako v první mapě:</p>
+<div class="sim" id="hzShan"></div>
+<h4>Celý výraz: projdi všechny proměnné</h4>
+<p>Funkce \(y=\overline{x_4}x_2+x_4x_1\overline{x_0}+x_3x_0\) má pět proměnných, mapa už je nepřehledná. Rozklad funguje dál, jen ho zopakuješ pro každou proměnnou. Aby se výsledek nemusel popisovat větou, zapisuje se podmínka hazardu jedním řádkem:</p>
+<ul>
+<li>\(x{\uparrow}\), \(x{\downarrow}\), \(x{\updownarrow}\): proměnná, která se mění (roste, klesá, kterýmkoli směrem),</li>
+<li>\(\tilde{x}\): na hodnotě nezáleží,</li>
+<li>\(x\), \(\overline{x}\): musí být 1, musí být 0.</li>
+</ul>
+<p>Nejdřív si tabulku zkus vyplnit na papíře:</p>
+<div class="sim" id="hzAll"></div>
+<ul>
+<li><b>Hazard u \(x_4\)</b> má podmínku \(x_4{\updownarrow}\,\tilde{x}_3\,x_2\,x_1\,\overline{x_0}\). Přečti ji: mění se \(x_4\), na \(x_3\) nezáleží, \(x_2=x_1=1\) a \(x_0=0\).</li>
+<li><b>Zkratka:</b> proměnná jen v jednom tvaru hazard nezpůsobí. Tady to rovnou vyřadí \(x_1\), \(x_2\) i \(x_3\).</li>
+<li><b>Součet v A nebo B:</b> u druhé funkce je \(A=x_2+x_1\) a \(B=x_0\). Součin \(A\cdot B=x_2x_0+x_1x_0\) dá dva opravné termy.</li>
+</ul>
+<p>V součinovém tvaru to platí duálně: \((x+A)(\overline{x}+B)\) dělá glitch 0→1→0 při \(A=B=0\) a opraví ho činitel \((A+B)\).</p>
+<h4 id="hazardy-oprava">Vyzkoušej opravu</h4>
+<p>Obvod počítá \(y=ab+\overline{b}c\). Při \(a=c=1\) má být \(y\) stále 1. Klikni na \(b\) a krokuj, pak přidej konsensus \(ac\) a zkus to znovu.</p>
+<div class="sim" id="hzSim"></div>
+<ol class="steps">
+<li>Sestupná hrana \(b\): horní AND se vypne hned, dolní čeká na invertor. Výstup na chvíli spadne.</li>
+<li>Vzestupná hrana \(b\): horní AND se zapne dřív, než se dolní vypne. Glitch nevznikne.</li>
+<li>S pomalejším invertorem je glitch delší. S konsensem nevznikne při žádném zpoždění.</li>
+</ol>
+
+<h3 id="hazardy-potlaceni">Potlačení: filtr je nouzovka, registr je řešení</h3>
+<ul>
+<li><b>Konsensus</b> odstraní jen statický hazard při změně jednoho vstupu.</li>
+<li><b>Filtr</b> (RC článek nebo zpoždění) krátké impulsy pohltí. Zpomalí ale i správné hrany a musíš ho nastavit podle skutečných zpoždění, která se mění s teplotou i kus od kusu. Hodí se jen jako dočasná oprava.</li>
+<li><b>Registr</b> se na výstup podívá jen na hraně hodin, kdy už je ustálený. Co bliklo mezitím, ho nezajímá. Funguje na všechny druhy hazardů, i souběhový. Výstup je za to o takt zpožděný.</li>
+</ul>
+<p><a href="#klopne-hranove">Registr</a> je řada klopných obvodů D řízených <b>náběžnou hranou</b>. Funguje jako fotka: vyfotí výstup jednou za takt. Musíš jen počkat, až se přestane hýbat, tedy hodiny musí být dost pomalé. V ukázce se výstup \(y\) ustálí tři jednotky po hraně. Perioda musí být delší než tato doba, obecně \(T\ge t_{pd}+t_{komb}+t_{su}\) (zpoždění registru, logika mezi registry a <a href="#klopne-metastabilita">předstih</a>). Zkrať periodu na 3 a registr začne ukládat falešné hodnoty.</p>
+<div class="sim" id="hzReg"></div>
+<h4 id="hazardy-kdy">Kdy glitch vadí</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Kam signál vede</th><th>Vadí?</th><th>Proč</th></tr></thead><tbody>
+<tr><td><b>datový vstup registru</b> se stejnými hodinami</td><td data-l="Vadí?">ne</td><td data-l="Proč">čte se až na hraně, po ustálení</td></tr>
+<tr><td><b>LED, displej</b></td><td data-l="Vadí?">ne</td><td data-l="Proč">oko nanosekundy nevidí</td></tr>
+<tr><td><b>hodinový vstup</b></td><td data-l="Vadí?">ano</td><td data-l="Proč">glitch je hrana navíc, čítač přičte</td></tr>
+<tr><td><b>asynchronní reset nebo set</b></td><td data-l="Vadí?">ano</td><td data-l="Proč">působí hned a stav přepíše</td></tr>
+<tr><td><b>zápis do asynchronní paměti (/WE)</b></td><td data-l="Vadí?">ano</td><td data-l="Proč">uloží se nechtěná hodnota</td></tr>
+</tbody></table></div>
+<p>Odtud plyne pravidlo pro celý zbytek předmětu: <b>hodiny a asynchronní reset nikdy neveď z kombinační logiky</b>.</p>
+<details id="hazardy-fpga"><summary>Jak je to v FPGA</summary><div>
+<p>V FPGA se funkce neskládá z hradel, ale čte z <a href="#pld-lut">tabulky (LUT)</a>. Dopsat do VHDL konsensuální term nepomůže, protože ho syntéza jako nadbytečný obvykle odstraní. Když se mění jediný vstup jedné LUT a obě hodnoty v tabulce jsou stejné, výstup typicky neblikne. Větší funkce ale zabere víc LUT s různě dlouhými cestami a tam glitche vznikají běžně. V synchronním návrhu se proto neřeší konsensem, ale registrem.</p>
+</div></details>
+
+<h3 id="hazardy-zkus">Zkus sám</h3>
+<p>Nejdřív na papír, postup odkryj až potom.</p>
+<ol class="los-try">
+<li><p>Funkce \(y=x_2\overline{x_1}+x_1x_0\) je zapojená jako AND–OR. Při jakých hodnotách a na které hraně vznikne glitch? Jak ho odstraníš?</p><details><summary>Postup</summary><div><p>V obou tvarech je tu jen \(x_1\), takže stačí prověřit jeho změnu. Z termu s \(\overline{x_1}\) zbude \(A=x_2\), z termu s \(x_1\) zbude \(B=x_0\) a \(C=0\). Hazard je při \(x_2=x_0=1\). Glitch vznikne na <b>sestupné</b> hraně \(x_1\): term \(x_1x_0\) se vypne hned, ale \(x_2\overline{x_1}\) čeká na invertor. Opraví ho konsensus \(x_2x_0\).</p></div></details></li>
+<li><p>Na vstupu XOR se současně mění \(ab\) z 01 na 10. Co může udělat výstup a pomůže přidaný term?</p><details><summary>Postup</summary><div><p>V ustáleném stavu je výstup před změnou i po ní 1. Změny ale nepřijdou úplně naráz, takže na chvíli nastane 00 nebo 11 a výstup spadne na 0. Je to souběhový hazard. Mezistav je skutečné pole s hodnotou 0, žádný term ho opravit nesmí. Pomůže registr, nebo vstupy, které se mění po jednom.</p></div></details></li>
+</ol>
+<div class="box warning los-err"><p>Do \(y=ab+\overline{a}c\) jsem přidal \(bc\). Obvod je teď bez hazardů, i když se \(a\) a \(b\) změní zároveň.</p><details><summary>Kde je chyba</summary><div><p>Konsensus kryje jen změnu jediného vstupu. Při \(c=1\) a přechodu \(ab\) z 11 na 00 může krátce nastat 10. Tam je funkce opravdu 0 a \(bc\) taky.</p></div></details></div>
+<div class="box note los-park"><p>Počet aut se mění ze 7 na 8, tedy z 0111 na 1000. Mění se všechny čtyři bity a na chvíli může vzniknout i 1100. <a href="#bloky-komparator">Komparátor</a> (obvod, který porovná dvě čísla) by hlásil <i>plno</i> a závora by sebou škubla. Výstupy <i>plno</i> i <i>závora</i> proto půjdou přes registr.</p></div>
+</div>
+</section>
+
+<!-- ===================== 4. KOMBINACNI BLOKY ===================== -->
 <style>
 #bloky td .katex{white-space:nowrap}
 #blCmp svg.logic{min-width:640px}
@@ -724,7 +879,7 @@ y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2
 </div>
 </section>
 
-<!-- ===================== 4. DVOJKOVA ARITMETIKA ===================== -->
+<!-- ===================== 5. DVOJKOVA ARITMETIKA ===================== -->
 <style>
 #aritmetika td .katex{white-space:nowrap}
 #arFa svg.logic{min-width:560px}#arAdd svg.logic{min-width:560px}
@@ -839,7 +994,7 @@ y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2
 <tr><td>\(A\lt B\)</td><td data-l="Bez znaménka">\(C_n=0\)</td><td data-l="Se znaménkem">\(S_{n-1}\oplus V=1\)</td></tr>
 </tbody></table></div>
 <p>U čísel se znaménkem by člověk čekal, že stačí podívat se na znaménko výsledku. Jenže když výpočet přeteče, je znaménko opačné. Příznak V ho v tom případě obrátí zpět.</p>
-<div class="box warning" data-t="mezivýsledky"><p>Dokud přenos nedojde na konec, svítí na výstupu nesmyslná čísla. Výsledek smíš použít až po nejdelším možném zpoždění.</p></div>
+<div class="box warning" data-t="mezivýsledky"><p>Dokud přenos nedojde na konec, svítí na výstupu nesmyslná čísla. Příčina je stejná jako u <a href="#hazardy-glitch">falešných impulsů</a>: signály dorazí každý jindy. Výsledek smíš použít až po nejdelším možném zpoždění.</p></div>
 
 <h3 id="aritmetika-cla">Generátor přenosů: všechny přenosy najednou ze vstupů</h3>
 <p>Vrať se k řadě lidí s kbelíkem. Sčítačka CLA (carry look-ahead, „pohled dopředu na přenos“) nečeká, až k ní přenos dojde. Rovnou se podívá na všechny bity a zjistí, kde vznikne a jak daleko dojde. U každého bitu jí stačí dvě věci:</p>
@@ -893,7 +1048,7 @@ y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2
 </div>
 </section>
 
-<!-- ===================== 5. VYSTUPY A SBERNICE ===================== -->
+<!-- ===================== 6. VYSTUPY A SBERNICE ===================== -->
 <style>
 .los-sch{display:block;width:100%;height:auto;margin:0 auto}
 #sbernice td .katex{white-space:nowrap}
@@ -1065,161 +1220,6 @@ SDA    &lt;= '0' WHEN sda_out = '0' ELSE 'Z';</code></pre>
 <pre><code class="language-vhdl">bus_line &lt;= d0 WHEN sel = '0' ELSE '0';
 bus_line &lt;= d1 WHEN sel = '1' ELSE '0';</code></pre><details><summary>Kde je chyba</summary><div><p>Nevybraný budič se neodpojí, ale dál vnucuje nulu. Když má vybraný poslat 1, vznikne konflikt a v simulaci 'X'. Na konci obou řádků má být 'Z'.</p></div></details></div>
 <div class="box note los-park"><p>Čidla, závora i displej umějí ohlásit poruchu. Všichni sdílejí jeden vodič aktivní v nule s otevřeným kolektorem a jediným pull-up rezistorem. Stáhnout ho smí kdokoli kdykoli a zkrat nehrozí. Kdo poruchu hlásí, se z něj ale nepozná.</p></div>
-</div>
-</section>
-
-<!-- ===================== 6. HAZARDY ===================== -->
-<style>
-#hazardy td .katex{white-space:nowrap}
-#hazardy svg.wave{min-width:520px}#hzSim svg.logic,#hzPath svg.logic,#hzDyn svg.logic{min-width:480px}
-</style>
-<section id="hazardy" class="band" data-req="1">
-<div class="in">
-<div class="sh"><span class="req">Okruh 3</span><span class="src">Zdroje: přednáška 2 (zpoždění, druhy hazardů, mapa, rozklad, konsensus), přednáška 13 (registr na výstupu), laboratoř 1 (statický hazard). Příklady jsou vlastní. Doplněné jsou hazardy v součinovém tvaru, chování LUT v FPGA a tabulka, kde falešný impuls vadí.</span></div>
-<h2>Správná rovnice nestačí: než se obvod ustálí, může výstup na okamžik lhát</h2>
-<div class="big"><b class="k">Hlavní myšlenka.</b> Rovnice říká, co vyjde, až se všechno ustálí. Hradla ale nereagují okamžitě. Když se změna vstupu dostane k výstupu dvěma různě dlouhými cestami, chvíli si navzájem „nerozumějí“ a na výstupu problikne špatná hodnota. Ten krátký falešný impuls je <b>glitch</b> a situace, ve které může vzniknout, je <b>hazard</b>. Jeden druh odstraníš hradlem navíc (<b>konsensus</b>). Na všechny funguje přečíst výstup až po ustálení, tedy přes registr.</div>
-<p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednášky 2 a 13. Potřebuješ znát: smyčky v mapě a zákon konsensu.</p>
-<p><b>Začni dvěma posly.</b> Pošleš po dvou lidech opačné zprávy: „první končí“ a „druhý začíná“. Když ten s první zprávou doběhne dřív, na chvíli nepracuje nikdo, i když podle plánu má vždy pracovat právě jeden. Přesně to se stane, když jedno hradlo zhasne dřív, než se druhé rozsvítí.</p>
-
-<h3 id="hazardy-zpozdeni">Zpoždění: každé hradlo reaguje později</h3>
-<p>Hradlo potřebuje na reakci pár nanosekund. Říká se tomu zpoždění \(t_\mathrm{p}\) a měří se zvlášť pro každý směr výstupu:</p>
-<ul>
-<li>\(t_\mathrm{pLH}\): výstup jde z 0 do 1,</li>
-<li>\(t_\mathrm{pHL}\): výstup jde z 1 do 0.</li>
-</ul>
-<p>Písmena LH a HL popisují, co dělá <b>výstup</b>, ne vstup. Obě hodnoty se mohou lišit až o 30 %, obvykle je \(t_\mathrm{pLH}\gt t_\mathrm{pHL}\). Zpoždění celého obvodu pak závisí na tom, kolika hradly změna projde, tedy na <b>délce cesty</b>.</p>
-<p>V ukázce mají všechna hradla zpoždění 1. Klikni na jeden vstup, krokuj a před dalším pokusem dej Reset: změna \(a\) dorazí na výstup po třech krocích, změna \(c\) po dvou a změna \(d\) po jednom.</p>
-<div class="sim" id="hzPath"></div>
-<div class="box example" data-t="zpoždění nejdelší cesty"><p>\(b=c=d=1\), každé hradlo má \(t_\mathrm{pLH}=12\) ns a \(t_\mathrm{pHL}=9\) ns. Mění se jen \(a\).</p></div>
-<ol class="steps">
-<li>\(a\) roste. Výstupy hradel jdou postupně dolů, nahoru, dolů: \(9+12+9=30\) ns.</li>
-<li>\(a\) klesá. Výstupy jdou nahoru, dolů, nahoru: \(12+9+12=33\) ns.</li>
-<li>Návrh musí počítat s horším případem, tedy 33 ns.</li>
-</ol>
-<p>Když výraz algebraicky upravíš, ustálené hodnoty zůstanou, ale změní se počet hradel na cestách. <b>Upravený obvod má proto jiná zpoždění a může mít i jiné hazardy.</b></p>
-<h4 id="hazardy-setrvacne">Setrvačné a dopravní zpoždění</h4>
-<ul>
-<li><b>Dopravní</b> (transport) zpoždění průběh jen posune, i ten nejkratší impuls projde. Tak se chová vodič, jako trubka: co do ní pustíš, to na konci vyteče.</li>
-<li><b>Setrvačné</b> (inertial) navíc pohltí impulsy kratší než zpoždění. Tak se chová hradlo. Je jako těžké dveře: když do nich jen krátce ťukneš, nestihnou se otevřít.</li>
-</ul>
-<div class="sim" id="hzDelay"></div>
-<p>Ve VHDL (výklad začíná v <a href="#vhdl">osmé kapitole</a>) je bez uvedení druhu zpoždění setrvačné. První řádek říká „y1 je zpožděná kopie a“. Zápis slouží jen pro simulaci, syntéza ho ignoruje:</p>
-<pre><code class="language-vhdl">y1 &lt;= a AFTER 3 ns;             -- setrvačné
-y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
-
-<h3 id="hazardy-glitch">Proč během přechodu neplatí a + ā = 1</h3>
-<p>V algebře platí \(a+\overline{a}=1\) vždy. V obvodu ne. Negaci vyrábí invertor a ten je pozadu. Po dobu jeho zpoždění mají \(a\) i \(\overline{a}\) <b>stejnou</b> hodnotu:</p>
-<ul>
-<li>Když \(a\) <b>klesne</b>, jsou chvíli oba 0. Součet \(a+\overline{a}\) spadne na 0.</li>
-<li>Když \(a\) <b>vzroste</b>, jsou chvíli oba 1. Součin \(a\cdot\overline{a}\) vyskočí na 1.</li>
-</ul>
-<p>Falešný impuls tedy vznikne jen na jedné z hran a trvá přesně tak dlouho, o kolik je invertor pozadu.</p>
-<div class="sim" id="hzGlitch"></div>
-<p>Totéž platí pro všechna pravidla, která z komplementu vycházejí, třeba pro spojování termů \(ab+a\overline{b}=a\) nebo absorpci negace \(a+\overline{a}b=a+b\). Obě strany vyjdou po ustálení stejně, ale obvod vlevo může cestou problesknout a obvod vpravo ne.</p>
-
-<h3 id="hazardy-druhy">Tři druhy hazardů</h3>
-<p>Hazardy se dělí podle dvou otázek: mění se jeden vstup, nebo víc? A má se výstup vůbec změnit?</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Druh</th><th>Mění se</th><th>Výstup má</th><th>Výstup udělá</th><th>Odstranění</th></tr></thead><tbody>
-<tr><td><b>Souběhový</b></td><td data-l="Mění se">víc vstupů najednou</td><td data-l="Má">zůstat, nebo se jednou změnit</td><td data-l="Udělá">projde hodnotou mezistavu</td><td data-l="Odstranění">měnit vždy jen jeden vstup, nebo registr</td></tr>
-<tr><td><b>Statický</b></td><td data-l="Mění se">jeden vstup</td><td data-l="Má">zůstat stejný</td><td data-l="Udělá">1→0→1 nebo 0→1→0</td><td data-l="Odstranění">přidaný term</td></tr>
-<tr><td><b>Dynamický</b></td><td data-l="Mění se">jeden vstup</td><td data-l="Má">změnit se jednou</td><td data-l="Udělá">změní se třikrát (obecně lichý počet)</td><td data-l="Odstranění">dvoustupňová struktura bez statických hazardů, nebo registr</td></tr>
-</tbody></table></div>
-<h4 id="hazardy-soubeh">Souběhový: závod dvou signálů</h4>
-<p>Dva vstupy se nikdy nezmění přesně naráz, jeden je vždy o chlup rychlejší. Přechod 01 → 10 proto ve skutečnosti vede přes 11, nebo přes 00. Když má funkce v tomhle mezistavu jinou hodnotu, na výstupu problikne. Posouvej \(b\) proti \(a\):</p>
-<div class="sim" id="hzRace"></div>
-<p>Opravit to hradlem navíc nejde. Mezistav je skutečné pole mapy a obvod v něm počítá správně, jen se v něm neměl ocitnout. Přidaný term by změnil funkci. Souběhový hazard proto v kombinačním obvodu neodstraníš. Pomůže nechat měnit vždy jen jeden bit, a proto se používá <a href="#minimalizace-mapa">Grayův kód</a>.</p>
-<h4 id="hazardy-dynamicky">Dynamický: aspoň tři různě dlouhé cesty</h4>
-<p>Tady se má výstup změnit jednou, ale změní se třikrát. Signál \(a\) vede na výstup třemi cestami: přímo do hradla AND, přes invertor a přes pomalou větev. Součin \(a\cdot\overline{a}\) nejdřív udělá glitch a teprve potom dorazí skutečná změna. Klikni na \(a\) a krokuj.</p>
-<div class="sim" id="hzDyn"></div>
-<p>Vzestupná hrana \(a\) dá na výstupu 0→1→0→1, sestupná jen jednu změnu. Ustálená funkce je přitom obyčejné \(y=a\).</p>
-
-<h3 id="hazardy-mapa">Statický hazard v mapě: smyčky se dotýkají, ale nepřekrývají</h3>
-<p>Statický hazard se dá najít přímo v mapě. Platí to za dvou podmínek:</p>
-<ul>
-<li>mění se <b>jediná</b> vstupní proměnná,</li>
-<li>obvod je <b>dvoustupňový</b>: AND–OR (tedy NAND–NAND), nebo OR–AND (NOR–NOR).</li>
-</ul>
-<p>Každá smyčka v mapě je jedno hradlo AND, které drží výstup v jedničce. Dokud se pohybuješ uvnitř jedné smyčky, drží ho pořád totéž hradlo a nic se nestane. Když ale přejdeš na sousední jedničku v <b>jiné</b> smyčce, předává se štafeta: jedno hradlo pouští a druhé chytá. Když první pustí dřív, výstup na chvíli spadne na 0.</p>
-<ol class="steps">
-<li>Projdi všechny dvojice sousedních jedniček, i přes okraj mapy.</li>
-<li>Leží dvojice celá aspoň v jedné smyčce? Pak hazard nemá.</li>
-<li>Neleží? Proměnná, ve které se pole liší, vyvolá statický hazard.</li>
-<li>Přidej smyčku, která pokryje obě pole. Udělej ji co největší, může opravit víc dvojic najednou.</li>
-</ol>
-<div class="sim" id="hzMap"></div>
-<p>U tvaru z nul je postup stejný, jen se hledají sousední nuly. Falešný impuls je tam opačný, 0→1→0.</p>
-<div class="box note" data-t="co minimalizace udělala"><p>Přidaná smyčka je přesně ta, kterou bys při minimalizaci vyhodil jako zbytečnou. Pro ustálený stav zbytečná je. Při přechodu ale drží výstup, než si ostatní předají štafetu. Obvod bez hazardů tak obvykle není minimální.</p></div>
-
-<h3 id="hazardy-konsensus">Hledání bez mapy: rozklad podle proměnné a konsensus</h3>
-<p>U pěti a víc proměnných už mapa nepomůže, ale jde to i výpočtem. Problém dělá jen proměnná, která je ve výrazu přímo i negovaně, protože \(x\) a \(\overline{x}\) se předávají. Roztřiď proto termy na tři hromádky:\[ y=\overline{x}\cdot A+x\cdot B+C \]</p>
-<ul>
-<li>\(A\): co zbude z termů s \(\overline{x}\), \(B\): co zbude z termů s \(x\), \(C\): termy bez \(x\).</li>
-<li>Co když je \(A=B=1\) a \(C=0\)? Zbude \(y=\overline{x}+x\), a to je přesně obvod, který dělá glitch.</li>
-</ul>
-<p>Hazard tedy je, když existuje kombinace ostatních proměnných, pro kterou \(A\cdot B\cdot\overline{C}=1\). Oprava je přidat <b>konsensuální term</b> \(A\cdot B\). Neobsahuje \(x\), takže výstup při předávání podrží:\[ \overline{x}A+xB=\overline{x}A+xB+AB \]</p>
-<details class="deriv"><summary>Proč term A·B funkci nezmění</summary><div>
-<ol class="steps">
-<li>\(AB=AB(x+\overline{x})=xAB+\overline{x}AB\)</li>
-<li>\(xAB\) je pohlcený termem \(xB\), protože \(xB+xB\cdot A=xB\).</li>
-<li>\(\overline{x}AB\) je stejně pohlcený termem \(\overline{x}A\).</li>
-</ol>
-<p>V ustáleném stavu tedy term nic nepřidá. Při změně \(x\) ale drží výstup v 1 bez přerušení.</p>
-</div></details>
-<p>Vyber proměnnou a sleduj rozklad funkce \(y=x_3\overline{x_2}+x_2x_0\), stejné jako v první mapě:</p>
-<div class="sim" id="hzShan"></div>
-<h4>Celý výraz: projdi všechny proměnné</h4>
-<p>Funkce \(y=\overline{x_4}x_2+x_4x_1\overline{x_0}+x_3x_0\) má pět proměnných, mapa už je nepřehledná. Rozklad funguje dál, jen ho zopakuješ pro každou proměnnou. Aby se výsledek nemusel popisovat větou, zapisuje se podmínka hazardu jedním řádkem:</p>
-<ul>
-<li>\(x{\uparrow}\), \(x{\downarrow}\), \(x{\updownarrow}\): proměnná, která se mění (roste, klesá, kterýmkoli směrem),</li>
-<li>\(\tilde{x}\): na hodnotě nezáleží,</li>
-<li>\(x\), \(\overline{x}\): musí být 1, musí být 0.</li>
-</ul>
-<p>Nejdřív si tabulku zkus vyplnit na papíře:</p>
-<div class="sim" id="hzAll"></div>
-<ul>
-<li><b>Hazard u \(x_4\)</b> má podmínku \(x_4{\updownarrow}\,\tilde{x}_3\,x_2\,x_1\,\overline{x_0}\). Přečti ji: mění se \(x_4\), na \(x_3\) nezáleží, \(x_2=x_1=1\) a \(x_0=0\).</li>
-<li><b>Zkratka:</b> proměnná jen v jednom tvaru hazard nezpůsobí. Tady to rovnou vyřadí \(x_1\), \(x_2\) i \(x_3\).</li>
-<li><b>Součet v A nebo B:</b> u druhé funkce je \(A=x_2+x_1\) a \(B=x_0\). Součin \(A\cdot B=x_2x_0+x_1x_0\) dá dva opravné termy.</li>
-</ul>
-<p>V součinovém tvaru to platí duálně: \((x+A)(\overline{x}+B)\) dělá glitch 0→1→0 při \(A=B=0\) a opraví ho činitel \((A+B)\).</p>
-<h4 id="hazardy-oprava">Vyzkoušej opravu</h4>
-<p>Obvod počítá \(y=ab+\overline{b}c\). Při \(a=c=1\) má být \(y\) stále 1. Klikni na \(b\) a krokuj, pak přidej konsensus \(ac\) a zkus to znovu.</p>
-<div class="sim" id="hzSim"></div>
-<ol class="steps">
-<li>Sestupná hrana \(b\): horní AND se vypne hned, dolní čeká na invertor. Výstup na chvíli spadne.</li>
-<li>Vzestupná hrana \(b\): horní AND se zapne dřív, než se dolní vypne. Glitch nevznikne.</li>
-<li>S pomalejším invertorem je glitch delší. S konsensem nevznikne při žádném zpoždění.</li>
-</ol>
-
-<h3 id="hazardy-potlaceni">Potlačení: filtr je nouzovka, registr je řešení</h3>
-<ul>
-<li><b>Konsensus</b> odstraní jen statický hazard při změně jednoho vstupu.</li>
-<li><b>Filtr</b> (RC článek nebo zpoždění) krátké impulsy pohltí. Zpomalí ale i správné hrany a musíš ho nastavit podle skutečných zpoždění, která se mění s teplotou i kus od kusu. Hodí se jen jako dočasná oprava.</li>
-<li><b>Registr</b> se na výstup podívá jen na hraně hodin, kdy už je ustálený. Co bliklo mezitím, ho nezajímá. Funguje na všechny druhy hazardů, i souběhový. Výstup je za to o takt zpožděný.</li>
-</ul>
-<p>Registr je řada klopných obvodů D řízených <b>náběžnou hranou</b>. Funguje jako fotka: vyfotí výstup jednou za takt. Musíš jen počkat, až se přestane hýbat, tedy hodiny musí být dost pomalé. V ukázce se výstup \(y\) ustálí tři jednotky po hraně. Perioda musí být delší než tato doba, obecně \(T\ge t_{pd}+t_{komb}+t_{su}\) (zpoždění registru, logika mezi registry a <a href="#klopne-metastabilita">předstih</a>). Zkrať periodu na 3 a registr začne ukládat falešné hodnoty.</p>
-<div class="sim" id="hzReg"></div>
-<h4 id="hazardy-kdy">Kdy glitch vadí</h4>
-<div class="scroll"><table class="stack"><thead><tr><th>Kam signál vede</th><th>Vadí?</th><th>Proč</th></tr></thead><tbody>
-<tr><td><b>datový vstup registru</b> se stejnými hodinami</td><td data-l="Vadí?">ne</td><td data-l="Proč">čte se až na hraně, po ustálení</td></tr>
-<tr><td><b>LED, displej</b></td><td data-l="Vadí?">ne</td><td data-l="Proč">oko nanosekundy nevidí</td></tr>
-<tr><td><b>hodinový vstup</b></td><td data-l="Vadí?">ano</td><td data-l="Proč">glitch je hrana navíc, čítač přičte</td></tr>
-<tr><td><b>asynchronní reset nebo set</b></td><td data-l="Vadí?">ano</td><td data-l="Proč">působí hned a stav přepíše</td></tr>
-<tr><td><b>zápis do asynchronní paměti (/WE)</b></td><td data-l="Vadí?">ano</td><td data-l="Proč">uloží se nechtěná hodnota</td></tr>
-</tbody></table></div>
-<p>Odtud plyne pravidlo pro celý zbytek předmětu: <b>hodiny a asynchronní reset nikdy neveď z kombinační logiky</b>.</p>
-<details id="hazardy-fpga"><summary>Jak je to v FPGA</summary><div>
-<p>V FPGA se funkce neskládá z hradel, ale čte z tabulky (LUT). Dopsat do VHDL konsensuální term nepomůže, protože ho syntéza jako nadbytečný obvykle odstraní. Když se mění jediný vstup jedné LUT a obě hodnoty v tabulce jsou stejné, výstup typicky neblikne. Větší funkce ale zabere víc LUT s různě dlouhými cestami a tam glitche vznikají běžně. V synchronním návrhu se proto neřeší konsensem, ale registrem.</p>
-</div></details>
-
-<h3 id="hazardy-zkus">Zkus sám</h3>
-<p>Nejdřív na papír, postup odkryj až potom.</p>
-<ol class="los-try">
-<li><p>Funkce \(y=x_2\overline{x_1}+x_1x_0\) je zapojená jako AND–OR. Při jakých hodnotách a na které hraně vznikne glitch? Jak ho odstraníš?</p><details><summary>Postup</summary><div><p>V obou tvarech je tu jen \(x_1\), takže stačí prověřit jeho změnu. Z termu s \(\overline{x_1}\) zbude \(A=x_2\), z termu s \(x_1\) zbude \(B=x_0\) a \(C=0\). Hazard je při \(x_2=x_0=1\). Glitch vznikne na <b>sestupné</b> hraně \(x_1\): term \(x_1x_0\) se vypne hned, ale \(x_2\overline{x_1}\) čeká na invertor. Opraví ho konsensus \(x_2x_0\).</p></div></details></li>
-<li><p>Na vstupu XOR se současně mění \(ab\) z 01 na 10. Co může udělat výstup a pomůže přidaný term?</p><details><summary>Postup</summary><div><p>V ustáleném stavu je výstup před změnou i po ní 1. Změny ale nepřijdou úplně naráz, takže na chvíli nastane 00 nebo 11 a výstup spadne na 0. Je to souběhový hazard. Mezistav je skutečné pole s hodnotou 0, žádný term ho opravit nesmí. Pomůže registr, nebo vstupy, které se mění po jednom.</p></div></details></li>
-</ol>
-<div class="box warning los-err"><p>Do \(y=ab+\overline{a}c\) jsem přidal \(bc\). Obvod je teď bez hazardů, i když se \(a\) a \(b\) změní zároveň.</p><details><summary>Kde je chyba</summary><div><p>Konsensus kryje jen změnu jediného vstupu. Při \(c=1\) a přechodu \(ab\) z 11 na 00 může krátce nastat 10. Tam je funkce opravdu 0 a \(bc\) taky.</p></div></details></div>
-<div class="box note los-park"><p>Počet aut se mění ze 7 na 8, tedy z 0111 na 1000. Mění se všechny čtyři bity a na chvíli může vzniknout i 1100. Komparátor by hlásil <i>plno</i> a závora by sebou škubla. Výstupy <i>plno</i> i <i>závora</i> proto půjdou přes registr.</p></div>
 </div>
 </section>
 

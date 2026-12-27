@@ -124,7 +124,7 @@ Studovna.guide = {
       ['Pochopit a upravit hotový kód většího obvodu', 'projekt-vhdl']
     ]]
   ],
-  cardTopics: { funkce: 'Logické funkce', minimalizace: 'Minimalizace', bloky: 'Kombinační bloky', aritmetika: 'Aritmetika', sbernice: 'Výstupy a sběrnice', hazardy: 'Hazardy', pld: 'Programovatelné obvody', vhdl: 'Základy VHDL', popis: 'Popis obvodů ve VHDL', klopne: 'Klopné obvody', procesy: 'Procesy ve VHDL', registry: 'Posuvné registry', citace: 'Čítače', automaty: 'Konečné automaty', upravy: 'Úpravy automatů' },
+  cardTopics: { funkce: 'Logické funkce', minimalizace: 'Minimalizace', hazardy: 'Hazardy', bloky: 'Kombinační bloky', aritmetika: 'Aritmetika', sbernice: 'Výstupy a sběrnice', pld: 'Programovatelné obvody', vhdl: 'Základy VHDL', popis: 'Popis obvodů ve VHDL', klopne: 'Klopné obvody', procesy: 'Procesy ve VHDL', registry: 'Posuvné registry', citace: 'Čítače', automaty: 'Konečné automaty', upravy: 'Úpravy automatů' },
   cards: [
     ['funkce', 1, 'Čím se liší kombinační a sekvenční obvod?', 'Výstup kombinačního závisí jen na současných vstupech. Sekvenční má paměť, takže závisí i na minulých vstupech.'],
     ['funkce', 1, 'Kolik je stavů a kolik logických funkcí n proměnných?', '2ⁿ stavů a 2^(2ⁿ) funkcí. Pro dvě proměnné 4 stavy a 16 funkcí.'],
