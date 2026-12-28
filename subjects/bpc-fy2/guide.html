@@ -853,22 +853,43 @@
 <dt>Výsledek</dt><dd>\( I = 4I_0\cos^2\dfrac{\varphi}{2} \). Od nuly po čtyřnásobek, v průměru \( 2I_0 \). Energie sedí.</dd>
 </dl></div>
 
-<h3 id="vlnove-pole">Vlny za dvěma štěrbinami</h3>
-<p>Kde se střídá světlá a tmavá, tam se vlní. Kde je barva stálá, tam se vlny pořád ruší. Všimni si, že klidná místa tvoří pruhy od štěrbin.</p>
-<div id="w-pole"></div>
-<p class="res" id="w-pole-out" aria-live="polite"></p>
-
 <h3 id="young">Youngův pokus</h3>
-<div id="w-young-ctl"></div>
-<div id="w-young-pr"></div>
+<p><b>Co je na stole:</b> laser, před ním destička se dvěma úzkými svislými štěrbinami a o pár metrů dál obyčejná bílá zeď, které se říká <b>stínítko</b>. Štěrbiny jsou od sebe jen zlomek milimetru, okem splývají v jednu. Zhasneš a díváš se na zeď.</p>
+<p><b>Co bys čekal:</b> dva světlé pruhy, každý naproti své štěrbině. <b>Co uvidíš:</b> celou řadu proužků, světlý, tmavý, světlý, tmavý. Na tmavá místa přitom svítí obě štěrbiny.</p>
 <div id="w-young"></div>
+<p class="src">Obrázek není v měřítku. Skutečné štěrbiny by v něm nebyly vidět.</p>
+<h4>Proč je někde tma</h4>
+<p>Vyber si místo na stínítku (posuvník \( y \), oranžový bod). Světlo tam dorazí <b>dvěma cestami</b> a jedna z nich je o kousek delší. Dole jsou obě cesty narovnané vedle sebe, červeně je kus navíc.</p>
+<div id="w-young-u"></div>
 <p class="res" id="w-young-out" aria-live="polite"></p>
+<ul>
+<li><b>Navíc je celý počet vln:</b> hřeben potká hřeben, vlny se zesílí a na zdi je světlo.</li>
+<li><b>Navíc je ještě půl vlny:</b> hřeben potká důl, vlny se zruší a na zdi je tma. Pusť animaci: součet se nehne.</li>
+<li><b>Najdi tmavé místo a zakryj jednu štěrbinu.</b> Rozsvítí se! Ubral jsi světlo, a přesto je tam víc světla. Tohle proud malých kuliček nedokáže, vlna ano.</li>
+</ul>
+<h4>Jak jasno je kde na stínítku</h4>
+<p>Pruh nahoře je pohled na zeď zepředu, křivka pod ním říká, jak je které místo jasné. \( I_0 \) je jas, který by dala jedna štěrbina.</p>
+<div id="w-young-pr"></div>
+<div id="w-young-p"></div>
+<h4>Kde přesně proužky leží</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Písmeno</th><th>Co to je</th><th>Obvykle</th></tr></thead><tbody>
+<tr><td>\( d \)</td><td>vzdálenost středů štěrbin</td><td>desetiny milimetru</td></tr>
+<tr><td>\( L \)</td><td>jak daleko je stínítko od destičky</td><td>metry</td></tr>
+<tr><td>\( y \)</td><td>kde na stínítku jsi, měřeno od středu</td><td>milimetry</td></tr>
+<tr><td>\( \theta \)</td><td>úhel, o který je to místo stranou od přímého směru</td><td>zlomek stupně</td></tr>
+<tr><td>\( m \)</td><td>kolikátý světlý proužek to je, prostřední má 0</td><td>0, 1, 2…</td></tr>
+</tbody></table></div>
 <ol class="steps">
-<li>Do vzdáleného bodu pod úhlem \( \theta \) jsou paprsky skoro rovnoběžné a jejich dráhy se liší o \( d\sin\theta \).</li>
+<li>Stínítko je daleko, takže obě cesty jsou skoro rovnoběžné. Jedna je delší o \( d\sin\theta \).</li>
 <li><b>Světlo:</b> \( d\sin\theta = m\lambda \). <b>Tma:</b> \( d\sin\theta = \left(m+\tfrac12\right)\lambda \).</li>
 <li>Pro malé úhly \( \sin\theta \doteq \tan\theta = y/L \), takže \( y_m = m\dfrac{\lambda L}{d} \) a sousední proužky jsou od sebe \[ \Delta y = \frac{\lambda L}{d} \]</li>
 </ol>
 <div class="box tip" data-t="všechno je naruby"><p>Štěrbiny <b>dál od sebe</b> → proužky <b>blíž k sobě</b>. Kratší vlnová délka → proužky blíž. Ponoř pokus do vody a \( \lambda \) se zkrátí \( n \)krát, proužky se taky přiblíží.</p></div>
+
+<h3 id="vlnove-pole">Totéž při pohledu shora</h3>
+<p>Z každé štěrbiny se vlna rozbíhá do všech stran, jako když hodíš do vody dva kameny. Kde se střídá světlá a tmavá, tam se vlní. Kde je barva stálá, tam se vlny pořád ruší. Klidná místa tvoří pruhy od štěrbin, a kde takový pruh narazí na stínítko, je tmavý proužek.</p>
+<div id="w-pole"></div>
+<p class="res" id="w-pole-out" aria-live="polite"></p>
 
 <h3 id="tenka-vrstva">Tenká vrstva: kdy se obrátí fáze</h3>
 <p>Světlo se odrazí od horního i spodního povrchu vrstvy. Paprsek zespodu má navíc optickou dráhu \( 2n_2h \). Háček je v tom, že odraz někdy vlnu <b>obrátí</b>, a to se musí započítat.</p>
@@ -924,7 +945,7 @@
 </dl></div>
 
 <h3 id="sterbina">Jedna štěrbina</h3>
-<p>Zužuj štěrbinu a sleduj, jak se vlna za ní rozevírá.</p>
+<p>Sestava je stejná jako u <a href="#young">Youngova pokusu</a>, laser, destička a zeď, jen je v destičce jediná štěrbina. Čekal bys na zdi její úzký obraz. Místo toho je tam široký světlý pruh a po stranách slabší proužky. Obrázek je pohled shora: zužuj štěrbinu a sleduj, jak se vlna za ní rozevírá.</p>
 <div id="w-pole1"></div>
 <p class="res" id="w-pole1-out" aria-live="polite"></p>
 <p><b>Kde je tma?</b> Rozděl štěrbinu v duchu na horní a dolní polovinu. Když se paprsky z krajů liší o celou \( \lambda \), má každý bod horní poloviny v dolní polovině partnera posunutého o \( \lambda/2 \). Všechno se vyruší po dvojicích:</p>
@@ -932,6 +953,7 @@
 <div class="box warning" data-t="stejný vzorec, opačný význam"><p>U <b>jedné štěrbiny</b> dává \( a\sin\theta = m\lambda \) <b>tmu</b> a \( m \) začíná od 1. U <b>dvojštěrbiny a mřížky</b> dává \( d\sin\theta = m\lambda \) <b>světlo</b> a \( m \) začíná od 0. Rozlišuj \( a \) (šířka štěrbiny) a \( d \) (vzdálenost štěrbin).</p></div>
 
 <h3 id="mrizka">Od jedné štěrbiny k mřížce</h3>
+<p>Pořád laser, destička a zeď, jen štěrbin přibývá. <b>Mřížka</b> je sklíčko se stovkami rovnoběžných vrypů na každém milimetru. Podobně funguje povrch CD, proto hraje barvami.</p>
 <p>Skutečný obrazec je součin: <b>interference</b> dělá husté proužky, <b>difrakce</b> jedné štěrbiny je obálka, která určuje, jak jsou jasné.</p>
 <div id="w-mr-ctl"></div>
 <div id="w-mr-pr"></div>
@@ -1028,9 +1050,14 @@
 </dl></div>
 
 <h3 id="fotoefekt">Fotoelektrický jev</h3>
+<p><b>Jak pokus vypadá:</b> ve skleněné baňce bez vzduchu jsou dvě kovové destičky. Na levou svítíš a ze zasaženého kovu vyletují elektrony. Které doletí na pravou, vrátí se drátem a ampérmetr ukáže proud. Zdroj napětí mezi destičkami umí elektrony přitahovat (\( U &gt; 0 \)), nebo brzdit (\( U &lt; 0 \)).</p>
+<div id="w-foto"></div>
+<ul>
+<li><b>Prodluž vlnu přes práh</b> (u cesia asi 590 nm). Elektrony zmizí a víc světla nepomůže.</li>
+<li><b>Sniž napětí pod nulu.</b> Pomalé elektrony se začnou vracet. Napětí, které otočí i ten nejrychlejší, je <b>brzdné napětí</b> \( U_b \).</li>
+</ul>
 <p>Elektron je v kovu uvázaný. Vytrhnout ho stojí <b>výstupní práci</b> \( \Phi \). Co z fotonu zbyde, odnese si jako pohyb:</p>
 \[ hf = \Phi + E_{k,max},\qquad E_{k,max} = eU_b \]
-<div id="w-foto-ctl"></div>
 <div class="g2"><div id="w-foto-f"></div><div id="w-foto-u"></div></div>
 <p class="res" id="w-foto-out" aria-live="polite"></p>
 <div class="scroll"><table class="stack"><thead><tr><th>Pokus</th><th>Co by čekala vlnová teorie</th><th>Co se stane</th><th>Proč</th></tr></thead><tbody>
@@ -1052,9 +1079,29 @@
 </ol></div>
 
 <h3 id="compton">Comptonův jev: srážka jako na kulečníku</h3>
-<p>Foton má hybnost, takže při nárazu do volného elektronu mu kus energie <b>předá</b>. Odletí s menší energií, tedy s delší vlnou.</p>
+<p><b>Jak pokus vypadá:</b> rentgenka svítí na kousek grafitu. Většina záření projde, ale část se rozptýlí do stran. Pod úhlem \( \varphi \) stojí detektor a měří její vlnovou délku.</p>
+<p><b>Co bys čekal:</b> stejnou vlnovou délku, jakou vyslala rentgenka. Vlna přece elektrony jen rozkmitá a ony vysílají stejně rychle, jak kmitají. <b>Co naměříš:</b> část záření má vlnu <b>delší</b>, a to tím víc, čím větší je úhel.</p>
+<p>Vysvětlí to až fotony. Obrázek ukazuje jedinou srážku uvnitř grafitu:</p>
 <div id="w-comp"></div>
 <p class="res" id="w-comp-out" aria-live="polite"></p>
+<ol class="steps">
+<li><b>Před srážkou</b> letí foton zleva a elektron prakticky stojí.</li>
+<li><b>Při nárazu</b> foton do elektronu strčí. Elektron se rozletí a energii na to musí dostat od fotonu.</li>
+<li><b>Po srážce</b> má foton méně energie. Kulečníková koule by teď byla pomalejší, foton ale zpomalit neumí, vždycky letí rychlostí světla. Menší energie se u něj pozná jinak: \( E = hc/\lambda \), takže má <b>delší vlnu</b>.</li>
+</ol>
+<p><b>Nech animaci doběhnout a hýbej úhlem.</b> Malý úhel znamená, že foton elektron jen lízl a skoro nic mu nepředal. Úhel 180° je čelní srážka, foton se vrací zpátky a ztratí nejvíc.</p>
+<h4>Proč elektron odletí šikmo</h4>
+<p>Rozhoduje <b>hybnost</b>. Má směr a při srážce se nemůže ztratit, ani vzniknout z ničeho. Šipky ukazují, kam věc letí a jak velkou má hybnost:</p>
+<div id="w-comp-u"></div>
+<p class="res" id="w-comp-u-out" aria-live="polite"></p>
+<ul>
+<li><b>Nahoru a dolů:</b> před srážkou se v tomhle směru nehýbalo nic, součet byl nula. Letí-li teď foton nahoru, musí elektron letět stejně silně <b>dolů</b>.</li>
+<li><b>Doprava:</b> před srážkou tam mířila celá hybnost fotonu. Co z ní foton po srážce nemá, to musí mít elektron.</li>
+<li>Dolů a zároveň doprava, to je dohromady <b>šikmo</b>. Jakmile znáš úhel fotonu, úhel elektronu už je daný.</li>
+<li><b>Kam se odrazí foton, to předpovědět nejde.</b> Každý letí jinam a s různou pravděpodobností. Posuvníkem jen vybíráš, kde stojí detektor.</li>
+</ul>
+<div class="box note" data-t="ve skutečnosti ve 3D, ale stačí rovina"><p>Přímka, po které foton přiletěl, a přímka, po které odletěl, určují jednu rovinu. Elektron z ní vyskočit nemůže: kolmo na ni žádná hybnost nebyla a foton tam taky žádnou nemá. Každá srážka je tedy plochá. Jen je ta rovina pokaždé jinak pootočená kolem svazku, takže fotony se stejným \( \varphi \) vyletují do celého kužele.</p></div>
+<h4>O kolik se vlna prodlouží</h4>
 \[ \Delta\lambda = \lambda' - \lambda = \frac{h}{mc}\,(1-\cos\varphi),\qquad \frac{h}{mc} = 2{,}43\,\unit{pm} \]
 <ul>
 <li>Posun <b>nezávisí na vlnové délce</b> ani na látce, jen na úhlu. Největší je při odrazu zpět, 4,85 pm.</li>

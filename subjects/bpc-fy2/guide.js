@@ -380,12 +380,43 @@ hot('w-pole1',host=>field(host,{alt:'Vlna za jednou štěrbinou',controls:[{id:'
  over(g,p,X){const s=p.l/p.a;if(s>=.995)return;const t=s/Math.sqrt(1-s*s);for(const q of [1,-1]){const x=Math.min(X,2.45/t);g.line(0,0,x,q*x*t,{c:'c4',w:2,dash:[6,5]})}},
  upd:p=>{const s=p.l/p.a;say('w-pole1-out',`λ/a = ${nv(s,2,{w:4})}. `+(s<1?`První minimum je v úhlu ${nv(Math.asin(s)*180/PI,0,{w:2})}° (oranžová čára).`:`Štěrbina je užší než vlnová délka: minimum neexistuje, vlna jde do všech stran.`))}}));
 
-/* ---------- Young's experiment on a screen ---------- */
-hot('w-young',host=>{const v=ctl('w-young-ctl',[{id:'d',label:'vzdálenost štěrbin \\(d\\)',min:.1,max:1,step:.05,value:.3,unit:'mm'},{id:'L',label:'stínítko \\(L\\)',min:.5,max:4,step:.1,value:2,unit:'m'},{id:'l',label:'vlnová délka \\(\\lambda\\)',min:400,max:700,step:5,value:550,unit:'nm'},{id:'n',label:'kde to stojí',options:[[1,'vzduch'],[1.33,'voda (n = 1,33)']],value:1}],()=>draw());
- function draw(){const dy=v.l*1e-9/v.n*v.L/(v.d*1e-3)*1e3,f=y=>4*Math.cos(PI*y/dy)**2,X=15,mk=[];for(let m=-3;m<=3;m++)if(Math.abs(m*dy)<X*.97)mk.push({x:m*dy,y:4,shape:'dot',c:4,size:4,label:dy>2.4?(m<0?'−':'')+Math.abs(m):''});
-  plot(host,{h:220,x:{label:'místo na stínítku y [mm]',min:-X,max:X},y:{label:'I / I₀',min:0,max:4.9,ticks:[0,1,2,3,4]},series:[{data:fnPts(f,-X,X,2400),c:1}],marks:mk});strip($('w-young-pr'),{h:52,plot:host,col:wl(v.l),f:u=>f(-X+2*X*u)/4});
-  say('w-young-out',`Rozteč proužků Δy = ${nv(dy,2,{w:5})} mm, vlnová délka v prostředí ${nv(v.l/v.n,0,{w:3})} nm. Třetí maximum je ${nv(3*dy,1,{w:4})} mm od středu.`)}
- draw()});
+/* ---------- Young's experiment: the set-up in space, both paths side by side, the screen ---------- */
+hot('w-young',host=>{const X=15;let v,B=null;
+ const calc=p=>{const lam=p.l/p.n,dy=lam*1e-9*p.L/(p.d*1e-3)*1e3,q=p.y/dy;return {lam,dy,q,I:p.c?1:4*Math.cos(PI*q)**2}};
+ const hex=(q,k)=>'#'+q.map(x=>Math.round(255*Math.min(1,Math.max(0,x*k))**.8).toString(16).padStart(2,'0')).join('');
+ const A=S.view3d(host,{view:{az:-52,el:27,zoom:Math.min(1.18,Math.max(.8,(host.clientWidth||900)/450)),dist:6},grid:0,axes:0,target:[.05,-.12,-.05],alt:'Laser svítí na destičku se dvěma štěrbinami, za ní je stínítko s proužky',
+  controls:[{id:'d',label:'vzdálenost štěrbin \\(d\\)',min:.1,max:1,step:.05,value:.3,unit:'mm'},{id:'L',label:'vzdálenost stínítka \\(L\\)',min:.5,max:4,step:.1,value:2,unit:'m'},{id:'l',label:'vlnová délka \\(\\lambda\\)',min:400,max:700,step:5,value:550,unit:'nm'},{id:'y',label:'vybrané místo \\(y\\)',min:0,max:14,step:.1,value:5.5,unit:'mm'},{id:'n',label:'kde to stojí',options:[[1,'ve vzduchu'],[1.33,'ve vodě (n = 1,33)']],value:1},{id:'c',label:'zakrýt jednu štěrbinu',type:'check',value:false}],
+  onControl:(s,p)=>{v=p;rest()},
+  draw(g,p){const T=S.m3.trans,q=calc(p),col=wl(p.l),C=hex(col,1),yp=-.7,ys=.1+1.05*(p.L-.5)/3.5,sd=.05+.1*p.d,w=1.15,hh=.42,f=y=>p.c?.25:Math.cos(PI*y/q.dy)**2,O=[-sd,sd].slice(0,p.c?1:2);
+   g.box(T(0,-1.42,0),.2,.42,.2,{fill:'pan2',c:'ink'});g.poly([[-.03,-1.2,0],[.03,-1.2,0],[sd+.05,yp-.012,0],[-sd-.05,yp-.012,0]],{fill:C,c:C,w:0,alpha:.55});g.text([0,-1.42,.2],'laser',{align:'center',bold:true,size:13});
+   /* the plate: three opaque pieces with two gaps */
+   const gw=.018,e=[[-.42,-sd-gw],[-sd+gw,sd-gw],[sd+gw,.42]];for(const [a,b] of e)g.box(T((a+b)/2,yp,0),b-a,.02,.5,{fill:'mut',c:'ink',w:1});if(p.c)g.box(T(sd,yp-.03,0),.09,.02,.5,{fill:'c2',c:'ink',w:1});
+   for(const x of O)g.line([x,yp,-.2],[x,yp,.2],{c:C,w:3,bias:-.02});
+   g.text([-.1,yp,.36],'destička se štěrbinami',{align:'center',bold:true,size:13});
+   g.poly([[O[0],yp+.02,0],[-w,ys-.01,0],[w,ys-.01,0],[O[O.length-1],yp+.02,0]],{fill:C,c:C,w:0,alpha:.2});
+   /* the screen: as many strips as needed, brightness at the middle of each */
+   const N=Math.min(220,Math.max(110,Math.round(2*X/q.dy*14)));for(let i=0;i<N;i++){const a=-w+2*w*i/N,b=a+2*w/N+.001,m=1/3*(f(-X+2*X*(i+.17)/N)+f(-X+2*X*(i+.5)/N)+f(-X+2*X*(i+.83)/N));g.poly([[a,ys,-hh],[b,ys,-hh],[b,ys,hh],[a,ys,hh]],{fill:hex(col,m),c:hex(col,m),w:0})}
+   g.poly([[-w,ys,-hh],[w,ys,-hh],[w,ys,hh],[-w,ys,hh]],{c:'ink',w:1.5});g.text([w*.55,ys,hh+.12],'stínítko (zeď)',{align:'center',bold:true,size:13});
+   const P=[w*p.y/X,ys-.01,0];for(const x of O)g.line([x,yp,0],P,{c:'c4',w:2.2,bias:-.03});g.point(P,{c:'c4',size:6,bias:-.05});
+   /* distances */
+   const xl=.62,zl=-hh-.05;g.line([xl,yp,zl],[xl,ys,zl],{c:'mut',w:1.3});for(const y of [yp,ys])g.line([xl-.05,y,zl],[xl+.05,y,zl],{c:'mut',w:1.3});g.text([xl,(yp+ys)/2,zl],'L',{c:'mut',bold:true,dx:8,dy:10,size:14});
+   g.line([-sd,yp-.03,-.31],[sd,yp-.03,-.31],{c:'mut',w:1.3});g.text([0,yp-.03,-.31],'d',{c:'mut',bold:true,align:'center',dy:12,size:14});
+   if(P[0]>.12){g.line([0,ys-.01,-hh-.08],[P[0],ys-.01,-hh-.08],{c:'c4',w:1.5});g.text([P[0]/2,ys-.01,-hh-.08],'y',{c:'c4',bold:true,align:'center',dy:12,size:14})}}});
+ v=A.p;
+ /* the two paths drawn straight, aligned at the screen; the part that is longer is on the left */
+ B=wide($('w-young-u'),{fit:[0,3.5],h:250,dt:.02,alt:'Dvě vlny po dráhách různé délky a jejich součet na stínítku',step:()=>{},
+  draw(g,s,_,t){const p=v,q=calc(p),W=g.WX,Sx=W-1.55,ex=q.q>3?2+q.q%1:q.q,lv=(Sx-.35)/7.1,w=2*PI*.55*t,a=.33,R=[2.45,1.05],wave=(y,len)=>{const n=Math.round(len*26)+2;return lin(0,len,n).map(z=>[Sx-(len-z)*lv,y+a*Math.cos(2*PI*(z-len)+2*PI*len-w)])};
+   g.line(Sx,.35,Sx,3.05,{c:'ink',w:4});g.text(Sx,3.28,'stínítko',{align:'center',size:12,bold:true});
+   const x1=Sx-4*lv,x2=Sx-(4+ex)*lv;g.line(x1,R[0],Sx,R[0],{c:'line',w:1});g.path(wave(R[0],4),{c:'c1',w:2.5});g.dot(x1,R[0]+a*Math.cos(w),{c:'c1',size:4});g.text(.15,3.12,'bližší štěrbina',{c:'c1',bold:true,size:12});
+   if(p.c)g.text(.15,R[1]+.68,'vzdálenější štěrbina je zakrytá',{c:'mut',size:12});
+   else{const L=wave(R[1],4+ex),k=L.findIndex(z=>z[0]>=x1);g.line(x2,R[1],Sx,R[1],{c:'line',w:1});if(ex>.02)g.path(L.slice(0,k+1),{c:'c2',w:3});g.path(L.slice(Math.max(0,k)),{c:'c3',w:2.5});g.dot(x2,R[1]+a*Math.cos(w),{c:'c3',size:4});g.text(.15,R[1]+.68,'vzdálenější štěrbina',{c:'c3',bold:true,size:12});if(ex>.02){g.line(x2,.45,x1,.45,{c:'c2',w:1.5});for(const x of [x2,x1])g.line(x,.38,x,.52,{c:'c2',w:1.5});g.text(Math.max(.75,(x1+x2)/2),.18,`navíc ${nf(q.q,2)} λ`,{c:'c2',bold:true,size:12,align:'center'})}}
+   const e1=Math.cos(2*PI*4-w),e2=p.c?0:Math.cos(2*PI*(4+q.q)-w),X0=Sx+.85,m=1.75,am=p.c?a:2*a*Math.abs(Math.cos(PI*q.q));g.dot(Sx,R[0]+a*e1,{c:'c1',size:5});if(!p.c)g.dot(Sx,R[1]+a*e2,{c:'c3',size:5});
+   g.line(X0-.3,m,X0+.3,m,{c:'line',w:1});g.rect(X0-.13,m-am,.26,2*am,{c:'c4',w:1.2,fill:'c4',alpha:.3});g.dot(X0,m+a*(e1+e2),{c:'c4',size:6});g.text(X0,3.12,'součet',{c:'c4',bold:true,size:12,align:'center'})}});
+ function rest(){if(!B)return;const p=v,q=calc(p),dy=q.dy,f=y=>p.c?1:4*Math.cos(PI*y/dy)**2,mk=[];if(!p.c)for(let m=-3;m<=3;m++)if(Math.abs(m*dy)<X*.97)mk.push({x:m*dy,y:4,shape:'dot',c:6,size:3,label:dy>2.4?(m<0?'−':'')+Math.abs(m):''});mk.push({x:p.y,y:q.I,shape:'dot',c:4,size:7});B.paint();
+  const H=$('w-young-p');plot(H,{h:220,x:{label:'místo na stínítku y [mm]',min:-X,max:X},y:{label:'I / I₀',min:0,max:4.9,ticks:[0,1,2,3,4]},series:[{data:fnPts(f,-X,X,2400),c:1}],marks:mk});strip($('w-young-pr'),{h:52,plot:H,col:wl(p.l),f:u=>f(-X+2*X*u)/4});
+  const st=q.I>3.6?'světlo':q.I<.4?'tma':'něco mezi';
+  say('w-young-out',p.c?`Svítí jen bližší štěrbina, nemá s čím interferovat. Proužky zmizely a stínítko je osvětlené všude stejně.`:`Delší cesta má navíc ${nv(p.d*p.y/p.L*1e3,0,{w:6})} nm, to je ${nv(q.q,2,{w:5})} vlny. Vybrané místo: <b class="nv" style="min-width:10ch">${st}</b>. Proužky jsou od sebe ${nv(dy,2,{w:5})} mm.`)}
+ rest()});
 
 /* ---------- thin film ---------- */
 hot('w-film',host=>{const PR={m:[1,1.33,1],a:[1,1.38,1.52],v:[1.5,1,1.5],o:[1,1.45,1.33]},N=p=>p.s==='x'?[p.n1,p.n2,p.n3]:PR[p.s],refl=(n,h,l)=>{const a=(n[0]-n[1])/(n[0]+n[1]),b=(n[1]-n[2])/(n[1]+n[2]);return a*a+b*b+2*a*b*Math.cos(4*PI*n[1]*h/l)};
@@ -425,25 +456,70 @@ hot('w-cern',host=>{const v=ctl('w-cern-ctl',[{id:'T',label:'teplota',min:2000,m
   say('w-cern-out',`Vrchol na ${nv(lm*1000,0,{w:4})} nm (${lm<.38?'ultrafialové':lm<=.75?'viditelné':'infračervené'} světlo). Z metru čtverečního jde ${nv(5.67e-8*T**4/1e6,1,{w:5})} MW. Rozsah svislé osy se s teplotou mění.`)}
  draw()});
 
-/* ---------- photoelectric effect ---------- */
-hot('w-foto-f',host=>{const K=[['Cs','cesium',2.1],['Na','sodík',2.3],['Zn','zinek',4.3],['Pt','platina',5.6]],v=ctl('w-foto-ctl',[{id:'l',label:'vlnová délka \\(\\lambda\\)',min:150,max:700,step:5,value:400,unit:'nm'},{id:'I',label:'počet fotonů za sekundu',min:.2,max:2,step:.1,value:1,unit:'×'},{id:'m',label:'kov',options:K.map((k,i)=>[i,`${k[1]} (${nf(k[2],1)} eV)`]),value:0}],()=>draw());
- function draw(){const W=K[v.m][2],E=HC/v.l,f=c0/(v.l*1e-9)/1e14,Ek=E-W,HF=h*1e14/eV,X=21;
-  plot(host,{h:290,x:{label:'frekvence f [10¹⁴ Hz]',unit:'·10¹⁴ Hz',min:0,max:X},y:{label:'E_{k,max} [eV]',min:-6,max:6.5},legend:true,series:[...K.filter((k,i)=>i!==+v.m).map((k,i)=>({data:[[k[2]/HF,0],[X,X*HF-k[2]]],c:6,dash:'dot',thin:true,tip:false,label:i?undefined:'ostatní kovy'})),{data:[[0,-W],[W/HF,0]],c:1,dash:'dash',thin:true,tip:false},{data:[[W/HF,0],[X,X*HF-W]],c:1,label:K[v.m][1]}],lines:[{y:0,c:6}],marks:[{x:W/HF,y:0,shape:'dot',c:2,size:5,label:'práh'},{x:0,y:-W,shape:'dot',c:3,size:5,label:'−Φ'},{x:f,y:Ek,shape:'dot',c:4,size:7}]});
-  const i=U=>{if(Ek<=0)return 0;const s=Math.min(1,Math.max(0,(U+Ek)/(Ek+1)));return v.I*(1-(1-s)**2)};
-  plot($('w-foto-u'),{h:290,x:{label:'napětí U [V]',min:-7,max:4},y:{label:'proud (poměrně)',min:0,max:2.2},legend:true,series:[{data:fnPts(i,-7,4,500),c:4,label:'proud elektronů'}],lines:[{x:0,c:6}],marks:Ek>0?[{x:-Ek,y:0,shape:'dot',c:2,size:6,label:'−U_b'}]:[]});
+/* ---------- photoelectric effect: the tube with two plates, then both graphs ---------- */
+hot('w-foto',host=>{const K=[['Cs','cesium',2.1],['Na','sodík',2.3],['Zn','zinek',4.3],['Pt','platina',5.6]];
+ const ek=p=>HC/p.l-K[p.m][2],cur=(p,U)=>{const E=ek(p);if(E<=0)return 0;const s=Math.min(1,Math.max(0,(U+E)/(E+1)));return p.I*(1-(1-s)**2)};
+ const XL=-2,XR=2,PY=.62,SRC=[.35,2.05],HIT=[XL+.06,PY],dir=(()=>{const a=HIT[0]-SRC[0],b=HIT[1]-SRC[1],l=Math.hypot(a,b);return [a/l,b/l,l]})();
+ /* e-energies in eV, v² = energy; the voltage acts evenly along the way between the plates */
+ /* own random numbers with a fixed start: the picture changes smoothly with the sliders even when paused */
+ const rnd=s=>(s.n=(s.n*16807)%2147483647)/2147483647;
+ const step=(s,dt,p)=>{const E=ek(p);s.a+=dt*4.5*p.I;while(s.a>=1){s.a--;s.ph.push({r:.25,o:(rnd(s)-.5)*.55,k:rnd(s)})}
+  for(const f of s.ph)f.r+=2.6*dt;s.ph=s.ph.filter(f=>{if(f.r<dir[2])return true;if(E>0&&s.el.length<90)s.el.push({x:XL+.08,y:PY+f.o*.75,v:Math.sqrt(E*(.08+.92*f.k))});return false});
+  for(const e of s.el){e.v+=p.U/(2*(XR-XL))*1.5*dt;e.x+=1.5*e.v*dt}s.el=s.el.filter(e=>e.x<XR-.06&&e.x>XL+.05)};
+ const A=wide(host,{fit:[-1.95,2.45],mid:true,minW:5.9,h:370,dt:.02,alt:'Baňka se dvěma destičkami, světlo dopadá na levou a uvolňuje elektrony',
+  controls:[{id:'l',label:'vlnová délka \\(\\lambda\\)',min:150,max:700,step:5,value:400,unit:'nm'},{id:'I',label:'počet fotonů za sekundu',min:.2,max:2,step:.1,value:1,unit:'×'},{id:'U',label:'napětí \\(U\\)',min:-7,max:4,step:.1,value:0,unit:'V'},{id:'m',label:'kov levé destičky',options:K.map((k,i)=>[i,`${k[1]} (${nf(k[2],1)} eV)`]),value:0}],
+  init(p){const s={ph:[],el:[],a:0,n:7919};for(let i=0;i<130;i++)step(s,.02,p);return s},step,resetOnChange:true,onControl:()=>draw(),
+  draw(g,s,p){const vis=p.l>=390,C=vis?rgb(wl(p.l)):'c5',y0=-1.35;
+   /* wires, source and meter */
+   g.path([[XL,PY-.6],[XL,y0],[XR,y0],[XR,PY-.6]],{c:'mut',w:2});g.circle(1.1,y0,.33,{c:'ink',w:2,fill:'bg'});g.text(1.1,y0,'A',{align:'center',bold:true});g.text(1.1,y0-.5,`proud ${nf(cur(p,p.U),2)}`,{align:'center',size:12,c:'c4',bold:true});
+   g.rect(-1.45,y0-.24,.9,.48,{c:'ink',w:2,fill:'bg'});g.text(-1,y0,`${p.U<0?'−':p.U>.04?'+':''}${nf(Math.abs(p.U),1)} V`,{align:'center',size:12,bold:true});g.text(-1,y0-.5,'zdroj napětí',{align:'center',size:12,c:'mut'});
+   /* the tube */
+   const T=[];for(let i=0;i<=80;i++){const a=2*PI*i/80,c=Math.cos(a),q=Math.sin(a);T.push([Math.sign(c)*Math.abs(c)**.55*2.55,PY+Math.sign(q)*Math.abs(q)**.55*.98])}g.poly(T,{c:'mut',w:1.5,fill:'acc2',alpha:.07,stroke:false});g.path(T,{c:'mut',w:1.5});g.text(0,PY-.8,'vakuum',{align:'center',size:12,c:'mut'});
+   /* light */
+   const n=[-dir[1],dir[0]],at=(r,o)=>[SRC[0]+dir[0]*r+n[0]*o,SRC[1]+dir[1]*r+n[1]*o];g.poly([at(.1,-.12),at(dir[2],-.34),at(dir[2],.34),at(.1,.12)],{c:C,fill:C,alpha:.14,stroke:false});
+   for(const f of s.ph){const P=[];for(let i=0;i<=26;i++){const z=-.2+.4*i/26;if(f.r+z>dir[2])break;const q=.07*Math.cos(PI*z/.4)*Math.sin(2*PI*z/(.07+.1*(p.l-150)/550));P.push(at(f.r+z,f.o*f.r/dir[2]+q))}if(P.length>2)g.path(P,{c:C,w:2})}
+   g.poly([at(-.35,-.2),at(.12,-.2),at(.12,.2),at(-.35,.2)],{c:'ink',w:2,fill:'pan2'});g.text(SRC[0]+.5,SRC[1]+.12,vis?'světlo':'světlo (ultrafialové)',{size:12,bold:true});
+   /* plates and electrons */
+   g.line(XL,PY-.6,XL,PY+.6,{c:'ink',w:8});g.line(XR,PY-.6,XR,PY+.6,{c:'ink',w:8});for(const e of s.el)g.dot(e.x,e.y,{c:'c1',size:4});
+   g.text(XL+.12,PY-.8,K[p.m][1],{size:12,bold:true});g.text(.35,PY+.72,'elektrony',{c:'c1',bold:true,size:12,align:'left',dx:18})}});
+ function draw(){const v=A.p,W=K[v.m][2],E=HC/v.l,f=c0/(v.l*1e-9)/1e14,Ek=E-W,HF=h*1e14/eV,X=21;
+  plot($('w-foto-f'),{h:290,x:{label:'frekvence f [10¹⁴ Hz]',unit:'·10¹⁴ Hz',min:0,max:X},y:{label:'E_{k,max} [eV]',min:-6,max:6.5},legend:true,series:[...K.filter((k,i)=>i!==+v.m).map((k,i)=>({data:[[k[2]/HF,0],[X,X*HF-k[2]]],c:6,dash:'dot',thin:true,tip:false,label:i?undefined:'ostatní kovy'})),{data:[[0,-W],[W/HF,0]],c:1,dash:'dash',thin:true,tip:false},{data:[[W/HF,0],[X,X*HF-W]],c:1,label:K[v.m][1]}],lines:[{y:0,c:6}],marks:[{x:W/HF,y:0,shape:'dot',c:2,size:5,label:'práh'},{x:0,y:-W,shape:'dot',c:3,size:5,label:'−Φ'},{x:f,y:Ek,shape:'dot',c:4,size:7}]});
+  plot($('w-foto-u'),{h:290,x:{label:'napětí U [V]',min:-7,max:4},y:{label:'proud (poměrně)',min:0,max:2.2},legend:true,series:[{data:fnPts(U=>cur(v,U),-7,4,500),c:4,label:'proud elektronů'}],lines:[{x:0,c:6}],marks:[...(Ek>0?[{x:-Ek,y:0,shape:'dot',c:2,size:6,label:'−U_b'}]:[]),{x:v.U,y:cur(v,v.U),shape:'dot',c:4,size:7}]});
   say('w-foto-out',`Foton nese ${nv(E,2,{w:4})} eV, vytržení stojí ${nv(W,1)} eV. `+(Ek>0?`Zbyde E<sub>k,max</sub> = ${nv(Ek,2,{w:4})} eV, brzdné napětí ${nv(Ek,2,{w:4})} V, rychlost ${sc(Math.sqrt(2*Ek*eV/me),1,8)} m/s.`:`<b>Nestačí to</b>, neuvolní se nic, ať svítíš sebevíc. Prahová vlnová délka je ${nv(HC/W,0,{w:3})} nm.`))}
  draw()});
 
-/* ---------- Compton scattering ---------- */
-hot('w-comp',host=>{const calc=p=>{const f=p.f*PI/180,l=HC/p.E,dl=2.4263*(1-Math.cos(f)),l2=l+dl,E2=HC/l2,al=p.E/511,ps=p.f<1?PI/2:Math.atan(1/((1+al)*Math.tan(f/2)));return {f,l,l2,dl,E2,K:p.E-E2,ps}};
- const upd=p=>{const q=calc(p);say('w-comp-out',`λ = ${nv(q.l,2,{w:6})} pm → λ′ = ${nv(q.l2,2,{w:6})} pm, posun ${nv(q.dl,2,{w:4})} pm. Fotonu zbyde ${nv(q.E2,1,{w:5})} keV, elektron dostal ${nv(q.K,1,{w:5})} keV (${nv(100*q.K/p.E,0,{w:2})} %).`)};
- const A=wide(host,{fit:[-2.5,2.5],mid:true,minW:9,h:340,dt:.02,alt:'Srážka fotonu s elektronem',controls:[{id:'E',label:'energie fotonu',min:10,max:1000,step:10,value:200,unit:'keV'},{id:'f',label:'úhel rozptylu \\(\\varphi\\)',min:0,max:180,step:5,value:90,unit:'°'}],step:()=>{},onControl:(s,p)=>upd(p),
-  draw(g,s,p,t){const q=calc(p),X=g.WX/2,u=((t+.35)%3.2)/1.4-1,/* u < 0 before the collision */ls=.42,pk=(d,c0,l,c)=>{const n=[-d[1],d[0]],H=.75;const pts=[];for(let i=0;i<=120;i++){const z=-H+2*H*i/120,a=.3*Math.cos(PI*z/H/2)*Math.sin(2*PI*z/l),r=c0+z;pts.push([d[0]*r+n[0]*a,d[1]*r+n[1]*a])}g.path(pts,{c,w:2.5})};
-   const d2=[Math.cos(q.f),Math.sin(q.f)],de=[Math.cos(q.ps),-Math.sin(q.ps)],F=3.2;g.line(-X,0,X*.55,0,{c:'mut',w:1,dash:[5,5]});g.line(0,0,d2[0]*2.4,d2[1]*2.4,{c:'c2',w:1,dash:[5,5]});if(q.K>.01)g.line(0,0,de[0]*2.4,de[1]*2.4,{c:'c3',w:1,dash:[5,5]});
-   if(p.f>=15)g.path(fnPts(z=>z,0,q.f,40).map(z=>[.7*Math.cos(z[0]),.7*Math.sin(z[0])]),{c:'mut',w:1.5});if(p.f>=25)g.text(.95*Math.cos(q.f/2),.95*Math.sin(q.f/2),'φ',{align:'center',bold:true});
-   if(u<0){pk([1,0],u*F,ls,'c4');g.dot(0,0,{c:'c3',size:9})}else{pk(d2,Math.max(.01,u*F),ls*q.l2/q.l,'c2');const v=Math.sqrt(1-1/(1+q.K/511)**2);g.dot(de[0]*u*F*v,de[1]*u*F*v,{c:'c3',size:9})}
-   /* momentum triangle */const ox=X-2.6,oy=-1.1,sc=1.9,p2=q.E2/p.E*sc,a=[ox+sc,oy],b=[ox+d2[0]*p2,oy+d2[1]*p2];if(g.WX>10.5){g.text(ox-.1,oy-.35,'hybnost se zachová',{c:'mut',size:12});g.arrow(ox,oy,...a,{c:'c4',w:2.5});g.arrow(ox,oy,...b,{c:'c2',w:2.5});const o=p.f>160||p.f<12?-.16:0;if(q.K>.01)g.arrow(b[0],b[1]+o,a[0],a[1]+o,{c:'c3',w:2.5})}
-   leg(g,-X+.15,2.45,[['foton před','c4'],['foton po','c2'],['elektron','c3']])}});upd(A.p)});
+/* ---------- Compton scattering: one collision in three stages, energy account below, momentum in its own picture ---------- */
+hot('w-comp',host=>{const calc=p=>{const f=p.f*PI/180,l=HC/p.E,dl=2.4263*(1-Math.cos(f)),l2=l+dl,E2=HC/l2,al=p.E/511,ps=p.f<1?PI/2:Math.atan(1/((1+al)*Math.tan(f/2)));return {f,l,l2,dl,E2,K:p.E-E2,ps,d2:[Math.cos(f),Math.sin(f)],de:[Math.cos(ps),-Math.sin(ps)]}};
+ const T1=1.7,T2=2,T3=3.4,LS=.3,kev=x=>nf(x,x>.004&&x<9.95?1:0)+' keV';let B=null;
+ const upd=p=>{const q=calc(p);say('w-comp-out',`Vlna se prodloužila z ${nv(q.l,2,{w:6})} pm na ${nv(q.l2,2,{w:6})} pm, tedy o ${nv(q.dl,2,{w:4})} pm. Foton předal elektronu ${nv(100*q.K/p.E,0,{w:2})} % své energie.`);say('w-comp-u-out',`Foton odletěl pod úhlem ${nv(p.f,0,{w:3})}° nahoru, elektron pod úhlem ${q.K>.01?nv(Math.abs(q.ps*180/PI),0,{w:3}):S.nvNone(3)}° dolů.`);B&&B.paint()};
+ /* photon: 2.4 waves around the distance c0 on the ray d; bracket with the wavelength on one side, the energy on the other */
+ const ph=(g,d,c0,l,c,sym,en,al,off=.55)=>{const k=d[0]<-.33?-1:1,n=[-d[1]*k,d[0]*k],H=1.2*l,at=(r,o)=>[d[0]*r+n[0]*o,d[1]*r+n[1]*o],P=[];for(let i=0;i<=110;i++){const z=-H+2*H*i/110;P.push(at(c0+z,.26*Math.cos(PI*z/H/2)**.6*Math.cos(2*PI*z/l)))}g.path(P,{c,w:2.5,alpha:al});
+  const a=at(c0-l/2,-.4),b=at(c0+l/2,-.4);g.line(...a,...b,{c,w:1.5,alpha:al});for(const r of [-l/2,l/2])g.line(...at(c0+r,-.33),...at(c0+r,-.47),{c,w:1.5,alpha:al});const m=at(c0,-.66);g.text(...m,sym,{c,bold:true,size:14,align:'center'});
+  const e=at(c0,off);g.text(...e,en,{c,bold:true,size:12,align:k<0?'left':n[0]<-.35?'right':'center'})};
+ const A=wide(host,{fit:[-3.75,3.15],mid:true,minW:8.4,h:(host.clientWidth||900)<520?330:430,dt:.02,tmax:T3,alt:'Srážka fotonu s elektronem: před, náraz, po',controls:[{id:'E',label:'energie fotonu',min:20,max:500,step:10,value:200,unit:'keV'},{id:'f',label:'úhel rozptylu \\(\\varphi\\)',min:0,max:180,step:5,value:90,unit:'°'}],step:()=>{},onControl:(s,p)=>upd(p),
+  draw(g,s,p,t){t=t||0;const q=calc(p),miss=p.f<1,after=t>=T2-1e-6,hit=t>=T1&&!after,u=Math.min(1,Math.max(0,(t-T2)/(T3-T2-.15))),l2=LS*q.l2/q.l,cap=after&&miss?'3. Úhel 0°: foton proletěl a nic nepředal':after?'3. Po srážce: foton má delší vlnu, elektron letí pryč':hit&&!miss?'2. Náraz: foton předává elektronu energii':'1. Před srážkou: foton letí zleva, elektron stojí';
+   g.text(0,2.88,cap,{align:'center',bold:true,size:g.WX*g.k<420?12:14});
+   /* the set-up around: tube, piece of graphite, detector */
+   g.rect(-.8,-.8,1.6,1.6,{c:'mut',w:1,fill:'pan2',alpha:.6});if(!after)g.text(-.76,-.98,'kousek grafitu',{c:'mut',size:11});
+   g.rect(-4.1,-.28,.75,.56,{c:'ink',w:1.5,fill:'pan2'});g.text(-4.1,-.5,'rentgenka',{size:11,c:'mut'});
+   const D=2.25,n=[-q.d2[1],q.d2[0]],c=(r,o)=>[q.d2[0]*r+n[0]*o,q.d2[1]*r+n[1]*o];g.line(-3.35,0,2.6,0,{c:'mut',w:1,dash:[5,5]});g.line(0,0,...c(D,0),{c:'c2',w:1,dash:[5,5]});
+   g.poly([c(D,-.3),c(D,.3),c(D+.28,.3),c(D+.28,-.3)],{c:'ink',w:1.5,fill:'pan2'});const dl=q.f<1.2?c(D+.45,0):q.f<1.9?[q.d2[0]*(D+.14)+.42,q.d2[1]*(D+.14)]:q.f<2.25?[q.d2[0]*(D+.14)-.42,q.d2[1]*(D+.14)]:q.f<2.75?[q.d2[0]*(D+.14),q.d2[1]*(D+.14)+.5]:[q.d2[0]*(D+.14),-.95];g.text(...dl,'detektor',{size:11,c:'mut',align:q.f<1.9?'left':q.f<2.25?'right':'center'});
+   if(p.f>=15)g.path(lin(0,q.f,40).map(z=>[.52*Math.cos(z),.52*Math.sin(z)]),{c:'mut',w:1.5});if(p.f>=30&&(!after||u>=1))g.text(.7*Math.cos(q.f/2),.7*Math.sin(q.f/2),'φ',{align:'center',bold:true,size:13});
+   const x0=-2.35,x1=-1.2*LS-.12,inc=x0+(x1-x0)*Math.min(1,t/T1);
+   if(!after)ph(g,[1,0],inc,LS,'c4','λ','foton '+kev(p.E));else if(p.f<140)ph(g,[1,0],x0,LS,'c4','λ','foton před: '+kev(p.E),.55,-.95);
+   if(hit&&!miss)for(let i=0;i<8;i++){const a=PI/8+i*PI/4;g.line(.22*Math.cos(a),.22*Math.sin(a),.42*Math.cos(a),.42*Math.sin(a),{c:'c4',w:2.5})}
+   if(after){const H=1.2*l2,r=Math.min(H+.15,D-.05-H)+(Math.max(D-.05-H,H*.75)-Math.min(H+.15,D-.05-H))*u;ph(g,q.d2,r,l2,'c2','λ′','foton po: '+kev(q.E2),1,q.f>2.5?.95:.55);const v=Math.sqrt(1-1/(1+q.K/511)**2),R=(q.K>.01?.25+1.75*v:0)*u,e=[q.de[0]*R,q.de[1]*R];if(R>.05)g.arrow(...e,e[0]+q.de[0]*.6,e[1]+q.de[1]*.6,{c:'c3',w:2.5});g.dot(...e,{c:'c3',size:9});const tx=e[0]+q.de[0]*.7+.1,fit=g.px(tx)+108<g.px(g.WX/2);if(miss)g.text(0,-.5,'elektron stojí dál',{c:'c3',bold:true,size:12,align:'center'});else if(fit)g.text(tx,e[1]+q.de[1]*.7-.12,'elektron: '+kev(q.K),{c:'c3',bold:true,size:12});else g.text(g.WX/2-.1,e[1]+q.de[1]*.7-.5,'elektron: '+kev(q.K),{c:'c3',bold:true,size:12,align:'right'})}
+   else{g.dot(0,0,{c:'c3',size:9});if(!hit)g.text(.22,-.3,'elektron stojí',{c:'c3',bold:true,size:12})}
+   /* where the energy is */
+   const W=Math.min(g.WX/2-.35,3.9),y=-3.05,h=.3,k=after?q.E2/p.E:1;g.text(-W,y+.5,'kdo má energii',{size:12,c:'mut'});g.rect(-W,y,2*W*k,h,{c:after?'c2':'c4',w:1,fill:after?'c2':'c4'});if(k<.9995)g.rect(-W+2*W*k,y,2*W*(1-k),h,{c:'c3',w:1,fill:'c3'});
+   g.text(-W,y-.28,'foton '+kev(after?q.E2:p.E),{c:after?'c2':'c4',bold:true,size:12});g.text(W,y-.28,'elektron '+kev(after?q.K:0),{c:'c3',bold:true,size:12,align:'right'})}});
+ B=wide($('w-comp-u'),{fit:[-1.95,2.05],mid:true,minW:5.4,h:290,alt:'Hybnost fotonu a elektronu po srážce, rozdělená na směr doprava a nahoru',
+  draw(g){const p=A.p,q=calc(p),sc=1.6,ox=-.45,r=q.E2/p.E*sc,b=[ox+q.d2[0]*r,q.d2[1]*r],e=[ox+sc-q.d2[0]*r,-q.d2[1]*r],v=b[1],o=v<.12?.13:0,wx=g.WX/2;g.line(-wx+.1,0,wx-.1,0,{c:'line',w:1});
+   if(v>.12){g.line(b[0],0,...b,{c:'c2',w:1.5,dash:[4,4]});g.line(e[0],0,...e,{c:'c3',w:1.5,dash:[4,4]})}
+   if(v>.42){const L=q.d2[0]<-.05;g.text(b[0]+(L?-.1:.1),v*.5,'nahoru',{c:'c2',size:12,bold:true,align:L?'right':'left'});const w=g.px(e[0])+84<g.px(wx);g.text(w?e[0]+.1:wx-.1,w?-v*.5:e[1]-.24,'stejně dolů',{c:'c3',size:12,bold:true,align:w?'left':'right'})}
+   g.arrow(ox,0,ox+sc,0,{c:'c4',w:3.5});g.arrow(ox,o,b[0],b[1]+o,{c:'c2',w:3});if(q.K>.01)g.arrow(ox,-o,e[0],e[1]-o,{c:'c3',w:3});g.dot(ox,0,{c:'ink',size:4});
+   leg(g,-wx+.12,2,[['foton před','c4'],['foton po','c2'],['elektron po','c3']])}});
+ upd(A.p)});
 
 /* ---------- electrons one by one ---------- */
 hot('w-elek',host=>{const D0=.3,I=(x,p)=>{const dl=D0*Math.sqrt(100/p.E),z=PI*x/dl,e=z/4,n=Math.abs(e)<1e-6?1:(Math.sin(e)/e)**2;return n*(p.det?.5:Math.cos(z)**2)},NB=60;
