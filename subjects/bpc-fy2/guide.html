@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="cs" data-subject="bpc-fy2" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPC-FY2 příprava ke zkoušce</title>
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>BPC-FY2 · Fyzika 2</span>
+<h1>Osm myšlenek vysvětlí skoro všechno, zbytek je jejich použití</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Fyzika 2 vypadá jako halda nesouvisejících vzorců. Ve skutečnosti se v ní pořád dokola používá <b>pár principů</b>. Kdo je pochopí, většinu vztahů si odvodí nebo aspoň pozná, kdy platí.</p>
+<ol class="steps">
+<li><b>Termodynamika</b> – <a href="#teplo">teplo a teplota</a>, <a href="#plyn">molekuly</a>, <a href="#deje">děje v plynu</a>, <a href="#entropie">entropie</a>, <a href="#stroje">tepelné stroje</a></li>
+<li><b>Kmity a vlny</b> – <a href="#kmity">oscilátor</a>, <a href="#tlumeni">tlumení a rezonance</a>, <a href="#vlny">postupná vlna</a>, <a href="#skladani">skládání vln</a>, <a href="#doppler">Doppler</a></li>
+<li><b>Optika</b> – <a href="#svetlo">světlo jako vlna</a>, <a href="#polarizace">polarizace</a>, <a href="#lom">odraz a lom</a>, <a href="#interference">interference</a>, <a href="#difrakce">difrakce</a></li>
+<li><b>Moderní fyzika</b> – <a href="#kvanta">kvanta</a>, <a href="#foton">fotony</a>, <a href="#vlnacastice">vlny hmoty</a>, <a href="#jama">jáma</a>, <a href="#tunel">tunelování</a>, <a href="#atom">atom</a>, <a href="#laser">laser</a>, <a href="#pasy">polovodiče</a></li>
+</ol>
+<p><b>Jak číst:</b> každá kapitola začíná hlavní myšlenkou, pak je ukázka, se kterou jde hýbat, a postup, jak se s tím počítá. Co je pod <b>+</b>, na první čtení přeskoč.</p>
+<p>Tečka u kapitoly znamená <b>jádro</b>: princip, na kterém stojí ostatní kapitoly. Začni jím. Ke zkoušce ale patří všechny kapitoly.</p>
+<div class="warn"><b>Zakončení (2025/26):</b> semestr až 30 b (laboratoře 12, tři testy po 6), zápočet od 12 b. Písemná zkouška až 70 b má části termodynamika, kmity a vlny, optika, moderní fyzika a test. <b>Z každé ze čtyř částí musíš mít aspoň 5 b</b>, celkem aspoň 50 b. Povolená je kalkulačka a vytištěný soupis vztahů z e-learningu. Opsaný vzorec nestačí: chce se vysvětlení, obrázek a výpočet na víc kroků.</div>
+<p class="src">Zdroje: přednášky doc. M. Bartlové, doc. P. Sedláka a doc. Sedlákové (Kmity, Vlny, Optika I–III, Termodynamika I–III, Moderní fyzika I–III, 2023–24), okruhy látky a povolený soupis vztahů, sbírka příkladů M. Bartlové, osnova předmětu na vut.cz; k fyzice Halliday, Resnick, Walker. Výklad, příklady a ukázky jsou vlastní; co je navíc proti přednáškám, je označené.</p>
+</div>
+<div>
+<div class="card"><h4>Jedna myšlenka, čtyři podoby</h4>
+<p style="margin:.2em 0 .6em">Vlna sevřená mezi dvěma stěnami přežije, jen když se do prostoru vejde celý počet půlvln.</p>
+<div id="w-nit"></div>
+<p style="font-size:14px;margin:.4em 0 0" id="w-nit-out" aria-live="polite"></p></div>
+</div>
+</div>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#mapa" class="reql">Osm myšlenek</a><a href="#teplo">Teplo a teplota</a><a href="#plyn" class="reql">Plyn a molekuly</a><a href="#deje" class="reql">Děje a 1. zákon</a><a href="#entropie" class="reql">Entropie</a><a href="#stroje">Tepelné stroje</a><a href="#kmity" class="reql">Kmity</a><a href="#tlumeni">Tlumení a rezonance</a><a href="#vlny" class="reql">Postupná vlna</a><a href="#skladani" class="reql">Skládání vln</a><a href="#doppler">Dopplerův jev</a><a href="#svetlo">Světlo jako vlna</a><a href="#polarizace">Polarizace</a><a href="#lom" class="reql">Odraz, lom, čočky</a><a href="#interference" class="reql">Interference</a><a href="#difrakce" class="reql">Difrakce</a><a href="#kvanta">Záření a kvanta</a><a href="#foton" class="reql">Fotony</a><a href="#vlnacastice" class="reql">Vlny hmoty</a><a href="#jama" class="reql">Potenciálová jáma</a><a href="#tunel">Tunelování</a><a href="#atom" class="reql">Atom vodíku</a><a href="#laser">Laser</a><a href="#pasy">Pásy a polovodiče</a><a href="#vztahy">Vztahy: kdy který</a><a href="#penzum" class="reql">Jádro: umím to?</a><a href="#otazky">Okruhy</a><a href="#kviz">Kartičky</a>
+</nav>
+
+<!-- ============================================================ map -->
+<section id="mapa" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Vlastní shrnutí celého předmětu.</span></div>
+<h2>Osm myšlenek, ze kterých se dá zbytek poskládat</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Neuč se sto vzorců. Nauč se osm vět a u každého jevu se ptej, která z nich ho způsobuje.</p>
+</div>
+<p class="rules-h"><b>Velké soubory částic</b></p>
+<div class="rules">
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Teplo dodané plynu se rozdělí na změnu vnitřní energie a práci"><rect x="46" y="26" width="48" height="44" rx="4" class="x"/><path class="s" d="M8,48L36,48"/><path class="a" d="M44,48L35,43L35,53Z"/><path class="b" d="M94,48L122,48"/><path class="a" d="M132,48L122,43L122,53Z"/><text x="70" y="52" text-anchor="middle">ΔU</text><text class="o" x="22" y="40" text-anchor="middle">Q</text><text x="114" y="40" text-anchor="middle">W</text></svg><div><h4><span class="rn">1</span>Energie se neztratí</h4><p>Dodané teplo skončí jako <b>vnitřní energie</b> nebo jako <b>práce</b>. Nic třetího není. → <a href="#deje">děje</a></p></div></div>
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Molekuly se samy rozptýlí po celé nádobě"><rect x="6" y="20" width="58" height="56" rx="4" class="x"/><rect x="76" y="20" width="58" height="56" rx="4" class="x"/><g class="fd"><circle cx="14" cy="30" r="3"/><circle cx="22" cy="44" r="3"/><circle cx="15" cy="58" r="3"/><circle cx="26" cy="66" r="3"/><circle cx="29" cy="31" r="3"/><circle cx="31" cy="53" r="3"/><circle cx="84" cy="32" r="3"/><circle cx="100" cy="62" r="3"/><circle cx="112" cy="30" r="3"/><circle cx="126" cy="50" r="3"/><circle cx="118" cy="68" r="3"/><circle cx="92" cy="48" r="3"/></g><path class="a" d="M74,48L66,44L66,52Z"/></svg><div><h4><span class="rn">2</span>Pravděpodobnější vyhrává</h4><p>Samovolně se děje to, co se dá uskutečnit <b>víc způsoby</b>. Měří to entropie. → <a href="#entropie">entropie</a></p></div></div>
+</div>
+<p class="rules-h"><b>Kmity a vlny</b></p>
+<div class="rules">
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Parabola energie s kuličkou, kterou síla vrací do středu"><path class="b" d="M20,14C44,92 96,92 120,14"/><circle class="e" cx="101" cy="51" r="6"/><path class="s" d="M95,34L74,34"/><path class="o" style="fill:var(--c4)" d="M66,34L75,29L75,39Z"/><path class="x d" d="M70,12L70,74"/></svg><div><h4><span class="rn">3</span>Vratná síla dělá kmity</h4><p>Když síla roste úměrně výchylce a míří zpět, vyjde <b>vždy sinus</b>. Je jedno, jestli jde o pružinu, kyvadlo nebo obvod LC. → <a href="#kmity">kmity</a></p></div></div>
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Dvě vlny ve fázi se zesílí, v protifázi se zruší"><path class="b" d="M8,24q8,-14 16,0t16,0t16,0"/><path class="b" d="M8,48q8,-14 16,0t16,0t16,0"/><path class="s" style="stroke-dasharray:none;stroke-width:2.6" d="M8,78q8,-26 16,0t16,0t16,0"/><path class="b" d="M80,24q8,-14 16,0t16,0t16,0"/><path class="b" d="M80,48q8,14 16,0t16,0t16,0"/><path class="s" style="stroke-dasharray:none;stroke-width:2.6" d="M80,78L128,78"/></svg><div><h4><span class="rn">4</span>Vlny se sčítají</h4><p>Sejdou-li se vrcholy, vlna zesílí. Vrchol s dolem se zruší. Rozhoduje <b>rozdíl drah</b>. → <a href="#skladani">skládání</a>, <a href="#interference">interference</a>, <a href="#difrakce">difrakce</a></p></div></div>
+<div class="rule w"><svg viewBox="0 0 140 96" role="img" aria-label="Tři nejnižší stojaté vlny mezi dvěma stěnami"><path class="x" d="M14,6L14,90M126,6L126,90"/><path class="b" d="M14,26Q70,-6 126,26"/><path class="b" d="M14,54Q42,30 70,54T126,54"/><path class="b" d="M14,80Q32.7,60 51.3,80T88.7,80T126,80"/></svg><div><h4><span class="rn">5</span>Sevřená vlna má jen některé délky</h4><p>Mezi stěny se musí vejít <b>celý počet půlvln</b>. Proto má struna jen určité tóny a elektron v atomu jen určité energie. → <a href="#mody">struna</a>, <a href="#jama">jáma</a>, <a href="#atom">atom</a></p></div></div>
+</div>
+<p class="rules-h"><b>Mikrosvět</b></p>
+<div class="rules">
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Foton předá celou energii jednomu elektronu"><path class="s" style="stroke-dasharray:none" d="M10,22q5,-9 10,0t10,0t10,0t10,0"/><path class="a" style="fill:var(--c4)" d="M62,34L51,29L56,20Z"/><rect class="gz" x="20" y="58" width="100" height="30"/><path class="x" d="M20,58L120,58"/><circle class="e" cx="72" cy="66" r="5" style="fill:var(--c1)"/><path class="b" d="M80,50L104,22"/><path class="a" d="M110,15L107,27L99,20Z"/><text class="o" x="30" y="44">hf</text></svg><div><h4><span class="rn">6</span>Světlo se předává po kusech</h4><p>Jeden foton nese <b>hf</b> a předá ji naráz. Víc světla = víc fotonů, ne silnější fotony. → <a href="#foton">fotony</a>, <a href="#kvanta">záření</a></p></div></div>
+<div class="rule"><svg viewBox="0 0 140 96" role="img" aria-label="Vlnový balík a jeho pravděpodobnost výskytu"><path class="x" d="M6,60L134,60"/><path class="b" d="M20,60C30,60 32,54 38,60C44,68 48,40 55,50C62,86 66,18 72,28C78,98 82,30 88,48C94,74 98,52 104,60C110,64 114,60 122,60"/><path class="s" d="M14,58C44,56 52,14 71,14C90,14 98,56 128,58"/></svg><div><h4><span class="rn">7</span>Částice je vlna pravděpodobnosti</h4><p>Vlna s délkou <b>λ = h/p</b> neříká, kde částice je, ale s jakou šancí ji kde najdeš. → <a href="#vlnacastice">vlny hmoty</a></p></div></div>
+<div class="rule w"><svg viewBox="0 0 140 96" role="img" aria-label="Elektron přeskočí mezi hladinami a vyzáří foton"><path class="b" d="M16,18L92,18M16,38L92,38M16,82L92,82"/><path class="s" style="stroke-dasharray:none" d="M54,18L54,72"/><path style="fill:var(--c4)" d="M54,82L49,71L59,71Z"/><path class="s" style="stroke-dasharray:none" d="M66,52q5,-9 10,0t10,0t10,0t10,0"/><path style="fill:var(--c4)" d="M118,52L107,47L107,57Z"/><text class="o" x="112" y="38" text-anchor="middle">hf = ΔE</text></svg><div><h4><span class="rn">8</span>Barva světla prozradí rozdíl hladin</h4><p>Atom přijme nebo vydá jen takový foton, jehož energie <b>přesně odpovídá rozdílu dvou hladin</b>. Z toho plynou spektra, lasery i barva LED. → <a href="#atom">atom</a>, <a href="#laser">laser</a>, <a href="#pasy">polovodiče</a></p></div></div>
+</div>
+
+<h3 id="jak-resit">Jak řešit příklad, který nejde jen dosadit</h3>
+<ol class="steps">
+<li><b>Pojmenuj jev.</b> Která z osmi myšlenek tu pracuje?</li>
+<li><b>Nakresli obrázek</b> a vyznač, co je zadané a co hledáš.</li>
+<li><b>Najdi spojovací veličinu.</b> Těžší příklady mají dva kroky přes něco, co v zadání není: přes teplotu, energii fotonu, úhel nebo rozdíl drah.</li>
+<li><b>Převeď na základní jednotky</b> (K, m, J, Pa) a teprve potom dosaď.</li>
+<li><b>Zkontroluj rozum.</b> Viditelné světlo je 400–750 nm, vazby elektronů jsou v jednotkách eV, molekuly létají stovky m/s.</li>
+</ol>
+<ul class="take">
+<li>U každého jevu umět říct <b>proč</b>, ne jen vzorec.</li>
+<li>Stojatá vlna spojuje strunu, laser, jámu i atom.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ heat -->
+<section id="teplo" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Základ počítání</span><span class="src">Zdroje: přednáška Termodynamika I, sbírka příkladů, HRW kap. 18. Ukázka vlastní.</span></div>
+<h2>Teplota říká, kudy teplo poteče. Teplo je energie na cestě</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Teplo teče samo jen z teplejšího na studenější a přestane, až se teploty vyrovnají.</p>
+<dl>
+<dt>Teplota \( T \)</dt><dd>vlastnost tělesa. Říká, jak prudce se jeho částice hýbou.</dd>
+<dt>Vnitřní energie \( U \)</dt><dd>energie, která v tělese <b>je</b> (pohyb částic a síly mezi nimi).</dd>
+<dt>Teplo \( Q \)</dt><dd>energie, která mezi tělesy právě <b>přechází</b> kvůli rozdílu teplot. Těleso žádné teplo „nemá“.</dd>
+</dl></div>
+<div class="box warning" data-t="proč teplo není stavová veličina"><p>Teplotu, tlak, objem i vnitřní energii určíš z toho, v jakém stavu plyn <b>je</b>. Teplo a práce závisí na tom, jak se do něj <b>dostal</b>. Proto se píše \( \Delta U \), ale jen \( Q \) a \( W \), nikdy \( \Delta Q \).</p></div>
+
+<h3 id="kalorimetrie">Kalorimetrie: kolik jedno těleso vydá, tolik druhé přijme</h3>
+<p>Hoď led do vody. Voda chladne, led se ohřívá, taje a pak se ohřívá voda z něj. Skončí to tam, kde se obě křivky potkají.</p>
+<div id="w-kal-ctl"></div>
+<div id="w-kal"></div>
+<p class="res" id="w-kal-out" aria-live="polite"></p>
+<ul>
+<li><b>Vodorovný úsek</b> je tání: teplo přitéká, ale teplota stojí. Energie jde na rozbití vazeb, ne na rychlejší pohyb.</li>
+<li><b>Přidej led.</b> Když křivka vody protne vodorovný úsek, část ledu zbude a směs má přesně 0 °C.</li>
+</ul>
+<h4>Jak na to počítat</h4>
+<ol class="steps">
+<li>Teplo na změnu teploty: \( Q = mc\,\Delta T \). Na změnu skupenství: \( Q = mL \), teplota se přitom nemění.</li>
+<li>Napiš, že celkem se nic neztratí: \( \sum Q = 0 \), tedy \( Q_{\text{přijaté}} = |Q_{\text{odevzdané}}| \).</li>
+<li><b>Nejdřív ověř, kde to skončí.</b> Porovnej teplo, které voda vydá do 0 °C, s teplem na ohřátí a roztátí celého ledu. Teprve pak piš rovnici.</li>
+</ol>
+
+<h3 id="prenos">Teplo se šíří třemi způsoby</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Způsob</th><th>Jak funguje</th><th>Kde</th><th>Výkon</th></tr></thead><tbody>
+<tr><td><b>Vedení</b></td><td>částice si energii předávají nárazy, samy zůstávají na místě</td><td>hlavně pevné látky</td><td>\( P = kS\,\dfrac{T_1-T_2}{d} \)</td></tr>
+<tr><td><b>Proudění</b></td><td>teplejší tekutina má menší hustotu, stoupá a nese energii s sebou</td><td>jen kapaliny a plyny</td><td>závisí na proudění</td></tr>
+<tr><td><b>Záření</b></td><td>každé těleso vysílá elektromagnetické vlny</td><td>i ve vakuu</td><td>\( P = \sigma\varepsilon S\,(T^4 - T_0^4) \)</td></tr>
+</tbody></table></div>
+<ul>
+<li>\( T \) ve vzorci pro záření musí být v <b>kelvinech</b>. Dvojnásobná teplota znamená <b>16×</b> větší výkon.</li>
+<li>\( \varepsilon \) je emisivita (0 až 1). Dokonale černé těleso má 1: nejlíp pohlcuje a zároveň nejlíp září.</li>
+</ul>
+<details id="roztaznost"><summary>Teplotní roztažnost</summary><div>
+<p>Větší kmity atomů znamenají větší průměrnou vzdálenost. Délka se mění o \( \Delta L = \alpha L\,\Delta T \), objem o \( \Delta V = \beta V\,\Delta T \), u pevné látky \( \beta \doteq 3\alpha \) (tři rozměry, každý o \( \alpha \)).</p>
+<p><b>Otvor v ohřáté desce se zvětší</b>, ne zmenší. Deska se roztáhne celá stejně jako při zvětšení na kopírce, včetně díry. Bimetal se ohne, protože jeho dva kovy mají různé \( \alpha \).</p>
+</div></details>
+<details id="teplomer"><summary>Nultý zákon a proč se teplota měří zrovna plynem</summary><div>
+<p><b>Nultý zákon:</b> jsou-li A i B v rovnováze s C, jsou v rovnováze i navzájem. C je teploměr. Bez téhle věty by porovnávání teplot nemělo smysl.</p>
+<p>Rtuť i líh se roztahují každý trochu jinak, takže by každý teploměr ukazoval něco jiného. Velmi zředěné plyny se ale chovají všechny stejně, a to je základ ideální plynové stupnice: \( T = 273{,}16\,\unit{K}\cdot \lim\limits_{p_3\to 0} \dfrac{p}{p_3} \). Číslo 273,16 K je zvolená teplota trojného bodu vody.</p>
+</div></details>
+<details id="systemy"><summary>Otevřený, uzavřený a izolovaný systém</summary><div>
+<ul>
+<li><b>Otevřený</b> vyměňuje s okolím energii i látku (hrnec bez pokličky, člověk).</li>
+<li><b>Uzavřený</b> jen energii (plyn pod pístem).</li>
+<li><b>Izolovaný</b> nic (ideální termoska). Jen o něm mluví věta „entropie neklesá“.</li>
+</ul>
+<p>Veličiny, které se při spojení dvou stejných systémů zdvojnásobí, jsou <b>extenzivní</b> (hmotnost, objem, energie, entropie). Ty, které zůstanou, jsou <b>intenzivní</b> (teplota, tlak, hustota).</p>
+</div></details>
+<ul class="take">
+<li>Teplo je tok, vnitřní energie je zásoba, teplota určuje směr toku.</li>
+<li>Při tání a varu teplota stojí.</li>
+<li>U směsi s ledem nejdřív zjisti, jestli led roztaje celý.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ gas -->
+<section id="plyn" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Termodynamika II, HRW kap. 19. Ukázka vlastní.</span></div>
+<h2>Tlak i teplota jsou jen pohyb molekul</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Teplota měří <b>průměrnou pohybovou energii jedné molekuly</b>. Tlak je bubnování molekul do stěn.</p>
+<dl>
+<dt>Tlak</dt><dd>Dvakrát rychlejší molekula narazí dvakrát silněji a dvakrát častěji. Proto tlak roste s \( v^2 \).</dd>
+<dt>Teplota</dt><dd>\( \tfrac12 m v_{ef}^2 = \tfrac32 kT \). Stejná teplota = stejná průměrná energie, ať je molekula těžká, nebo lehká.</dd>
+<dt>Důsledek</dt><dd>Lehké molekuly musí létat rychleji, aby měly stejnou energii.</dd>
+</dl></div>
+
+<h3 id="maxwell">Molekuly nemají jednu rychlost, ale rozdělení</h3>
+<p>Nahoře molekuly v nádobě, dole kolik z nich má jakou rychlost. Šedá čárkovaná křivka je dusík při 300 K pro porovnání.</p>
+<div id="w-plyn"></div>
+<div id="w-plyn-p"></div>
+<p class="res" id="w-plyn-out" aria-live="polite"></p>
+<ul>
+<li><b>Ohřej plyn:</b> křivka se posune doprava a <b>rozplácne se</b>. Plocha pod ní zůstává 1, protože je to podíl všech molekul.</li>
+<li><b>Vyměň plyn za lehčí:</b> rychlosti stoupnou, ale průměrná energie molekuly se nezmění.</li>
+<li>Plocha pod křivkou mezi dvěma rychlostmi = <b>jaká část molekul</b> je má.</li>
+</ul>
+<div class="scroll"><table class="formulas"><thead><tr><th>Rychlost</th><th>Vztah</th><th>K čemu</th></tr></thead><tbody>
+<tr><td>nejpravděpodobnější</td><td>\( v_p = \sqrt{\dfrac{2RT}{M_m}} \)</td><td>vrchol křivky</td></tr>
+<tr><td>střední</td><td>\( \bar v = \sqrt{\dfrac{8RT}{\pi M_m}} \)</td><td>obyčejný průměr</td></tr>
+<tr><td>střední kvadratická</td><td>\( v_{ef} = \sqrt{\dfrac{3RT}{M_m}} = \sqrt{\dfrac{3kT}{m}} \)</td><td>energie a tlak</td></tr>
+</tbody></table></div>
+<p>Vždy \( v_p &lt; \bar v &lt; v_{ef} \), protože křivka má dlouhý ocas k vysokým rychlostem.</p>
+
+<h3 id="stavova">Stavová rovnice</h3>
+<p>Ideální plyn: molekuly jsou jen body, mimo srážky na sebe nepůsobí a srážky jsou pružné. Pak platí</p>
+\[ pV = nRT = NkT \]
+<ul>
+<li>\( n \) je počet molů, \( N = nN_A \) počet molekul, \( R = kN_A \). Teplota <b>vždy v kelvinech</b>.</li>
+<li>Nezávisí na tom, <b>jaký</b> plyn to je. Počítají se kusy, ne kilogramy.</li>
+<li>Molů je \( n = m/M_m \). Pozor na dvouatomové plyny: N₂ má 28 g/mol, ne 14.</li>
+</ul>
+
+<h3 id="stupne-volnosti">Stupně volnosti: kam všude se energie rozdělí</h3>
+<p>Molekula se umí hýbat více způsoby. Každý <b>nezávislý způsob</b> dostane v průměru \( \tfrac12 kT \).</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Molekula</th><th>Co umí</th><th>\( f \)</th><th>\( C_V \)</th><th>\( C_p = C_V + R \)</th><th>\( \gamma = C_p/C_V \)</th></tr></thead><tbody>
+<tr><td>jednoatomová (He, Ar)</td><td>posun ve 3 směrech</td><td>3</td><td>\( \tfrac32 R \)</td><td>\( \tfrac52 R \)</td><td>1,67</td></tr>
+<tr><td>dvouatomová (N₂, O₂)</td><td>posun + rotace kolem 2 os</td><td>5</td><td>\( \tfrac52 R \)</td><td>\( \tfrac72 R \)</td><td>1,40</td></tr>
+<tr><td>víceatomová nelineární (CH₄)</td><td>posun + rotace kolem 3 os</td><td>6</td><td>\( 3R \)</td><td>\( 4R \)</td><td>1,33</td></tr>
+</tbody></table></div>
+\[ U = \frac f2\,nRT = nC_VT \]
+<div class="box warning" data-t="vnitřní energie ideálního plynu závisí jen na teplotě"><p>Nezávisí na tlaku, objemu <b>ani na hmotnosti molekul</b>. Dva plyny se stejným počtem jednoatomových molekul potřebují na ohřátí o 10 K stejnou energii, i když jsou jedny molekuly čtyřikrát těžší.</p></div>
+<h4 id="cp-cv">Proč je \( C_p \) větší než \( C_V \)</h4>
+<p>Při stálém objemu jde všechno teplo do pohybu molekul. Při stálém tlaku se plyn ještě roztahuje a část energie <b>odevzdá jako práci</b> pístu. Na stejné ohřátí proto potřebuješ víc tepla, přesně o \( R \) na mol a kelvin.</p>
+<details id="odvozeni-tlaku" class="deriv"><summary>Odvození tlaku z nárazů</summary><div>
+<ol class="steps">
+<li>Molekula narazí do stěny rychlostí \( v_x \) a odrazí se: stěna dostane hybnost \( 2mv_x \).</li>
+<li>Do stejné stěny se vrátí za čas \( 2a/v_x \), když \( a \) je délka nádoby.</li>
+<li>Průměrná síla jedné molekuly je \( \dfrac{2mv_x}{2a/v_x} = \dfrac{mv_x^2}{a} \).</li>
+<li>Sečti přes \( N \) molekul a vyděl plochou stěny. Žádný směr není výjimečný, takže \( \overline{v_x^2} = \tfrac13 v_{ef}^2 \): \[ p = \frac{Nm v_{ef}^2}{3V} \]</li>
+<li>Porovnej s \( pV = NkT \) a dostaneš \( \tfrac12 mv_{ef}^2 = \tfrac32kT \).</li>
+</ol></div></details>
+<details id="realny-plyn"><summary>Kdy plyn není ideální</summary><div>
+<p>Při velkém tlaku a nízké teplotě už molekuly zabírají nezanedbatelný objem a přitahují se. Van der Waalsova rovnice to opraví dvěma konstantami: \( \left(p + \dfrac{an^2}{V^2}\right)(V - nb) = nRT \). Člen s \( a \) je přitahování, \( nb \) vlastní objem molekul.</p>
+<p>Kapacita \( C_V \) dvouatomových plynů navíc roste s teplotou po schodech: rotace a kmity se „zapnou“, až když je \( kT \) srovnatelné s jejich energiovými hladinami. Klasická fyzika tohle vysvětlit neumí, viz <a href="#jama">kvantování</a>.</p>
+</div></details>
+<ul class="take">
+<li>Stejná teplota = stejná střední kinetická energie posuvného pohybu, ne stejná rychlost.</li>
+<li>\( \Delta U = nC_V\Delta T \) platí pro <b>každý</b> děj ideálního plynu, i když se objem mění.</li>
+<li>Počet stupňů volnosti určí \( C_V \), \( C_p \) i \( \gamma \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ processes -->
+<style>
+.ebar{margin:.6em 0;font-size:15px}.ebar>div{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) auto;gap:12px;align-items:center;margin:6px 0}
+.ebar i{position:relative;height:18px;background:linear-gradient(var(--mut),var(--mut)) 50% 0/1px 100% no-repeat,var(--pan2);border-radius:4px;overflow:hidden}.ebar u{position:absolute;top:0;bottom:0;border-radius:2px;transition:none}
+@media(max-width:600px){.ebar>div{grid-template-columns:minmax(0,1fr) auto}.ebar i{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="deje" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednášky Termodynamika I a II, semestrální práce, HRW kap. 18 a 19. Ukázka vlastní.</span></div>
+<h2>První zákon: co plynu dáš, to zahřeje molekuly, nebo pohne pístem</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>\( \Delta U = Q - W \). Teplo \( Q \) je dovnitř, práce \( W \) ven. Co zbyde, zůstane v plynu.</p>
+<dl>
+<dt>Znaménka</dt><dd>\( Q &gt; 0 \): plyn teplo přijal. \( W &gt; 0 \): plyn konal práci, tedy se <b>rozpínal</b>.</dd>
+<dt>Práce</dt><dd>\( W = \int p\,\mathrm dV \), to je <b>plocha pod křivkou</b> v p–V diagramu.</dd>
+<dt>Děje</dt><dd>Každý ze čtyř základních dějů jen vynuluje nebo zjednoduší jeden člen.</dd>
+</dl></div>
+
+<h3 id="pv">Vyber děj a sleduj, kam energie jde</h3>
+<p>Plyn začíná vždy ve stejném stavu: 100 kPa, 10 l, 300 K. Vybarvená plocha je práce.</p>
+<div id="w-deje-ctl"></div>
+<div id="w-deje"></div>
+<div id="w-deje-bar"></div>
+<p class="res" id="w-deje-out" aria-live="polite"></p>
+<ul>
+<li><b>Porovnej izotermu a adiabatu.</b> Adiabata je strmější. Plyn se při ní rozpíná na vlastní útratu, chladne, a tlak proto klesá rychleji.</li>
+<li><b>Zkus volnou expanzi.</b> Plyn vletí do prázdna, do ničeho netlačí, práce je nulová a teplota zůstane. V diagramu jde nakreslit jen začátek a konec.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Děj</th><th>Co stojí</th><th>\( W \)</th><th>\( Q \)</th><th>\( \Delta U \)</th></tr></thead><tbody>
+<tr><td><b>izochorický</b></td><td>\( V \)</td><td>0</td><td>\( nC_V\Delta T \)</td><td>\( = Q \)</td></tr>
+<tr><td><b>izobarický</b></td><td>\( p \)</td><td>\( p\,\Delta V = nR\,\Delta T \)</td><td>\( nC_p\Delta T \)</td><td>\( nC_V\Delta T \)</td></tr>
+<tr><td><b>izotermický</b></td><td>\( T \)</td><td>\( nRT\ln\dfrac{V_2}{V_1} \)</td><td>\( = W \)</td><td>0</td></tr>
+<tr><td><b>adiabatický</b></td><td>nic, ale \( Q=0 \)</td><td>\( = -\Delta U \)</td><td>0</td><td>\( nC_V\Delta T \)</td></tr>
+<tr><td><b>volná expanze</b></td><td>\( T \) (nevratný děj)</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td><b>cyklický</b></td><td>vrátí se na začátek</td><td>plocha uvnitř</td><td>\( = W \)</td><td>0</td></tr>
+</tbody></table></div>
+<p>Adiabata: \( pV^\gamma = \text{konst.} \), a po dosazení stavové rovnice \( TV^{\gamma-1} = \text{konst.} \)</p>
+
+<h3 id="cyklus">Cyklus: tabulka, která vyřeší každý takový příklad</h3>
+<ol class="steps">
+<li><b>Dopočítej teploty v rozích</b> ze stavové rovnice. Na poměry stačí \( \dfrac{p_1V_1}{T_1} = \dfrac{p_2V_2}{T_2} \), látkové množství znát nemusíš.</li>
+<li><b>Pro každou stranu</b> napiš \( \Delta U = nC_V\Delta T \). Platí vždycky.</li>
+<li><b>Práci</b> urči jako plochu pod úsekem. Doprava kladná, doleva záporná, svislý úsek nula.</li>
+<li><b>Teplo</b> dopočítej jako \( Q = \Delta U + W \). Nemusíš si pamatovat vzorec pro každý děj.</li>
+<li><b>Kontrola:</b> součet \( \Delta U \) za cyklus musí být 0 a součet \( Q \) se musí rovnat součtu \( W \).</li>
+</ol>
+<div class="box tip" data-t="směr oběhu"><p>Po směru hodinových ručiček: \( W &gt; 0 \), stroj koná práci (motor). Proti směru: \( W &lt; 0 \), práci dodáváš a stroj čerpá teplo (chladnička).</p></div>
+<div class="box example" data-t="stlač a ochlaď"><p>Dvouatomový plyn (3 l, 1 atm, 20 °C) adiabaticky stlačíš na 1 l a pak při stálém tlaku ochladíš zpátky na 20 °C.</p>
+<ol class="steps">
+<li>\( \gamma = 1{,}4 \), takže \( p_2 = 1\cdot 3^{1{,}4} = 4{,}66\,\unit{atm} \).</li>
+<li>\( T_2 = 293\cdot 3^{0{,}4} = 455\,\unit{K} = 182\,\unit{°C} \). Stlačení plyn zahřálo, i když žádné teplo nedostal. Dodal jsi mu práci.</li>
+<li>Pak platí \( V/T = \text{konst.} \): \( V_3 = 1\cdot\dfrac{293}{455} = 0{,}64\,\unit{l} \).</li>
+</ol></div>
+<details id="adiabata-odvozeni" class="deriv"><summary>Odvození rovnice adiabaty</summary><div>
+<ol class="steps">
+<li>\( Q = 0 \), takže \( nC_V\,\mathrm dT = -p\,\mathrm dV \).</li>
+<li>Diferenciál stavové rovnice: \( p\,\mathrm dV + V\,\mathrm dp = nR\,\mathrm dT \).</li>
+<li>Vyluč \( \mathrm dT \) a použij \( R = C_p - C_V \): \( \dfrac{\mathrm dp}{p} + \gamma\dfrac{\mathrm dV}{V} = 0 \).</li>
+<li>Integruj: \( \ln p + \gamma\ln V = \text{konst.} \), tedy \( pV^\gamma = \text{konst.} \)</li>
+</ol></div></details>
+<ul class="take">
+<li>Práce je plocha pod křivkou, teplo dopočítáš z prvního zákona.</li>
+<li>Adiabatický neznamená „se stálou teplotou“. Naopak: teplota se mění právě proto, že teplo nemůže dovnitř ani ven.</li>
+<li>Vnitřní energie se po celém cyklu vrátí, teplo a práce ne.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ entropy -->
+<section id="entropie" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Termodynamika III, HRW kap. 20. Ukázky vlastní.</span></div>
+<h2>Entropie počítá možnosti a příroda jde tam, kde jich je víc</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nic molekuly nenutí rozprostřít se. Jen je <b>nesrovnatelně víc způsobů</b>, jak být rozprostřené, než jak být v jednom rohu.</p>
+<dl>
+<dt>Problém</dt><dd>První zákon by dovolil, aby se kámen sám ochladil a vyskočil. Energie by seděla. Přesto se to neděje.</dd>
+<dt>Nápad</dt><dd>Spočítej, kolika způsoby \( W \) se dá daný stav uskutečnit. Entropie je \( S = k\ln W \).</dd>
+<dt>Druhý zákon</dt><dd>Entropie <b>izolovaného</b> systému neklesá. U nevratného děje roste, u vratného stojí.</dd>
+</dl></div>
+
+<h3 id="molekuly-v-krabici">Proč se plyn sám nevrátí do poloviny nádoby</h3>
+<p>Všechny molekuly začínají vlevo. Pak vždy náhodně vybraná molekula přeskočí na druhou stranu. Žádná síla, jen náhoda.</p>
+<div id="w-box"></div>
+<p class="res" id="w-box-out" aria-live="polite"></p>
+<ul>
+<li>S <b>6 molekulami</b> se občas všechny sejdou vlevo. Vychází to v průměru jednou za 64 pokusů.</li>
+<li>Se <b>100 molekulami</b> bys čekal déle, než je stáří vesmíru. Molekul v litru vzduchu je přes 10²². Tomu říkáme „nikdy“.</li>
+</ul>
+
+<h3 id="entropie-vypocet">Jak se entropie počítá z tepla</h3>
+\[ \Delta S = \int \frac{\mathrm dQ_{\text{vrat}}}{T} \]
+<p>Proč se dělí teplotou? Stejné teplo udělá ve studeném tělese <b>větší nepořádek</b> než v horkém. Je to jako zakašlat v tiché knihovně a na rušné ulici.</p>
+<div class="scroll"><table class="formulas"><thead><tr><th>Situace</th><th>\( \Delta S \)</th><th>Odkud</th></tr></thead><tbody>
+<tr><td>stálá teplota (tání, izoterma)</td><td>\( \dfrac QT \)</td><td>\( T \) jde před integrál</td></tr>
+<tr><td>ohřátí tělesa</td><td>\( mc\ln\dfrac{T_2}{T_1} \)</td><td>\( \mathrm dQ = mc\,\mathrm dT \)</td></tr>
+<tr><td>plyn, stálý objem</td><td>\( nC_V\ln\dfrac{T_2}{T_1} \)</td><td>\( \mathrm dQ = nC_V\,\mathrm dT \)</td></tr>
+<tr><td>plyn, stálý tlak</td><td>\( nC_p\ln\dfrac{T_2}{T_1} \)</td><td>\( \mathrm dQ = nC_p\,\mathrm dT \)</td></tr>
+<tr><td>izoterma i <b>volná expanze</b></td><td>\( nR\ln\dfrac{V_2}{V_1} \)</td><td>viz níže</td></tr>
+<tr><td>vratný adiabatický děj, celý cyklus</td><td>0</td><td>\( Q = 0 \); návrat do stejného stavu</td></tr>
+</tbody></table></div>
+<div class="box warning" data-t="nevratný děj a jeho entropie"><p>Při volné expanzi je \( Q = 0 \), ale \( \Delta S \) nula není. Vzorec chce teplo <b>vratného</b> děje. Entropie je stavová, takže si mezi stejnými dvěma stavy vymysli náhradní vratný děj (tady izotermu) a spočítej ji po něm.</p></div>
+
+<h3 id="vyrovnani">Dvě tělesa se vyrovnají, protože tam je entropie největší</h3>
+<p>Dva stejné měděné bloky v izolované krabici, dohromady mají pořád stejnou energii. Posuvníkem vybíráš, jakou teplotu má první blok. Druhý dopočítá zákon zachování energie.</p>
+<div id="w-dve-ctl"></div>
+<div id="w-dve"></div>
+<p class="res" id="w-dve-out" aria-live="polite"></p>
+<p>Každá poloha posuvníku splní první zákon. Druhý zákon vybere jedinou: <b>vrchol křivky</b>. Horký blok entropii ztratí, studený jí získá víc.</p>
+
+<details id="formulace"><summary>Různé formulace druhého zákona a proč říkají totéž</summary><div>
+<ul>
+<li><b>Entropie:</b> entropie izolovaného systému neklesá.</li>
+<li><b>Clausius:</b> teplo samo nepřejde ze studenějšího na teplejší. (Entropie by klesla: \( -\tfrac{Q}{T_S}+\tfrac{Q}{T_H}&lt;0 \).)</li>
+<li><b>Kelvin:</b> žádný cyklický stroj nemůže jen odebírat teplo a celé ho měnit na práci. (Zásobník by entropii ztratil a nikdo by ji nezískal.)</li>
+<li><b>Carnot:</b> žádný motor mezi dvěma lázněmi nemá větší účinnost než vratný.</li>
+</ul></div></details>
+<details id="vratny"><summary>Vratný a nevratný děj</summary><div>
+<p><b>Vratný</b> děj jde nekonečně pomalu přes rovnovážné stavy, bez tření. Můžeš ho pustit pozpátku a <b>systém i okolí</b> se vrátí přesně do původního stavu. V praxi neexistuje, je to ideální mez.</p>
+<p><b>Nevratné</b> je tření, vyrovnání teplot, volná expanze, míchání, hoření. Pomalý děj s třením vratný není.</p>
+<p>Entropie jednotlivého systému klesat může: mraznička vyrobí z vody led. Okolí ale získá víc.</p></div></details>
+<details id="shoda"><summary>Že statistika a teplo dají totéž číslo</summary><div>
+<p>Při volné expanzi na dvojnásobný objem má každá molekula dvakrát víc možností, kde být. \( N \) molekul má \( 2^N \)krát víc: \( \Delta S = k\ln 2^N = Nk\ln 2 = nR\ln 2 \). Po náhradní izotermě: \( \Delta S = \dfrac QT = \dfrac{nRT\ln2}{T} = nR\ln2 \). Stejné.</p></div></details>
+<details id="treti-zakon"><summary>Třetí zákon</summary><div>
+<p>U absolutní nuly zbývá látce jediný nejnižší stav, takže \( W = 1 \) a \( S \to 0 \), ať je tlak nebo objem jakýkoli. Důsledek: na 0 K se <b>nedá dostat konečným počtem kroků</b>. Poslední zbytky tepla není kam odložit.</p></div></details>
+<ul class="take">
+<li>Entropie roste, protože stavů s větší entropií je víc.</li>
+<li>Věta „neklesá“ platí jen pro izolovaný systém.</li>
+<li>U nevratného děje počítej entropii po náhradním vratném.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ heat engines -->
+<section id="stroje" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Termodynamika III, počítačové cvičení, HRW kap. 20. Ukázky vlastní; Ottův cyklus je navíc.</span></div>
+<h2>Motor musí část tepla vyhodit, jinak by porušil druhý zákon</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Teplo z horké lázně s sebou nese entropii. Práce žádnou nenese. Entropii proto musíš <b>odložit do studené lázně</b> a s ní i kus tepla.</p>
+<dl>
+<dt>Motor</dt><dd>\( Q_H = W + Q_S \), účinnost \( \eta = \dfrac{W}{Q_H} = 1 - \dfrac{Q_S}{Q_H} \)</dd>
+<dt>Mez</dt><dd>\( \dfrac{Q_S}{T_S} \ge \dfrac{Q_H}{T_H} \), a z toho \( \eta \le 1 - \dfrac{T_S}{T_H} \) (Carnot)</dd>
+<dt>Obráceně</dt><dd>Chladnička a tepelné čerpadlo za práci přenáší teplo ze studeného do teplého.</dd>
+</dl></div>
+
+<h3 id="motor">Zkus postavit motor, který je moc dobrý</h3>
+<p>Nastav teploty a kolik práce chceš z 1000 J tepla. Šířka šipek je množství energie. Hlídej účet za entropii.</p>
+<div id="w-motor"></div>
+<p class="res" id="w-motor-out" aria-live="polite"></p>
+<ul>
+<li>Práci zvyšuj, dokud entropie nevyjde záporně. Hranice je přesně Carnotova účinnost.</li>
+<li>Účinnost zvedneš teplejším ohřívačem, nebo chladnějším chladičem. Lepší olej tuhle mez neposune.</li>
+</ul>
+
+<h3 id="cykly">Cyklus v p–V a T–S diagramu</h3>
+<p>V T–S diagramu je plocha pod křivkou <b>teplo</b>. Carnotův cyklus je v něm obdélník, a proto je na první pohled vidět, že lepší mezi dvěma teplotami být nemůže.</p>
+<div id="w-cyk-ctl"></div>
+<div class="g2"><div id="w-cyk-pv"></div><div id="w-cyk-ts"></div></div>
+<div class="scroll" id="w-cyk-tab"></div>
+<p class="res" id="w-cyk-out" aria-live="polite"></p>
+<div class="g2">
+<div class="card"><h4>Carnotův cyklus</h4><ol class="steps">
+<li>Izotermická expanze při \( T_H \): bere teplo.</li>
+<li>Adiabatická expanze: ochladí se na \( T_S \).</li>
+<li>Izotermická komprese při \( T_S \): odevzdá teplo.</li>
+<li>Adiabatická komprese: ohřeje se zpět.</li></ol>
+<p>Teplo se vyměňuje jen při stejné teplotě s lázní, takže nikde nevzniká entropie navíc.</p></div>
+<div class="card"><h4>Chladnička a tepelné čerpadlo</h4>
+<p>Je to stejný stroj, liší se tím, co z něj chceš:</p>
+<p>\( K_{ch} = \dfrac{Q_S}{W} \le \dfrac{T_S}{T_H-T_S} \)</p>
+<p>\( K_{t} = \dfrac{Q_H}{W} = K_{ch} + 1 \)</p>
+<p>Oba faktory smí být větší než 1. Nevyrábíš teplo, jen ho přesouváš. Čím menší rozdíl teplot, tím levněji.</p></div>
+</div>
+<div class="box warning" data-t="teploty v kelvinech"><p>Motor mezi 200 °C a 20 °C nemá mez \( 1-\tfrac{20}{200} = 90\,\% \), ale \( 1 - \tfrac{293}{473} = 38\,\% \).</p></div>
+<ul class="take">
+<li>Účinnost omezuje jen poměr teplot v kelvinech.</li>
+<li>Bez studené lázně motor nefunguje.</li>
+<li>Vratný stroj má za cyklus celkovou změnu entropie nula, skutečný kladnou.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ oscillator -->
+<section id="kmity" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Kmity, semestrální práce, HRW kap. 15. Ukázka vlastní.</span></div>
+<h2>Jakmile síla roste s výchylkou a táhne zpátky, vyjde sinus</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Síla vrací těleso do rovnováhy. Tam už ale dorazí s rychlostí, přejede ji a hraje se nanovo.</p>
+<dl>
+<dt>Rovnice</dt><dd>\( ma = -kx \), po vydělení \( \ddot x + \omega^2x = 0 \). Kdykoli takovou rovnici uvidíš, máš harmonické kmity a před \( x \) si přečteš \( \omega^2 \).</dd>
+<dt>Řešení</dt><dd>\( x = x_m\cos(\omega t + \varphi) \)</dd>
+<dt>Co určuje co</dt><dd>\( \omega \) dává <b>soustava</b> (tuhost a hmotnost). \( x_m \) a \( \varphi \) dává to, <b>jak jsi ji rozhýbal</b>. Perioda na amplitudě nezávisí.</dd>
+</dl></div>
+
+<h3 id="oscilator">Závaží na pružině, kruhový pohyb a energie najednou</h3>
+<p>Kmitání je <b>stín rovnoměrného otáčení</b>. Vlevo se otáčí ručička, její průmět na osu je výchylka závaží.</p>
+<div id="w-osc"></div>
+<p class="res" id="w-osc-out" aria-live="polite"></p>
+<ul>
+<li><b>V krajní poloze</b> je rychlost nula a zrychlení největší. <b>Uprostřed</b> naopak.</li>
+<li>Rychlost předbíhá výchylku o čtvrt periody, zrychlení je přesně v protifázi: \( a = -\omega^2 x \).</li>
+<li>Zvětši amplitudu. Perioda se nezmění: závaží má delší cestu, ale táhne ho větší síla.</li>
+</ul>
+<div class="scroll"><table class="formulas"><thead><tr><th>Veličina</th><th>Vztah</th><th>Největší hodnota</th></tr></thead><tbody>
+<tr><td>výchylka</td><td>\( x = x_m\cos(\omega t+\varphi) \)</td><td>\( x_m \)</td></tr>
+<tr><td>rychlost</td><td>\( v = -\omega x_m\sin(\omega t+\varphi) \)</td><td>\( v_m = \omega x_m \) (uprostřed)</td></tr>
+<tr><td>zrychlení</td><td>\( a = -\omega^2x \)</td><td>\( a_m = \omega^2x_m \) (v krajích)</td></tr>
+<tr><td>energie</td><td>\( E = \tfrac12mv^2 + \tfrac12kx^2 \)</td><td>\( E = \tfrac12kx_m^2 = \tfrac12mv_m^2 \)</td></tr>
+</tbody></table></div>
+
+<h3 id="energie-kmitu">Energie je nejrychlejší cesta k rychlosti</h3>
+<p>Když se příklad ptá na rychlost v nějaké poloze, čas nepotřebuješ. Napiš zákon zachování energie:</p>
+\[ \tfrac12kx_m^2 = \tfrac12mv^2 + \tfrac12kx^2 \quad\Rightarrow\quad v = \omega\sqrt{x_m^2 - x^2} \]
+<p>V polovině výchylky je potenciální energie jen <b>čtvrtina</b> celkové, protože roste s druhou mocninou. Půl na půl je to až v \( x = x_m/\sqrt2 \).</p>
+
+<h3 id="oscilatory">Stejná rovnice, jiné převleky</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Soustava</th><th>Co táhne zpátky</th><th>Co přejede rovnováhu</th><th>\( \omega \)</th></tr></thead><tbody>
+<tr><td>závaží na pružině</td><td>tuhost \( k \)</td><td>hmotnost \( m \)</td><td>\( \sqrt{k/m} \)</td></tr>
+<tr><td>matematické kyvadlo</td><td>tíha</td><td>hmotnost (vykrátí se)</td><td>\( \sqrt{g/l} \)</td></tr>
+<tr><td>fyzické kyvadlo</td><td>moment tíhy \( mgd \)</td><td>moment setrvačnosti \( J \)</td><td>\( \sqrt{mgd/J} \)</td></tr>
+<tr><td>obvod LC</td><td>napětí nabitého kondenzátoru</td><td>cívka brání změně proudu</td><td>\( 1/\sqrt{LC} \)</td></tr>
+</tbody></table></div>
+<ul>
+<li>U kyvadla to platí jen pro <b>malé výchylky</b>, kdy \( \sin\theta \doteq \theta \). \( d \) je vzdálenost těžiště od osy.</li>
+<li>Perioda kyvadla nezávisí na hmotnosti. Čtyřikrát delší kyvadlo kývá dvakrát pomaleji.</li>
+</ul>
+<div class="box warning" data-t="svislá pružina"><p>Závaží pružinu protáhne o \( y_r = mg/k \) a pak kmitá <b>kolem této nové polohy</b> se stejnou \( \omega \). Tíha posune střed, periodu nezmění. Pustíš-li závaží z nenatažené pružiny, je amplituda právě \( y_r \) a celkově klesne o \( 2y_r \). Z protažení dostaneš i periodu bez hmotnosti: \( \omega = \sqrt{g/y_r} \).</p></div>
+<details id="fyzicke-kyvadlo" class="deriv"><summary>Odvození pro kyvadlo</summary><div>
+<ol class="steps">
+<li>Moment tíhy vrací kyvadlo zpět: \( J\ddot\theta = -mgd\sin\theta \).</li>
+<li>Pro malé úhly \( \sin\theta \doteq \theta \): \( \ddot\theta + \dfrac{mgd}{J}\theta = 0 \). Před \( \theta \) stojí \( \omega^2 \).</li>
+<li>Matematické kyvadlo má \( J = ml^2 \) a \( d = l \), takže \( \omega^2 = g/l \).</li>
+</ol></div></details>
+<ul class="take">
+<li>Z pohybové rovnice si \( \omega^2 \) přečteš jako číslo u výchylky.</li>
+<li>Rychlost v dané poloze počítej z energie.</li>
+<li>Amplituda neovlivní periodu.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ damping -->
+<section id="tlumeni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Kmity, HRW kap. 15. Ukázky vlastní.</span></div>
+<h2>Tlumení kmity uspí, správně načasované postrkování je rozjede</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Tlumení energii ubírá, budicí síla ji dodává. Rezonance nastane, když se dodává <b>vždy ve správnou chvíli</b>, tedy v rytmu vlastních kmitů.</p>
+<dl>
+<dt>Tlumené</dt><dd>\( \ddot x + 2\delta\dot x + \omega^2x = 0 \), kde \( \delta = b/2m \) (v obvodu RLC \( \delta = R/2L \))</dd>
+<dt>Nucené</dt><dd>vpravo přibude \( f_m\cos\omega_bt \)</dd>
+</dl></div>
+
+<h3 id="utlum">Tři druhy tlumení</h3>
+<div id="w-tlum-ctl"></div>
+<div id="w-tlum"></div>
+<p class="res" id="w-tlum-out" aria-live="polite"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Tlumení</th><th>Podmínka</th><th>Co je vidět</th></tr></thead><tbody>
+<tr><td><b>slabé</b></td><td>\( \delta &lt; \omega \)</td><td>kmity s obálkou \( x_m\e^{-\delta t} \) a úhlovou frekvencí \( \omega_{tl} = \sqrt{\omega^2-\delta^2} \)</td></tr>
+<tr><td><b>kritické</b></td><td>\( \delta = \omega \)</td><td>nejrychlejší návrat bez překmitu</td></tr>
+<tr><td><b>silné</b></td><td>\( \delta &gt; \omega \)</td><td>bez kmitů a líně, jako v medu</td></tr>
+</tbody></table></div>
+<ul>
+<li>Tlumené kmity jsou vždy o něco <b>pomalejší</b> než netlumené.</li>
+<li>Energie jde s druhou mocninou amplitudy, klesá proto <b>dvakrát rychleji</b>: \( E = E_0\e^{-2\delta t} \).</li>
+<li>Kritické tlumení chceš u ručičkového přístroje nebo u tlumiče auta.</li>
+</ul>
+
+<h3 id="rezonance">Rezonance</h3>
+<p>Po odeznění začátku kmitá soustava <b>s frekvencí budicí síly</b>, ne se svou vlastní. Jak moc, to záleží na tom, jak blízko si obě frekvence jsou.</p>
+<div id="w-rez-ctl"></div>
+<div class="g2"><div id="w-rez"></div><div id="w-rez-t"></div></div>
+<p class="res" id="w-rez-out" aria-live="polite"></p>
+<ul>
+<li><b>Pomalé buzení:</b> soustava sílu poslušně sleduje, je s ní ve fázi.</li>
+<li><b>V rezonanci</b> se výchylka zpožďuje o čtvrt periody. Síla je pak ve fázi s <b>rychlostí</b>, a proto pořád jen dodává energii.</li>
+<li><b>Rychlé buzení:</b> soustava nestíhá a jde proti síle.</li>
+<li>Méně tlumení = vyšší a užší vrchol. Bez tlumení by amplituda rostla nade všechny meze.</li>
+</ul>
+<p>Vrchol leží v \( \omega_b = \sqrt{\omega^2 - 2\delta^2} \), při malém tlumení prakticky v \( \omega \).</p>
+<details id="rezonance-vzorec"><summary>Vztah pro amplitudu a fázi</summary><div>
+\[ x_m = \frac{f_m}{\sqrt{(\omega^2-\omega_b^2)^2 + 4\delta^2\omega_b^2}},\qquad \tan\varphi = \frac{2\delta\omega_b}{\omega^2-\omega_b^2} \]
+<p>\( \varphi \) je zpoždění výchylky za silou (0 až 180°).</p></div></details>
+<ul class="take">
+<li>Tlumení rozhoduje porovnáním \( \delta \) a \( \omega \).</li>
+<li>Ustálené nucené kmity mají frekvenci buzení.</li>
+<li>Rezonance = energie se dodává ve správném rytmu.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ travelling wave -->
+<section id="vlny" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Vlny, semestrální práce, HRW kap. 16. Ukázka vlastní.</span></div>
+<h2>Vlna nenese látku. Každý bod jen se zpožděním opakuje souseda</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Bod ve vzdálenosti \( x \) dělá přesně to, co dělal zdroj <b>před časem \( x/v \)</b>.</p>
+<dl>
+<dt>Rovnice</dt><dd>dosaď do kmitu zpožděný čas: \( y = y_m\sin\omega\left(t-\dfrac xv\right) = y_m\sin(\omega t - kx) \)</dd>
+<dt>Dva pohledy</dt><dd><b>Fotka</b> (pevný čas) ukáže vlnovou délku \( \lambda \). <b>Film jednoho bodu</b> (pevné místo) ukáže periodu \( T \).</dd>
+<dt>Spojení</dt><dd>za jednu periodu se vlna posune o jednu vlnovou délku: \( v = \lambda/T = \lambda f = \omega/k \)</dd>
+</dl></div>
+
+<h3 id="postupna">Sleduj oranžový bod, ne vlnu</h3>
+<div id="w-vlna"></div>
+<p class="res" id="w-vlna-out" aria-live="polite"></p>
+<ul>
+<li>Bod se pohybuje <b>jen nahoru a dolů</b>. Doprava jde tvar a energie.</li>
+<li>Rychlost bodu a rychlost vlny jsou <b>dvě různé věci</b>. Vlna běží stálou rychlostí \( v \), bod kmitá nejvýš rychlostí \( v_{p,m} = \omega y_m \).</li>
+</ul>
+<h4>Jak ze vzorce vyčíst směr</h4>
+<p>Hřeben je tam, kde se fáze nemění. Když je u \( x \) a \( t \) <b>opačné znaménko</b> (\( kx-\omega t \)), musí s rostoucím \( t \) růst i \( x \): vlna jde <b>doprava</b>. <b>Stejná znaménka</b> (\( kx+\omega t \)) znamenají <b>doleva</b>.</p>
+<div class="scroll"><table class="formulas"><thead><tr><th>Veličina</th><th>Vztah</th><th>Význam</th></tr></thead><tbody>
+<tr><td>\( k \) [rad/m]</td><td>\( 2\pi/\lambda \)</td><td>o kolik radiánů se fáze změní na metru</td></tr>
+<tr><td>\( \omega \) [rad/s]</td><td>\( 2\pi f \)</td><td>o kolik radiánů za sekundu</td></tr>
+<tr><td>\( v \) na struně</td><td>\( \sqrt{F/\mu} \)</td><td>napětí / hmotnost na metr</td></tr>
+<tr><td>\( v \) zvuku</td><td>\( \sqrt{K/\rho} \)</td><td>pružnost / hustota</td></tr>
+</tbody></table></div>
+<div class="box tip" data-t="rychlost určuje prostředí, frekvenci zdroj"><p>Když vlna přejde do jiného prostředí, <b>frekvence se nezmění</b> (zdroj kmitá pořád stejně). Změní se rychlost a s ní vlnová délka. Platí to pro zvuk i pro světlo.</p></div>
+
+<h3 id="intenzita">Energie a intenzita</h3>
+<p>Intenzita je výkon na metr čtvereční: \( I = \tfrac12\rho v\omega^2y_m^2 \). Důležité je, že roste s <b>druhou mocninou amplitudy</b>.</p>
+<ul>
+<li><b>Bodový zdroj:</b> výkon se rozprostře na povrch koule, takže \( I = \dfrac{P}{4\pi r^2} \). Dvakrát dál = čtvrtina.</li>
+<li><b>Rovinná vlna</b> (třeba laser) se nerozbíhá a bez pohlcování intenzitu drží.</li>
+</ul>
+<details id="druhy-vln"><summary>Příčné a podélné, rovinné a kulové</summary><div>
+<ul>
+<li><b>Příčná:</b> kmitá se kolmo na šíření (struna, světlo). Jde polarizovat.</li>
+<li><b>Podélná:</b> kmitá se ve směru šíření (zvuk ve vzduchu). Polarizovat nejde.</li>
+<li><b>Vlnoplocha</b> spojuje místa se stejnou fází. <b>Paprsek</b> je na ni kolmý a ukazuje, kam energie jde.</li>
+</ul></div></details>
+<details id="vlnova-rovnice"><summary>Vlnová rovnice</summary><div>
+\[ \frac{\partial^2y}{\partial t^2} = v^2\,\frac{\partial^2y}{\partial x^2} \]
+<p>Čte se takhle: <b>kde je struna víc prohnutá, tam ji napětí víc táhne zpátky.</b> Vyhoví jí jakýkoli tvar, který se posouvá: \( f(x-vt) \) i \( f(x+vt) \). A protože je lineární, součet dvou řešení je taky řešení. Odtud se bere <a href="#skladani">skládání vln</a>.</p></div></details>
+<ul class="take">
+<li>Fotka → \( \lambda \) a \( k \). Film bodu → \( T \) a \( \omega \).</li>
+<li>Rychlost vlny a rychlost bodu nejsou totéž.</li>
+<li>Intenzita jde s druhou mocninou amplitudy.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ superposition -->
+<section id="skladani" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Vlny, semestrální práce, HRW kap. 16 a 17. Ukázky vlastní.</span></div>
+<h2>Vlny se sčítají a jedním sečtením dostaneš tři různé jevy</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Výchylky se v každém bodě prostě <b>sečtou</b>. Vlny si přitom nevadí a jdou dál, jako by se nepotkaly.</p>
+<dl>
+<dt>Stejný směr</dt><dd>stejná frekvence, posun fáze → <b>interference</b></dd>
+<dt>Proti sobě</dt><dd>stejná frekvence → <b>stojatá vlna</b></dd>
+<dt>Blízké frekvence</dt><dd>→ <b>rázy</b> (zázněje), zvuk sílí a slábne</dd>
+</dl></div>
+
+<h3 id="superpozice">Vyber situaci a pusť čas</h3>
+<div id="w-sum"></div>
+<p class="res" id="w-sum-out" aria-live="polite"></p>
+
+<h3 id="podminky">Kdy se zesílí a kdy zruší</h3>
+<div class="g2">
+<div class="card"><h4>Zesílí se (konstruktivní)</h4><p>Dráhy se liší o <b>celý počet vlnových délek</b>: \( \Delta L = m\lambda \). Hřeben potká hřeben. Amplituda je dvojnásobná, intenzita <b>čtyřnásobná</b>.</p></div>
+<div class="card"><h4>Zruší se (destruktivní)</h4><p>Dráhy se liší o <b>půl vlny navíc</b>: \( \Delta L = \left(m+\tfrac12\right)\lambda \). Hřeben potká důl.</p></div>
+</div>
+<p>Převod mezi rozdílem drah a fází: \( \dfrac{\Delta\varphi}{2\pi} = \dfrac{\Delta L}{\lambda} \). Energie se přitom neztratí, jen se přesune z tmavých míst do světlých.</p>
+
+<h3 id="stojata">Stojatá vlna</h3>
+\[ y = 2y_m\sin(kx)\cos(\omega t) \]
+<p>Místo a čas se <b>rozpojily</b>: každý bod má svou pevnou amplitudu a všechny kmitají současně.</p>
+<ul>
+<li><b>Uzly</b> stojí, <b>kmitny</b> kmitají nejvíc. Sousední uzly jsou od sebe \( \lambda/2 \).</li>
+<li>Vzniká odrazem. Na <b>pevném konci</b> se vlna obrátí a je tam uzel, na <b>volném</b> se neobrátí a je tam kmitna.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Postupná vlna</th><th>Stojatá vlna</th></tr></thead><tbody>
+<tr><td><b>Amplituda</b></td><td>všude stejná</td><td>závisí na místě</td></tr>
+<tr><td><b>Fáze</b></td><td>mění se s místem</td><td>mezi uzly stejná, za uzlem opačná</td></tr>
+<tr><td><b>Energie</b></td><td>přenáší se</td><td>nepřenáší se</td></tr>
+</tbody></table></div>
+
+<h3 id="mody">Struna a píšťala: vejde se jen něco</h3>
+<div id="w-mody-ctl"></div>
+<div id="w-mody"></div>
+<p class="res" id="w-mody-out" aria-live="polite"></p>
+<ul>
+<li><b>Oba konce stejné</b> (struna, otevřená píšťala): \( L = n\dfrac{\lambda}{2} \), \( f_n = n\dfrac{v}{2L} \).</li>
+<li><b>Jeden pevný, druhý volný:</b> \( L = (2n-1)\dfrac{\lambda}{4} \). Vyjdou jen <b>liché</b> násobky základní frekvence.</li>
+<li>Rozdíl sousedních frekvencí struny je právě \( f_1 \). Tím zjistíš základní tón, i když znáš jen dva vyšší.</li>
+</ul>
+<div class="box tip" data-t="tohle si zapamatuj na moderní fyziku"><p>Elektron v jámě je stejná úloha: vlna sevřená mezi stěnami. <b>Kvantování energie není záhada navíc, je to struna.</b> Viz <a href="#jama">potenciálová jáma</a>.</p></div>
+
+<h3 id="razy">Rázy</h3>
+<p>Dvě blízké frekvence jsou chvíli ve fázi, chvíli proti sobě. Hlasitost kolísá s frekvencí \( f_r = |f_1-f_2| \). Podle toho se ladí nástroje: jakmile rázy zmizí, ladí.</p>
+<ul class="take">
+<li>Vždy se ptej na <b>rozdíl drah v jednotkách λ</b>.</li>
+<li>Stojatá vlna = dvě stejné vlny proti sobě.</li>
+<li>Okraje vyberou, které vlnové délky přežijí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ Doppler -->
+<section id="doppler" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Vlny, HRW kap. 17. Ukázka vlastní.</span></div>
+<h2>Pohyb zdroje vlny stlačí, pohyb posluchače je jen rychleji sbírá</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Jakmile vlna opustí zdroj, šíří se rychlostí prostředí a zdroj na ni už nemá vliv.</p>
+<dl>
+<dt>Jede zdroj</dt><dd>Každý další hřeben pustí z jiného místa. Před sebou má hřebeny <b>blíž u sebe</b>: mění se \( \lambda \).</dd>
+<dt>Jede posluchač</dt><dd>Hřebeny jsou rozmístěné pořád stejně, jen jich za sekundu <b>potká víc</b>.</dd>
+</dl></div>
+<h3 id="doppler-ukazka">Rozjeď zdroj</h3>
+<div id="w-dopp"></div>
+<p class="res" id="w-dopp-out" aria-live="polite"></p>
+\[ f' = f\,\frac{v \pm v_D}{v \mp v_Z} \]
+<ul>
+<li>\( v \) je rychlost zvuku, \( v_D \) detektoru (posluchače) nahoře, \( v_Z \) zdroje dole.</li>
+<li><b>Znaménka neopisuj, rozmysli je.</b> Přibližování musí frekvenci zvýšit: nahoře plus, dole minus. Vzdalování naopak.</li>
+</ul>
+<div class="box example" data-t="odraz od pohybujícího se auta"><p>U radaru nebo odrazu počítej <b>dvakrát</b>. Auto nejdřív vlnu přijme jako pohybující se posluchač a pak ji vyšle jako pohybující se zdroj. Blíží-li se rychlostí \( u \): \( f' = f\,\dfrac{v+u}{v-u} \).</p></div>
+<p><b>Rázová vlna:</b> když je zdroj rychlejší než zvuk, svoje hřebeny předjede. Naskládají se do kužele a pro polovinu jeho vrcholového úhlu platí \( \sin\alpha = \dfrac{v}{v_Z} \). Slyšíš ho jako třesk.</p>
+<ul class="take">
+<li>Zdroj mění vlnovou délku, posluchač počet potkaných hřebenů.</li>
+<li>Znaménka urči z toho, jestli se přibližují.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ light as EM wave -->
+<section id="svetlo" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Optika III (elektromagnetická optika), HRW kap. 33. Ukázka vlastní.</span></div>
+<h2>Světlo je pole, které se samo žene dopředu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Měnící se elektrické pole vytváří magnetické a měnící se magnetické vytváří elektrické. Jedno obnovuje druhé a celé to letí prostorem bez jakékoli látky.</p>
+<dl>
+<dt>Rychlost</dt><dd>vyjde z konstant elektřiny a magnetismu: \( c = \dfrac{1}{\sqrt{\varepsilon_0\mu_0}} = 3\cdot10^8\,\unit{m/s} \). Tak se poznalo, že světlo je elektromagnetická vlna.</dd>
+<dt>Směry</dt><dd>\( \vb E \perp \vb B \perp \) směr šíření. Vlna je <b>příčná</b>.</dd>
+<dt>Poměr</dt><dd>obě pole jsou <b>ve fázi</b> a v každém okamžiku \( E = cB \)</dd>
+</dl></div>
+
+<h3 id="em-vlna">Rovinná vlna v prostoru</h3>
+<p>Otáčej myší nebo prstem. Šipky ukazují pole v různých místech ve stejném okamžiku. Vlna jde ve směru osy <i>y</i>, \( \vb E \) kmitá podél <i>z</i>, \( \vb B \) podél <i>x</i>.</p>
+<div id="w-em"></div>
+
+<h3 id="poynting">Kolik energie světlo nese</h3>
+<ul>
+<li><b>Poyntingův vektor</b> \( \vb S = \vb E\times\vb H = \dfrac{1}{\mu_0}\vb E\times\vb B \) ukazuje, kudy energie teče a kolik jí je na metr čtvereční.</li>
+<li><b>Intenzita</b> je jeho průměr v čase: \( I = \dfrac{1}{2}v\varepsilon E_m^2 \). Zase <b>druhá mocnina amplitudy</b>, stejně jako u všech vln.</li>
+<li><b>Hustota energie</b> (energie v metru krychlovém) je \( w = \varepsilon_0E^2 \) a letí rychlostí \( c \), takže \( I = c\,\overline{w} \). Elektrická a magnetická část nesou každá <b>přesně polovinu</b>.</li>
+<li>Bodový zdroj: \( I = \dfrac{P}{4\pi r^2} \).</li>
+</ul>
+<h3 id="tlak-zareni">Světlo tlačí</h3>
+<p>Vlna nese i hybnost. Když světlo plochu zasáhne a <b>pohltí</b> se, tlačí na ni \( p_r = I/c \). Když se <b>odrazí</b>, změní se jeho hybnost dvakrát víc a tlak je \( 2I/c \). Je to stejné jako míč, který se zastaví, nebo odskočí.</p>
+<details id="maxwell-rovnice"><summary>Maxwellovy rovnice slovy</summary><div>
+<div class="scroll"><table class="stack"><thead><tr><th>Integrální tvar</th><th>Diferenciální tvar</th><th>Co říká</th></tr></thead><tbody>
+<tr><td>\( \oint \vb D\cdot\mathrm d\vb S = Q \)</td><td>\( \nabla\cdot\vb D = \rho \)</td><td>elektrické siločáry začínají a končí na nábojích</td></tr>
+<tr><td>\( \oint \vb B\cdot\mathrm d\vb S = 0 \)</td><td>\( \nabla\cdot\vb B = 0 \)</td><td>magnetické siločáry jsou uzavřené, samostatný pól neexistuje</td></tr>
+<tr><td>\( \oint \vb E\cdot\mathrm d\vb l = -\dfrac{\mathrm d\Phi_B}{\mathrm dt} \)</td><td>\( \nabla\times\vb E = -\dfrac{\partial\vb B}{\partial t} \)</td><td>měnící se \( \vb B \) vyrobí \( \vb E \) (indukce)</td></tr>
+<tr><td>\( \oint \vb H\cdot\mathrm d\vb l = I + \dfrac{\mathrm d\Phi_D}{\mathrm dt} \)</td><td>\( \nabla\times\vb H = \vb J + \dfrac{\partial\vb D}{\partial t} \)</td><td>\( \vb H \) vyrobí proud, nebo měnící se \( \vb D \)</td></tr>
+</tbody></table></div>
+<p>Vlnu dají poslední dvě dohromady. Ve vakuu bez nábojů a proudů z nich vyjde vlnová rovnice \( \nabla^2\vb E = \varepsilon_0\mu_0\dfrac{\partial^2\vb E}{\partial t^2} \) a rychlost si přečteš u druhé derivace podle času.</p></div></details>
+<details id="spektrum"><summary>Spektrum elektromagnetických vln</summary><div>
+<p>Všechno je to tentýž jev, liší se jen vlnová délka. Od nejdelších: <b>rádiové</b> (nad 1 m), <b>mikrovlny</b> (1 mm až 1 m), <b>infračervené</b> (750 nm až 1 mm), <b>viditelné</b> (400 až 750 nm, fialová je nejkratší), <b>ultrafialové</b> (10 až 400 nm), <b>rentgenové</b> (10 pm až 10 nm), <b>gama</b> (pod 10 pm).</p>
+<p>Hranice jsou dohodnuté a zdroje se v nich trochu liší.</p></div></details>
+<ul class="take">
+<li>\( \vb E \), \( \vb B \) a směr šíření jsou na sebe kolmé, \( E = cB \).</li>
+<li>Intenzita jde s \( E_m^2 \).</li>
+<li>Tlak při odrazu je dvojnásobný proti pohlcení.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ polarization -->
+<section id="polarizace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Optika III, semestrální práce, HRW kap. 33. Ukázky vlastní; křivky odrazivosti jsou navíc.</span></div>
+<h2>Polarizátor propustí jen průmět pole do svého směru</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Vektor \( \vb E \) může kmitat v libovolném směru kolmo na paprsek. Polarizátor pustí jen složku podél své osy a <b>zbytek pohltí</b>.</p>
+<dl>
+<dt>Polarizované světlo</dt><dd>projde \( E\cos\theta \), a protože \( I\sim E^2 \), vyjde Malusův zákon \( I = I_0\cos^2\theta \)</dd>
+<dt>Nepolarizované</dt><dd>všechny směry stejně, průměr \( \cos^2\theta \) je polovina: projde \( I_0/2 \)</dd>
+<dt>Za filtrem</dt><dd>je světlo <b>vždy</b> polarizované podél osy filtru, ať přišlo jakékoli</dd>
+</dl></div>
+
+<h3 id="malus">Tři filtry za sebou</h3>
+<p>Na začátku je nepolarizované světlo. Krátké čárky ukazují směr kmitání po každém filtru.</p>
+<div id="w-pol"></div>
+<p class="res" id="w-pol-out" aria-live="polite"></p>
+<ul>
+<li>Nastav 0° a 90° a prostřední filtr vypni. Neprojde nic.</li>
+<li><b>Teď prostřední zapni na 45°.</b> Přidal jsi překážku a světlo projde! Filtr totiž není síto: pootočí směr kmitání, a pro třetí filtr už zbyde nějaká složka.</li>
+</ul>
+<h4>Postup pro víc filtrů</h4>
+<ol class="steps">
+<li>První filtr a nepolarizované světlo: krát \( \tfrac12 \).</li>
+<li>Každý další: krát \( \cos^2 \) úhlu <b>mezi ním a předchozím</b> filtrem, ne úhlu od svislice.</li>
+</ol>
+
+<h3 id="brewster">Polarizace odrazem: Brewsterův úhel</h3>
+<p>Odražené světlo vyrábějí elektrony v látce, které rozkmitá vlna uvnitř. Elektron ale <b>nevyzařuje ve směru, ve kterém kmitá</b>. Když je lomený a odražený paprsek na sebe kolmý, jedna polarizace se odrazit nemá jak.</p>
+<div id="w-brew-ctl"></div>
+<div id="w-brew"></div>
+<p class="res" id="w-brew-out" aria-live="polite"></p>
+\[ \theta_B + \theta_2 = 90^\circ \quad\Rightarrow\quad \tan\theta_B = \frac{n_2}{n_1} \]
+<p>Polarizační brýle toho využívají: odlesky od vody a silnice jsou polarizované vodorovně, a filtr se svislou osou je odstraní.</p>
+<details id="polarizace-druhy"><summary>Druhy polarizace a další způsoby, jak ji získat</summary><div>
+<ul>
+<li><b>Lineární:</b> \( \vb E \) kmitá v jedné rovině. <b>Kruhová a eliptická:</b> koncový bod \( \vb E \) obíhá, protože dvě kolmé složky jsou fázově posunuté.</li>
+<li><b>Dvojlom:</b> krystal (vápenec) má pro různé polarizace různý index lomu a rozdělí paprsek na dva, kolmo polarizované.</li>
+<li><b>Rozptyl:</b> modrá obloha je částečně polarizovaná.</li>
+</ul></div></details>
+<ul class="take">
+<li>Nepolarizované světlo ztratí na prvním filtru polovinu, dál platí \( \cos^2 \).</li>
+<li>Úhel se bere mezi sousedními filtry.</li>
+<li>Při Brewsterově úhlu svírá odražený a lomený paprsek 90°.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ refraction -->
+<section id="lom" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Optika I, semestrální práce, HRW kap. 33 a 34. Ukázky vlastní.</span></div>
+<h2>Světlo se láme, protože v látce zpomalí</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Vlnoplocha dopadne šikmo. Jeden její kraj zpomalí dřív než druhý, a tím se celá <b>stočí</b>, jako auto, které najede jedním kolem do písku.</p>
+<dl>
+<dt>Index lomu</dt><dd>\( n = c/v \). Kolikrát je světlo v látce pomalejší než ve vakuu.</dd>
+<dt>Zákon lomu</dt><dd>\( n_1\sin\theta_1 = n_2\sin\theta_2 \). Úhly se měří <b>od kolmice</b>.</dd>
+<dt>Frekvence</dt><dd>zůstane, zkrátí se vlnová délka: \( \lambda_n = \lambda/n \)</dd>
+</dl></div>
+
+<h3 id="snell">Nech paprsek dopadnout</h3>
+<p>Tenké čáry jsou vlnoplochy. V hustším prostředí jsou blíž u sebe.</p>
+<div id="w-lom"></div>
+<p class="res" id="w-lom-out" aria-live="polite"></p>
+<ul>
+<li><b>Do hustšího</b> (\( n_2 &gt; n_1 \)): láme se <b>ke kolmici</b>. <b>Do řidšího:</b> od kolmice.</li>
+<li>Prohoď prostředí a zvětšuj úhel. V <b>mezním úhlu</b> lomený paprsek jede po rozhraní a dál už se všechno jen odráží.</li>
+</ul>
+<h3 id="uplny-odraz">Úplný odraz</h3>
+<p>Lomený paprsek by musel mít \( \sin\theta_2 &gt; 1 \), a to nejde. Mezní úhel najdeš dosazením \( \theta_2 = 90^\circ \):</p>
+\[ \sin\theta_m = \frac{n_2}{n_1}\qquad(\text{jen když } n_1 &gt; n_2) \]
+<p>Používá se v optických vláknech, odrazných hranolech a endoskopech.</p>
+<div class="box example" data-t="paprsek uvnitř skleněného kvádru"><p>Paprsek vejde ze vzduchu horní stěnou kvádru (\( n = 1{,}3 \)) pod úhlem \( \alpha \) a dopadne na svislou boční stěnu. Kdy se tam odrazí celý?</p>
+<ol class="steps">
+<li><b>Boční stěna:</b> \( \sin\theta_m = 1/1{,}3 \), \( \theta_m = 50{,}3^\circ \).</li>
+<li><b>Geometrie:</b> kolmice horní a boční stěny jsou na sebe kolmé, takže úhel lomu nahoře je \( 90^\circ - 50{,}3^\circ = 39{,}7^\circ \).</li>
+<li><b>Horní stěna:</b> \( \sin\alpha = 1{,}3\sin39{,}7^\circ \), \( \alpha = 56{,}2^\circ \).</li>
+<li><b>Smysl:</b> pro menší \( \alpha \) dopadne paprsek na bok šikměji a odrazí se taky. Obecně vyjde \( \sin\alpha_{max} = \sqrt{n^2-1} \).</li>
+</ol></div>
+<details id="fermat"><summary>Fermatův princip: světlo jde cestou, která trvá nejkratší dobu</summary><div>
+<p>Plavčík stojí na pláži a ve vodě se někdo topí. Po písku běží rychleji, než plave, a proto neběží rovně: kus navíc si dá po písku. Světlo dělá totéž.</p>
+<p>Posuvníkem vyber, kde paprsek překročí rozhraní vzduch–sklo. Čára času má minimum přesně tam, kde platí zákon lomu.</p>
+<div id="w-fer-ctl"></div>
+<div class="g2"><div id="w-fer"></div><div id="w-fer-t"></div></div>
+<p class="res" id="w-fer-out" aria-live="polite"></p>
+<p>Součin \( nd \) se jmenuje <b>optická dráha</b>. Je to dráha ve vakuu, na kterou by světlo potřebovalo stejný čas. Budeš ji potřebovat u <a href="#tenka-vrstva">tenké vrstvy</a>.</p></div></details>
+<h3 id="disperze">Disperze</h3>
+<p>Index lomu závisí na vlnové délce. Ve skle je pro fialovou <b>větší</b> než pro červenou, takže se fialová láme víc. Hranol i kapky vody proto rozloží bílé světlo na barvy. Duha je lom, odraz uvnitř kapky a druhý lom.</p>
+
+<h3 id="cocky">Tenká čočka</h3>
+<p>Čočka je zakřivená tak, aby se všechny paprsky z jednoho bodu zase sešly v jednom bodě. Stačí nakreslit dva z nich.</p>
+<div id="w-coc"></div>
+<p class="res" id="w-coc-out" aria-live="polite"></p>
+\[ \frac1a + \frac1{a'} = \frac1f,\qquad \beta = -\frac{a'}{a} \]
+<ul>
+<li>\( a \) je vzdálenost předmětu, \( a' \) obrazu. Vyjde-li \( a' &lt; 0 \), obraz je <b>zdánlivý</b> a leží před čočkou.</li>
+<li>\( \beta &lt; 0 \) znamená obraz <b>převrácený</b>. Optická mohutnost je \( 1/f \) v dioptriích.</li>
+<li>Rovnoběžný paprsek jde za čočkou přes ohnisko, paprsek středem se neláme.</li>
+</ul>
+<details id="pristroje"><summary>Zrcadla a optické přístroje</summary><div>
+<ul>
+<li><b>Rovinné zrcadlo:</b> zdánlivý obraz stejně daleko za zrcadlem. <b>Duté zrcadlo</b> má ohnisko v \( R/2 \) (blízko osy); přesně soustředí jen parabola.</li>
+<li><b>Oko:</b> skutečný převrácený obraz na sítnici, zaostřuje změnou zakřivení čočky. Bez námahy čte ze 25 cm (konvenční zraková vzdálenost).</li>
+<li><b>Lupa:</b> předmět mezi ohniskem a čočkou, obraz zdánlivý, vzpřímený a zvětšený.</li>
+<li><b>Mikroskop:</b> objektiv vytvoří zvětšený skutečný obraz a okulár se na něj dívá jako lupa.</li>
+<li><b>Dalekohled:</b> ohniska objektivu a okuláru splývají, zvětšuje zorný úhel. Kepler má dvě spojky, Galileo spojku a rozptylku.</li>
+</ul></div></details>
+<ul class="take">
+<li>Úhly vždy od kolmice.</li>
+<li>Úplný odraz jen z hustšího do řidšího.</li>
+<li>Při přechodu do látky se mění rychlost a vlnová délka, ne frekvence.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ interference -->
+<section id="interference" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednášky Optika I a II, semestrální práce, HRW kap. 35. Ukázky vlastní.</span></div>
+<h2>Interference je měření rozdílu drah v desetinách mikrometru</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Rozděl světlo na dvě cesty, znovu ho slož a podívej se, o kolik vln se cesty lišily.</p>
+<dl>
+<dt>Podmínka</dt><dd>vlny musí být <b>koherentní</b>: rozdíl fází se v čase nemění. Proto se dělí jeden zdroj, dvě žárovky spolu neinterferují.</dd>
+<dt>Výsledek</dt><dd>\( I = 4I_0\cos^2\dfrac{\varphi}{2} \). Od nuly po čtyřnásobek, v průměru \( 2I_0 \). Energie sedí.</dd>
+</dl></div>
+
+<h3 id="vlnove-pole">Dvě štěrbiny jako dva kameny hozené do vody</h3>
+<p>Jasná místa kmitají, šedá stojí. Od štěrbin se táhnou klidové pruhy, kde se vlny pořád ruší.</p>
+<div id="w-pole"></div>
+<p class="res" id="w-pole-out" aria-live="polite"></p>
+
+<h3 id="young">Youngův pokus</h3>
+<div id="w-young-ctl"></div>
+<div id="w-young-pr"></div>
+<div id="w-young"></div>
+<p class="res" id="w-young-out" aria-live="polite"></p>
+<ol class="steps">
+<li>Do vzdáleného bodu pod úhlem \( \theta \) jsou paprsky skoro rovnoběžné a jejich dráhy se liší o \( d\sin\theta \).</li>
+<li><b>Světlo:</b> \( d\sin\theta = m\lambda \). <b>Tma:</b> \( d\sin\theta = \left(m+\tfrac12\right)\lambda \).</li>
+<li>Pro malé úhly \( \sin\theta \doteq \tan\theta = y/L \), takže \( y_m = m\dfrac{\lambda L}{d} \) a sousední proužky jsou od sebe \[ \Delta y = \frac{\lambda L}{d} \]</li>
+</ol>
+<div class="box tip" data-t="všechno je naruby"><p>Štěrbiny <b>dál od sebe</b> → proužky <b>blíž k sobě</b>. Kratší vlnová délka → proužky blíž. Ponoř pokus do vody a \( \lambda \) se zkrátí \( n \)krát, proužky se taky přiblíží.</p></div>
+
+<h3 id="tenka-vrstva">Tenká vrstva: kdy se obrátí fáze</h3>
+<p>Světlo se odrazí od horního i spodního povrchu vrstvy. Paprsek zespodu má navíc optickou dráhu \( 2n_2h \). To by bylo snadné, kdyby odraz někdy <b>neobrátil vlnu</b>.</p>
+<div class="box def" data-t="pravidlo odrazu"><p>Odraz od <b>hustšího</b> prostředí vlnu obrátí (posun o půl vlny). Odraz od řidšího ne. Je to stejné jako provaz: pevný konec obrací, volný ne.</p></div>
+<div id="w-film"></div>
+<div id="w-film-p"></div>
+<p class="res" id="w-film-out" aria-live="polite"></p>
+<h4>Postup, který nejde splést</h4>
+<ol class="steps">
+<li>Na každém rozhraní se zeptej: odráží se od hustšího? Spočítej obrácení: 0, 1, nebo 2.</li>
+<li><b>Obrácení 0 nebo 2</b> (vyruší se): zesílení pro \( 2n_2h = m\lambda \), zeslabení pro \( 2n_2h = \left(m+\tfrac12\right)\lambda \).</li>
+<li><b>Obrácení 1:</b> podmínky se <b>prohodí</b>.</li>
+</ol>
+<div class="scroll"><table class="stack"><thead><tr><th>Příklad</th><th>Obrácení</th><th>Odraz se zesílí při</th></tr></thead><tbody>
+<tr><td>mýdlová blána ve vzduchu</td><td>1 (jen nahoře)</td><td>\( 2nh = \left(m+\tfrac12\right)\lambda \)</td></tr>
+<tr><td>antireflexní vrstva MgF₂ na skle</td><td>2 (nahoře i dole)</td><td>\( 2nh = m\lambda \)</td></tr>
+<tr><td>vzduchová mezera mezi skly</td><td>1 (jen dole)</td><td>\( 2h = \left(m+\tfrac12\right)\lambda \)</td></tr>
+</tbody></table></div>
+<p><b>Antireflexní vrstva:</b> odraz chceš zrušit. Obrácení jsou dvě, takže nejmenší tloušťka je z \( 2nh = \lambda/2 \), tedy \( h = \dfrac{\lambda}{4n} \). A <b>velmi tenká</b> mýdlová blána (\( h \to 0 \)) je v odrazu <b>černá</b>: dráha žádná, ale jedno obrácení zůstalo.</p>
+<details id="klin"><summary>Klín a Newtonovy kroužky</summary><div>
+<p>Mezi dvěma skly je vzduchová mezera s proměnnou tloušťkou \( h \). Kde je \( 2h = m\lambda \), je v odrazu tma, protože jedno obrácení.</p>
+<ul>
+<li><b>Klín</b> dá rovné proužky. Od jednoho k dalšímu se tloušťka změní o \( \lambda/2 \).</li>
+<li><b>Čočka na desce</b> dá kroužky. Pro tloušťku platí \( h \doteq \dfrac{r^2}{2R} \), takže tmavé kroužky mají \( r = \sqrt{m\lambda R} \) a světlé \( r = \sqrt{\left(m+\tfrac12\right)\lambda R} \). Uprostřed, kde se skla dotýkají, je <b>tma</b>. Směrem ven se kroužky zhušťují.</li>
+</ul></div></details>
+<details id="interferometr"><summary>Michelsonův interferometr</summary><div>
+<p>Polopropustná deska rozdělí svazek na dvě ramena se zrcadly a zase ho složí. Posuneš-li jedno zrcadlo o \( \Delta d \), dráha se změní o <b>dvojnásobek</b> (tam a zpět) a obrazec se posune o \( N \) proužků: \( 2\Delta d = N\lambda \). Tak se dají měřit délky na zlomek vlnové délky.</p></div></details>
+<details id="koherence"><summary>Koherence časová a prostorová</summary><div>
+<ul>
+<li><b>Časová:</b> jak dlouho si vlna pamatuje svou fázi. Rozdíl drah musí být menší než <b>koherenční délka</b>. U bílého světla jsou to mikrometry, u laseru metry a víc.</li>
+<li><b>Prostorová:</b> jestli jsou ve fázi různá místa vlnoplochy. Rozlehlý zdroj ji nemá, proto se před dvojštěrbinu dává jedna úzká štěrbina.</li>
+</ul>
+<p><b>Kontrast</b> proužků \( \dfrac{I_{max}-I_{min}}{I_{max}+I_{min}} \) klesá, když vlny nejsou úplně koherentní nebo nemají stejnou intenzitu.</p></div></details>
+<ul class="take">
+<li>Najdi rozdíl optických drah, vyděl ho \( \lambda \) a přičti obrácení.</li>
+<li>\( \Delta y = \lambda L/d \): větší \( d \), hustší proužky.</li>
+<li>Bez koherence se sčítají intenzity a proužky zmizí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ diffraction -->
+<section id="difrakce" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Optika II, semestrální práce, HRW kap. 36. Ukázky vlastní.</span></div>
+<h2>Čím víc vlnu sevřeš, tím víc se rozběhne</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Difrakce je interference <b>nekonečně mnoha</b> zdrojů. Každý bod otvoru vysílá svou vlnku (Huygens) a ty se sečtou.</p>
+<dl>
+<dt>Interference</dt><dd>sčítá pár samostatných svazků (dvě štěrbiny, dva povrchy vrstvy)</dd>
+<dt>Difrakce</dt><dd>sčítá spojitě všechny body jednoho otvoru, a proto světlo zajde i do geometrického stínu</dd>
+<dt>Kdy je vidět</dt><dd>když je otvor srovnatelný s vlnovou délkou. Proto slyšíš za roh, ale nevidíš.</dd>
+</dl></div>
+
+<h3 id="sterbina">Jedna štěrbina</h3>
+<p>Zužuj štěrbinu a sleduj, jak se vlna za ní rozevírá.</p>
+<div id="w-pole1"></div>
+<p class="res" id="w-pole1-out" aria-live="polite"></p>
+<p><b>Kde je tma?</b> Rozděl štěrbinu v duchu na horní a dolní polovinu. Když se paprsky z krajů liší o celou \( \lambda \), má každý bod horní poloviny v dolní polovině partnera posunutého o \( \lambda/2 \). Všechno se vyruší po dvojicích:</p>
+\[ a\sin\theta = m\lambda,\qquad m = 1, 2, 3\dots \quad(\textbf{minima}) \]
+<div class="box warning" data-t="stejný vzorec, opačný význam"><p>U <b>jedné štěrbiny</b> dává \( a\sin\theta = m\lambda \) <b>tmu</b> a \( m \) začíná od 1. U <b>dvojštěrbiny a mřížky</b> dává \( d\sin\theta = m\lambda \) <b>světlo</b> a \( m \) začíná od 0. Rozlišuj \( a \) (šířka štěrbiny) a \( d \) (vzdálenost štěrbin).</p></div>
+
+<h3 id="mrizka">Od jedné štěrbiny k mřížce</h3>
+<p>Skutečný obrazec je součin: <b>interference</b> dělá husté proužky, <b>difrakce</b> jedné štěrbiny je obálka, která určuje, jak jsou jasné.</p>
+<div id="w-mr-ctl"></div>
+<div id="w-mr-pr"></div>
+<div id="w-mr"></div>
+<p class="res" id="w-mr-out" aria-live="polite"></p>
+<ul>
+<li>Přidávej štěrbiny. Maxima zůstanou na místě, jen se <b>zúží</b> a zjasní. Tím mřížka rozlišuje barvy.</li>
+<li>Zužuj štěrbiny. Obálka se rozšíří a vejde se do ní víc proužků.</li>
+<li>Kde padne maximum interference na minimum obálky, <b>proužek chybí</b>.</li>
+</ul>
+<h4 id="pocet-prouzku">Kolik proužků je v centrálním difrakčním maximu</h4>
+<ol class="steps">
+<li>Kraj centrálního maxima: \( a\sin\theta = \lambda \). Tam má interference řád \( m = d/a \).</li>
+<li>Vejdou se všechny řády s \( |m| &lt; d/a \), na obě strany a k tomu prostřední.</li>
+<li>Příklad: \( d = 40\,\unit{µm} \), \( a = 9\,\unit{µm} \), \( d/a = 4{,}4 \). Řády −4 až 4, tedy <b>9 proužků</b>. Vlnová délka se vykrátila.</li>
+<li>Vyjde-li \( d/a \) přesně celé číslo, krajní proužek zmizí: pro \( d/a = 5 \) jsou to řády −4 až 4, zase 9.</li>
+</ol>
+<h4>Mřížka a bílé světlo</h4>
+<p>Každá barva má maximum pod jiným úhlem, takže mřížka rozloží světlo na spektrum. <b>Červená se odchýlí nejvíc</b> (u hranolu nejmíň). Nultý řád zůstane bílý. Rozteč spočítáš z hustoty vrypů: 400 vrypů/mm znamená \( d = 1/400\,\unit{mm} = 2{,}5\,\unit{µm} \). U mřížky bývají úhly velké, proto <b>nepoužívej</b> \( \sin\theta \doteq \tan\theta \).</p>
+<div class="scroll"><table class="formulas"><thead><tr><th>Vlastnost mřížky</th><th>Vztah</th><th>Význam</th></tr></thead><tbody>
+<tr><td>disperze</td><td>\( D = \dfrac{\Delta\theta}{\Delta\lambda} = \dfrac{m}{d\cos\theta} \)</td><td>jak daleko od sebe barvy <b>rozhodí</b> (hustota vrypů)</td></tr>
+<tr><td>rozlišovací schopnost</td><td>\( R = \dfrac{\lambda}{\Delta\lambda} = Nm \)</td><td>jak <b>úzké</b> čáry udělá (počet osvětlených vrypů)</td></tr>
+</tbody></table></div>
+
+<h3 id="rayleigh">Rozlišení: proč ani dokonalý dalekohled nevidí všechno</h3>
+<p>I čočka je otvor, takže z bodu udělá malý kotouček s kroužky (Airyho obrazec). Dva body rozlišíš, když střed jednoho padne aspoň do prvního minima druhého:</p>
+\[ \theta_R = 1{,}22\,\frac{\lambda}{D} \]
+<div id="w-ray-ctl"></div>
+<div id="w-ray"></div>
+<p class="res" id="w-ray-out" aria-live="polite"></p>
+<p>Lepší rozlišení dá <b>větší průměr</b> \( D \), nebo <b>kratší vlnová délka</b>. Proto jsou dalekohledy obrovské a proto se používá elektronový mikroskop.</p>
+<details id="fresnel"><summary>Fresnelova a Fraunhoferova difrakce</summary><div>
+<ul>
+<li><b>Fraunhoferova</b> (vzdálené pole): stínítko daleko, vlny na překážce i na stínítku se dají brát jako rovinné. Tvar obrazce se se vzdáleností nemění, jen se zvětšuje. Tu počítáme.</li>
+<li><b>Fresnelova</b> (blízké pole): stínítko blízko, vlnoplochy jsou zakřivené a tvar obrazce se se vzdáleností mění. Fraunhoferova je její limitní případ.</li>
+</ul></div></details>
+<details id="intenzita-sterbina"><summary>Rozložení intenzity</summary><div>
+\[ I = I_{max}\left(\frac{\sin\alpha}{\alpha}\right)^2,\qquad \alpha = \frac{\pi a}{\lambda}\sin\theta \]
+<p>Pro dvojštěrbinu se to ještě násobí \( \cos^2\beta \), \( \beta = \dfrac{\pi d}{\lambda}\sin\theta \). Vedlejší maxima jedné štěrbiny jsou slabá: první má jen asi 4,7 % hlavního.</p></div></details>
+<details id="holografie"><summary>Holografie: jak vyfotit fázi</summary><div>
+<p>Film zaznamená jen intenzitu, fáze se ztratí a s ní hloubka. Trik: k vlně od předmětu přidej známou <b>referenční vlnu</b> z téhož laseru. Kde je tma a kde světlo, závisí na <b>rozdílu fází</b>, takže interferenční proužky fázi zapíšou.</p>
+<p>Hologram je vlastně zvlněná mřížka. Když ji osvítíš stejnou referenční vlnou, difrakcí na ní vznikne původní vlna od předmětu, a ty vidíš prostorový obraz.</p>
+<p>Potřebuješ velkou koherenci, proto laser. Transmisní hologram se zapisuje a čte ze stejné strany, reflexní z opačných.</p></div></details>
+<ul class="take">
+<li>Užší štěrbina = širší obrazec. Delší \( \lambda \) = širší obrazec.</li>
+<li>Vždy rozliš \( a \) a \( d \), tmu a světlo.</li>
+<li>Počet proužků v obálce určí poměr \( d/a \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ black body -->
+<section id="kvanta" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Odkud se vzala kvanta</span><span class="src">Zdroje: přednášky Moderní fyzika I a Optika III, HRW kap. 38. Ukázka vlastní.</span></div>
+<h2>Klasická fyzika předpověděla, že každá kamna zabijí ultrafialovým zářením</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Horké těleso září. Aby seděla barva i množství, musí se energie vydávat jen <b>po celých kusech \( hf \)</b>.</p>
+<dl>
+<dt>Problém</dt><dd>Podle klasické fyziky dostane každý způsob kmitání energii \( kT \). Krátkých vln je nekonečně mnoho, takže by vyzářená energie byla nekonečná.</dd>
+<dt>Nápad</dt><dd>Planck: vlna o frekvenci \( f \) umí přijmout jen 0, \( hf \), \( 2hf \)… Když je \( hf \) mnohem větší než \( kT \), nikdo na jeden kus <b>nenašetří</b> a krátké vlny zůstanou zhasnuté.</dd>
+</dl></div>
+
+<h3 id="cerne-teleso">Záření černého tělesa</h3>
+<div id="w-cern-ctl"></div>
+<div id="w-cern"></div>
+<p class="res" id="w-cern-out" aria-live="polite"></p>
+<div class="scroll"><table class="formulas"><thead><tr><th>Zákon</th><th>Vztah</th><th>Co říká</th></tr></thead><tbody>
+<tr><td>Wienův posunovací</td><td>\( \lambda_{max}T = 2{,}9\cdot10^{-3}\,\unit{m\,K} \)</td><td>teplejší těleso svítí na <b>kratších</b> vlnách</td></tr>
+<tr><td>Stefanův–Boltzmannův</td><td>\( P = \sigma\varepsilon ST^4 \)</td><td>celkový výkon je plocha pod křivkou</td></tr>
+<tr><td>Rayleighův–Jeansův</td><td>\( M_\lambda \sim T/\lambda^4 \)</td><td>klasika: sedí jen pro dlouhé vlny</td></tr>
+</tbody></table></div>
+<p>Těleso rozpálené do běla má 6000 K, do červena kolem 1000 K. Člověk (310 K) svítí v infračervené oblasti kolem 9 µm.</p>
+<ul class="take">
+<li>Vyšší teplota: víc záření všude a vrchol u kratších vln.</li>
+<li>Krátké vlny chybí, protože jeden jejich kus energie je moc drahý.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ photons -->
+<section id="foton" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Moderní fyzika I, semestrální práce, HRW kap. 38. Ukázky vlastní.</span></div>
+<h2>Světlo se s látkou domlouvá po jednotlivých fotonech</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Jeden foton narazí na jeden elektron a předá mu energii <b>naráz</b>. Slabé fotony se nesčítají.</p>
+<dl>
+<dt>Energie</dt><dd>\( E = hf = \dfrac{hc}{\lambda} \). Rychle: \( E\,[\unit{eV}] = \dfrac{1240}{\lambda\,[\unit{nm}]} \)</dd>
+<dt>Hybnost</dt><dd>\( p = \dfrac{h}{\lambda} = \dfrac Ec \)</dd>
+<dt>Intenzita</dt><dd>je <b>počet</b> fotonů za sekundu. Barva je energie <b>jednoho</b>.</dd>
+</dl></div>
+
+<h3 id="fotoefekt">Fotoelektrický jev</h3>
+<p>Elektron je v kovu uvázaný. Vytrhnout ho stojí <b>výstupní práci</b> \( \Phi \). Co z fotonu zbyde, odnese si jako pohyb:</p>
+\[ hf = \Phi + E_{k,max},\qquad E_{k,max} = eU_b \]
+<div id="w-foto-ctl"></div>
+<div class="g2"><div id="w-foto-f"></div><div id="w-foto-u"></div></div>
+<p class="res" id="w-foto-out" aria-live="polite"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Pokus</th><th>Co by čekala vlnová teorie</th><th>Co se stane</th><th>Proč</th></tr></thead><tbody>
+<tr><td>zvětším <b>intenzitu</b></td><td>rychlejší elektrony</td><td>stejně rychlé, jen <b>víc</b></td><td>víc fotonů, každý stejně silný</td></tr>
+<tr><td>zvětším <b>frekvenci</b></td><td>nic zvláštního</td><td>elektrony jsou <b>rychlejší</b></td><td>každý foton nese víc</td></tr>
+<tr><td>červené světlo, hodně silné</td><td>po chvíli se elektron uvolní</td><td><b>nic</b></td><td>\( hf &lt; \Phi \), jeden foton nestačí</td></tr>
+<tr><td>velmi slabé fialové</td><td>dlouhé čekání</td><td>elektrony hned</td><td>foton předá všechno naráz</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Prahová</b> frekvence a vlnová délka: \( hf_p = \Phi \), \( \lambda_p = hc/\Phi \). Závisí jen na kovu.</li>
+<li><b>Brzdné napětí</b> \( U_b \) právě zastaví i nejrychlejší elektrony. V elektronvoltech je \( E_{k,max} \) číselně rovna \( U_b \) ve voltech.</li>
+<li>Přímka \( E_{k,max}(f) \) má pro <b>všechny kovy stejný sklon</b> \( h \). Tak se Planckova konstanta měří v laboratoři.</li>
+</ul>
+<div class="box example" data-t="od vlnové délky k rychlosti"><p>Na cesium (\( \Phi = 2{,}1\,\unit{eV} \)) dopadá světlo 400 nm.</p>
+<ol class="steps">
+<li>Foton: \( 1240/400 = 3{,}1\,\unit{eV} \). Je to víc než \( \Phi \), elektrony poletí.</li>
+<li>Zbyde \( E_{k,max} = 1{,}0\,\unit{eV} \), takže \( U_b = 1{,}0\,\unit{V} \).</li>
+<li>Rychlost: převeď na jouly, \( v = \sqrt{2E_k/m} = \sqrt{2\cdot1{,}6\cdot10^{-19}/9{,}11\cdot10^{-31}} = 5{,}9\cdot10^5\,\unit{m/s} \).</li>
+</ol></div>
+
+<h3 id="compton">Comptonův jev: srážka jako na kulečníku</h3>
+<p>Foton má hybnost, takže při nárazu do volného elektronu mu kus energie <b>předá</b>. Odletí s menší energií, tedy s delší vlnou.</p>
+<div id="w-comp"></div>
+<p class="res" id="w-comp-out" aria-live="polite"></p>
+\[ \Delta\lambda = \lambda' - \lambda = \frac{h}{mc}\,(1-\cos\varphi),\qquad \frac{h}{mc} = 2{,}43\,\unit{pm} \]
+<ul>
+<li>Posun <b>nezávisí na vlnové délce</b> ani na látce, jen na úhlu. Největší je při odrazu zpět, 4,85 pm.</li>
+<li>U viditelného světla (500 nm) ho nepoznáš, je to setina promile. U rentgenu (20 pm) je to čtvrtina vlnové délky.</li>
+<li>V rozptýleném záření zůstane i původní vlnová délka: od elektronů pevně vázaných v atomu, kde se odráží celý těžký atom.</li>
+</ul>
+<h4>Když je zadaná ztráta energie</h4>
+<ol class="steps">
+<li>Foton ztratil část \( q \) energie, takže \( E' = (1-q)E \) a \( \lambda' = \dfrac{\lambda}{1-q} \).</li>
+<li>\( \lambda = hc/E \) (např. 200 keV → 6,2 pm).</li>
+<li>\( \Delta\lambda = \lambda\,\dfrac{q}{1-q} \) a z toho \( \cos\varphi = 1 - \dfrac{\Delta\lambda}{2{,}43\,\unit{pm}} \).</li>
+</ol>
+<div class="box note" data-t="je tedy světlo vlna, nebo částice?"><p>Ani jedno z toho, co znáš ze života. <b>Šíří se</b> jako vlna (interference), <b>předává energii</b> jako částice (fotoefekt, Compton). Nikdy neuvidíš obojí v jednom měření.</p></div>
+<ul class="take">
+<li>Intenzita = počet fotonů, frekvence = energie jednoho.</li>
+<li>\( 1240/\lambda \) v nanometrech dá elektronvolty.</li>
+<li>Comptonův posun závisí jen na úhlu, relativně je velký u krátkých vln.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ matter waves -->
+<section id="vlnacastice" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Moderní fyzika I, HRW kap. 38. Ukázky vlastní.</span></div>
+<h2>I elektron je vlna, jen říká, kde ho asi najdeš</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Když se světlo chová jako částice s hybností \( p = h/\lambda \), obráceně má částice s hybností \( p \) vlnovou délku <b>\( \lambda = h/p \)</b>.</p>
+<dl>
+<dt>Co se vlní</dt><dd>Nic hmotného. Vlnová funkce \( \psi \) je nástroj na výpočet. Měřit jde jen \( |\psi|^2 \): <b>hustota pravděpodobnosti</b>, že částici na daném místě najdeš.</dd>
+<dt>Proč to nevidíme</dt><dd>Kulička 1 g při 1 m/s má \( \lambda\sim10^{-30}\,\unit{m} \). Tak úzkou štěrbinu nemáš.</dd>
+</dl></div>
+
+<h3 id="po-jednom">Elektrony po jednom přes dvě štěrbiny</h3>
+<p>Každý elektron udělá na stínítku <b>jeden bod</b>. Kam přesně, to nejde předpovědět. Pusť jich víc.</p>
+<div id="w-elek"></div>
+<p class="res" id="w-elek-out" aria-live="polite"></p>
+<ul>
+<li>Proužky se složí z jednotlivých bodů. Elektron tedy neinterferuje s jiným elektronem, ale <b>sám se sebou</b>: jeho vlna jde oběma štěrbinami.</li>
+<li><b>Zapni detektor u štěrbin.</b> Jakmile zjistíš, kudy letěl, proužky zmizí. Není to neobratnost pokusu, ta informace a proužky se vylučují.</li>
+<li><b>Zvětši energii:</b> kratší \( \lambda \), užší obrazec.</li>
+</ul>
+<h4>Vlnová délka z energie</h4>
+<p>Pro pomalý elektron \( p = \sqrt{2mE_k} \), tedy \( \lambda = \dfrac{h}{\sqrt{2mE_k}} \). Pro elektron vychází 1,23 nm při 1 eV a 0,123 nm při 100 eV. Pozor: vztah \( E = hc/\lambda \) platí <b>jen pro foton</b>.</p>
+
+<h3 id="neurcitost">Heisenbergovy relace neurčitosti</h3>
+<p>Čistá sinusovka má přesnou vlnovou délku, tedy přesnou hybnost, ale táhne se od nekonečna do nekonečna. Abys částici někam umístil, musíš <b>složit vlny různých délek</b>, a tím ztratíš přesnou hybnost.</p>
+<div id="w-bal-ctl"></div>
+<div class="g2"><div id="w-bal-x"></div><div id="w-bal-p"></div></div>
+<p class="res" id="w-bal-out" aria-live="polite"></p>
+\[ \Delta x\,\Delta p_x \gtrsim \hbar,\qquad \Delta E\,\Delta t \gtrsim \hbar \]
+<ul>
+<li>Není to chyba přístroje. Částice obě přesné hodnoty současně <b>nemá</b>.</li>
+<li>Omezené jsou jen dvojice <b>podél stejné osy</b>. \( \Delta x \) a \( \Delta p_y \) mohou být malé obě.</li>
+<li>Druhá relace: stav, který žije krátce, nemá ostrou energii. Proto mají spektrální čáry přirozenou šířku.</li>
+</ul>
+<p class="src">Přednášky píšou \( \Delta x\,\Delta p_x \ge \hbar \) jako řádový odhad. S přesně definovanými směrodatnými odchylkami je mez \( \hbar/2 \).</p>
+<details id="vlnova-funkce"><summary>Jaká musí být vlnová funkce</summary><div>
+<ul>
+<li><b>Spojitá</b> i s první derivací: pravděpodobnost nemůže skočit.</li>
+<li><b>Normovaná:</b> \( \int|\psi|^2\,\mathrm dx = 1 \), částice někde být musí.</li>
+<li><b>Platí superpozice:</b> jsou-li možné stavy \( \psi_1 \) a \( \psi_2 \), je možná i jejich kombinace. To je důvod, proč elektrony interferují.</li>
+</ul>
+<p>Volná částice s přesnou hybností: \( \Psi(x,t) = A\e^{\mathrm i(p_xx-Et)/\hbar} \). Její \( |\Psi|^2 = A^2 \) je všude stejné. Hybnost známe přesně, polohu vůbec.</p></div></details>
+<ul class="take">
+<li>\( \lambda = h/p \) platí pro všechno, \( E = hc/\lambda \) jen pro foton.</li>
+<li>\( |\psi|^2 \) je pravděpodobnost, \( \psi \) sama význam nemá.</li>
+<li>Přesnější poloha = rozmazanější hybnost.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ well -->
+<section id="jama" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Moderní fyzika II, semestrální práce, HRW kap. 39. Ukázka vlastní.</span></div>
+<h2>Zavřený elektron je struna, a proto má jen některé energie</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>U stěn musí být vlna nulová. Vejde se tedy jen celý počet půlvln: \( L = n\dfrac{\lambda}{2} \). Tím je hotovo.</p>
+<dl>
+<dt>Krok 1</dt><dd>\( \lambda_n = \dfrac{2L}{n} \) (stejně jako <a href="#mody">struna</a>)</dd>
+<dt>Krok 2</dt><dd>\( p_n = \dfrac{h}{\lambda_n} = \dfrac{nh}{2L} \) (de Broglie)</dd>
+<dt>Krok 3</dt><dd>\( E_n = \dfrac{p_n^2}{2m} = \dfrac{h^2}{8mL^2}\,n^2 \) (kinetická energie)</dd>
+</dl></div>
+
+<h3 id="hladiny-jamy">Měň šířku a hloubku jámy</h3>
+<p>Každá křivka je nakreslená ve výšce své energie. Přepni mezi vlnou \( \psi \) a pravděpodobností \( |\psi|^2 \).</p>
+<div id="w-jama-ctl"></div>
+<div id="w-jama"></div>
+<p class="res" id="w-jama-out" aria-live="polite"></p>
+<ul>
+<li><b>Zužuj jámu:</b> hladiny vyletí nahoru, protože \( E\sim1/L^2 \). Poloviční šířka = čtyřnásobná energie.</li>
+<li><b>Nejnižší energie není nula.</b> Klidný elektron v krabici by měl přesnou polohu i hybnost, a to <a href="#neurcitost">nejde</a>.</li>
+<li><b>Hladiny se rozestupují:</b> 1, 4, 9, 16… krát \( E_1 \).</li>
+<li>Stav \( n \) má uvnitř \( n-1 \) míst, kde elektron <b>nikdy nenajdeš</b>.</li>
+</ul>
+<h4 id="konecna-jama">Jáma konečné hloubky \( E_{p0} \)</h4>
+<ul>
+<li>Vázaných stavů je <b>konečný počet</b> a leží o něco níž než v nekonečné jámě.</li>
+<li>Vlna <b>prosákne</b> kousek do stěny a exponenciálně tam slábne. Klasicky tam elektron být nesmí.</li>
+<li>S energií \( E &gt; E_{p0} \) je elektron <b>volný</b> a může mít libovolnou energii.</li>
+</ul>
+
+<h3 id="kvantovy-skok">Kvantový skok</h3>
+<p>Mezi hladinami se dá jen přeskočit. Nahoru pohlcením fotonu, dolů jeho vyzářením. Foton musí mít <b>přesně</b> rozdíl energií:</p>
+\[ hf = E_{n_2} - E_{n_1} \]
+<p><b>Nejdelší</b> vlnová délka ze základního stavu patří <b>nejmenšímu</b> skoku, tedy 1 → 2 s energií \( 3E_1 \), další 1 → 3 s \( 8E_1 \).</p>
+<div class="box tip" data-t="kvantové tečky"><p>Nanokrystal polovodiče je skutečná jáma. Menší zrno = větší skoky = kratší vlnová délka. Stejná látka svítí podle velikosti zrna červeně, zeleně nebo modře.</p></div>
+<h3 id="schrodinger">Schrödingerova rovnice</h3>
+\[ -\frac{\hbar^2}{2m}\frac{\mathrm d^2\psi}{\mathrm dx^2} + E_p\,\psi = E\,\psi \]
+<p>Čte se: <b>kinetická + potenciální = celková</b> energie. První člen je zakřivení vlny. Hodně zakřivená vlna má krátkou \( \lambda \), velkou hybnost, a tedy velkou kinetickou energii.</p>
+<ul>
+<li>Kde \( E &gt; E_p \): \( \psi \) se zatáčí k ose a <b>vlní se</b>.</li>
+<li>Kde \( E &lt; E_p \): \( \psi \) se zatáčí od osy a <b>exponenciálně</b> slábne nebo roste.</li>
+</ul>
+<details id="jama-reseni" class="deriv"><summary>Řešení nekonečné jámy</summary><div>
+<ol class="steps">
+<li>Uvnitř \( E_p = 0 \): \( \psi'' = -k^2\psi \), \( k = \sqrt{2mE}/\hbar \). Je to rovnice oscilátoru, jen místo času je poloha.</li>
+<li>\( \psi = A\sin kx + B\cos kx \). Z \( \psi(0) = 0 \) plyne \( B = 0 \).</li>
+<li>Z \( \psi(L) = 0 \) plyne \( kL = n\pi \). Tady vzniklo kvantování.</li>
+<li>\( n = 0 \) by dalo \( \psi = 0 \) všude, tedy žádnou částici.</li>
+<li>Normování dá \( A = \sqrt{2/L} \).</li>
+</ol></div></details>
+<details id="operatory"><summary>Časová rovnice a operátory</summary><div>
+<p>Úplná rovnice je \( \mathrm i\hbar\dfrac{\partial\Psi}{\partial t} = \hat H\Psi \). Když \( E_p \) nezávisí na čase, oddělí se \( \Psi = \psi(x)\e^{-\mathrm iEt/\hbar} \) a zbude stacionární rovnice \( \hat H\psi = E\psi \). „Stacionární“ znamená, že se s časem nemění \( |\Psi|^2 \).</p>
+<p>Každé veličině patří operátor. Naměřit se dají jen jeho <b>vlastní čísla</b>. Pro energii v jámě jsou to \( E_n \).</p></div></details>
+<ul class="take">
+<li>Kvantování = stojatá vlna. \( E_n\sim n^2/L^2 \).</li>
+<li>Nejnižší energie je vždy větší než nula.</li>
+<li>Foton musí trefit rozdíl hladin přesně.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ tunnelling -->
+<section id="tunel" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Moderní fyzika II, HRW kap. 38. Ukázka vlastní.</span></div>
+<h2>Vlna v bariéře slábne, ale když je bariéra tenká, nestihne zmizet</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Klasicky se míček bez dost energie přes kopec nedostane. Vlna se do kopce kousek ponoří, a když je kopec tenký, vykoukne na druhé straně.</p>
+<dl>
+<dt>Uvnitř</dt><dd>\( \psi\sim\e^{-\kappa x} \), \( \kappa = \dfrac{\sqrt{2m(E_{p0}-E)}}{\hbar} \)</dd>
+<dt>Průchod</dt><dd>\( T \doteq \e^{-2\kappa L} \)</dd>
+</dl></div>
+<h3 id="bariera">Zkus elektron prostrčit stěnou</h3>
+<div id="w-tun-ctl"></div>
+<div id="w-tun"></div>
+<p class="res" id="w-tun-out" aria-live="polite"></p>
+<ul>
+<li><b>Za bariérou má vlna stejnou délku</b> jako před ní. Elektron energii neztratil, jen se jich dostane málo.</li>
+<li>Před bariérou se sčítá dopadající a odražená vlna. Vypadá to skoro jako stojatá vlna.</li>
+<li>\( T \) klesá <b>exponenciálně</b> s tloušťkou a s odmocninou z hmotnosti a chybějící energie. Proton místo elektronu neprojde prakticky nikdy.</li>
+</ul>
+<h3 id="stm">Rastrovací tunelový mikroskop</h3>
+<p>Mezi hrotem a povrchem je mezera pár desetin nanometru. Oddálení o 0,1 nm sníží proud asi <b>desetkrát</b>. Mikroskop drží proud stálý, hrot kopíruje povrch a vidíš jednotlivé atomy.</p>
+<p>Dál tunelování najdeš v tunelové diodě, flash paměti, u studené emise a u radioaktivního rozpadu alfa.</p>
+<ul class="take">
+<li>Tunelování plyne z toho, že \( \psi \) nemůže skokem klesnout na nulu.</li>
+<li>Rozhoduje součin \( \kappa L \) v exponentu, malá změna udělá velký rozdíl.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ atom -->
+<section id="atom" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Jádro</span><span class="src">Zdroje: přednáška Moderní fyzika II, semestrální práce, HRW kap. 39 a 40. Ukázky vlastní.</span></div>
+<h2>Atom je kulatá jáma a jeho spektrum je otisk prstu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Elektron drží u jádra elektrická síla. Je zavřený, takže má zase jen určité energie. Foton, který vyletí, prozradí rozdíl dvou z nich.</p>
+<dl>
+<dt>Hladiny</dt><dd>\( E_n = -\dfrac{13{,}6\,\unit{eV}}{n^2} \). Mínus znamená <b>vázaný</b>. Nula je hranice, kde se elektron utrhne.</dd>
+<dt>Proti jámě</dt><dd>v jámě se hladiny nahoru <b>rozestupují</b>, v atomu se nahoru <b>zhušťují</b>, protože se jáma nahoru rozšiřuje.</dd>
+<dt>Proč nespadne</dt><dd>klasicky by obíhající elektron vyzářil energii za 10⁻¹¹ s. Kvantově není nižší stav, do kterého by šel.</dd>
+</dl></div>
+
+<h3 id="hladiny-vodiku">Vyber přechod</h3>
+<div id="w-vod"></div>
+<p class="res" id="w-vod-out" aria-live="polite"></p>
+<ul>
+<li>Přechody <b>na \( n = 1 \)</b> (Lymanova série) jsou ultrafialové, <b>na \( n = 2 \)</b> (Balmerova) zčásti viditelné, <b>na \( n = 3 \)</b> (Paschenova) infračervené.</li>
+<li>Z hladiny \( n = 3 \) se dá dolů dostat dvěma cestami: 3 → 1, nebo 3 → 2 → 1. Celkem jsou možné <b>tři</b> různé fotony. Energie kratších skoků se sečtou na dlouhý.</li>
+<li>Ionizace ze základního stavu stojí 13,6 eV. Co má foton navíc, odnese si elektron jako kinetickou energii.</li>
+</ul>
+<div class="box example" data-t="energie, vlnová délka a hybnost fotonu"><p>Vodík přejde z \( n = 6 \) na \( n = 2 \).</p>
+<ol class="steps">
+<li>\( E = 13{,}6\left(\dfrac1{2^2}-\dfrac1{6^2}\right) = 3{,}02\,\unit{eV} \)</li>
+<li>\( \lambda = 1240/3{,}02 = 410\,\unit{nm} \) (fialová)</li>
+<li>\( p = h/\lambda = 6{,}63\cdot10^{-34}/4{,}10\cdot10^{-7} = 1{,}6\cdot10^{-27}\,\unit{kg\,m/s} \)</li>
+</ol></div>
+
+<h3 id="kvantova-cisla">Kvantová čísla: adresa elektronu</h3>
+<p>Jáma v jednom rozměru měla jedno číslo. Atom je trojrozměrný, má proto tři, a čtvrté je spin.</p>
+<div id="w-kvc-ctl"></div>
+<div id="w-kvc"></div>
+<p class="res" id="w-kvc-out" aria-live="polite"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Číslo</th><th>Hodnoty</th><th>Co určuje</th></tr></thead><tbody>
+<tr><td><b>hlavní</b> \( n \)</td><td>1, 2, 3…</td><td>energii a velikost</td></tr>
+<tr><td><b>vedlejší</b> \( l \)</td><td>0 až \( n-1 \) (s, p, d, f)</td><td>velikost momentu hybnosti \( L = \hbar\sqrt{l(l+1)} \), tvar orbitalu</td></tr>
+<tr><td><b>magnetické</b> \( m_l \)</td><td>\( -l \) až \( +l \)</td><td>natočení: \( L_z = m_l\hbar \)</td></tr>
+<tr><td><b>spinové</b> \( m_s \)</td><td>\( +\tfrac12 \), \( -\tfrac12 \)</td><td>směr vlastního momentu hybnosti elektronu</td></tr>
+</tbody></table></div>
+<p id="pauli"><b>Pauliho vylučovací princip:</b> v jednom atomu nemohou mít dva elektrony všechna čtyři čísla stejná. Kdyby neplatil, všechny elektrony by spadly na nejnižší hladinu a chemie by neexistovala. Do slupky \( n \) se jich vejde \( 2n^2 \).</p>
+<details id="orbital"><summary>Kde elektron v atomu je</summary><div>
+<p>Dráhu nemá. Radiální hustota pravděpodobnosti \( P(r) \) říká, s jakou šancí ho najdeš ve vzdálenosti \( r \). Pro základní stav má vrchol přesně v Bohrově poloměru \( a_0 = 52{,}9\,\unit{pm} \).</p>
+<div id="w-orb-ctl"></div>
+<div id="w-orb"></div></div></details>
+<details id="bohr"><summary>Bohrův model a proč se od něj upustilo</summary><div>
+<p>Bohr nechal elektron obíhat jen po drahách, na které se vejde celý počet de Broglieho vln: \( 2\pi r_n = n\lambda \). Pro vodík dal správné energie. Pro složitější atomy selhal a dráhy odporují relacím neurčitosti.</p></div></details>
+<details id="zeeman"><summary>Zeemanův jev a jak se přišlo na spin</summary><div>
+<p>Bez pole má několik stavů stejnou energii (jsou degenerované). Magnetické pole je rozliší podle \( m_l \) a spektrální čára se rozštěpí. Rozštěpení ale bylo víc, než kolik \( m_l \) dovoluje. Vysvětlil to až <b>spin</b>: vlastní moment hybnosti elektronu, který v klasické fyzice obdobu nemá.</p></div></details>
+<ul class="take">
+<li>Energie fotonu = rozdíl hladin, nikdy sama hladina.</li>
+<li>Kvantová čísla vznikla z okrajových podmínek, stejně jako počet půlvln na struně.</li>
+<li>Pauliho princip staví periodickou tabulku.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ laser -->
+<section id="laser" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Moderní fyzika III, HRW kap. 40. Ukázka vlastní.</span></div>
+<h2>Laser je lavina stejných fotonů, ke které musí být víc atomů nahoře než dole</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Foton se správnou energií umí atom nahoru <b>vynést</b>, ale taky ho dolů <b>shodit</b>. Při shození přibude druhý foton, úplně stejný.</p>
+<dl>
+<dt>Absorpce</dt><dd>atom dole pohltí foton a vyskočí. Fotonů ubylo.</dd>
+<dt>Spontánní emise</dt><dd>atom nahoře po chvíli (asi 10⁻⁸ s) sám vyzáří foton náhodným směrem a s náhodnou fází. Tak svítí žárovka i zářivka.</dd>
+<dt>Stimulovaná emise</dt><dd>prolétající foton shodí atom nahoře. Nový foton má <b>stejnou frekvenci, směr, fázi i polarizaci</b>.</dd>
+</dl></div>
+
+<h3 id="inverze">Proč nestačí jen přidat energii</h3>
+<p>Absorpce i stimulovaná emise jsou <b>stejně pravděpodobné</b>. Rozhodne tedy, koho je víc. Laser potřebuje <b>inverzní obsazení</b>: víc atomů nahoře než dole.</p>
+<p>V rovnováze platí \( \dfrac{N_2}{N_1} = \e^{-\Delta E/kT} \), a to je vždy méně než 1. Ohřevem se inverze dosáhnout nedá.</p>
+<div id="w-las"></div>
+<p class="res" id="w-las-out" aria-live="polite"></p>
+<ul>
+<li><b>Dvě hladiny:</b> jakmile je nahoře polovina, čerpání stejně často shazuje jako zvedá. Víc než 50 : 50 nedostaneš.</li>
+<li><b>Tři hladiny</b> (rubín): čerpá se na krátkou horní hladinu, z ní atom spadne na <b>metastabilní</b> (žije asi 10⁻³ s). Musíš ale vyprázdnit víc než polovinu základního stavu.</li>
+<li><b>Čtyři hladiny</b> (He-Ne, Nd:YAG): dolní laserová hladina je sama skoro prázdná, inverze je proto snadná.</li>
+</ul>
+<h3 id="rezonator">Co laser musí mít</h3>
+<ol class="steps">
+<li><b>Aktivní prostředí</b> s vhodnými hladinami.</li>
+<li><b>Čerpání</b>, které drží inverzi (výbojka, proud, jiný laser).</li>
+<li><b>Rezonátor:</b> dvě zrcadla, mezi kterými světlo běhá a zesiluje. Zase stojatá vlna. Jedno zrcadlo část světla pouští ven.</li>
+</ol>
+<p><b>Vlastnosti světla:</b> monochromatické, koherentní, úzký svazek, dá se zaostřit na velkou intenzitu. <b>Využití:</b> řezání, chirurgie, optická vlákna, měření vzdáleností, holografie, čtečky.</p>
+<ul class="take">
+<li>Stimulovaná emise kopíruje foton, spontánní ne.</li>
+<li>Bez inverze převládne pohlcování.</li>
+<li>Metastabilní hladina = místo, kde se atomy nahromadí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ bands -->
+<section id="pasy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Použití jádra</span><span class="src">Zdroje: přednáška Moderní fyzika III, HRW kap. 41, osnova na vut.cz (supravodivost). Ukázky vlastní.</span></div>
+<h2>Z hladin se stanou pásy a o vodivosti rozhodne, jestli má elektron kam</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Když se atomy přiblíží, elektrony se začnou „vidět“ a kvůli Pauliho principu nemohou mít stejný stav. Jedna hladina se rozštěpí na tolik hladin, kolik je atomů. U krystalu splynou v <b>pás</b>.</p>
+<dl>
+<dt>Vedení</dt><dd>Aby elektron vedl proud, musí trochu zrychlit, tedy přejít na kousek vyšší <b>volnou</b> hladinu.</dd>
+<dt>Plný pás</dt><dd>nevede, protože v něm není volné místo. Jako plné parkoviště: nikdo se nehne.</dd>
+</dl></div>
+
+<h3 id="vznik-pasu">Jak pás vznikne</h3>
+<div id="w-pas-ctl"></div>
+<div id="w-pas"></div>
+<p class="res" id="w-pas-out" aria-live="polite"></p>
+
+<h3 id="kov-izolant">Kov, polovodič, izolant</h3>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Kov</th><th>Polovodič</th><th>Izolant</th></tr></thead><tbody>
+<tr><td><b>Pásy</b></td><td>pás zaplněný jen zčásti, nebo se pásy překrývají</td><td>valenční plný, zakázaný pás úzký (Si 1,1 eV)</td><td>valenční plný, zakázaný pás široký (diamant 5,5 eV)</td></tr>
+<tr><td><b>Nosiče</b></td><td>hodně, vždycky</td><td>málo, přibývají s teplotou</td><td>prakticky žádné</td></tr>
+<tr><td><b>Odpor s teplotou</b></td><td><b>roste</b> (kmity mříže brzdí elektrony)</td><td><b>klesá</b> (nosičů přibývá rychleji)</td><td>obrovský</td></tr>
+</tbody></table></div>
+<p><b>Valenční pás</b> je nejvyšší pás, který je při 0 K obsazený. Nad ním je <b>zakázaný pás</b> \( E_g \) a pak <b>vodivostní pás</b>.</p>
+
+<h3 id="dotovani">Polovodič: teplota a příměsi</h3>
+<p>Elektron, který přeskočí nahoru, nechá dole <b>díru</b>. Do ní se posune soused, takže se díra pohybuje jako kladný náboj.</p>
+<div id="w-dot"></div>
+<p class="res" id="w-dot-out" aria-live="polite"></p>
+<div class="g2">
+<div class="card"><h4>Typ N</h4><p>Příměs s <b>5</b> valenčními elektrony (fosfor). Čtyři se zapojí do vazeb, pátý je skoro volný. <b>Donorová</b> hladina leží těsně pod vodivostním pásem. Většinové nosiče jsou elektrony.</p></div>
+<div class="card"><h4>Typ P</h4><p>Příměs se <b>3</b> valenčními elektrony (hliník). Jedna vazba chybí a elektron ze sousedství ji doplní. <b>Akceptorová</b> hladina leží těsně nad valenčním pásem. Většinové nosiče jsou díry.</p></div>
+</div>
+<div class="box warning" data-t="krystal typu N není záporný"><p>Atom fosforu přinesl elektron navíc, ale i proton navíc v jádře. Celek je <b>neutrální</b>. „N“ a „P“ označuje většinové nosiče, ne náboj.</p></div>
+<details id="pn-prechod"><summary>Přechod PN, LED a fotodioda</summary><div>
+<p>Na rozhraní elektrony a díry zrekombinují a zůstane oblast bez nosičů s vestavěným elektrickým polem. <b>Propustný směr</b> bariéru sníží a proud většinových nosičů teče. <b>Závěrný</b> ji zvýší a teče jen malý proud menšinových nosičů.</p>
+<p><b>LED:</b> elektron spadne přes zakázaný pás a vyzáří foton s \( hf \doteq E_g \). Barva je tedy daná materiálem. <b>Fotodioda</b> dělá opak: foton s \( hf &gt; E_g \) vyrobí pár elektron–díra.</p></div></details>
+<details id="supravodivost"><summary>Supravodivost</summary><div>
+<p>Pod kritickou teplotou odpor některých látek klesne <b>přesně na nulu</b>. Elektrony se přes kmity mříže spojí do dvojic (Cooperovy páry). Ty se chovají jako jeden společný stav, a rozptýlit jednu dvojici by znamenalo rozbít ji. Při nízké teplotě na to není energie. Supravodič navíc ze sebe vytlačí magnetické pole (Meissnerův jev).</p></div></details>
+<ul class="take">
+<li>Pás = rozštěpená hladina mnoha atomů.</li>
+<li>Vede jen pás, ve kterém je volné místo.</li>
+<li>Kovu odpor s teplotou roste, polovodiči klesá.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ formulas -->
+<section id="vztahy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Přehled</span><span class="src">Zdroje: povolený soupis vztahů z e-learningu; poznámky jsou vlastní.</span></div>
+<h2>Vztahy: vzorec na papíře mít budeš, důležité je kdy platí</h2>
+<p>Hvězdička ★ znamená, že vztah je na povoleném soupisu (podle verze z podkladů, před zkouškou si zkontroluj aktuální). Ostatní si musíš pamatovat nebo odvodit.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Vztah</th><th>Kdy platí</th><th>Na co si dát pozor</th></tr></thead><tbody>
+<tr><td colspan="3"><b>Termodynamika</b></td></tr>
+<tr><td>★ \( W = \int p\,\mathrm dV \)</td><td>vratný děj</td><td>při volné expanzi je \( W = 0 \)</td></tr>
+<tr><td>\( \Delta U = Q - W \)</td><td>vždy</td><td>\( W \) koná plyn; není na soupisu</td></tr>
+<tr><td>★ \( U = nC_VT \)</td><td>ideální plyn, každý děj</td><td>\( C_V \) i když se objem mění</td></tr>
+<tr><td>★ \( pV^\gamma = \) konst.</td><td>vratný adiabatický děj</td><td>\( pV = nRT \) platí současně</td></tr>
+<tr><td>★ \( \Delta S = \int\mathrm dQ/T \)</td><td>teplo vratného děje</td><td>u nevratného vymysli náhradní</td></tr>
+<tr><td>★ \( \eta = 1-T_S/T_H \)</td><td>Carnot, horní mez</td><td>kelviny; jiný cyklus: \( \eta = W/Q_H \)</td></tr>
+<tr><td colspan="3"><b>Kmity a vlny</b></td></tr>
+<tr><td>★ \( \omega = \sqrt{k/m} \), \( \sqrt{g/l} \)</td><td>pružina, malé výchylky kyvadla</td><td>\( T = 2\pi/\omega \) si dopočítej</td></tr>
+<tr><td>★ \( \omega_{tl} = \sqrt{\omega^2-\delta^2} \)</td><td>slabé tlumení</td><td>pro \( \delta \ge \omega \) kmity nejsou</td></tr>
+<tr><td>★ \( v = \omega/k = \lambda f \)</td><td>každá vlna</td><td>není to rychlost částic</td></tr>
+<tr><td>★ \( \Delta L = 2m\dfrac\lambda2 \), \( (2m+1)\dfrac\lambda2 \)</td><td>zdroje ve fázi</td><td>při odrazu od hustšího prohoď</td></tr>
+<tr><td>\( L = n\lambda/2 \)</td><td>stojatá vlna, konce stejné</td><td>jeden konec volný: liché čtvrtiny</td></tr>
+<tr><td colspan="3"><b>Optika</b></td></tr>
+<tr><td>★ \( d\sin\theta = m\lambda \)</td><td>dvojštěrbina, mřížka: <b>světlo</b></td><td>\( d \) je vzdálenost štěrbin</td></tr>
+<tr><td>★ \( a\sin\theta = m\lambda \)</td><td>jedna štěrbina: <b>tma</b></td><td>\( a \) je šířka, \( m\ne0 \)</td></tr>
+<tr><td>★ \( I = I_0\cos^2\theta \)</td><td>už polarizované světlo</td><td>nepolarizované: polovina</td></tr>
+<tr><td>\( \tan\theta_B = n_2/n_1 \), \( \sin\theta_m = n_2/n_1 \)</td><td>Brewster; úplný odraz \( n_1&gt;n_2 \)</td><td>nejsou na soupisu, odvodíš je ze zákona lomu</td></tr>
+<tr><td>\( \Delta y = \lambda L/d \)</td><td>malé úhly</td><td>u mřížky většinou neplatí</td></tr>
+<tr><td colspan="3"><b>Moderní fyzika</b></td></tr>
+<tr><td>★ \( hf = \Phi + E_{k,max} \)</td><td>jeden foton, jeden elektron</td><td>\( E_{k,max} = eU_b \)</td></tr>
+<tr><td>★ \( \Delta\lambda = \dfrac{h}{mc}(1-\cos\varphi) \)</td><td>volný elektron</td><td>počítej vlnové délky, ne energie</td></tr>
+<tr><td>★ \( \lambda = h/p \)</td><td>všechno</td><td>pro elektron \( p = \sqrt{2mE_k} \)</td></tr>
+<tr><td>★ \( E_n = \dfrac{h^2}{8mL^2}n^2 \)</td><td>nekonečná jáma</td><td>foton = rozdíl dvou hladin</td></tr>
+<tr><td>★ \( E_n = -\dfrac{13{,}6\,\unit{eV}}{n^2} \)</td><td>vodík</td><td>energie fotonu je kladná</td></tr>
+</tbody></table></div>
+<h3 id="jednotky">Zkratky, které šetří čas</h3>
+<ul>
+<li>\( hc = 1240\,\unit{eV\,nm} \). Energie fotonu v eV je 1240 děleno vlnovou délkou v nm.</li>
+<li>\( 1\,\unit{eV} = 1{,}602\cdot10^{-19}\,\unit{J} \). Do vzorce pro rychlost musí energie v joulech.</li>
+<li>\( 1\,\unit{atm} = 101\,325\,\unit{Pa} \), \( 1\,\unit{l} = 10^{-3}\,\unit{m^3} \). V poměrech se jednotky vykrátí a převádět je nemusíš.</li>
+<li>\( T\,[\unit{K}] = t\,[\unit{°C}] + 273{,}15 \). U rozdílu teplot je to jedno, u poměru ne.</li>
+</ul>
+</div>
+</section>
+
+<!-- CORE LIST: rendered from guide.js (Studovna.guide.required) -->
+<section id="penzum" class="band">
+<div class="in">
+<h2>Jádro: umíš to vysvětlit vlastními slovy?</h2>
+<p>Tohle je můj výběr principů, na kterých stojí zbytek předmětu, <b>ne seznam otázek ke zkoušce</b>. Odškrtávej, co dokážeš říct nahlas bez taháku. Odkaz vpravo skočí na výklad.</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
+
+<!-- TOPICS: rendered from guide.js (Studovna.guide.exam) -->
+<section id="otazky" class="band">
+<div class="in">
+<h2>Okruhy ke zkoušce a kde je najdeš</h2>
+<p>Seznam je sestavený vlastními slovy podle okruhů látky, které vydal ústav, a podle typů úloh v semestrálních pracích. Není to znění zkouškových otázek.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards) -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-FY2 vytvořená z přednášek Ústavu fyziky FEKT VUT a okruhů látky. Při rozporu mají přednost oficiální podklady a pokyny vyučujících.</p></div></footer>
+
+<!-- components (math, code, plots, simulations) – before the subject's guide.js and before the glossary -->
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>

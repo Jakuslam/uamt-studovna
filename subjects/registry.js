@@ -47,5 +47,6 @@ Studovna.registry = [
   'mpc-sdu',
   'mpc-mro',
   'mpc-map',
-  'mpc-roz'
+  'mpc-roz',
+  'bpc-fy2'
 ];
