@@ -329,7 +329,12 @@ S.onMessage('ready',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow&&d
 S.onMessage('title',(d,e)=>{if(app&&!app.hidden&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
 S.onMessage('fs',(d,e)=>{if(!app||e.source!==app.contentWindow)return;S.fsToggle()});
 document.addEventListener('fullscreenchange',()=>{if(app)app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*')});
-S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{buildF();draw();S.hubSettle();route()});
+/* order of the tiles: level, year, semester, then the name in Czech alphabetical order. The order in registry.js does not matter;
+   a subject with a missing value comes after the others in its level (year), one without `study` is last. */
+const place=(o,k)=>{const i=Object.keys(o).indexOf(k);return i<0?99:i};
+const order=(a,b)=>{const m=S.subjects[a]||{},n=S.subjects[b]||{},p=m.study||{},q=n.study||{};
+ return place(S.STUDY.level,p.level)-place(S.STUDY.level,q.level)||(p.year||99)-(q.year||99)||place(S.STUDY.semester,p.semester)-place(S.STUDY.semester,q.semester)||String(m.name||a).localeCompare(String(n.name||b),'cs')};
+S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{ids.sort(order);buildF();draw();S.hubSettle();route()});
 if(!ids.length){buildF();draw()}
 }
 </script>

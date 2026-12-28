@@ -1,4 +1,5 @@
-/* Subjects listed on the hub. New subject = add its id (folder name in subjects/). */
+/* Subjects listed on the hub. New subject = add its id (folder name in subjects/).
+   The order here does not matter: the hub sorts by level, year, semester and name (subject.js). */
 Studovna.registry = [
   'bpc-udp',
   'bpc-ald',
@@ -12,6 +13,7 @@ Studovna.registry = [
   'bpc-sni',
   'bpc-mic',
   'bpc-via',
+  'bpc-fy2',
   'bpc-ppa',
   'bpc-i40',
   'bpc-res',
@@ -47,6 +49,5 @@ Studovna.registry = [
   'mpc-sdu',
   'mpc-mro',
   'mpc-map',
-  'mpc-roz',
-  'bpc-fy2'
+  'mpc-roz'
 ];

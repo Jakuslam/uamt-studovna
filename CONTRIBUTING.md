@@ -17,7 +17,7 @@ Kód je anglicky, obsah česky. Názvy souborů, složek, funkcí, proměnných,
 4. **`guide.js`** – penzum, otázky ke zkoušce a kartičky (data) + případné interaktivní prvky.
 5. **`questions.js`** – otázky do drillu.
 6. **`glossary.js`** – zkratky a pojmy.
-7. **Zaregistruj předmět** – přidej `'<id>'` do `subjects/registry.js` (skript to udělá sám).
+7. **Zaregistruj předmět** – přidej `'<id>'` do `subjects/registry.js` (skript to udělá sám). Na pořadí v souboru nezáleží, rozcestník řadí předměty podle studia, ročníku, semestru a názvu ze `subject.js`.
 8. **Zkontroluj** – otevři `engine/check.html?p=<id>` (přes lokální server, viz README). Všechno musí být zelené. Pak projdi příručku i drill ve studovně (`subject.html?p=<id>`), i na úzkém okně.
 9. **Pošli pull request.** Změny v `engine/` dělej v samostatném PR – týkají se všech předmětů.
 
