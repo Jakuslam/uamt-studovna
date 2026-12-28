@@ -135,6 +135,12 @@ function tx(g,x,y,a,b,r,o={}){const n=o.size||13,k=g.ctx,f=(w,q)=>{k.font=`${o.b
 function pipe(g,x1,y1,x2,y2,w,c){const ax=g.px(x1),ay=g.py(y1),bx=g.px(x2),by=g.py(y2),L=Math.hypot(bx-ax,by-ay)||1,u=[(bx-ax)/L,(by-ay)/L],n=[-u[1],u[0]],h=w/2,H=Math.min(L*.5,9+w*.25),W=h+5,q=(s,o)=>[ax+u[0]*s+n[0]*o,ay+u[1]*s+n[1]*o],k=g.ctx;k.save();k.beginPath();[q(0,h),q(L-H,h),q(L-H,W),q(L,0),q(L-H,-W),q(L-H,-h),q(0,-h)].forEach((p,i)=>i?k.lineTo(...p):k.moveTo(...p));k.closePath();k.fillStyle=S.color(c);k.globalAlpha=.85;k.fill();k.restore()}
 /* a·10^b as a live value of a fixed width */
 const sc=(x,d=1,w=10)=>{let b=Math.floor(Math.log10(x)),a=x/10**b;if(+a.toFixed(d)>=10){a/=10;b++}return `<b class="nv" style="min-width:${w}ch">${nf(a,d)}·10<sup>${b<0?'−':''}${Math.abs(b)}</sup></b>`};
+/* S.plot for this subject: straight segments between a few points are filled in, so that the hover readout moves
+   smoothly along them instead of jumping from corner to corner (the corners stay exact) */
+const dense=d=>{if(d.length>1&&d.every((p,i)=>!i||p[0]<=d[i-1][0])&&d[0][0]>d[d.length-1][0])d=[...d].reverse();if(d.length>350)return d;const w=Math.abs(d[d.length-1][0]-d[0][0])/300||1,o=[];d.forEach((p,i)=>{if(i){const q=d[i-1],n=Math.min(400,Math.floor(Math.abs(p[0]-q[0])/w));for(let k=1;k<n;k++)o.push([q[0]+(p[0]-q[0])*k/n,q[1]+(p[1]-q[1])*k/n])}o.push(p)});return o};
+/* a curve that ends inside the picture has no value outside its ends: NaN right behind them hides it from the readout there */
+const ends=(d,x)=>{if(d.length<2||!d.every((p,i)=>!i||p[0]>=d[i-1][0]))return d;const e=(x.max-x.min)*1e-6,a=d[0][0],b=d[d.length-1][0];return [...(a>x.min+e?[[a-e,NaN]]:[]),...d,...(b<x.max-e?[[b+e,NaN]]:[])]};
+const plot=(host,sp)=>{const X=sp.series.flatMap(s=>s.data.map(p=>p[0])).filter(isFinite),x={min:sp.x.min??Math.min(...X),max:sp.x.max??Math.max(...X)};S.plot(host,{...sp,series:sp.series.map(s=>({...s,data:s.tip===false?s.data:ends(dense(s.data),x)}))})};
 /* legend in the corner of a canvas, line spacing in px: leg(g, x, y, [[text, colour], …]) */
 const leg=(g,x,y,L)=>L.forEach(([s,c],i)=>g.text(x,y,s,{c,bold:true,size:12,dy:10+i*16}));
 /* plot labels pushed away from the middle of a closed path: out([[x, y, text, c], …]) → notes */
@@ -158,7 +164,7 @@ hot('w-kal',host=>{const cv=4.19,ci=2.22,Lt=333;/* kJ/(kg K), kJ/kg */
   if(Qw>=Q2){T=(Qw-Q2)/((mv+ml)*cv);Q=mv*cv*(v.Tv-T);rest=0}else if(Qw>=Q1){T=0;Q=Qw;rest=ml-(Qw-Q1)/Lt}else{T=0;Q=Q1;rest=ml+(Q1-Qw)/Lt}
   const X=Math.max(Q2,Q)*1.12+2,wp=[[0,v.Tv],[Qw,0],[Math.max(X,Qw),0]],ip=[[0,v.Tl],[Q1,0],[Q2,0]];if(X>Q2)ip.push([X,(X-Q2)/(ml*cv)]);
   const top=v.Tv+6,clip=ip.length===4&&ip[3][1]>top?[Q2+top*ml*cv,top]:ip[3];if(clip)ip[3]=clip;const w=Qw>X?[[0,v.Tv],[X,v.Tv-X/(mv*cv)]]:wp;
-  S.plot(host,{h:300,x:{label:'předané teplo [kJ]',min:0,max:X},y:{label:'teplota [°C]',min:Math.min(-5,v.Tl-3),max:top},legend:true,series:[{data:w,c:2,label:'voda chladne'},{data:ip,c:1,label:'led se ohřívá, taje a ohřívá se voda z něj'}],marks:[{x:Q,y:T,shape:'dot',c:4,size:7,label:'konec'}]});
+  plot(host,{h:300,x:{label:'předané teplo [kJ]',min:0,max:X},y:{label:'teplota [°C]',min:Math.min(-5,v.Tl-3),max:top},legend:true,series:[{data:w,c:2,label:'voda chladne'},{data:ip,c:1,label:'led a voda z něj'}],marks:[{x:Q,y:T,shape:'dot',c:4,size:7,label:'konec'}]});
   say('w-kal-out',`Výsledná teplota ${nv(T,1,{w:4})} °C, předané teplo ${nv(Q,1,{w:5})} kJ, ledu zbude ${nv(rest*1000,0,{w:3})} g. Voda by do 0 °C vydala ${nv(Qw,1,{w:5})} kJ, celý led na roztátí chce ${nv(Q2,1,{w:5})} kJ.`)}
  draw()});
 
@@ -167,7 +173,7 @@ hot('w-plyn',host=>{const GAS=[[4,'helium (4 g/mol)'],[18,'vodní pára (18 g/mo
  const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random()),sg=p=>Math.sqrt(R*p.T/(p.M/1000));
  const P=(v,s)=>4*PI*(1/(2*PI*s*s))**1.5*v*v*Math.exp(-v*v/(2*s*s));
  const upd=p=>{const s=sg(p),s0=Math.sqrt(R*300/.028),vp=Math.SQRT2*s,vm=Math.sqrt(8/PI)*s,ve=Math.sqrt(3)*s,X=Math.max(1400,4*s);
-  S.plot(plotH,{h:240,x:{label:'rychlost v [m/s]',min:0,max:X},y:{label:'P(v) [10⁻³ s/m]',min:0},legend:true,tip:true,series:[{data:fnPts(q=>1e3*P(q,s0),0,X),c:3,dash:'dash',thin:true,label:'dusík při 300 K'},{data:fnPts(q=>1e3*P(q,s),0,X),c:1,area:true,label:'nastavený plyn'}],lines:[{x:vp,c:4},{x:ve,c:2}],notes:[{x:vp,y:1e3*P(vp,s)*.5,text:'v_p',c:4,anchor:'end',dx:-5},{x:ve,y:1e3*P(ve,s)*.5,text:'v_{ef}',c:2,dx:5}]});
+  plot(plotH,{h:240,x:{label:'rychlost v [m/s]',min:0,max:X},y:{label:'P(v) [10⁻³ s/m]',unit:'·10⁻³ s/m',min:0},legend:true,tip:true,series:[{data:fnPts(q=>1e3*P(q,s0),0,X),c:3,dash:'dash',thin:true,label:'dusík při 300 K'},{data:fnPts(q=>1e3*P(q,s),0,X),c:1,area:true,label:'nastavený plyn'}],lines:[{x:vp,c:4},{x:ve,c:2}],notes:[{x:vp,y:1e3*P(vp,s)*.5,text:'v_p',c:4,anchor:'end',dx:-5},{x:ve,y:1e3*P(ve,s)*.5,text:'v_{ef}',c:2,dx:5}]});
   say('w-plyn-out',`Nejpravděpodobnější ${nv(vp,0,{w:4})}, střední ${nv(vm,0,{w:4})}, střední kvadratická ${nv(ve,0,{w:4})} m/s. Průměrná energie molekuly ${nv(1.5*kB*p.T/eV*1000,1,{w:5})} meV. Tlak 1 molu ${nv(R*p.T/p.V,0,{w:4})} kPa.`)};
  const A=wide(host,{fit:[-.05,1.15],h:220,dt:.02,alt:'Molekuly plynu ve válci s pístem',controls:[{id:'T',label:'teplota',min:100,max:1000,step:10,value:300,unit:'K'},{id:'M',label:'plyn',options:GAS,value:28},{id:'V',label:'objem',min:10,max:40,step:1,value:25,unit:'l'}],
   init:()=>Array.from({length:N},()=>({x:Math.random(),y:Math.random(),u:gauss(),v:gauss(),w:gauss()})),onControl:(s,p)=>upd(p),
@@ -185,7 +191,7 @@ hot('w-deje',host=>{const p1=100,V1=10,T1=300,n=p1*V1/(R*T1);
   const dU=n*Cv*(T2-T1),Q=dU+W,ym=Math.max(p1,p2)*1.22,iso=T=>fnPts(x=>n*R*T/x,Math.max(2,n*R*T/ym),28,160);
   const path=v.d==='F'?[]:v.d==='V'?[[V1,p1],[V1,p2]]:fnPts(x=>v.d==='p'?p1:v.d==='T'?p1*V1/x:p1*(V1/x)**gm,V1,V2,80),ser=[{data:iso(T1),c:6,dash:'dot',thin:true,label:'izoterma T₁'}];
   if(Math.abs(T2-T1)>.5)ser.push({data:iso(T2),c:3,dash:'dot',thin:true,label:'izoterma T₂'});if(path.length)ser.push({data:path,c:1,area:v.d!=='V',label:'děj'});
-  S.plot(host,{h:330,x:{label:'objem V [l]',min:0,max:28},y:{label:'tlak p [kPa]',min:0,max:ym},legend:true,series:ser,marks:[{x:V1,y:p1,shape:'dot',c:4,size:6,label:'1'},{x:V2,y:p2,shape:'dot',c:2,size:6,label:'2'}]});
+  plot(host,{h:330,x:{label:'objem V [l]',min:0,max:28},y:{label:'tlak p [kPa]',min:0,max:ym},legend:true,series:ser,marks:[{x:V1,y:p1,shape:'dot',c:4,size:6,label:'1'},{x:V2,y:p2,shape:'dot',c:2,size:6,label:'2'}]});
   bars($('w-deje-bar'),[{l:'teplo dovnitř Q',v:Q,c:2},{l:'práce ven W',v:W,c:1},{l:'změna vnitřní energie ΔU',v:dU,c:3}],Math.max(1500,Math.abs(Q),Math.abs(W),Math.abs(dU)));
   say('w-deje-out',`Konec: ${nv(p2,0,{w:3})} kPa, ${nv(V2,1,{w:4})} l, ${nv(T2,0,{w:3})} K. Kontrola: Q − W = ${nv(Q,0,{sign:true,w:5})} − (${nv(W,0,{sign:true,w:5})}) = ${nv(dU,0,{sign:true,w:5})} J.`)}
  draw()});
@@ -204,7 +210,7 @@ hot('w-box',host=>{const lf=[0];for(let i=1;i<=300;i++)lf[i]=lf[i-1]+Math.log(i)
 hot('w-dve',host=>{const mc=386,TA=400,TB=300,f=T=>mc*(Math.log(T/TA)+Math.log((TA+TB-T)/TB));
  const v=ctl('w-dve-ctl',[{id:'T',label:'teplota prvního bloku',min:270,max:430,step:1,value:380,unit:'K'}],()=>draw());
  function draw(){const T=v.T,U=TA+TB-T,d=f(T),a=mc*Math.log(T/TA),b=mc*Math.log(U/TB);
-  S.plot(host,{h:270,x:{label:'teplota prvního bloku [K]',min:260,max:440},y:{label:'změna celkové entropie [J/K]',min:-24,max:14},series:[{data:fnPts(f,262,438),c:1}],lines:[{y:0,c:2}],marks:[{x:TA,y:0,shape:'dot',c:2,size:5,label:'začátek'},{x:350,y:f(350),shape:'dot',c:3,size:5,label:'rovnováha'},{x:T,y:d,shape:'dot',c:4,size:7}]});
+  plot(host,{h:270,x:{label:'teplota prvního bloku [K]',min:260,max:440},y:{label:'změna celkové entropie [J/K]',min:-24,max:14},series:[{data:fnPts(f,262,438),c:1}],lines:[{y:0,c:2}],marks:[{x:TA,y:0,shape:'dot',c:2,size:5,label:'začátek'},{x:350,y:f(350),shape:'dot',c:3,size:5,label:'rovnováha'},{x:T,y:d,shape:'dot',c:4,size:7}]});
   say('w-dve-out',`První blok ${nv(T,0,{w:3})} K, druhý ${nv(U,0,{w:3})} K. Změna entropie ${nv(a,1,{sign:true,w:6})} + ${nv(b,1,{sign:true,w:6})} = ${nv(d,1,{sign:true,w:6})} J/K: ${S.verdict(d>=-.02,d>=-.02?'samo může nastat':'samo nenastane')}`)}
  draw()});
 
@@ -234,8 +240,8 @@ hot('w-cyk-pv',host=>{const n=1,v=ctl('w-cyk-ctl',[{id:'c',label:'cyklus',option
   let S0=0;for(const l of legs){const {a:x,b:y,t}=l;l.U=n*Cv*(y.T-x.T);l.W=t==='V'?0:t==='p'?x.p*(y.V-x.V):t==='T'?n*R*x.T*Math.log(y.V/x.V):-l.U;l.Q=l.U+l.W;l.s=n*Cv*Math.log(y.T/x.T)+n*R*Math.log(y.V/x.V);l.S0=S0;S0+=l.s;
    l.pv=t==='V'?[[x.V,x.p],[y.V,y.p]]:fnPts(V=>t==='p'?x.p:t==='T'?x.p*x.V/V:x.p*(x.V/V)**gm,x.V,y.V,60);l.ts=t==='S'?[[l.S0,x.T],[l.S0,y.T]]:t==='T'?[[l.S0,x.T],[l.S0+l.s,x.T]]:fnPts(T=>T,x.T,y.T,60).map(([T])=>[l.S0+n*(t==='V'?Cv:Cv+R)*Math.log(T/x.T),T])}
   const col=[2,4,1,3],W=legs.reduce((s,l)=>s+l.W,0),Qi=legs.reduce((s,l)=>s+Math.max(0,l.Q),0),Tm=Math.max(...a.map(q=>q.T)),Tn=Math.min(...a.map(q=>q.T));
-  S.plot(host,{h:300,x:{label:'V [l]',min:0},y:{label:'p [kPa]',min:0},series:legs.map((l,i)=>({data:l.pv,c:col[i]})),marks:legs.map((l,i)=>({x:l.a.V,y:l.a.p,shape:'dot',c:col[i],size:5})),notes:DX[v.c]?legs.map((l,i)=>{const k=a.indexOf(l.a);return {x:l.a.V,y:l.a.p,text:String(i+1),c:col[i],anchor:'middle',dx:DX[v.c][k][0],dy:DX[v.c][k][1]}}):out(legs.map((l,i)=>[l.a.V,l.a.p,String(i+1),col[i]]))});
-  S.plot($('w-cyk-ts'),{h:300,x:{label:'S − S₁ [J/K]'},y:{label:'T [K]',min:0},series:legs.map((l,i)=>({data:l.ts,c:col[i]})),marks:legs.map((l,i)=>({x:l.S0,y:l.a.T,shape:'dot',c:col[i],size:5})),notes:v.c==='B'?legs.map((l,i)=>{const [dx,dy]=[[-13,9],[-10,-8],[13,0],[12,14]][a.indexOf(l.a)];return {x:l.S0,y:l.a.T,text:String(i+1),c:col[i],anchor:'middle',dx,dy}}):out(legs.map((l,i)=>[l.S0,l.a.T,String(i+1),col[i]]))});
+  plot(host,{h:300,x:{label:'V [l]',min:0},y:{label:'p [kPa]',min:0},series:legs.map((l,i)=>({data:l.pv,c:col[i],label:`${i+1}→${(i+1)%legs.length+1}`,legend:false})),marks:legs.map((l,i)=>({x:l.a.V,y:l.a.p,shape:'dot',c:col[i],size:5})),notes:DX[v.c]?legs.map((l,i)=>{const k=a.indexOf(l.a);return {x:l.a.V,y:l.a.p,text:String(i+1),c:col[i],anchor:'middle',dx:DX[v.c][k][0],dy:DX[v.c][k][1]}}):out(legs.map((l,i)=>[l.a.V,l.a.p,String(i+1),col[i]]))});
+  plot($('w-cyk-ts'),{h:300,x:{label:'S − S₁ [J/K]'},y:{label:'T [K]',min:0},series:legs.map((l,i)=>({data:l.ts,c:col[i],label:`${i+1}→${(i+1)%legs.length+1}`,legend:false})),marks:legs.map((l,i)=>({x:l.S0,y:l.a.T,shape:'dot',c:col[i],size:5})),notes:v.c==='B'?legs.map((l,i)=>{const [dx,dy]=[[-13,9],[-10,-8],[13,0],[12,14]][a.indexOf(l.a)];return {x:l.S0,y:l.a.T,text:String(i+1),c:col[i],anchor:'middle',dx,dy}}):out(legs.map((l,i)=>[l.S0,l.a.T,String(i+1),col[i]]))});
   const row=(t,l,c)=>`<tr><td>${c?`<b style="color:var(--c${c})">${t}</b>`:`<b>${t}</b>`}</td><td>${nv(l.Q,0,{sign:true,w:7})}</td><td>${nv(l.W,0,{sign:true,w:7})}</td><td>${nv(l.U,0,{sign:true,w:7})}</td><td>${nv(l.s,1,{sign:true,w:6})}</td></tr>`;
   $('w-cyk-tab').innerHTML=`<table><thead><tr><th>Úsek (1 mol plynu)</th><th>Q [J]</th><th>W [J]</th><th>ΔU [J]</th><th>ΔS [J/K]</th></tr></thead><tbody>${legs.map((l,i)=>row(`${i+1}→${(i+1)%legs.length+1} ${NM[l.t]}`,l,col[i])).join('')}${row('celý cyklus',{Q:W,W,U:0,s:0})}</tbody></table>`;
   const QS=Qi;say('w-cyk-out',W>0?`Motor: přijme ${nv(Qi,0,{w:6})} J, vykoná ${nv(W,0,{w:6})} J, účinnost ${nv(100*W/Qi,1,{w:4})} %. Carnotova mez mezi nejvyšší a nejnižší teplotou cyklu ${nv(100*(1-Tn/Tm),1,{w:4})} %.`:v.c==='C'?`Chladnička: přijme ${nv(QS,0,{w:6})} J ze studena, spotřebuje ${nv(-W,0,{w:6})} J, chladicí faktor ${nv(QS/-W,2,{w:5})}.`:`Obrácený běh: plyn práci nekoná, ale spotřebuje ${nv(-W,0,{w:6})} J za oběh a odevzdá o tolik víc tepla, než přijal.`)}
@@ -258,8 +264,8 @@ hot('w-osc',host=>{const W=p=>Math.sqrt(p.k/p.m);
 /* ---------- damping ---------- */
 hot('w-tlum',host=>{const w=2*PI/2;const v=ctl('w-tlum-ctl',[{id:'q',label:'tlumení \\(\\delta/\\omega\\)',min:0,max:2.5,step:.05,value:.12}],()=>draw());
  function draw(){const q=v.q,d=q*w,crit=Math.abs(q-1)<.006,X=q<1&&!crit?t=>{const u=Math.sqrt(w*w-d*d);return Math.exp(-d*t)*(Math.cos(u*t)+d/u*Math.sin(u*t))}:crit?t=>Math.exp(-w*t)*(1+w*t):t=>{const s=Math.sqrt(d*d-w*w),a=-d+s,b=-d-s;return (b*Math.exp(a*t)-a*Math.exp(b*t))/(b-a)};
-  const ser=[{data:fnPts(t=>Math.cos(w*t),0,12,400),c:6,dash:'dot',thin:true,label:'bez tlumení'}];if(q<1&&!crit&&q>0){const k=1/Math.sqrt(1-q*q);ser.push({data:fnPts(t=>k*Math.exp(-d*t),0,12),c:4,dash:'dash',thin:true,label:'obálka'},{data:fnPts(t=>-k*Math.exp(-d*t),0,12),c:4,dash:'dash',thin:true})}ser.push({data:fnPts(X,0,12,500),c:1,label:'výchylka'});
-  S.plot(host,{h:290,x:{label:'t [s]',min:0,max:12},y:{label:'x / x₀',min:-1.15,max:1.15},legend:true,series:ser});
+  const ser=[{data:fnPts(t=>Math.cos(w*t),0,12,400),c:6,dash:'dot',thin:true,label:'bez tlumení'}];if(q<1&&!crit&&q>0){const k=1/Math.sqrt(1-q*q);ser.push({data:fnPts(t=>k*Math.exp(-d*t),0,12),c:4,dash:'dash',thin:true,label:'obálka',tip:false},{data:fnPts(t=>-k*Math.exp(-d*t),0,12),c:4,dash:'dash',thin:true,tip:false})}ser.push({data:fnPts(X,0,12,500),c:1,label:'výchylka'});
+  plot(host,{h:290,x:{label:'t [s]',min:0,max:12},y:{label:'x / x₀',min:-1.15,max:1.15},legend:true,series:ser});
   const T=q<1&&!crit?nv(2/Math.sqrt(1-q*q),2,{w:5}):S.nvNone(5);say('w-tlum-out',`Tlumení je <b class="nv" style="min-width:8ch">${q===0?'žádné':crit?'kritické':q<1?'slabé':'silné'}</b>. Perioda ${T} s (bez tlumení 2,00 s), obálka za 2 s klesne na ${q<1&&!crit?nv(100*Math.exp(-2*d),0,{w:3}):S.nvNone(3)} %.`)}
  draw()});
 
@@ -267,8 +273,8 @@ hot('w-tlum',host=>{const w=2*PI/2;const v=ctl('w-tlum-ctl',[{id:'q',label:'tlum
 hot('w-rez',host=>{const v=ctl('w-rez-ctl',[{id:'b',label:'frekvence buzení \\(\\omega_b/\\omega\\)',min:.05,max:2.5,step:.05,value:.9},{id:'d',label:'tlumení \\(\\delta/\\omega\\)',min:.03,max:.7,step:.01,value:.12}],()=>draw());
  const am=(b,d)=>1/Math.sqrt((1-b*b)**2+4*d*d*b*b),ph=(b,d)=>Math.atan2(2*d*b,1-b*b);
  function draw(){const a=am(v.b,v.d),f=ph(v.b,v.d),pk=1-2*v.d*v.d,top=Math.max(...lin(.02,2.5,400).map(b=>am(b,v.d)));
-  S.plot(host,{h:290,x:{label:'ω_b / ω',min:0,max:2.5},y:{label:'zesílení výchylky',min:0,max:Math.max(2.2,top*1.1)},legend:true,series:[{data:fnPts(b=>am(b,.3),0,2.5),c:6,dash:'dot',thin:true,label:'pro δ/ω = 0,3'},{data:fnPts(b=>am(b,v.d),0,2.5,600),c:1,label:'nastavené tlumení'}],marks:[{x:v.b,y:a,shape:'dot',c:4,size:7}]});
-  S.plot($('w-rez-t'),{h:290,x:{label:'čas [periody buzení]',min:0,max:2},y:{label:'podíl maxima',min:-1.1,max:1.1},legend:true,series:[{data:fnPts(t=>Math.cos(2*PI*t),0,2),c:2,dash:'dash',label:'budicí síla'},{data:fnPts(t=>Math.cos(2*PI*t-f),0,2),c:1,label:'výchylka'}]});
+  plot(host,{h:290,x:{label:'ω_b / ω',min:0,max:2.5},y:{label:'zesílení výchylky',min:0,max:Math.max(2.2,top*1.1)},legend:true,series:[{data:fnPts(b=>am(b,.3),0,2.5),c:6,dash:'dot',thin:true,label:'pro δ/ω = 0,3'},{data:fnPts(b=>am(b,v.d),0,2.5,600),c:1,label:'nastavené tlumení'}],marks:[{x:v.b,y:a,shape:'dot',c:4,size:7}]});
+  plot($('w-rez-t'),{h:290,x:{label:'čas [periody buzení]',min:0,max:2},y:{label:'podíl maxima',min:-1.1,max:1.1},legend:true,series:[{data:fnPts(t=>Math.cos(2*PI*t),0,2),c:2,dash:'dash',label:'budicí síla'},{data:fnPts(t=>Math.cos(2*PI*t-f),0,2),c:1,label:'výchylka'}]});
   say('w-rez-out',`Výchylka je ${nv(a,2,{w:5})}krát větší, než kdyby stejná síla působila pomalu. Zpožďuje se za silou o ${nv(f*180/PI,0,{w:3})}°. Vrchol leží v ω_b/ω = ${pk>0?nv(Math.sqrt(pk),2):nv(0,2)}.`.replace('ω_b/ω','ω<sub>b</sub>/ω'))}
  draw()});
 
@@ -291,7 +297,7 @@ hot('w-sum',host=>{const TX={i:p=>{const a=2*Math.abs(Math.cos(p.f*PI/360));retu
 /* ---------- modes of a string / pipe ---------- */
 hot('w-mody',host=>{const v=ctl('w-mody-ctl',[{id:'e',label:'konce',options:[['pp','oba pevné (struna)'],['vv','oba volné (otevřená píšťala)'],['pv','jeden pevný, druhý volný']],value:'pp'},{id:'n',label:'kolikátá možnost \\(n\\)',min:1,max:6,step:1,int:true,value:3},{id:'L',label:'délka \\(L\\)',min:.2,max:2,step:.05,value:.6,unit:'m'},{id:'v',label:'rychlost vlny',min:50,max:400,step:5,value:240,unit:'m/s'}],()=>draw());
  function draw(){const q=v.e==='pv'?2*v.n-1:v.n,l=v.e==='pv'?4*v.L/q:2*v.L/q,f=v.v/l,f1=v.e==='pv'?v.v/(4*v.L):v.v/(2*v.L),k=2*PI/l,g=v.e==='vv'?x=>Math.cos(k*x):x=>Math.sin(k*x),nodes=[];for(let i=0;;i++){const x=v.e==='vv'?(i+.5)*l/2:i*l/2;if(x>v.L*1.0001)break;nodes.push(x)}
-  S.plot(host,{h:220,x:{label:'poloha [m]',min:0,max:v.L},y:{label:'výchylka',min:-1.2,max:1.2,ticks:[-1,0,1]},series:[{data:fnPts(x=>-g(x),0,v.L,240),c:1,dash:'dash',thin:true},{data:fnPts(g,0,v.L,240),c:1}],marks:nodes.map(x=>({x,y:0,shape:'dot',c:4,size:5}))});
+  plot(host,{h:220,x:{label:'poloha [m]',min:0,max:v.L},y:{label:'výchylka',min:-1.2,max:1.2,ticks:[-1,0,1]},series:[{data:fnPts(x=>-g(x),0,v.L,240),c:1,dash:'dash',thin:true,tip:false},{data:fnPts(g,0,v.L,240),c:1}],marks:nodes.map(x=>({x,y:0,shape:'dot',c:4,size:5}))});
   say('w-mody-out',`Vejde se ${nv(q,0,{w:2})} ${v.e==='pv'?'čtvrtvln':'půlvln'}, λ = ${nv(l,3,{w:5})} m, frekvence ${nv(f,1,{w:6})} Hz = ${nv(q,0,{w:2})} × ${nv(f1,1,{w:6})} Hz. Oranžové tečky jsou uzly (${nv(nodes.length,0)}).`)}
  draw()});
 
@@ -323,7 +329,7 @@ hot('w-pol',host=>{const cs=a=>Math.cos(a*PI/180)**2,calc=p=>{const i1=.5;if(!p.
 hot('w-brew',host=>{const v=ctl('w-brew-ctl',[{id:'a',label:'úhel dopadu',min:0,max:89,step:1,value:56,unit:'°'},{id:'n1',label:'\\(n_1\\) (odkud)',min:1,max:2.4,step:.01,value:1},{id:'n2',label:'\\(n_2\\) (kam)',min:1,max:2.4,step:.01,value:1.5}],()=>draw());
  const F=a=>{const t=a*PI/180,s=v.n1/v.n2*Math.sin(t);if(s>=1)return [1,1];const c1=Math.cos(t),c2=Math.sqrt(1-s*s);return [((v.n1*c1-v.n2*c2)/(v.n1*c1+v.n2*c2))**2,((v.n1*c2-v.n2*c1)/(v.n1*c2+v.n2*c1))**2]};
  function draw(){const same=Math.abs(v.n1-v.n2)<.005,B=Math.atan(v.n2/v.n1)*180/PI,M=v.n1>v.n2+.004?Math.asin(v.n2/v.n1)*180/PI:null,[s,p]=F(v.a);
-  S.plot(host,{h:290,x:{label:'úhel dopadu [°]',min:0,max:90,ticks:[0,15,30,45,60,75,90]},y:{label:'odražená část',min:0,max:1.03},legend:true,series:[{data:fnPts(a=>F(a)[0],0,89.99,900),c:1,label:'E kolmo na rovinu dopadu'},{data:fnPts(a=>F(a)[1],0,89.99,900),c:2,label:'E v rovině dopadu'}],lines:[...(same?[]:[{x:B,c:4}]),...(M?[{x:M,c:3}]:[])],notes:[...(same?[]:[{x:B,y:.72,text:'Brewster',c:4,anchor:'end',dx:-5}]),...(M?[{x:M,y:.55,text:'mezní',c:3,...(M>75?{anchor:'end',dx:-5}:{dx:5})}]:[])],marks:[{x:v.a,y:s,shape:'dot',c:1,size:6},{x:v.a,y:p,shape:'dot',c:2,size:6}]});
+  plot(host,{h:290,x:{label:'úhel dopadu [°]',min:0,max:90,ticks:[0,15,30,45,60,75,90]},y:{label:'odražená část',min:0,max:1.03},legend:true,series:[{data:fnPts(a=>F(a)[0],0,89.99,900),c:1,label:'E kolmo na rovinu dopadu'},{data:fnPts(a=>F(a)[1],0,89.99,900),c:2,label:'E v rovině dopadu'}],lines:[...(same?[]:[{x:B,c:4}]),...(M?[{x:M,c:3}]:[])],notes:[...(same?[]:[{x:B,y:.72,text:'Brewster',c:4,anchor:'end',dx:-5}]),...(M?[{x:M,y:.55,text:'mezní',c:3,...(M>75?{anchor:'end',dx:-5}:{dx:5})}]:[])],marks:[{x:v.a,y:s,shape:'dot',c:1,size:6},{x:v.a,y:p,shape:'dot',c:2,size:6}]});
   say('w-brew-out',same?`Prostředí jsou stejná, nic se neodrazí.`:`Odrazí se ${nv(100*s,1,{w:5})} % jedné a ${nv(100*p,1,{w:5})} % druhé polarizace. Brewsterův úhel je ${nv(B,1,{w:4})}°, mezní úhel ${M?nv(M,1,{w:4}):S.nvNone(4)}°.`)}
  draw()});
 
@@ -343,7 +349,7 @@ hot('w-lom',host=>{const calc=p=>{const t=p.a*PI/180,s=p.n1/p.n2*Math.sin(t);if(
 hot('w-fer',host=>{const L=6,H=3,v=ctl('w-fer-ctl',[{id:'x',label:'kde překročí rozhraní',min:0,max:6,step:.05,value:2,unit:'m'},{id:'n',label:'\\(n\\) dole',min:1,max:2.4,step:.05,value:1.5}],()=>draw());let A;
  const T=x=>(Math.hypot(x,H)+v.n*Math.hypot(L-x,H))/.2998,opt=()=>{let a=0,b=L;for(let i=0;i<60;i++){const c=a+(b-a)/3,d=b-(b-a)/3;T(c)<T(d)?b=d:a=c}return (a+b)/2};
  A=S.sim(host,{world:[-.6,6.6,-3.4,3.4],h:270,alt:'Cesta světla přes rozhraní',draw(g){g.rect(-12,-4,30,4,{c:'c1',fill:'c1',w:.01,alpha:.05+.13*(v.n-1)});g.line(-12,0,18,0,{c:'ink',w:2});g.line(0,H,v.x,0,{c:'c4',w:3});g.line(v.x,0,L,-H,{c:'c3',w:3});g.line(v.x,-1.4,v.x,1.4,{c:'mut',w:1.2,dash:[4,4]});g.dot(0,H,{c:'ink',size:6});g.dot(L,-H,{c:'ink',size:6});g.dot(v.x,0,{c:'acc',size:6});g.text(.25,H,'start',{bold:true});g.text(L-.25,-H,'cíl',{bold:true,align:'right'})}});
- function draw(){A.paint();const o=opt(),s1=v.x/Math.hypot(v.x,H),s2=(L-v.x)/Math.hypot(L-v.x,H);S.plot($('w-fer-t'),{h:270,x:{label:'místo přechodu [m]',min:0,max:L},y:{label:'doba letu [ns]'},series:[{data:fnPts(T,0,L),c:1}],lines:[{x:o,c:3,label:'nejrychleji'}],marks:[{x:v.x,y:T(v.x),shape:'dot',c:4,size:7}]});
+ function draw(){A.paint();const o=opt(),s1=v.x/Math.hypot(v.x,H),s2=(L-v.x)/Math.hypot(L-v.x,H);plot($('w-fer-t'),{h:270,x:{label:'místo přechodu [m]',min:0,max:L},y:{label:'doba letu [ns]'},series:[{data:fnPts(T,0,L),c:1}],lines:[{x:o,c:3,label:'nejrychleji'}],marks:[{x:v.x,y:T(v.x),shape:'dot',c:4,size:7}]});
   say('w-fer-out',`Doba ${nv(T(v.x),2,{w:5})} ns, nejkratší možná ${nv(T(o),2,{w:5})} ns. Zákon lomu: 1 · sin θ₁ = ${nv(s1,3)}, n · sin θ₂ = ${nv(v.n*s2,3)}.`)}draw()});
 
 /* ---------- thin lens ---------- */
@@ -377,7 +383,7 @@ hot('w-pole1',host=>field(host,{alt:'Vlna za jednou štěrbinou',controls:[{id:'
 /* ---------- Young's experiment on a screen ---------- */
 hot('w-young',host=>{const v=ctl('w-young-ctl',[{id:'d',label:'vzdálenost štěrbin \\(d\\)',min:.1,max:1,step:.05,value:.3,unit:'mm'},{id:'L',label:'stínítko \\(L\\)',min:.5,max:4,step:.1,value:2,unit:'m'},{id:'l',label:'vlnová délka \\(\\lambda\\)',min:400,max:700,step:5,value:550,unit:'nm'},{id:'n',label:'kde to stojí',options:[[1,'vzduch'],[1.33,'voda (n = 1,33)']],value:1}],()=>draw());
  function draw(){const dy=v.l*1e-9/v.n*v.L/(v.d*1e-3)*1e3,f=y=>4*Math.cos(PI*y/dy)**2,X=15,mk=[];for(let m=-3;m<=3;m++)if(Math.abs(m*dy)<X*.97)mk.push({x:m*dy,y:4,shape:'dot',c:4,size:4,label:dy>2.4?(m<0?'−':'')+Math.abs(m):''});
-  S.plot(host,{h:220,x:{label:'místo na stínítku y [mm]',min:-X,max:X},y:{label:'I / I₀',min:0,max:4.9,ticks:[0,1,2,3,4]},series:[{data:fnPts(f,-X,X,2400),c:1}],marks:mk});strip($('w-young-pr'),{h:52,plot:host,col:wl(v.l),f:u=>f(-X+2*X*u)/4});
+  plot(host,{h:220,x:{label:'místo na stínítku y [mm]',min:-X,max:X},y:{label:'I / I₀',min:0,max:4.9,ticks:[0,1,2,3,4]},series:[{data:fnPts(f,-X,X,2400),c:1}],marks:mk});strip($('w-young-pr'),{h:52,plot:host,col:wl(v.l),f:u=>f(-X+2*X*u)/4});
   say('w-young-out',`Rozteč proužků Δy = ${nv(dy,2,{w:5})} mm, vlnová délka v prostředí ${nv(v.l/v.n,0,{w:3})} nm. Třetí maximum je ${nv(3*dy,1,{w:4})} mm od středu.`)}
  draw()});
 
@@ -386,7 +392,7 @@ hot('w-film',host=>{const PR={m:[1,1.33,1],a:[1,1.38,1.52],v:[1.5,1,1.5],o:[1,1.
  const color=(n,h)=>{let q=[0,0,0],m=[0,0,0];const a=Math.abs((n[0]-n[1])/(n[0]+n[1]))+Math.abs((n[1]-n[2])/(n[1]+n[2])),M=a*a||1;for(let l=390;l<=700;l+=5){const c=wl(l),r=refl(n,h,l)/M;for(let i=0;i<3;i++){q[i]+=c[i]*r;m[i]+=c[i]}}return q.map((x,i)=>x/m[i])};
  const upd=p=>{const n=N(p),f1=n[1]>n[0]+1e-9,f2=n[2]>n[1]+1e-9,k=(f1?1:0)+(f2?1:0),d=2*n[1]*p.h/p.l,ph=(d+(k%2?.5:0))%1,u=Math.min(ph,1-ph),st=n[0]===n[1]||n[1]===n[2]?-1:u<.08?1:u>.42?0:2;
   say('w-film-out',`Obrácení: nahoře ${f1?'ano':'ne'}, dole ${f2?'ano':'ne'}, celkem <b>${k}</b>. Optická dráha navíc 2n₂h = ${nv(2*n[1]*p.h,0,{w:4})} nm = ${nv(d,2,{w:4})} λ. Odraz světla ${nv(p.l,0)} nm: <b class="nv" style="min-width:9ch">${st<0?'jen 1 paprsek':st===1?'zesílený':st===0?'zeslabený':'něco mezi'}</b>`);
-  const Y=Math.max(4,...lin(380,750,60).map(l=>100*refl(n,p.h,l)))*1.12;S.plot($('w-film-p'),{h:210,x:{label:'vlnová délka [nm]',min:380,max:750},y:{label:'odraz [%]',min:0,max:Y},series:[{data:fnPts(l=>100*refl(n,p.h,l),380,750),c:1,area:true}],marks:[{x:p.l,y:100*refl(n,p.h,p.l),shape:'dot',c:4,size:7}]})};
+  const Y=Math.max(4,...lin(380,750,60).map(l=>100*refl(n,p.h,l)))*1.12;plot($('w-film-p'),{h:210,x:{label:'vlnová délka [nm]',min:380,max:750},y:{label:'odraz [%]',min:0,max:Y},series:[{data:fnPts(l=>100*refl(n,p.h,l),380,750),c:1,area:true}],marks:[{x:p.l,y:100*refl(n,p.h,p.l),shape:'dot',c:4,size:7}]})};
  const A=S.sim(host,{world:[0,12,0,5.2],h:300,alt:'Dva odražené paprsky od tenké vrstvy',controls:[{id:'s',label:'situace',options:[['m','mýdlová blána ve vzduchu'],['a','antireflexní vrstva na skle'],['v','vzduchová mezera mezi skly'],['o','olej na vodě'],['x','vlastní']],value:'m'},{id:'h',label:'tloušťka \\(h\\)',min:0,max:800,step:5,value:310,unit:'nm'},{id:'l',label:'vlnová délka ve vakuu',min:400,max:700,step:5,value:550,unit:'nm'},{id:'n1',label:'\\(n_1\\) nad',min:1,max:2.4,step:.01,value:1,when:q=>q.s==='x'},{id:'n2',label:'\\(n_2\\) vrstva',min:1,max:2.4,step:.01,value:1.5,when:q=>q.s==='x'},{id:'n3',label:'\\(n_3\\) pod',min:1,max:2.4,step:.01,value:1.7,when:q=>q.s==='x'}],onControl:(s,p)=>upd(p),
   draw(g,s,p){const n=N(p),T=3.1,h=.25+1.55*p.h/800,B=T-h,a=.45,c=rgb(wl(p.l)),fill=(y0,y1,v)=>g.rect(-9,y0,30,y1-y0,{c:'c1',fill:'c1',w:.01,alpha:.04+.16*(v-1)});fill(T,9,n[0]);fill(B,T,n[1]);fill(-4,B,n[2]);g.line(-9,T,21,T,{c:'ink',w:1.5});g.line(-9,B,21,B,{c:'ink',w:1.5});
    const x1=2.6,tb=h*.32,ray=(xa,ya,xb,yb,o={})=>g.arrow(xa,ya,xb,yb,{c:o.c||'c4',w:2.5});ray(x1-2*a,T+2,x1,T);ray(x1,T,x1+2*a,T+2,{c:'c2'});g.line(x1,T,x1+tb,B,{c:'c4',w:2.5});g.line(x1+tb,B,x1+2*tb,T,{c:'c3',w:2.5});ray(x1+2*tb,T,x1+2*tb+2*a,T+2,{c:'c3'});
@@ -397,7 +403,7 @@ hot('w-film',host=>{const PR={m:[1,1.33,1],a:[1,1.38,1.52],v:[1.5,1,1.5],o:[1,1.
 /* ---------- N slits with the diffraction envelope ---------- */
 hot('w-mr',host=>{const v=ctl('w-mr-ctl',[{id:'N',label:'počet štěrbin \\(N\\)',min:1,max:8,step:1,int:true,value:2},{id:'a',label:'šířka štěrbiny \\(a\\)',min:4,max:20,step:.5,value:9,unit:'µm'},{id:'d',label:'vzdálenost štěrbin \\(d\\)',min:5,max:60,step:1,value:40,unit:'µm'},{id:'l',label:'vlnová délka \\(\\lambda\\)',min:400,max:700,step:5,value:600,unit:'nm'}],()=>draw());
  function draw(){const d=Math.max(v.d,v.a*1.1),l=v.l/1000,X=.14,env=s=>{const q=PI*v.a*s/l;return Math.abs(q)<1e-6?1:(Math.sin(q)/q)**2},gr=s=>{const b=PI*d*s/l,k=Math.sin(b);return Math.abs(k)<1e-5?1:(Math.sin(v.N*b)/(v.N*k))**2},I=s=>env(s)*gr(s);
-  S.plot(host,{h:270,x:{label:'sin θ',min:-X,max:X},y:{label:'I / I_{max}',min:0,max:1.05},legend:true,series:[{data:fnPts(env,-X,X,600),c:4,dash:'dash',label:'obálka (jedna štěrbina)'},{data:fnPts(I,-X,X,3000),c:1,label:'výsledek'}],lines:l/v.a<X?[{x:l/v.a,c:2,label:'kraj'}]:[]});strip($('w-mr-pr'),{h:46,plot:host,col:wl(v.l),f:u=>Math.pow(I(-X+2*X*u),.6)});
+  plot(host,{h:270,x:{label:'sin θ',min:-X,max:X},y:{label:'I / I_{max}',min:0,max:1.05},legend:true,series:[{data:fnPts(env,-X,X,600),c:4,dash:'dash',label:'obálka (jedna štěrbina)'},{data:fnPts(I,-X,X,3000),c:1,label:'výsledek'}],lines:l/v.a<X?[{x:l/v.a,c:2,label:'kraj'}]:[]});strip($('w-mr-pr'),{h:46,plot:host,col:wl(v.l),f:u=>Math.pow(I(-X+2*X*u),.6)});
   const q=d/v.a,int=Math.abs(q-Math.round(q))<1e-6,m=Math.ceil(q-1e-6)-1;say('w-mr-out',v.N===1?`Jedna štěrbina: jen obálka. První minimum pro sin θ = λ/a = ${nv(l/v.a,3,{w:5})}.`:(d>v.d+1e-9?`Štěrbiny se nesmí překrývat, počítám s d = ${nv(d,1,{w:4})} µm. `:'')+`d/a = ${nv(q,2,{w:5})}, v centrálním maximu je ${nv(2*m+1,0,{w:2})} proužků (řády −${m} až ${m})${int?`, řád ${Math.round(q)} chybí`:''}. Sousední maxima dělí sin θ = λ/d = ${nv(l/d,3,{w:5})}.`)}
  draw()});
 
@@ -407,7 +413,7 @@ hot('w-ray',host=>{const J1=x=>{let s=0;const n=64;for(let i=0;i<n;i++){const t=
  const pic=D.createElement('div'),gr=D.createElement('div');host.append(pic,gr);const cv=D.createElement('canvas');cv.style.cssText='display:block;width:100%;border-radius:6px;background:rgb(0,0,0)';cv.setAttribute('role','img');cv.setAttribute('aria-label','Obraz dvou bodů za kruhovým otvorem');pic.append(cv);
  function draw(){const X=700,k=PI*v.D*1e-3/(v.l*1e-9)*1e-6,f=x=>airy(k*(x-v.s/2)),g=x=>airy(k*(x+v.s/2)),W=700,H=150,c=wl(v.l);cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=(i-W/2)*2,py=(j-H/2)*2,I=Math.min(1,airy(k*Math.hypot(px-v.s/2,py))+airy(k*Math.hypot(px+v.s/2,py)))**.55,q=4*(j*W+i);for(let m=0;m<3;m++)im.data[q+m]=255*Math.min(1,c[m]*I*.95+Math.max(0,I-.85));im.data[q+3]=255}x.putImageData(im,0,0);
-  const R=1.22*v.l*1e-9/(v.D*1e-3)*1e6;S.plot(gr,{h:220,x:{label:'úhel [µrad]',min:-X,max:X},y:{label:'intenzita',min:0,max:2.05},legend:true,series:[{data:fnPts(f,-X,X,700),c:2,dash:'dash',thin:true,label:'zdroj 1'},{data:fnPts(g,-X,X,700),c:3,dash:'dash',thin:true,label:'zdroj 2'},{data:fnPts(x=>f(x)+g(x),-X,X,700),c:1,label:'součet'}]});
+  const R=1.22*v.l*1e-9/(v.D*1e-3)*1e6;plot(gr,{h:220,x:{label:'úhel [µrad]',min:-X,max:X},y:{label:'intenzita',min:0,max:2.05},legend:true,series:[{data:fnPts(f,-X,X,700),c:2,dash:'dash',thin:true,label:'zdroj 1'},{data:fnPts(g,-X,X,700),c:3,dash:'dash',thin:true,label:'zdroj 2'},{data:fnPts(x=>f(x)+g(x),-X,X,700),c:1,label:'součet'}]});
   say('w-ray-out',`Rayleighova mez θ<sub>R</sub> = ${nv(R,0,{w:3})} µrad, zdroje jsou ${nv(v.s,0,{w:3})} µrad od sebe: ${S.verdict(Math.abs(v.s/R-1)<.03?null:v.s>R,Math.abs(v.s/R-1)<.03?'právě na mezi':v.s>R?'rozlišíš je':'splývají')}`)}
  draw()});
 
@@ -415,16 +421,16 @@ hot('w-ray',host=>{const J1=x=>{let s=0;const n=64;for(let i=0;i<n;i++){const t=
 /* ---------- black body ---------- */
 hot('w-cern',host=>{const v=ctl('w-cern-ctl',[{id:'T',label:'teplota',min:2000,max:8000,step:100,value:5800,unit:'K'},{id:'k',label:'ukázat klasickou předpověď (Rayleigh–Jeans)',type:'check',value:true}],()=>draw());
  function draw(){const T=v.T,P=l=>{const L=l*1e-6,x=h*c0/(L*kB*T);return x>300?0:2*PI*h*c0*c0/L**5/(Math.exp(x)-1)*1e-12},J=l=>2*PI*c0*kB*T/(l*1e-6)**4*1e-12,lm=2.898e3/T,top=P(lm)*1.25,s=[{data:fnPts(P,.02,3,600),c:1,area:true,label:'skutečnost = Planck'}];if(v.k)s.push({data:fnPts(J,.05,3,600).map(q=>[q[0],q[1]>top*1.5?NaN:q[1]]),c:2,dash:'dash',label:'klasická teorie'});
-  S.plot(host,{h:300,x:{label:'vlnová délka [µm]',min:0,max:3},y:{label:'vyzařování [MW/m² na µm]',min:0,max:top},legend:true,series:s,lines:[{x:.38,c:6},{x:.75,c:6,label:'← viditelné'}],marks:[{x:lm,y:P(lm),shape:'dot',c:4,size:6}]});
+  plot(host,{h:300,x:{label:'vlnová délka [µm]',min:0,max:3},y:{label:'vyzařování [MW/m² na µm]',min:0,max:top},legend:true,series:s,lines:[{x:.38,c:6},{x:.75,c:6,label:'← viditelné'}],marks:[{x:lm,y:P(lm),shape:'dot',c:4,size:6}]});
   say('w-cern-out',`Vrchol na ${nv(lm*1000,0,{w:4})} nm (${lm<.38?'ultrafialové':lm<=.75?'viditelné':'infračervené'} světlo). Z metru čtverečního jde ${nv(5.67e-8*T**4/1e6,1,{w:5})} MW. Rozsah svislé osy se s teplotou mění.`)}
  draw()});
 
 /* ---------- photoelectric effect ---------- */
 hot('w-foto-f',host=>{const K=[['Cs','cesium',2.1],['Na','sodík',2.3],['Zn','zinek',4.3],['Pt','platina',5.6]],v=ctl('w-foto-ctl',[{id:'l',label:'vlnová délka \\(\\lambda\\)',min:150,max:700,step:5,value:400,unit:'nm'},{id:'I',label:'počet fotonů za sekundu',min:.2,max:2,step:.1,value:1,unit:'×'},{id:'m',label:'kov',options:K.map((k,i)=>[i,`${k[1]} (${nf(k[2],1)} eV)`]),value:0}],()=>draw());
  function draw(){const W=K[v.m][2],E=HC/v.l,f=c0/(v.l*1e-9)/1e14,Ek=E-W,HF=h*1e14/eV,X=21;
-  S.plot(host,{h:290,x:{label:'frekvence f [10¹⁴ Hz]',min:0,max:X},y:{label:'E_{k,max} [eV]',min:-6,max:6.5},legend:true,series:[...K.filter((k,i)=>i!==+v.m).map((k,i)=>({data:[[k[2]/HF,0],[X,X*HF-k[2]]],c:6,dash:'dot',thin:true,label:i?undefined:'ostatní kovy'})),{data:[[0,-W],[W/HF,0]],c:1,dash:'dash',thin:true},{data:[[W/HF,0],[X,X*HF-W]],c:1,label:K[v.m][1]}],lines:[{y:0,c:6}],marks:[{x:W/HF,y:0,shape:'dot',c:2,size:5,label:'práh'},{x:0,y:-W,shape:'dot',c:3,size:5,label:'−Φ'},{x:f,y:Ek,shape:'dot',c:4,size:7}]});
+  plot(host,{h:290,x:{label:'frekvence f [10¹⁴ Hz]',unit:'·10¹⁴ Hz',min:0,max:X},y:{label:'E_{k,max} [eV]',min:-6,max:6.5},legend:true,series:[...K.filter((k,i)=>i!==+v.m).map((k,i)=>({data:[[k[2]/HF,0],[X,X*HF-k[2]]],c:6,dash:'dot',thin:true,tip:false,label:i?undefined:'ostatní kovy'})),{data:[[0,-W],[W/HF,0]],c:1,dash:'dash',thin:true,tip:false},{data:[[W/HF,0],[X,X*HF-W]],c:1,label:K[v.m][1]}],lines:[{y:0,c:6}],marks:[{x:W/HF,y:0,shape:'dot',c:2,size:5,label:'práh'},{x:0,y:-W,shape:'dot',c:3,size:5,label:'−Φ'},{x:f,y:Ek,shape:'dot',c:4,size:7}]});
   const i=U=>{if(Ek<=0)return 0;const s=Math.min(1,Math.max(0,(U+Ek)/(Ek+1)));return v.I*(1-(1-s)**2)};
-  S.plot($('w-foto-u'),{h:290,x:{label:'napětí U [V]',min:-7,max:4},y:{label:'proud (poměrně)',min:0,max:2.2},legend:true,series:[{data:fnPts(i,-7,4,500),c:4,label:'proud elektronů'}],lines:[{x:0,c:6}],marks:Ek>0?[{x:-Ek,y:0,shape:'dot',c:2,size:6,label:'−U_b'}]:[]});
+  plot($('w-foto-u'),{h:290,x:{label:'napětí U [V]',min:-7,max:4},y:{label:'proud (poměrně)',min:0,max:2.2},legend:true,series:[{data:fnPts(i,-7,4,500),c:4,label:'proud elektronů'}],lines:[{x:0,c:6}],marks:Ek>0?[{x:-Ek,y:0,shape:'dot',c:2,size:6,label:'−U_b'}]:[]});
   say('w-foto-out',`Foton nese ${nv(E,2,{w:4})} eV, vytržení stojí ${nv(W,1)} eV. `+(Ek>0?`Zbyde E<sub>k,max</sub> = ${nv(Ek,2,{w:4})} eV, brzdné napětí ${nv(Ek,2,{w:4})} V, rychlost ${sc(Math.sqrt(2*Ek*eV/me),1,8)} m/s.`:`<b>Nestačí to</b>, neuvolní se nic, ať svítíš sebevíc. Prahová vlnová délka je ${nv(HC/W,0,{w:3})} nm.`))}
  draw()});
 
@@ -451,8 +457,8 @@ hot('w-elek',host=>{const D0=.3,I=(x,p)=>{const dl=D0*Math.sqrt(100/p.E),z=PI*x/
 /* ---------- wave packet ---------- */
 hot('w-bal-x',host=>{const K0=12,v=ctl('w-bal-ctl',[{id:'s',label:'neurčitost polohy \\(\\Delta x\\)',min:.1,max:2,step:.05,value:.6,unit:'nm'}],()=>draw());
  function draw(){const s=v.s,sk=1/(2*s),A=Math.sqrt(1/(s*Math.sqrt(2*PI))),e=x=>A*Math.exp(-x*x/4/s/s),Y=A*1.15;
-  S.plot(host,{h:260,x:{label:'poloha x [nm]',min:-5,max:5},y:{label:'vlna ψ',min:-Y,max:Y},series:[{data:fnPts(e,-5,5,300),c:4,dash:'dash',thin:true},{data:fnPts(x=>-e(x),-5,5,300),c:4,dash:'dash',thin:true},{data:fnPts(x=>e(x)*Math.cos(K0*x),-5,5,1200),c:1}]});
-  const P=k=>1/(sk*Math.sqrt(2*PI))*Math.exp(-((k-K0)**2)/2/sk/sk);S.plot($('w-bal-p'),{h:260,x:{label:'hybnost p [ħ/nm]',min:0,max:24},y:{label:'pravděpodobnost',min:0,max:P(K0)*1.15},series:[{data:fnPts(P,0,24,900),c:3,area:true}]});
+  plot(host,{h:260,x:{label:'poloha x [nm]',min:-5,max:5},y:{label:'vlna ψ',min:-Y,max:Y},series:[{data:fnPts(e,-5,5,300),c:4,dash:'dash',thin:true,tip:false},{data:fnPts(x=>-e(x),-5,5,300),c:4,dash:'dash',thin:true,tip:false},{data:fnPts(x=>e(x)*Math.cos(K0*x),-5,5,1200),c:1}]});
+  const P=k=>1/(sk*Math.sqrt(2*PI))*Math.exp(-((k-K0)**2)/2/sk/sk);plot($('w-bal-p'),{h:260,x:{label:'hybnost p [ħ/nm]',min:0,max:24},y:{label:'pravděpodobnost',min:0,max:P(K0)*1.15},series:[{data:fnPts(P,0,24,900),c:3,area:true}]});
   say('w-bal-out',`Δx = ${nv(s,2,{w:4})} nm, Δp = ${nv(sk,2,{w:5})} ħ/nm. Součin je pořád ${nv(.5,1)} ħ, to je nejlepší možný případ. Rychlost elektronu je tak neurčitá o ${nv(hb*sk*1e9/me/1000,0,{w:4})} km/s.`)}
  draw()});
 
@@ -465,7 +471,7 @@ hot('w-jama',host=>{const C=hb*hb/2/me/eV*1e18;/* ħ²/2m in eV·nm² */
   const ser=[v.t==='n'?{data:[[-H,Y],[-H,0],[H,0],[H,Y]],c:6}:{data:[[-X,v.V],[-H,v.V],[-H,0],[H,0],[H,v.V],[X,v.V]],c:6}];
   for(const l of see){const f=psi(l),w=v.t==='n'?H:X;ser.push({data:[[-H,l.E],[H,l.E]],c:6,dash:'dot',thin:true},{data:fnPts(x=>l.E+a*(v.s==='p'?f(x):f(x)**2),-w,w,240),c:1})}
   const b=Lv.find(l=>l.n===+v.j);if(b&&b.E<Y)ser.push({data:[[H*.72,Lv[0].E],[H*.72,b.E]],c:4});
-  S.plot(host,{h:400,x:{label:'poloha [nm]',min:-X,max:X},y:{label:'energie [eV]',min:0,max:Y},series:ser,marks:[...see.map(l=>({x:v.t==='n'?H:.84,y:l.E,shape:'dot',c:1,size:2,label:gap>1||l.n>2||l.n===1?`n = ${l.n}`:''})),...(b&&b.E<Y?[{x:H*.72,y:b.E,shape:'dot',c:4,size:6}]:[])]});
+  plot(host,{h:400,tip:false,x:{label:'poloha [nm]',min:-X,max:X},y:{label:'energie [eV]',min:0,max:Y},series:ser,marks:[...see.map(l=>({x:v.t==='n'?H:.84,y:l.E,shape:'dot',c:1,size:2,label:gap>1||l.n>2||l.n===1?`n = ${l.n}`:''})),...(b&&b.E<Y?[{x:H*.72,y:b.E,shape:'dot',c:4,size:6}]:[])]});
   const d=b?b.E-Lv[0].E:0;say('w-jama-out',`E₁ = ${nv(Lv[0].E,2,{w:5})} eV. `+(v.t==='k'?`Vázaných stavů je ${nv(Lv.length,0,{w:2})}, nad ${nv(v.V,1,{w:4})} eV je elektron volný. `:'')+(b?`Skok 1 → ${v.j} pohltí foton ${nv(d,2,{w:5})} eV, λ = ${nv(HC/d,0,{w:4})} nm (${band(HC/d)}).`:`Hladina n = ${v.j} v téhle jámě není.`))}
  draw()});
 
@@ -477,7 +483,7 @@ hot('w-tun',host=>{const C=hb*hb/2/me/eV*1e18,v=ctl('w-tun-ctl',[{id:'E',label:'
   const inside=x=>{const u=x-L,c=un?Math.cosh(q*u):Math.cos(q*u),s=un?Math.sinh(q*u):Math.sin(q*u);return [c,k*s/q]},p0=inside(0),dp=[(un?1:-1)*q*(un?Math.sinh(q*-L):Math.sin(q*-L)),k*(un?Math.cosh(q*-L):Math.cos(q*-L))];
   const A=mul([.5,0],add(p0,mul([0,-1/k],dp))),B=mul([.5,0],add(p0,mul([0,1/k],dp))),n=inv(A),T=n[0]*n[0]+n[1]*n[1];
   const psi=x=>{let z;if(x<0)z=add(mul(A,[Math.cos(k*x),Math.sin(k*x)]),mul(B,[Math.cos(k*x),-Math.sin(k*x)]));else if(x<=L)z=inside(x);else z=[Math.cos(k*(x-L)),Math.sin(k*(x-L))];return mul(z,n)};
-  const X0=-1.5,X1=2.7;S.plot(host,{h:310,x:{label:'poloha [nm]',min:X0,max:X1},y:{label:'ψ (dopadající vlna má výšku 1)',min:-2.2,max:4.2},legend:true,areas:[],series:[{data:[[0,-2.2],[0,4.2],[L,4.2],[L,-2.2]],c:4,area:true,label:'bariéra'},{data:fnPts(x=>{const z=psi(x);return z[0]**2+z[1]**2},X0,X1,900),c:2,dash:'dash',thin:true,label:'|ψ|²'},{data:fnPts(x=>psi(x)[0],X0,X1,900),c:1,label:'vlna ψ'}]});
+  const X0=-1.5,X1=2.7;plot(host,{h:310,x:{label:'poloha [nm]',min:X0,max:X1},y:{label:'ψ (dopadající vlna má výšku 1)',min:-2.2,max:4.2},legend:true,areas:[],series:[{data:[[0,-2.2],[0,4.2],[L,4.2],[L,-2.2]],c:4,area:true,tip:false,label:'bariéra'},{data:fnPts(x=>{const z=psi(x);return z[0]**2+z[1]**2},X0,X1,900),c:2,dash:'dash',thin:true,label:'|ψ|²'},{data:fnPts(x=>psi(x)[0],X0,X1,900),c:1,label:'vlna ψ'}]});
   const pr=2*q*Math.sqrt(1836)*L/Math.LN10,pw=x=>x>.001?nv(100*x,x>.1?1:2,{w:6})+' %':sc(x,1,9);say('w-tun-out',un?`Projde ${pw(T)} elektronů, odhad e<sup>−2κL</sup> dává ${pw(Math.exp(-2*q*L))}. Vlna v bariéře slábne na 1/e za ${nv(1/q,3,{w:5})} nm. Proton by prošel s pravděpodobností řádu 10<sup>−${nf(pr,0)}</sup>.`:`Elektron má energie dost, a přesto se část odrazí: projde ${pw(T)}. Klasicky by prošly všechny.`)}
  draw()});
 
@@ -501,7 +507,7 @@ hot('w-kvc',host=>{const NL='spdfg',v=ctl('w-kvc-ctl',[{id:'n',label:'hlavní č
 
 /* ---------- radial probability ---------- */
 hot('w-orb',host=>{const Rn={'1s':r=>2*Math.exp(-r),'2s':r=>(1-r/2)*Math.exp(-r/2)/Math.SQRT2,'2p':r=>r*Math.exp(-r/2)/Math.sqrt(24),'3s':r=>2/Math.sqrt(27)*(1-2*r/3+2*r*r/27)*Math.exp(-r/3),'3p':r=>8/27/Math.sqrt(6)*r*(1-r/6)*Math.exp(-r/3),'3d':r=>4/81/Math.sqrt(30)*r*r*Math.exp(-r/3)},v=ctl('w-orb-ctl',[{id:'s',label:'stav',options:Object.keys(Rn).map(k=>[k,k]),value:'1s'}],()=>draw());
- function draw(){const f=r=>(r*Rn[v.s](r))**2,d=fnPts(f,0,26,1300),m=d.reduce((a,q)=>q[1]>a[1]?q:a);S.plot(host,{h:250,x:{label:'vzdálenost od jádra r [a₀]',min:0,max:26},y:{label:'P(r) [1/a₀]',min:0,max:m[1]*1.2},series:[{data:d,c:1,area:true}],marks:[{x:m[0],y:m[1],shape:'dot',c:4,size:6,label:`nejspíš v ${nf(m[0],1)} a₀`}]})}
+ function draw(){const f=r=>(r*Rn[v.s](r))**2,d=fnPts(f,0,26,1300),m=d.reduce((a,q)=>q[1]>a[1]?q:a);plot(host,{h:250,x:{label:'vzdálenost od jádra r [a₀]',min:0,max:26},y:{label:'P(r) [1/a₀]',min:0,max:m[1]*1.2},series:[{data:d,c:1,area:true}],marks:[{x:m[0],y:m[1],shape:'dot',c:4,size:6,label:`nejspíš v ${nf(m[0],1)} a₀`}]})}
  draw()});
 
 /* ---------- pumping of a laser ---------- */
@@ -517,7 +523,7 @@ hot('w-las',host=>{const N=60,FA=14,SY={2:{y:[.6,3.2],up:[0,1],las:[1,0],t:['dol
 /* ---------- levels merge into bands ---------- */
 hot('w-pas',host=>{const v=ctl('w-pas-ctl',[{id:'N',label:'počet atomů',min:1,max:20,step:1,int:true,value:4},{id:'a',label:'vzdálenost atomů',min:.15,max:1,step:.01,value:.35,unit:'nm'}],()=>draw());
  function draw(){const N=v.N,t1=a=>1.1*Math.exp(-(a-.25)/.13),t2=a=>2*Math.exp(-(a-.25)/.16),c=j=>Math.cos(j*PI/(N+1)),E1=(a,j)=>-9+2*t1(a)*c(j),E2=(a,j)=>-3+2*t2(a)*c(j),ser=[];for(let j=1;j<=N;j++)ser.push({data:fnPts(a=>E1(a,j),.15,1,70),c:1,thin:N>6,label:j===1?'nižší hladina':undefined},{data:fnPts(a=>E2(a,j),.15,1,70),c:2,thin:N>6,label:j===1?'vyšší hladina':undefined});
-  S.plot(host,{h:320,x:{label:'vzdálenost atomů [nm]',min:.15,max:1},y:{label:'energie [eV]',min:-13,max:3},legend:true,series:ser,lines:[{x:v.a,c:4}]});
+  plot(host,{h:320,tip:false,x:{label:'vzdálenost atomů [nm]',min:.15,max:1},y:{label:'energie [eV]',min:-13,max:3},legend:true,series:ser,lines:[{x:v.a,c:4}]});
   const top=E1(v.a,1),bot=E2(v.a,N),w=E1(v.a,1)-E1(v.a,N);say('w-pas-out',`${N===1?'Jeden atom má dvě ostré hladiny.':`Z každé hladiny je ${nv(N,0,{w:2})} hladin. Nižší skupina je široká ${nv(w,2,{w:5})} eV, mezi skupinami je `+(bot>top?`mezera ${nv(bot-top,1,{w:4})} eV.`:'překryv, zakázaný pás zmizel.')} Čísla jsou jen model.`)}
  draw()});
 

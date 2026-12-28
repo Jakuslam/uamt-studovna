@@ -262,10 +262,11 @@
 <tr><td><b>cyklický</b></td><td>vrátí se na začátek</td><td>plocha uvnitř</td><td>\( = W \)</td><td>0</td></tr>
 </tbody></table></div>
 <p>Adiabata: \( pV^\gamma = \text{konst.} \), a po dosazení stavové rovnice \( TV^{\gamma-1} = \text{konst.} \) Exponent \( \gamma = C_p/C_V \) je Poissonova konstanta.</p>
+<div class="box tip" data-t="jiné osy, jiné tvary"><p>V diagramu <b>p–T</b> je izochora přímka z počátku (\( p\sim T \)), v diagramu <b>V–T</b> je to izobara (\( V\sim T \)). Izoterma je v obou svislá. Nejdřív si vždy přečti popisky os.</p></div>
 
 <h3 id="cyklus">Cyklus: tabulka, která vyřeší každý takový příklad</h3>
 <ol class="steps">
-<li><b>Dopočítej teploty v rozích</b> ze stavové rovnice. Na poměry stačí \( \dfrac{p_1V_1}{T_1} = \dfrac{p_2V_2}{T_2} \), látkové množství znát nemusíš.</li>
+<li><b>Dopočítej teploty v rozích</b> ze stavové rovnice. Na poměry stačí \( \dfrac{p_1V_1}{T_1} = \dfrac{p_2V_2}{T_2} \). Látkové množství dostaneš z rohu, kde znáš teplotu: \( n = \dfrac{p_1V_1}{RT_1} \).</li>
 <li><b>Pro každou stranu</b> napiš \( \Delta U = nC_V\Delta T \). Platí vždycky.</li>
 <li><b>Práci</b> urči jako plochu pod úsekem. Doprava kladná, doleva záporná, svislý úsek nula.</li>
 <li><b>Teplo</b> dopočítej jako \( Q = \Delta U + W \). Nemusíš si pamatovat vzorec pro každý děj.</li>
@@ -379,6 +380,13 @@
 <li>Práci zvyšuj, dokud entropie nevyjde záporně. Hranice je přesně Carnotova účinnost.</li>
 <li>Účinnost zvedneš teplejším ohřívačem, nebo chladnějším chladičem. Lepší olej tuhle mez neposune.</li>
 </ul>
+<details id="carnot-odvozeni" class="deriv"><summary>Odvození Carnotovy účinnosti</summary><div>
+<ol class="steps">
+<li>Za cyklus se vnitřní energie nezmění, práce je tedy rozdíl tepel: \( W = Q_H - Q_S \) a \( \eta = \dfrac{W}{Q_H} = 1 - \dfrac{Q_S}{Q_H} \).</li>
+<li>Entropie stroje se za cyklus taky nezmění. Vratný stroj ji nikde nevyrábí, takže kolik jí nahoře přijme, tolik dole odevzdá: \( \dfrac{Q_H}{T_H} = \dfrac{Q_S}{T_S} \).</li>
+<li>Poměr tepel je proto poměr teplot a po dosazení \( \eta = 1 - \dfrac{T_S}{T_H} \).</li>
+</ol>
+<p>Stejně vyjde chladicí faktor: \( K_{ch} = \dfrac{Q_S}{W} = \dfrac{Q_S}{Q_H-Q_S} = \dfrac{T_S}{T_H-T_S} \).</p></div></details>
 
 <h3 id="cykly">Cyklus v p–V a T–S diagramu</h3>
 <p>V T–S diagramu je plocha pod křivkou <b>teplo</b>. Carnotův cyklus je v něm obdélník, a proto je na první pohled vidět, že lepší mezi dvěma teplotami být nemůže.</p>
@@ -429,6 +437,7 @@
 <li><b>V krajní poloze</b> je rychlost nula a zrychlení největší. <b>Uprostřed</b> naopak.</li>
 <li>Rychlost předbíhá výchylku o čtvrt periody, zrychlení je přesně v protifázi: \( a = -\omega^2 x \).</li>
 <li>Zvětši amplitudu. Perioda se nezmění: závaží má delší cestu, ale táhne ho větší síla.</li>
+<li><b>Počáteční fáze</b> \( \varphi \) říká, kde kmit začal. Dosaď \( t = 0 \): polohu dá \( x_m\cos\varphi \), směr pohybu znaménko rychlosti \( -\omega x_m\sin\varphi \).</li>
 </ul>
 <div class="scroll"><table class="stack"><thead><tr><th>Veličina</th><th>Vztah</th><th>Největší hodnota</th></tr></thead><tbody>
 <tr><td>výchylka</td><td>\( x = x_m\cos(\omega t+\varphi) \)</td><td>\( x_m \)</td></tr>
@@ -452,6 +461,7 @@
 <ul>
 <li>U kyvadla to platí jen pro <b>malé výchylky</b>, kdy \( \sin\theta \doteq \theta \). \( d \) je vzdálenost těžiště od osy.</li>
 <li>Perioda kyvadla nezávisí na hmotnosti. Čtyřikrát delší kyvadlo kývá dvakrát pomaleji.</li>
+<li><b>Dvě pružiny vedle sebe</b> táhnou obě naplno, tuhosti se sečtou: \( k = k_1+k_2 \). <b>Za sebou</b> se každá protáhne zvlášť a celek je měkčí: \( \dfrac1k = \dfrac1{k_1}+\dfrac1{k_2} \). Závaží mezi dvěma pružinami u protějších stěn je první případ, jedna tlačí a druhá táhne.</li>
 <li><b>Obvod LC:</b> energie se přelévá mezi kondenzátorem (jako natažená pružina) a cívkou (jako rozjeté závaží). Rezistor hraje roli tření a z kmitů udělá tlumené.</li>
 </ul>
 <div class="box warning" data-t="svislá pružina"><p>Závaží pružinu protáhne o \( y_r = mg/k \) a pak kmitá <b>kolem této nové polohy</b> se stejnou \( \omega \). Tíha posune střed, periodu nezmění. Pustíš-li závaží z nenatažené pružiny, je amplituda právě \( y_r \) a celkově klesne o \( 2y_r \). Z protažení dostaneš i periodu bez hmotnosti: \( \omega = \sqrt{g/y_r} \).</p></div>
@@ -652,6 +662,7 @@
 <li><b>Znaménka neopisuj, rozmysli je.</b> Přibližování musí frekvenci zvýšit: nahoře plus, dole minus. Vzdalování naopak.</li>
 </ul>
 <div class="box example" data-t="odraz od pohybujícího se auta"><p>U radaru nebo odrazu počítej <b>dvakrát</b>. Auto nejdřív vlnu přijme jako pohybující se posluchač a pak ji vyšle jako pohybující se zdroj. Blíží-li se rychlostí \( u \): \( f' = f\,\dfrac{v+u}{v-u} \).</p></div>
+<div class="box example" data-t="houkačka a stěna"><p>Houkačka (1000 Hz) jede od tebe ke stěně rychlostí 10 m/s. Přímo slyšíš \( 1000\cdot\tfrac{340}{350} = 971\,\unit{Hz} \), od stěny \( 1000\cdot\tfrac{340}{330} = 1030\,\unit{Hz} \). Stěna stojí, sama frekvenci nezmění. Obojí dohromady dá <a href="#razy">rázy</a> s frekvencí 59 Hz.</p></div>
 <p><b>Rázová vlna:</b> když je zdroj rychlejší než zvuk, svoje hřebeny předjede. Naskládají se do kužele a pro polovinu jeho vrcholového úhlu platí \( \sin\alpha = \dfrac{v}{v_Z} \). Slyšíš ho jako třesk.</p>
 <ul class="take">
 <li>Zdroj mění vlnovou délku, posluchač počet potkaných hřebenů.</li>
@@ -731,6 +742,7 @@
 <li>První filtr a nepolarizované světlo: krát \( \tfrac12 \).</li>
 <li>Každý další: krát \( \cos^2 \) úhlu <b>mezi ním a předchozím</b> filtrem, ne úhlu od svislice.</li>
 </ol>
+<p>Otáčíš-li jedním filtrem, u nepolarizovaného světla se nestane nic, projde vždy polovina. Kolísání jasu při otáčení prozradí, že světlo už polarizované bylo.</p>
 
 <h3 id="brewster">Polarizace odrazem: Brewsterův úhel</h3>
 <p>Odražené světlo vyrábějí elektrony v látce, které rozkmitá vlna uvnitř. Elektron ale <b>nevyzařuje ve směru, ve kterém kmitá</b>. Když je lomený a odražený paprsek na sebe kolmý, jedna polarizace se odrazit nemá jak.</p>
@@ -738,6 +750,7 @@
 <div id="w-brew"></div>
 <p class="res" id="w-brew-out" aria-live="polite"></p>
 \[ \theta_B + \theta_2 = 90^\circ \quad\Rightarrow\quad \tan\theta_B = \frac{n_2}{n_1} \]
+<p>Odvození: úhel lomu je \( 90^\circ-\theta_B \), takže \( n_1\sin\theta_B = n_2\sin(90^\circ-\theta_B) = n_2\cos\theta_B \). Stačí vydělit kosinem.</p>
 <p>Polarizační brýle toho využívají: odlesky od vody a silnice jsou polarizované vodorovně, a filtr se svislou osou je odstraní.</p>
 <details id="polarizace-druhy"><summary>Druhy polarizace a další způsoby, jak ji získat</summary><div>
 <ul>
@@ -786,6 +799,7 @@
 <li><b>Horní stěna:</b> \( \sin\alpha = 1{,}3\sin39{,}7^\circ \), \( \alpha = 56{,}2^\circ \).</li>
 <li><b>Smysl:</b> pro menší \( \alpha \) dopadne paprsek na bok šikměji a odrazí se taky. Obecně vyjde \( \sin\alpha_{max} = \sqrt{n^2-1} \).</li>
 </ol></div>
+<p><b>Optické vlákno</b> je stejná úloha, jen kolem jádra (\( n_1 \)) není vzduch, ale plášť (\( n_2 \)). Do čela smí paprsek vstoupit nejvýš pod úhlem \( \sin\alpha_{max} = \sqrt{n_1^2-n_2^2} \). Pro 1,50 a 1,45 je to 22,6°.</p>
 <details id="fermat"><summary>Fermatův princip: světlo jde cestou, která trvá nejkratší dobu</summary><div>
 <p>Plavčík stojí na pláži a ve vodě se někdo topí. Po písku běží rychleji, než plave, a proto neběží rovně: kus navíc si dá po písku. Světlo dělá totéž.</p>
 <p>Posuvníkem vyber, kde paprsek překročí rozhraní vzduch–sklo. Čára času má minimum přesně tam, kde platí zákon lomu.</p>
@@ -795,6 +809,11 @@
 <p>Součin \( nd \) se jmenuje <b>optická dráha</b>. Je to dráha ve vakuu, na kterou by světlo potřebovalo stejný čas. Budeš ji potřebovat u <a href="#tenka-vrstva">tenké vrstvy</a>.</p></div></details>
 <h3 id="disperze">Disperze</h3>
 <p>Index lomu závisí na vlnové délce. Ve skle je pro fialovou <b>větší</b> než pro červenou, takže se fialová láme víc. Hranol i kapky vody proto rozloží bílé světlo na barvy. Duha je lom, odraz uvnitř kapky a druhý lom.</p>
+<ul>
+<li><b>Normální disperze:</b> \( n \) s rostoucí vlnovou délkou <b>klesá</b>. Tak se chová sklo i voda ve viditelném světle.</li>
+<li><b>Anomální disperze:</b> \( n \) s rostoucí vlnovou délkou <b>roste</b>. Nastává jen v okolí vlnových délek, které látka silně pohlcuje.</li>
+<li><b>Odkud se index bere:</b> světlo rozkmitá náboje v látce. Proto závisí na jejích elektrických a magnetických vlastnostech, \( n = \sqrt{\varepsilon_r\mu_r} \). U průhledných látek je \( \mu_r \doteq 1 \). Permitivita ale závisí na frekvenci, a právě to je disperze.</li>
+</ul>
 
 <h3 id="cocky">Tenká čočka</h3>
 <p>Čočka je zakřivená tak, aby se všechny paprsky z jednoho bodu zase sešly v jednom bodě. Stačí nakreslit dva z nich.</p>
@@ -932,6 +951,7 @@
 </ol>
 <h4>Mřížka a bílé světlo</h4>
 <p>Každá barva má maximum pod jiným úhlem, takže mřížka rozloží světlo na spektrum. <b>Červená se odchýlí nejvíc</b> (u hranolu nejmíň). Nultý řád zůstane bílý. Rozteč spočítáš z hustoty vrypů: 400 vrypů/mm znamená \( d = 1/400\,\unit{mm} = 2{,}5\,\unit{µm} \). U mřížky bývají úhly velké, proto <b>nepoužívej</b> \( \sin\theta \doteq \tan\theta \).</p>
+<p>Obráceně, z místa na stínítku na barvu: nejdřív úhel z \( \tan\theta = y/L \), potom \( \lambda = \dfrac{d\sin\theta}{m} \). Tak zjistíš, které vlnové délky projdou otvorem ve stínítku: spočítej oba jeho kraje.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Vlastnost mřížky</th><th>Vztah</th><th>Význam</th></tr></thead><tbody>
 <tr><td>disperze</td><td>\( D = \dfrac{\Delta\theta}{\Delta\lambda} = \dfrac{m}{d\cos\theta} \)</td><td>jak daleko od sebe barvy <b>rozhodí</b> (hustota vrypů)</td></tr>
 <tr><td>rozlišovací schopnost</td><td>\( R = \dfrac{\lambda}{\Delta\lambda} = Nm \)</td><td>jak <b>úzké</b> čáry udělá (počet osvětlených vrypů)</td></tr>
@@ -1079,6 +1099,10 @@
 </ul>
 <h4>Vlnová délka z energie</h4>
 <p>Pro pomalý elektron \( p = \sqrt{2mE_k} \), tedy \( \lambda = \dfrac{h}{\sqrt{2mE_k}} \). Pro elektron vychází 1,23 nm při 1 eV a 0,123 nm při 100 eV. Pozor: vztah \( E = hc/\lambda \) platí <b>jen pro foton</b>.</p>
+<ul>
+<li><b>Elektron v poli:</b> elektrické pole mění velikost hybnosti. Proti směru pole elektron zrychluje a \( \lambda \) se zkracuje, po směru je brzděn a \( \lambda \) se prodlužuje. Magnetické pole jen zatáčí dráhu, \( \lambda \) zůstane.</li>
+<li><b>Elektronový mikroskop:</b> detail 10 pm chce vlnu kolem 10 pm. Elektronům na to stačí 15 keV, foton by musel mít 124 keV.</li>
+</ul>
 
 <h3 id="neurcitost">Heisenbergovy relace neurčitosti</h3>
 <p>Čistá sinusovka má přesnou vlnovou délku, tedy přesnou hybnost, ale táhne se od nekonečna do nekonečna. Abys částici někam umístil, musíš <b>složit vlny různých délek</b>, a tím ztratíš přesnou hybnost.</p>
