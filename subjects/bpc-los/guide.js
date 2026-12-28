@@ -557,23 +557,6 @@ const addrRails = (a1, a0) => { const nodes = { a1: { t: 'in', x: 60, y: 40, lab
 /* ==================== 4. binary arithmetic ==================== */
 const bin = (v, n) => bits(v & (1 << n) - 1, n).join(''), sgn = (v, n) => (v &= (1 << n) - 1) >> (n - 1) ? v - (1 << n) : v, SUB = '₀₁₂₃₄₅₆';
 
-/* ---------- number circle: 4-bit addition and subtraction ---------- */
-{ const P = parts('#arRing', 3);
-  if (P) {
-    P[1].className = 'g2'; P[1].innerHTML = '<div class="dg-host"></div><div class="scroll"></div>'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
-    const pt = (k, r) => [170 + r * Math.sin(k * Math.PI / 8), 160 - r * Math.cos(k * Math.PI / 8)], L = (k, r0, r1) => `M${pt(k, r0)}L${pt(k, r1)}`;
-    const draw = v => { const a = v.a & 15, b = v.b & 15, y = v.m ? ~b & 15 : b, s = a + y + v.m, r = s & 15, c4 = s >> 4, c3 = (a & 7) + (y & 7) + v.m >> 3, step = v.m ? -v.b : v.b, exact = v.a + step;
-      const [x0, y0] = pt(v.a, 104), [x1, y1] = pt(exact, 104);
-      P[1].firstChild.innerHTML = `<svg class="dg los-ring" viewBox="0 0 340 320" width="340" role="img" aria-label="Kruh čtyřbitových čísel: z ${v.a} na ${sgn(r, 4)}"><path class="dg-wire thin dash" d="${L(7.5, 50, 122)}"/><path class="dg-wire thin dash" d="${L(15.5, 50, 122)}"/>`
-        + `<path class="arc" d="M${x0},${y0}A104,104 0 0 ${step < 0 ? 0 : 1} ${x1},${y1}"/>`
-        + [...Array(16).keys()].map(k => { const [x, yy] = pt(k, 104), [u, w] = pt(k, 80), [o, q] = pt(k, 134); return `<circle class="${k === r ? 's' : k === a ? 'a' : 'n'}" cx="${x}" cy="${yy}" r="${k === r || k === a ? 7 : 4}"/><text class="dg-txt halo" x="${u}" y="${w + 5}" text-anchor="middle">${S.num(sgn(k, 4), 0)}</text><text class="dg-lbl" x="${o}" y="${q + 4}" text-anchor="middle">${bin(k, 4)}</text>` }).join('') + '</svg>';
-      const row = (n, x, u, w, hi) => `<tr${hi ? ' class="hi"' : ''}><td>${n}</td>${[...x].map((q, i) => `<td${i ? '' : ' class="sep"'}>${q}</td>`).join('')}<td class="sep">${u}</td><td>${w}</td></tr>`, dec = (n, x, hi) => row(n, bin(x, 4), x, S.num(sgn(x, 4), 0), hi);
-      P[1].lastChild.innerHTML = `<table class="truth"><thead><tr><th></th><th class="sep" colspan="4">bity</th><th class="sep">bez znaménka</th><th>se znaménkem</th></tr></thead><tbody>${dec('A', a)}${dec('B', b)}${row(v.m ? 'přičítá se B̄' : 'přičítá se B', bin(y, 4), '', '')}${row('C₀', '   ' + v.m, '', '')}${dec('výsledek', r, 1)}</tbody></table><p class="src">Modrý bod je A, barevný oblouk je posun a na jeho konci je výsledek.</p>`;
-      P[2].innerHTML = `C₄ = ${nvb(c4)}, C₃ = ${nvb(c3)}, přetečení V = ${nvb(c4 ^ c3)}, přesný výsledek se znaménkem ${S.nv(exact, 0, { sign: true, w: 3 })}, ve čtyřech bitech ${S.nv(sgn(r, 4), 0, { sign: true, w: 3 })}` };
-    draw(S.ui.controls(P[0], [{ id: 'm', label: 'Operace', value: 1, options: [[0, 'A + B'], [1, 'A − B']] }, { id: 'a', label: 'A', min: -8, max: 7, step: 1, value: -6 }, { id: 'b', label: 'B', min: -8, max: 7, step: 1, value: 5 }], draw));
-  }
-}
-
 /* ---------- full adder from two half adders ---------- */
 { const h = $('#arFa');
   if (h) S.logic(h, { w: 560, h: 200, style: 'iec', sim: true, trace: ['A', 'B', 'C', 'S', 'D'], alt: 'Úplná sčítačka ze dvou polovičních a hradla OR',
@@ -798,7 +781,7 @@ const hazPairs = (A, set, n) => set.flatMap(m => [...Array(n).keys()].filter(b =
     const draw = v => { const a = i => +(i >= 9), b = i => +(i < 9 + v.s), f = F[v.f], mid = v.s > 0 ? '11' : v.s < 0 ? '00' : '–', ym = f(+mid[0], +mid[1]);
       S.wave(P[1], { cell: 24, labelW: 50, alt: 'Závod signálů a a b', signals: [{ name: 'a', d: sig(a), c: 1 }, { name: 'b', d: sig(b), c: 3 }, { name: 'y', d: sig(i => f(a(i), b(i))), c: 2 }] });
       P[2].innerHTML = `posun b proti a ${S.nv(v.s, 0, { sign: true })}, mezistav ab = <b class="nv" style="min-width:2ch;display:inline-block;text-align:center">${mid}</b>`;
-      note.textContent = !v.s ? 'Přesný souběh je jen teoretický, ve skutečnosti vždy jeden signál vyhraje.' : ym ? `V mezistavu ${mid} má funkce také hodnotu 1, glitch nevznikne.` : `V mezistavu ${mid} má funkce hodnotu 0, výstup na chvíli spadne.` };
+      note.textContent = !v.s ? 'Přesný souběh je jen teoretický, ve skutečnosti se vždy jeden signál změní dřív.' : ym ? `V mezistavu ${mid} má funkce také hodnotu 1, glitch nevznikne.` : `V mezistavu ${mid} má funkce hodnotu 0, výstup na chvíli klesne na 0.` };
     draw(S.ui.controls(P[0], [{ id: 'f', label: 'Funkce', value: 'xor', options: [['xor', 'XOR'], ['or', 'OR'], ['nand', 'NAND']] }, { id: 's', label: 'Posun b proti a', min: -4, max: 4, step: 1, value: 2 }], draw));
   }
 }
@@ -1752,7 +1735,7 @@ const autFig = (h, A, hot = []) => { h.classList.add('scroll'); S.fsm(h, { w: A.
       /* code 01 → 10 passes through 11 = S3 for one cell */
       const yo = a.map((s, i) => +(s === 3 || s === 2 && a[i - 1] === 1)), ye = b.map((s, i) => FSA.mealy.out(s, X[i])), sig = (name, d, c) => ({ name, d: d.join(''), c });
       S.wave(P[1], { cell: 13, labelW: 130, marks: E.map(at => ({ at, c: 1 })), alt: 'Výstupy Mooreova a Mealyho automatu bez registru a s registrem', signals: [sig('clk', C, 1), sig('x', X, 2), sig('Moore', yo, 3), sig('Moore + registr', seqW(yo, C), 3), sig('Mealy', ye, 4), sig('Mealy + registr', seqW(ye, C), 4)] });
-      note.textContent = v.g ? 'Zakolísání vstupu mezi hranami se dostalo jen na Mealyho výstup bez registru. Oba registry vzorkují až na hraně, takže ho neviděly.' : 'Krátký impuls na Mooreově výstupu je hazard při přechodu z S₁ do S₂. Mealy s registrem dává stejný průběh jako Moore, jen bez něj. Moore s registrem je o takt později.' };
+      note.textContent = v.g ? 'Krátká změna vstupu mezi hranami se dostala jen na Mealyho výstup bez registru. Oba registry vzorkují až na hraně, takže ji nezachytily.' : 'Krátký impuls na Mooreově výstupu je hazard při přechodu z S₁ do S₂. Mealy s registrem dává stejný průběh jako Moore, jen bez něj. Moore s registrem je o takt později.' };
     draw(S.ui.controls(P[0], [chk('g', 'x se mění i mezi hranami')], draw));
   }
 }
