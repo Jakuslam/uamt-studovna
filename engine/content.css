@@ -5,6 +5,7 @@
 .tex.d{display:block;margin:.8em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0;text-align:center}
 .tex .katex{font-size:1.08em}
 .tex.d .katex-display{margin:0}
+.tex-p{font-family:Inter,system-ui,sans-serif;font-size:.926em}
 .tex-err{outline:2px dashed var(--acc);outline-offset:2px}
 /* the raw LaTeX is never painted while the formula waits for KaTeX */
 .tex:not([data-done]):not(.tex-raw){visibility:hidden}
@@ -165,7 +166,7 @@ svg.wave .dg-lbl{font:12px Inter,system-ui,sans-serif;font-style:normal}
 @media (hover:hover){.sim-bar button:not(:disabled):hover{border-color:var(--acc2)}}
 .sim-bar button:disabled,.siso-btns button:disabled,.sketch-bar button:disabled{opacity:.42;cursor:default;border-color:var(--line)}
 .sim-bar button:focus-visible,.sim canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.sim-t{font:13px ui-monospace,Consolas,monospace;color:var(--mut);margin-left:auto}
+.sim-t{font:13px ui-monospace,Consolas,monospace;color:var(--mut);margin-left:auto;min-width:10ch;text-align:right}
 .sim-hint{font-size:12.5px;color:var(--mut)}
 .sim-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 18px;margin-top:10px}
 .sim-ctl label{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;font-size:14px}

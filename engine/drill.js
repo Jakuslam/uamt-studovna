@@ -1,6 +1,10 @@
 /* Studovna – drill (engine). Questions come from the subject's questions.js via Studovna.drill. */
 {
 const {G,TOP,SEC,R,pick,shuf,sample,uniq,fmt,esc}=Studovna.drill;
+/* a correct value: at least three significant digits and always as many as the tolerance needs, no zeros at the end
+   (3 instead of 3,00; 0,046 instead of 0,05) */
+const val=(v,tol=Infinity)=>{let d=v?Math.max(0,Math.min(6,2-Math.floor(Math.log10(Math.abs(v))+1e-9))):0;while(d<6&&Math.abs(+v.toFixed(d)-v)>tol/4)d++;
+ const t=fmt(v,d);return (t.includes(',')?t.replace(/0+$/,'').replace(/,$/,''):t).replace('-','−')};
 const META=Studovna.meta||{};
 const GUIDE='../subjects/'+Studovna.subject+'/guide.html';
 document.getElementById('dTitle').textContent=(META.code?META.code+': ':'')+'jedna otázka za druhou';
@@ -55,7 +59,7 @@ document.addEventListener('studovna:chapter-ready',fit);
 function render(q){cur=q;done=false;sel=new Set();sk=null;skRes=null;Studovna.glossHide&&Studovna.glossHide();
  $('#meta').innerHTML=`<span class="t">${esc(TOP[q.t])}</span><span>${TYP[q.type]}</span>${q.req&&!Studovna.req().none?`<span class="p">${esc(Studovna.req().tag)}</span>`:''}${q.rep?'<span class="r">↻ opakování chyby</span>':''}`;
  $('#q').innerHTML=q.stmt?esc(q.stmt):q.q;
- $('#hint').textContent=hintText=q.stmt?'Pravda, nebo nepravda?':{single:'Jedna odpověď je správná.',multi:'Více správných odpovědí – vyber všechny.',match:'Ke každé položce vyber odpovídající možnost (některé možnosti mohou přebývat).',order:'Seřaď šipkami ↑ ↓.',table:'Doplň všechna políčka, Enter skočí na další.',num:`Zadej číslo${q.unit?' v '+q.unit:''}; tolerance ±${fmt(q.tol,q.tol<1?2:0)}.`,draw:q.sketch&&q.sketch.mode==='poly'?'Poloha stačí přibližně, zhruba na 5 dB.':q.sketch&&q.sketch.mode==='points'?'Vyznač body do grafu, pak zkontroluj. Tolerance je volná – jde o polohu, ne o přesné číslo.':'Nakresli průběh do grafu, pak zkontroluj. Nejde o přesnost na decibel, ale o tvar a klíčové body.'}[q.type];
+ $('#hint').textContent=hintText=q.stmt?'Pravda, nebo nepravda?':{single:'Jedna odpověď je správná.',multi:'Více správných odpovědí – vyber všechny.',match:'Ke každé položce vyber odpovídající možnost (některé možnosti mohou přebývat).',order:'Seřaď šipkami ↑ ↓.',table:'Doplň všechna políčka, Enter skočí na další.',num:`Zadej číslo${q.unit?' v '+q.unit:''}${q.type!=='num'||Number.isInteger(q.val)&&q.tol<=.01?'':`; tolerance ±${q.tol<.1?val(+q.tol.toPrecision(1)):val(+q.tol.toPrecision(2))}`}.`,draw:q.sketch&&q.sketch.mode==='poly'?'Poloha stačí přibližně, zhruba na 5 dB.':q.sketch&&q.sketch.mode==='points'?'Vyznač body do grafu, pak zkontroluj. Tolerance je volná – jde o polohu, ne o přesné číslo.':'Nakresli průběh do grafu, pak zkontroluj. Nejde o přesnost na decibel, ale o tvar a klíčové body.'}[q.type];
  $('#fig').innerHTML=q.fig||'';
  const A=$('#ans');
  if(q.type==='single'||q.type==='multi')A.innerHTML=q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="k">${i+1}</span><span>${o}</span></button>`).join('');
@@ -84,7 +88,7 @@ $('#ans').addEventListener('click',e=>{if(done)return;const b=e.target.closest('
 function toggle(i){if(done||i>=cur.opts.length)return;if(cur.type==='single')sel=new Set([i]);else sel.has(i)?sel.delete(i):sel.add(i);$('#hint').textContent=hintText;/* clears „Nejdřív vyber odpověď.“ */$$('#ans .opt').forEach(b=>b.classList.toggle('sel',sel.has(+b.dataset.i)))}
 function record(ok){st.n++;if(ok){st.ok++;st.streak++}else{st.streak=0;queue.push({q:cur,due:3+R(4)})}const p=st.per[cur.t]||(st.per[cur.t]={ok:0,n:0});p.n++;if(ok)p.ok++;save();stats()}
 function solution(){const q=cur;if(q.type==='table')return 'Správné hodnoty jsou zeleně v tabulce.';if(q.type==='draw')return skRes?skRes.msg:'Správný průběh je v grafu zeleně.';if(q.type==='single')return `Správná odpověď: <b>${q.ans}</b>`;if(q.type==='multi')return `Správné odpovědi: <b>${q.ans.join(' · ')}</b>`;
- if(q.type==='match')return 'Správně: <br>'+q.pairs.map(p=>`${p[0]} → <b>${esc(p[1])}</b>`).join('<br>');if(q.type==='order')return 'Správné pořadí: <b>'+q.items.join(' → ')+'</b>';return `Správný výsledek: <b>${fmt(q.val,Math.abs(q.val)>=100?0:2)} ${q.unit||''}</b>`}
+ if(q.type==='match')return 'Správně: <br>'+q.pairs.map(p=>`${p[0]} → <b>${esc(p[1])}</b>`).join('<br>');if(q.type==='order')return 'Správné pořadí: <b>'+q.items.join(' → ')+'</b>';return `Správný výsledek: <b>${val(q.val,q.tol)}${q.unit?' '+q.unit:''}</b>`}
 function mark(reveal){const q=cur;let ok=true;
  if(q.type==='num'||q.type==='table')Studovna.post('numeric',{active:false});
  if(q.type==='single'||q.type==='multi'){const good=new Set(q.opts.map((o,i)=>[o,i]).filter(([o])=>q.type==='single'?o===q.ans:q.ans.includes(o)).map(x=>x[1]));
@@ -94,7 +98,7 @@ function mark(reveal){const q=cur;let ok=true;
  if(q.type==='order'){$$('#ans .orow').forEach((r,i)=>{const g=ord[i]===q.items[i];if(!g)ok=false;r.classList.add(g?'ok':'bad');r.querySelectorAll('button').forEach(b=>b.disabled=true)})}
  if(q.type==='draw'){if(!sk)return false;if(reveal){sk.reveal();skRes=null;ok=false}else{skRes=sk.grade();ok=skRes.ok}}
  if(q.type==='num'){const inp=$('#numIn'),v=parseNum(inp.value);ok=!isNaN(v)&&Math.abs(v-q.val)<=q.tol+1e-9;inp.closest('.num').classList.add(ok?'ok':'bad');inp.disabled=true}
- if(q.type==='table')cells(q).forEach((c,i)=>{const inp=$$('#ans .ti')[i],v=parseNum(inp.value),g=!isNaN(v)&&Math.abs(v-c.v)<=c.tol+1e-9;if(!g)ok=false;inp.classList.add(g?'ok':'bad');inp.disabled=true;if(!g)inp.nextElementSibling.textContent=fmt(c.v,Number.isInteger(c.v)?0:Math.abs(c.v)>=100?1:Math.abs(c.v)<.1?4:Math.abs(c.v)<1?3:2).replace('-','−')});
+ if(q.type==='table')cells(q).forEach((c,i)=>{const inp=$$('#ans .ti')[i],v=parseNum(inp.value),g=!isNaN(v)&&Math.abs(v-c.v)<=c.tol+1e-9;if(!g)ok=false;inp.classList.add(g?'ok':'bad');inp.disabled=true;if(!g)inp.nextElementSibling.textContent=val(c.v,c.tol)});
  return ok}
 function check(){if(done)return nextQ();const q=cur;
  if((q.type==='single'||q.type==='multi')&&!sel.size){$('#hint').innerHTML='<b style="color:var(--red)">Nejdřív vyber odpověď.</b>';return}

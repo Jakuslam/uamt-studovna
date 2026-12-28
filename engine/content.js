@@ -112,6 +112,9 @@ function mathOne(el){const d=el.classList.contains('d'),t=el.dataset.tex,k=(d?'D
  if(h==null){try{h=katex.renderToString(t,{displayMode:d,throwOnError:false,strict:'ignore',macros:Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{}),trust:S.texTrust})}catch(e){h=''}
   if(mathCache.size>3000)mathCache.clear();mathCache.set(k,h)}
  if(h)el.innerHTML=h;else el.textContent=t;
+ /* a full stop or comma right after an inline formula must not start the next line: it moves into the last unbreakable piece */
+ const nx=!d&&h&&el.nextSibling,pm=nx&&nx.nodeType===3&&nx.nodeValue.match(/^[.,;:!?)]+/),bs=pm&&el.querySelectorAll('.katex-html>.katex-base');
+ if(bs&&bs.length){const s=D.createElement('span');s.className='tex-p';s.textContent=pm[0];bs[bs.length-1].append(s);nx.nodeValue=nx.nodeValue.slice(pm[0].length)}
  el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',t,err.title)}}
 /* Yield between formulas so the browser can paint and handle input. */
 const mathQueue=new Set();let mathScheduled=false,mathReady=false;

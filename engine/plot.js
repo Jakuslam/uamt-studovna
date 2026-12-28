@@ -91,7 +91,9 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
   const cx=v=>Math.max(L-pw,Math.min(L+2*pw,fx(v))),cy=v=>Math.max(T-ph,Math.min(T+2*ph,fy(v)));
   for(const a of sp.areas||[]){const ax0=a.x0==null||a.x0===-Infinity?x0:a.x0,ax1=a.x1==null||a.x1===Infinity?x1:a.x1,ay0=a.y0==null||a.y0===-Infinity?y0:a.y0,ay1=a.y1==null||a.y1===Infinity?y1:a.y1;
    el('rect',{x:cx(Math.min(ax0,ax1)),y:cy(Math.max(ay0,ay1)),width:Math.abs(cx(ax1)-cx(ax0)),height:Math.abs(cy(ay1)-cy(ay0)),class:'pl-area c'+(a.c||3)},g)}
-  for(const l of sp.lines||[]){const c='pl-ann c'+(l.c||0);if(l.x!=null){const p=fx(l.x);el('line',{x1:p,x2:p,y1:T,y2:T+ph,class:c},g);if(l.label)stext(svg,l.label,{x:p+4,y:T+13,class:'pl-note c'+(l.c||0)})}
+  /* a label that would leave the picture on the right goes to the left side of its point */
+  const side=(px,off,t,end)=>px+off+String(t).replace(/[_^{}]/g,'').length*7.2>end?{x:px-off,'text-anchor':'end'}:{x:px+off};
+  for(const l of sp.lines||[]){const c='pl-ann c'+(l.c||0);if(l.x!=null){const p=fx(l.x);el('line',{x1:p,x2:p,y1:T,y2:T+ph,class:c},g);if(l.label)stext(svg,l.label,{...side(p,4,l.label,L+pw+2),y:T+13,class:'pl-note c'+(l.c||0)})}
    else{const p=fy(l.y);el('line',{x1:L,x2:L+pw,y1:p,y2:p,class:c},g);if(l.label)stext(svg,l.label,{x:L+pw-4,y:p-5,class:'pl-note c'+(l.c||0),'text-anchor':'end'})}}
   for(const s of ser){let d='',pen=false,prev=null;
    for(const [x,y] of s.d){if(!isFinite(x)||!isFinite(y)||(X.log&&x<=0)||(Y.log&&y<=0)){pen=false;continue}
@@ -106,7 +108,7 @@ S.plot=(host,spec)=>{if(host._pl){host._pl.update(spec);return host._pl}
    else if(m.shape==='arrow'){const [dx,dy]=m.dir||[1,0],a=Math.atan2(-(fy(m.y+dy*1e-3)-py),fx(m.x+dx*1e-3)-px);const k=r*1.3;
     el('path',{d:`M${px+k*Math.cos(a)},${py-k*Math.sin(a)}L${px+k*Math.cos(a+2.5)},${py-k*Math.sin(a+2.5)}L${px+k*Math.cos(a-2.5)},${py-k*Math.sin(a-2.5)}Z`,class:c+' dot'},mg)}
    else el('path',{d:`M${px-r},${py-r}L${px+r},${py+r}M${px+r},${py-r}L${px-r},${py+r}`,class:c},mg);
-   if(m.label)stext(mg,m.label,{x:px+r+4,y:py-r-2,class:'pl-note c'+(m.c||0)})}
+   if(m.label)stext(mg,m.label,{...side(px,r+4,m.label,L+pw+12),y:py-r-2,class:'pl-note c'+(m.c||0)})}
   for(const n of sp.notes||[])stext(mg,n.text,{x:fx(n.x)+(n.dx||0),y:fy(n.y)+(n.dy||0),class:'pl-note c'+(n.c||0),'text-anchor':n.anchor||'start'});
   /* hover: values */
   const tipOn=sp.tip!==false,tser=ser.filter(s=>s.tip!==false&&s.d.length>1);
