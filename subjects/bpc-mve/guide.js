@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -70,7 +70,17 @@ Studovna.guide = {
     ['spektrum', 0, "Jak se určí hloubka AM z průběhu?", "\\( m = \\frac{U_{max}-U_{min}}{U_{max}+U_{min}}\\cdot100 \\) %."],
     ['spektrum', 0, "Jak vypadá spektrum AM?", "Nosná \\( U_n \\) na \\( f_n \\) a dvě postranní čáry \\( mU_n/2 \\) na \\( f_n \\pm f_m \\)."],
     ['spektrum', 0, "Co je THD?", "\\( \\sqrt{U_2^2+U_3^2+\\dots}/U_1 \\) v procentech. Napětí ve voltech, ne v dB."],
-    ['spektrum', 0, "Jak pracuje zkresloměr?", "Změří celý signál, pak pásmovou zádrží odstraní základní harmonickou a změří zbytek."]
+    ['spektrum', 0, "Jak pracuje zkresloměr?", "Změří celý signál, pak pásmovou zádrží odstraní základní harmonickou a změří zbytek."],
+    ['kmitocet', 0, "Jak čítač měří kmitočet?", "Počítá periody signálu po známou dobu hradla: \\( f_x = N/T_H \\)."],
+    ['kmitocet', 0, "Jak čítač měří periodu?", "Během jedné periody signálu počítá impulzy oscilátoru: \\( T_x = N/f_0 \\)."],
+    ['kmitocet', 0, "Kdy měřit kmitočet přes periodu?", "Pod hraničním kmitočtem \\( f_h = \\sqrt{f_0/T_H} \\), protože se napočítá víc impulzů."],
+    ['kmitocet', 0, "Jaké chyby má čítač?", "Časové základny, kvantovací (±1 impulz), spouštění a systematickou."],
+    ['kmitocet', 0, "Které chyby se neuplatní při měření kmitočtu?", "Chyba spouštění a systematická."],
+    ['kmitocet', 0, "Z jakých bloků se skládá čítač?", "Vstupní obvody, krystalový oscilátor, dělič kmitočtu, ovládání hradla, hradlo, čítač, displej."],
+    ['faze', 0, "Jak se určí fázový posuv z času?", "\\( \\varphi = \\Delta t/T\\cdot360^\\circ \\), signály musí mít stejný kmitočet."],
+    ['faze', 0, "Jak se určí fázový posuv z elipsy?", "\\( \\sin\\varphi = Y_0/Y_m \\). Nakloněná doleva: \\( 180^\\circ - \\arcsin(Y_0/Y_m) \\)."],
+    ['faze', 0, "Jak měří fázový posuv čítač?", "\\( \\varphi = N_{\\Delta t}/N_T\\cdot360^\\circ \\): impulzy za posun dělené impulzy za periodu."],
+    ['faze', 0, "Proč čítač neměří dobře fázi na vysokých kmitočtech?", "Za periodu se napočítá málo impulzů, jeden impulz pak odpovídá velkému úhlu."]
   ]
 };
 
@@ -444,6 +454,46 @@ if ($('#fmT')) S.plot($('#fmT'), { h: 200, tip: false, x: { label: 't [µs]', mi
       $('#thOut').innerHTML = `THD = k<sub>1</sub> = ${nv(100 * Math.sqrt(h), 1, { w: 4 })} %, k<sub>2</sub> = ${nv(100 * Math.sqrt(h / (1 + h)), 1, { w: 4 })} %`;
     };
     const v = S.ui.controls(c, [{ id: 'a', label: '2. harmonická', min: 0, max: 50, step: 1, value: 0, unit: '%', int: true }, { id: 'b', label: '3. harmonická', min: 0, max: 50, step: 1, value: 30, unit: '%', int: true }], draw);
+    draw();
+  }
+}
+
+
+/* counter timing: what is counted and what opens the gate */
+if ($('#cnF')) {
+  S.wave($('#cnF'), { labelW: 130, cell: 30, alt: 'Měření kmitočtu: hradlo propustí periody signálu po dobu T_H', signals: [{ name: 'signál', d: 'pppppppppppp' }, { name: 'hradlo', d: '001111111100', c: 2 }, { name: 'do čítače', d: '00pppppppp00', c: 3 }], marks: [{ at: 2, label: 'START', c: 2 }, { at: 10, label: 'STOP', c: 2 }] });
+  S.wave($('#cnT'), { labelW: 130, cell: 30, alt: 'Měření periody: hradlo je otevřené jednu periodu signálu a propouští impulzy oscilátoru', signals: [{ name: 'signál', d: '001111000011' }, { name: 'oscilátor', d: 'pppppppppppp' }, { name: 'hradlo', d: '001111111100', c: 2 }, { name: 'do čítače', d: '00pppppppp00', c: 3 }], marks: [{ at: 2, label: 'START', c: 2 }, { at: 10, label: 'STOP', c: 2 }] });
+}
+
+/* quantisation error of both modes, f0 = 10 MHz */
+{ const c = $('#ctCtl');
+  if (c) {
+    const f0 = 1e7, big = x => x >= 1e6 ? [x / 1e6, 'MHz'] : x >= 1e3 ? [x / 1e3, 'kHz'] : [x, 'Hz'];
+    const draw = () => {
+      const f = 10 ** v.f, a = 100 / (f * v.t), b = 100 * f / f0, ok = a < b, [q, u] = big(f);
+      S.plot($('#ctPlot'), { h: 300, legend: true, tip: false, x: { label: 'měřený kmitočet [Hz]', log: true, min: 1, max: 1e7 }, y: { label: 'kvantovací chyba [%]', log: true, min: 1e-7, max: 1e5 },
+        series: [{ data: [[1, 100 / v.t], [1e7, 100 / (1e7 * v.t)]], c: 1, label: 'měření kmitočtu' }, { data: [[1, 1e-5], [1e7, 100]], c: 3, label: 'měření periody' }], marks: [{ x: f, y: a, shape: 'dot', c: 1 }, { x: f, y: b, shape: 'dot', c: 3 }], lines: [{ x: f, c: 2 }] });
+      $('#ctOut').innerHTML = `f = ${nv(q, 1, { w: 5 })} <span style="display:inline-block;width:2.4em">${u}</span> lépe měřit: <b class="nv">${ok ? 'kmitočet' : 'periodu'}</b>`;
+    };
+    const v = S.ui.controls(c, [{ id: 'f', label: 'Měřený kmitočet', min: 0, max: 7, step: 0.1, value: 1.7 }, { id: 't', label: 'Doba hradla', options: [[0.001, '1 ms'], [0.1, '100 ms'], [1, '1 s'], [10, '10 s']], value: 1 }], draw);
+    c.querySelector('output').hidden = true; /* the slider holds log10 f, the result line shows f */
+    draw();
+  }
+}
+
+/* Lissajous figures: x = sin(a t), y = sin(b t + p) */
+for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 3, 0.4]]) if ($('#' + id)) S.plot($('#' + id), { h: 260, equal: true, tip: false, x: { label: 'X [dílek]', min: -4, max: 4, step: 2 }, y: { label: 'Y [dílek]', min: -4, max: 4, step: 2 }, series: [{ data: S.linspace(0, 2 * Math.PI, 601).map(t => [3 * Math.sin(a * t), 3 * Math.sin(b * t + p)]), c: 1 }] });
+
+/* phase shift: time and XY */
+{ const c = $('#phCtl');
+  if (c) {
+    const draw = () => {
+      const p = v.p * Math.PI / 180, X = S.linspace(0, 2, 401), ax = l => ({ label: l, min: -4, max: 4, step: 2 }), Y0 = 3 * Math.sin(p);
+      S.plot($('#phT'), { h: 300, legend: true, tip: false, x: { label: 'čas [perioda]', min: 0, max: 2, step: 0.5 }, y: ax('napětí [dílek]'), series: [{ data: X.map(t => [t, 3 * Math.sin(2 * Math.PI * t)]), c: 1, label: 'u1' }, { data: X.map(t => [t, 3 * Math.sin(2 * Math.PI * t - p)]), c: 2, label: 'u2' }] });
+      S.plot($('#phX'), { h: 300, equal: true, tip: false, x: ax('X [dílek]'), y: ax('Y [dílek]'), series: [{ data: X.map(t => [3 * Math.sin(2 * Math.PI * t), 3 * Math.sin(2 * Math.PI * t - p)]), c: 1 }], marks: [{ x: 0, y: Y0, shape: 'dot', c: 2 }] });
+      $('#phOut').innerHTML = `Δt = ${nv(v.p / 360, 3)} T, Y<sub>0</sub> = ${nv(Y0, 2)} dílku, Y<sub>m</sub> = 3 dílky`;
+    };
+    const v = S.ui.controls(c, [{ id: 'p', label: 'Zpoždění u2', min: 0, max: 180, step: 1, value: 30, unit: '°', int: true }], draw);
     draw();
   }
 }

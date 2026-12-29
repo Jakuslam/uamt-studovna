@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv' });
 sections({
+  'kmitocet-schema': 'Univerzální čítač', 'kmitocet-citani': 'Měření kmitočtu čítačem', 'kmitocet-perioda': 'Měření periody čítačem', 'kmitocet-interval': 'Časový interval', 'kmitocet-kvantovani': 'Kvantovací chyba čítače', 'kmitocet-chyby': 'Chyby čítače', 'kmitocet-metody': 'Metody měření kmitočtu', 'kmitocet-lissajous': 'Lissajousovy obrazce', 'faze-cas': 'Fázový posuv z času', 'faze-lissajous': 'Fázový posuv z elipsy', 'faze-citac': 'Fázový posuv čítačem', 'faze-metody': 'Metody měření fáze',
   'urovne-decibel': 'Decibel', 'urovne-absolutni': 'dBm, dBµ, dBV, dBmV', 'urovne-napeti': 'Z napětí na dBm', 'urovne-zpet': 'Z dBm na napětí', 'spektrum-rozliseni': 'Rozlišení FFT', 'spektrum-am': 'Amplitudová modulace', 'spektrum-fm': 'Kmitočtová modulace', 'spektrum-heterodyn': 'Heterodynní analyzátor', 'spektrum-fft': 'FFT analyzátor', 'spektrum-typy': 'Typy spektrálních analyzátorů', 'spektrum-nastaveni': 'Nastavení a parametry', 'spektrum-zkresleni': 'Zkreslení THD', 'spektrum-zkreslomer': 'Zkresloměr',
   'osciloskop-schema': 'Blokové schéma osciloskopu', 'osciloskop-odecitani': 'Odečítání z obrazovky', 'osciloskop-pasmo': 'Šířka pásma', 'osciloskop-vzorkovani': 'Vzorkování a paměť', 'osciloskop-typy-vzorkovani': 'Reálný a ekvivalentní čas', 'osciloskop-sber': 'Režimy sběru dat', 'osciloskop-spousteni': 'Spouštění', 'osciloskop-druhy': 'DSO, DPO a MSO', 'sonda-schema': 'Schéma sondy', 'sonda-vypocet': 'Výpočet sondy', 'sonda-kompenzace': 'Kompenzace sondy', 'sonda-typy': 'Typy sond',
   'napeti-voltmetr': 'Číslicový voltmetr', 'napeti-odpor': 'Vnitřní odpor voltmetru', 'napeti-rozsah': 'Předřadný odpor', 'napeti-mtn': 'Měřicí transformátor napětí', 'napeti-ac': 'Střídavé napětí a True RMS', 'napeti-ruseni': 'Sériové a souhlasné rušení', 'napeti-integrace': 'Integrační doba', 'napeti-guard': 'Plovoucí část přístroje', 'napeti-multimetr': 'Multimetr',
@@ -712,11 +713,12 @@ add('napeti', 0, 2, 'napeti-rozsah', () => {
 
 /* ================= oscilloscope ================= */
 const dil = n => Math.abs(n) === 1 ? 'dílek' : Math.abs(n) < 5 ? 'dílky' : 'dílků';
-/* screen 10 × 8 divisions with the trace fn(x in divisions) → y in divisions */
-const scr = fn => { const k = 26; let g = '', p = '';
+/* screen 10 × 8 divisions; a trace is fn(x in divisions) → y in divisions, or a ready SVG path (26 px per division); fn2 is dashed */
+const scr = (fn, fn2) => { const k = 26; let g = '';
   for (let i = 0; i <= 10; i++) g += `M${i * k} 0V${8 * k}`; for (let i = 0; i <= 8; i++) g += `M0 ${i * k}H${10 * k}`;
-  for (let i = 0; i <= 400; i++) p += (i ? 'L' : 'M') + (i / 40 * k).toFixed(1) + ' ' + ((4 - fn(i / 40)) * k).toFixed(1);
-  return `<svg viewBox="-2 -2 ${10 * k + 4} ${8 * k + 4}" width="${10 * k + 4}" style="max-width:100%" role="img" aria-label="Obrazovka osciloskopu, 10 krát 8 dílků"><path d="${g}" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M0 ${4 * k}H${10 * k}M${5 * k} 0V${8 * k}" fill="none" stroke="var(--mut)" stroke-width="1.4"/><path d="${p}" fill="none" stroke="var(--c1)" stroke-width="2.2" stroke-linejoin="round"/></svg>` };
+  const tr = f => { if (typeof f === 'string') return f; let p = ''; for (let i = 0; i <= 400; i++) p += (i ? 'L' : 'M') + (i / 40 * k).toFixed(1) + ' ' + ((4 - f(i / 40)) * k).toFixed(1); return p };
+  const line = (f, c, x = '') => `<path d="${tr(f)}" fill="none" stroke="var(--c${c})" stroke-width="2.2" stroke-linejoin="round"${x}/>`;
+  return `<svg viewBox="-2 -2 ${10 * k + 4} ${8 * k + 4}" width="${10 * k + 4}" style="max-width:100%" role="img" aria-label="Obrazovka osciloskopu, 10 krát 8 dílků"><path d="${g}" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M0 ${4 * k}H${10 * k}M${5 * k} 0V${8 * k}" fill="none" stroke="var(--mut)" stroke-width="1.4"/>${line(fn, 1)}${fn2 ? line(fn2, 2, ' stroke-dasharray="7 4"') : ''}</svg>` };
 
 add('osciloskop', 0, 4, 'osciloskop-odecitani', () => {
   const a = pick([1, 1.5, 2, 2.5, 3]), T = pick([2, 2.5, 4, 5]), s = pick([0.1, 0.2, 0.5, 1, 2, 5]), [t, un, m] = pick([[10, 'µs', 1000], [20, 'µs', 1000], [50, 'µs', 1000], [0.1, 'ms', 1], [0.2, 'ms', 1], [0.5, 'ms', 1], [2, 'ms', 1]]);
@@ -880,7 +882,7 @@ const spc = (L, fs, y0, y1, dy, yl, xl) => { const X = f => 46 + (f - fs[0]) / (
   for (let f = fs[0]; f <= fs[1] + 1e-9; f += fs[2]) t += T(X(f), 217, fmt(f, 0));
   return `<svg viewBox="0 0 370 240" width="370" style="max-width:100%" role="img" aria-label="Čárové spektrum"><path d="${g}M46 20V200" fill="none" stroke="var(--line)"/>${t}${T(46, 12, yl)}${T(196, 235, xl)}<path d="${L.map(([f, v]) => `M${X(f)} 200V${Y(v)}`).join('')}" stroke="var(--c1)" stroke-width="4" fill="none"/></svg>` };
 /* RF signal on the oscilloscope screen: envelope e(x), x in divisions, only between a and b */
-const rf = (e, a = 0, b = 10) => scr(x => (Math.round(x * 40) % 2 ? -1 : 1) * e(x)).replace(/<path d="M0\.0 [^"]*" fill="none" stroke="var\(--c1\)"/, () => { let p = ''; for (let i = a * 40; i <= b * 40; i++) p += (p ? 'L' : 'M') + (i * 0.65).toFixed(1) + ' ' + (104 - (i % 2 ? -1 : 1) * e(i / 40) * 26).toFixed(1); return `<path d="${p}" fill="none" stroke="var(--c1)"` }).replace('stroke-width="2.2"', 'stroke-width="1"');
+const rf = (e, a = 0, b = 10) => { let p = ''; for (let i = a * 40; i <= b * 40; i++) p += (p ? 'L' : 'M') + (i * 0.65).toFixed(1) + ' ' + (104 - (i % 2 ? -1 : 1) * e(i / 40) * 26).toFixed(1); return scr(p).replace('stroke-width="2.2"', 'stroke-width="1"') };
 
 const amRow = (A, B, s) => al(`m &= \\frac{U_{max} - U_{min}}{U_{max} + U_{min}}\\cdot100 = \\frac{${tx(A * s, 2)} - ${tx(B * s, 2)}}{${tx(A * s, 2)} + ${tx(B * s, 2)}}\\cdot100 = ${tx((A - B) / (A + B) * 100, 1)}\\unit{\\%}`, `U_n &= \\frac{U_{max} + U_{min}}{2} = ${tx((A + B) / 2 * s, 2)}\\unit{V}`);
 const AMP = [[3, 1], [3.5, 1.5], [3, 1.5], [3.5, 0.5], [2.5, 0.5], [3.5, 1], [3, 2]];
@@ -948,5 +950,86 @@ add('spektrum', 0, 2, 'spektrum-zkreslomer', () => {
   const a = pick([2, 5, 10]), k = pick([1.5, 2, 3.5, 5, 8]), b = a * k * 10;
   return NU(`Zkresloměr bez zádrže naměřil ${a} V, se zařazenou a naladěnou zádrží ${fmt(b, 0)} mV. Jaké zkreslení ukáže?`, k, k * 0.01, '%', al(`k_2 &= \\frac{${tx(b / 1000, 3)}}{${a}}\\cdot100 = ${tx(k, 1)}\\unit{\\%}`) + 'Bez zádrže měří celý signál, proto jde o k<sub>2</sub>. Pro takto malé zkreslení je prakticky rovný THD.');
 });
+
+
+/* ================= counter ================= */
+const th = x => fmt(x, 0).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'), txh = x => fmt(x, 0).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+const CNT = ['krystalový oscilátor', 'dělič kmitočtu', 'ovládání hradla', 'hradlo', 'čítač', 'displej'];
+add('kmitocet', 0, 3, 'kmitocet-citani', () => {
+  const [T, t] = pick([[0.001, '1 ms'], [0.01, '10 ms'], [0.1, '100 ms'], [1, '1 s'], [10, '10 s']]), N = 1200 + R(90000), f = N / T / 1000;
+  return NU(`Čítač s oscilátorem 10 MHz měří kmitočet. Hradlo bylo otevřené ${t} a napočítalo se ${th(N)} impulzů. Jaký je kmitočet?`, f, f * 0.0005, 'kHz', al(`f_x &= \\frac{N}{T_H} = \\frac{${txh(N)}}{${tx(T, T < 1 ? Math.round(-lg(T)) : 0)}} = ${tx(f, f < 100 ? 3 : 1)}\\unit{kHz}`) + 'Kmitočet oscilátoru se nepoužije, z něj je odvozená doba hradla.');
+});
+add('kmitocet', 0, 3, 'kmitocet-perioda', () => {
+  const f0 = pick([1, 10, 100]), N = 2000 + R(80000), T = N / f0 / 1000, f = 1000 / T;
+  return TB(`Čítač v režimu perioda má oscilátor ${f0} MHz a nastavenou dobu hradla 1 s pro měření kmitočtu. Během jedné periody napočítal ${th(N)} impulzů.`, ['Veličina', 'Hodnota'], [['perioda [ms]', { v: T, tol: T * 0.002 }], ['kmitočet [Hz]', { v: f, tol: f * 0.002 }]],
+    al(`T_x &= \\frac{N}{f_0} = \\frac{${txh(N)}}{${f0}\\cdot10^6} = ${tx(T, 4)}\\unit{ms}`, `f_x &= \\frac{1}{T_x} = ${tx(f, 2)}\\unit{Hz}`) + 'Doba hradla 1 s se při měření periody nepoužije.');
+});
+add('kmitocet', 0, 4, 'kmitocet-kvantovani', () => {
+  const f = pick([20, 50, 100, 400]), T = pick([1, 10]), f0 = pick([1, 10]), N1 = f * T, N2 = f0 * 1e6 / f, a = 100 / N1, b = 100 / N2;
+  return TB(`Signál má ${f} Hz, čítač dobu hradla ${T} s a oscilátor ${f0} MHz. Porovnej relativní kvantovací chybu obou způsobů.`, ['Způsob', 'Chyba [%]'], [['měření kmitočtu', { v: a, tol: a * 0.02 }], ['měření periody', { v: b, tol: b * 0.02 }]],
+    al(`\\delta_f &= \\frac{100}{f_x\\cdot T_H} = \\frac{100}{${f}\\cdot${T}} = ${tx(a, a < 0.1 ? 3 : 2)}\\unit{\\%}`, `\\delta_T &= \\frac{100\\cdot f_x}{f_0} = \\frac{100\\cdot${f}}{${f0}\\cdot10^6} = ${tx(b, 5)}\\unit{\\%}`) + 'Nízký kmitočet je lepší měřit přes periodu.');
+});
+add('kmitocet', 0, 2, 'kmitocet-kvantovani', () => {
+  const f0 = pick([1, 10, 100]), [T, t] = pick([[0.1, '100 ms'], [1, '1 s'], [10, '10 s']]), h = Math.sqrt(f0 * 1e6 / T), lo = Math.random() < 0.5, f = lo ? h / pick([5, 20, 50]) : h * pick([5, 20, 50]), r = Number(f.toPrecision(1)), ft = r >= 1000 ? th(r / 1000) + ' kHz' : th(r) + ' Hz';
+  return SA(`Čítač má oscilátor ${f0} MHz a dobu hradla ${t}. Který způsob dá pro signál ${ft} menší kvantovací chybu?`, lo ? 'měření periody' : 'přímé měření kmitočtu', ['měření periody', 'přímé měření kmitočtu', 'oba stejnou'], al(`f_h &= \\sqrt{\\frac{f_0}{T_H}} = ${h >= 1000 ? tx(h / 1000, 2) + '\\unit{kHz}' : tx(h, 0) + '\\unit{Hz}'}`) + `Měřený kmitočet je ${lo ? 'pod' : 'nad'} hraničním, proto je lepší ${lo ? 'perioda' : 'přímé měření'}.`, { keep: true });
+});
+add('kmitocet', 0, 2, 'kmitocet-kvantovani', () => {
+  const f = pick([5, 10, 20, 50, 100]), [d, n] = pick([[0.1, 1000], [0.01, 10000], [0.001, 100000]]), T = n / f;
+  return NU(`Kmitočet kolem ${f} Hz se má přímo změřit s kvantovací chybou ${fmt(d, Math.round(-lg(d)))} %. Oscilátor má 10 MHz. Jak dlouho musí být otevřené hradlo?`, T, T * 0.01, 's', al(`N &= \\frac{100}{\\delta_k} = ${txh(n)}`, `T_H &= \\frac{N}{f_x} = \\frac{${txh(n)}}{${f}} = ${txh(T)}\\unit{s}`) + 'Proto se nízké kmitočty měří přes periodu.');
+});
+add('kmitocet', 0, 3, 'kmitocet-chyby', () => {
+  const f = pick([1, 2, 5, 10, 20]), T = pick([0.1, 1, 10]), d = pick([0.5, 1, 2, 5]), a = d * f, b = 1 / T;
+  return TB(`Čítač měří ${f} MHz s dobou hradla ${fmt(T, T < 1 ? 1 : 0)} s. Oscilátor má chybu ${fmt(d, 1)} · 10<sup>−6</sup>.`, ['Chyba', 'Hodnota'], [['časové základny [Hz]', { v: a, tol: a * 0.01 }], ['kvantovací [Hz]', { v: b, tol: b * 0.01 }], ['celková [Hz]', { v: a + b, tol: (a + b) * 0.01 }]],
+    al(`\\Delta_0 &= ${tx(d, 1)}\\cdot10^{-6}\\cdot${f}\\cdot10^6 = ${tx(a, 1)}\\unit{Hz}`, `\\Delta_k &= \\frac{1}{T_H} = ${tx(b, 1)}\\unit{Hz}`, `\\Delta_f &= ${tx(a, 1)} + ${tx(b, 1)} = ${tx(a + b, 1)}\\unit{Hz}`));
+});
+add('kmitocet', 0, 2, 'kmitocet-chyby', () => cls([['nepřesnost krystalového oscilátoru', 'časové základny'], ['stárnutí a teplotní závislost krystalu', 'časové základny'], ['výsledek se může lišit o jeden impulz', 'kvantovací'], ['otevření hradla není sladěné s počítanými impulzy', 'kvantovací'], ['šum posune okamžik START', 'spouštění'], ['je náhodná a při měření kmitočtu se neuplatní', 'spouštění'], ['signály START a STOP mají různě dlouhé kabely', 'systematická']],
+  ['časové základny', 'kvantovací', 'spouštění', 'systematická'], x => `O kterou chybu čítače jde: <i>${x}</i>?`, p => `${p[0]} → chyba ${p[1]}`, { keep: true, mq: 'Přiřaď příčině chybu čítače.' }));
+add('kmitocet', 0, 3, 'kmitocet-schema', () => { const i = R(5);
+  return S(`Který blok čítače chybí v řetězci, který při měření kmitočtu řídí a počítá impulzy? ${CNT.map((b, j) => j === i ? '<b>?</b>' : b).join(' → ')}`, CNT[i], ['směšovač', 'D/A převodník', 'pásmová zádrž', 'usměrňovač', 'fázový detektor'], `Oscilátor a dělič vytvoří přesnou dobu, po kterou hradlo propouští impulzy ze vstupních obvodů do čítače.`) });
+add('kmitocet', 0, 2, 'kmitocet-schema', () => cls([['porovná signál s úrovní a vytvoří obdélník', 'komparátor ve vstupních obvodech'], ['z kmitočtu oscilátoru vytvoří dobu 1 s', 'dělič kmitočtu'], ['propouští impulzy mezi START a STOP', 'hradlo'], ['vytváří impulzy START a STOP', 'ovládání hradla'], ['je zdrojem přesného referenčního kmitočtu', 'krystalový oscilátor']],
+  ['komparátor ve vstupních obvodech', 'dělič kmitočtu', 'hradlo', 'ovládání hradla', 'krystalový oscilátor'], x => `Který blok čítače: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { mq: 'Přiřaď činnost bloku čítače.' }));
+add('kmitocet', 0, 2, 'kmitocet-perioda', () => { const k = Math.random() < 0.5; return SA(`Co prochází hradlem do čítače a co hradlo otevírá, když se měří <b>${k ? 'perioda' : 'kmitočet'}</b>?`, k ? 'procházejí impulzy oscilátoru, otevírá měřený signál' : 'prochází měřený signál, otevírá doba odvozená z oscilátoru',
+  ['procházejí impulzy oscilátoru, otevírá měřený signál', 'prochází měřený signál, otevírá doba odvozená z oscilátoru', 'prochází měřený signál, otevírá měřený signál'], 'U kmitočtu je známá doba a počítají se periody signálu. U periody se počítají známé impulzy během jedné periody.') });
+add('kmitocet', 0, 2, 'kmitocet-metody', () => tfPool([
+  ['Lissajousova metoda je vhodná i pro obdélníkové signály.', 0, 'Použije se jen pro sinusové signály.'], ['Srovnávací metodu v režimu u(t) jde použít i pro nesinusové signály.', 1, 'Porovnávají se jen délky period.'],
+  ['Časový interval jde měřit i jedním vstupem čítače.', 1, 'START a STOP se odvodí z hran nebo úrovní téhož signálu.'], ['Delší doba hradla zmenší chybu oscilátoru.', 0, 'Zmenší jen kvantovací chybu.'],
+  ['Chyba spouštění se uplatní při měření periody.', 1, 'Šum posune okamžik otevření nebo zavření hradla.'], ['Převodník kmitočtu na napětí dá údaj bez ladění.', 1, 'Je to metoda s přímým údajem.']]));
+add('kmitocet', 0, 3, 'kmitocet-lissajous', () => {
+  const [a, b] = pick([[1, 2], [2, 1], [2, 3], [3, 2], [1, 3], [3, 1]]), f = pick([100, 200, 300, 600, 1200]), r = f * b / a, p = a % 2 && b % 2 ? 0.5 : 0.35;
+  let d = ''; for (let i = 0; i <= 500; i++) { const t = i / 500 * 2 * Math.PI; d += (i ? 'L' : 'M') + (130 + 78 * Math.sin(a * t)).toFixed(1) + ' ' + (104 - 78 * Math.sin(b * t + p)).toFixed(1) }
+  return NU(`Na vodorovnou osu je přivedený signál ${f} Hz, na svislou neznámý kmitočet. Obrazec stojí. Jaký je neznámý kmitočet?<br>${scr(d)}`, r, r * 0.01, 'Hz', al(`f_Y &= f_X\\cdot\\frac{n_h}{n_b} = ${f}\\cdot\\frac{${b}}{${a}} = ${tx(r, 0)}\\unit{Hz}`) + `Doteky nahoře: ${b}, z boku: ${a}.`);
+});
+
+/* ================= phase ================= */
+add('faze', 0, 4, 'faze-cas', () => {
+  const T = pick([4, 5, 8]), d = pick([0.5, 1, 1.5]), t = pick([0.1, 0.2, 0.5, 1]), phi = d / T * 360, w = 2 * Math.PI / T;
+  return TB(`Časová základna je ${fmt(t, 1)} ms/dílek. Urči zpoždění čárkovaného průběhu za plným.<br>${scr(x => 3 * Math.sin(w * x), x => 2 * Math.sin(w * (x - d)))}`, ['Veličina', 'Hodnota'], [['časový posun [ms]', { v: d * t, tol: 0.12 * t }], ['fázový posuv [°]', { v: phi, tol: 0.12 / T * 360 }]],
+    al(`\\Delta t &= ${tx(d, 1)}\\cdot${tx(t, 1)} = ${tx(d * t, 2)}\\unit{ms}`, `T &= ${T}\\cdot${tx(t, 1)} = ${tx(T * t, 1)}\\unit{ms}`, `\\varphi &= \\frac{\\Delta t}{T}\\cdot360 = ${tx(phi, 1)}^\\circ`));
+});
+add('faze', 0, 3, 'faze-cas', () => {
+  const f = pick([50, 100, 400, 1000, 5000]), p = pick([15, 30, 45, 60, 72, 90, 120]), us = p / 360 / f * 1e6, inv = Math.random() < 0.4;
+  return inv ? NU(`Dva signály ${f} Hz mají fázový posuv ${p}°. Jaký je časový posun?`, us, us * 0.01, 'µs', al(`\\Delta t &= \\frac{\\varphi}{360}\\cdot\\frac{1}{f} = \\frac{${p}}{360\\cdot${f}} = ${tx(us, 1)}\\unit{\\mu s}`))
+    : NU(`Dva signály ${f} Hz jsou posunuté o ${fmt(us, 1)} µs. Jaký je fázový posuv?`, p, p * 0.01, '°', al(`T &= \\frac{1}{f} = ${tx(1e6 / f, 0)}\\unit{\\mu s}`, `\\varphi &= \\frac{\\Delta t}{T}\\cdot360 = \\frac{${tx(us, 1)}}{${tx(1e6 / f, 0)}}\\cdot360 = ${p}^\\circ`));
+});
+add('faze', 0, 4, 'faze-lissajous', () => {
+  const Y = pick([2, 3, 3.5]), y = Y === 2 ? pick([1, 1.5]) : pick([1, 1.5, 2, 2.5]), l = Math.random() < 0.5, a = Math.asin(y / Y), p = l ? Math.PI - a : a, g = p * 180 / Math.PI;
+  let d = ''; for (let i = 0; i <= 300; i++) { const t = i / 300 * 2 * Math.PI; d += (i ? 'L' : 'M') + (130 + 78 * Math.sin(t)).toFixed(1) + ' ' + (104 - 26 * Y * Math.sin(t - p)).toFixed(1) }
+  return NU(`Urči z obrazce velikost fázového posuvu (0° až 180°).<br>${scr(d)}`, g, 4, '°', al(`\\arcsin\\frac{Y_0}{Y_m} &= \\arcsin\\frac{${tx(y, 1)}}{${tx(Y, 1)}} = ${tx(a * 180 / Math.PI, 1)}^\\circ`) + (l ? `Elipsa je nakloněná doleva: 180° − ${fmt(a * 180 / Math.PI, 1)}° = ${fmt(g, 1)}°.` : 'Elipsa je nakloněná doprava, úhel je menší než 90°.'));
+});
+add('faze', 0, 3, 'faze-citac', () => {
+  const f0 = pick([1, 10]), f = pick([50, 100, 200, 500]), n = f0 * 1e6 / f, k = Math.round(n * pick([0.05, 0.1, 0.125, 0.2, 0.31])), p = k / n * 360;
+  return TB(`Číslicový fázoměr má oscilátor ${f0} MHz. Mezi START a STOP napočítal ${th(k)} impulzů, za celou periodu ${th(n)}.`, ['Veličina', 'Hodnota'], [['fázový posuv [°]', { v: p, tol: p * 0.01 }], ['časový posun [µs]', { v: k / f0, tol: k / f0 * 0.01 }]],
+    al(`\\varphi &= \\frac{N_{\\Delta t}}{N_T}\\cdot360 = \\frac{${txh(k)}}{${txh(n)}}\\cdot360 = ${tx(p, 1)}^\\circ`, `\\Delta t &= \\frac{N_{\\Delta t}}{f_0} = ${txh(k / f0)}\\unit{\\mu s}`));
+});
+add('faze', 0, 2, 'faze-citac', () => {
+  const f0 = pick([10, 100]), f = pick([1, 10, 50, 100, 200]), d = 360 * f / f0 / 1000;
+  return NU(`Fázoměr s čítačem má oscilátor ${f0} MHz a měří signály ${f} kHz. Jakému úhlu odpovídá jeden impulz?`, d, d * 0.02, '°', al(`N_T &= \\frac{f_0}{f} = ${txh(f0 * 1000 / f)}`, `\\Delta\\varphi &= \\frac{360}{N_T} = ${tx(d, d < 0.1 ? 4 : 2)}^\\circ`) + 'S rostoucím kmitočtem signálu se rozlišení zhoršuje.');
+});
+add('faze', 0, 2, 'faze-lissajous', () => cls([['úsečka stoupající doprava', '0°'], ['kružnice při stejných výchylkách', '90°'], ['úsečka klesající doprava', '180°'], ['elipsa nakloněná doprava', 'mezi 0° a 90°'], ['elipsa nakloněná doleva', 'mezi 90° a 180°']],
+  ['0°', 'mezi 0° a 90°', '90°', 'mezi 90° a 180°', '180°'], x => `Osciloskop v režimu XY, stejné kmitočty: <i>${x}</i>. Jaký je fázový posuv?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď obrazci fázový posuv.' }));
+add('faze', 0, 2, 'faze-metody', () => M('Které metody měření fázového posuvu jde použít i pro nesinusové signály?', ['odečet Δt a T z osciloskopu', 'univerzální čítač'], ['Lissajousův obrazec', 'kompenzační metoda'], 'Lissajousův obrazec i kompenzace předpokládají sinus. Měření času potřebuje jen stejný kmitočet obou signálů.'));
+add('faze', 0, 2, 'faze-metody', () => tfPool([
+  ['Fázový posuv jde určit i mezi signály s různým kmitočtem.', 0, 'Oba signály musí mít stejný kmitočet, jinak se posun stále mění.'], ['Z elipsy poznáš, který ze signálů je zpožděný.', 0, 'Posuv +φ a −φ dá stejný obrazec.'],
+  ['Číslicová metoda zachytí posuv v každé periodě.', 1, 'Měří se Δt i T jednotlivých period.'], ['Číslicová metoda je nejpřesnější na vysokých kmitočtech.', 0, 'Na vysokých kmitočtech se napočítá málo impulzů.'], ['U kompenzační metody je při vyrovnání rozdíl napětí nulový.', 1, 'Napětí mají stejnou velikost, fázi i kmitočet.'], ['Při posuvu 90° a stejných výchylkách je obrazcem kružnice.', 1, 'Elipsa přejde v kružnici.']]));
 
 }

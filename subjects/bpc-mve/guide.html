@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a> a <a href="#spektrum">Spektrum a zkreslení</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a> a <a href="#faze">Fázový posuv</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -1222,6 +1222,167 @@
 <li>Heterodynní: směšovač, mezifrekvenční filtr (RBW), detektor, video filtr. Neměří fázi.</li>
 <li>AM: nosná \( U_n \) a dvě postranní čáry \( mU_n/2 \) ve vzdálenosti \( f_m \).</li>
 <li>THD: decibely nejdřív převést na napětí, pak dosadit.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 11. KMITOČET ===================== -->
+<section id="kmitocet" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (univerzální čítač, metody měření kmitočtu). Příklady vlastní, doplněn výpočet kvantovací chyby, hraniční kmitočet a určení poměru z Lissajousova obrazce.</span></div>
+<h2>Čítač určí kmitočet i periodu počítáním impulzů</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Čítač počítá impulzy po dobu, kdy je otevřené hradlo. Záleží na tom, co hradlo otevírá a co se počítá.
+<dl><dt>Kmitočet</dt><dd>Známá doba, počítají se periody měřeného signálu. Vhodné pro vysoké kmitočty.</dd>
+<dt>Perioda</dt><dd>Hradlo otevře jedna perioda signálu, počítají se impulzy oscilátoru. Vhodné pro nízké kmitočty.</dd></dl></div>
+
+<h3 id="kmitocet-schema">Hradlo propustí impulzy jen po přesně danou dobu</h3>
+<p>Zapojení při měření kmitočtu:</p>
+<div class="dg-wide" data-blocks='{"w":960,"h":220,"alt":"Blokové schéma univerzálního čítače při měření kmitočtu","nodes":{"x":{"x":16,"y":60,"t":"io","label":"f_x"},"v":{"x":170,"y":60,"label":"vstupní obvody"},"h":{"x":600,"y":60,"label":"hradlo","hot":true},"c":{"x":815,"y":60,"label":"čítač"},"o":{"x":170,"y":165,"label":"krystalový oscilátor"},"d":{"x":385,"y":165,"label":"dělič kmitočtu"},"r":{"x":600,"y":165,"label":"ovládání hradla"},"z":{"x":815,"y":165,"label":"displej"}},"edges":[["x","v"],["v","h"],["h","c"],["c","z"],["o","d"],["d","r"],["r","h",{"label":"T_H"}]]}'></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Blok</th><th>Co dělá</th></tr></thead><tbody>
+<tr><td><b>vstupní obvody</b></td><td>upraví signál na pravoúhlé impulzy</td></tr>
+<tr><td><b>krystalový oscilátor</b></td><td>přesný zdroj kmitočtu \( f_0 \), takzvaná časová základna</td></tr>
+<tr><td><b>dělič kmitočtu</b></td><td>z kmitočtu oscilátoru vytvoří přesné časy, například 1 ms, 100 ms, 1 s</td></tr>
+<tr><td><b>ovládání hradla</b></td><td>vytvoří impulzy START a STOP</td></tr>
+<tr><td><b>hradlo</b></td><td>propouští impulzy jen mezi START a STOP</td></tr>
+<tr><td><b>čítač</b></td><td>spočítá propuštěné impulzy</td></tr>
+</tbody></table></div>
+<p><b>Vstupní obvody</b> obsahují přepínač impedance (1 MΩ nebo 50 Ω), kondenzátor pro odstranění stejnosměrné složky, dělič 10× a 100×, dolní propust proti rušení a komparátor. Komparátor porovná signál s nastavenou úrovní a vytvoří obdélník.</p>
+
+<h3 id="kmitocet-citani">Kmitočet je počet period za dobu hradla</h3>
+<div id="cnF"></div>
+\[ f_x = \frac{N}{T_H} \]
+<p>\( N \) je počet napočítaných impulzů a \( T_H \) doba otevření hradla v sekundách. \( f_x \) vyjde v hertzech.</p>
+<div class="box example"><p>Za \( T_H = 0{,}1\unit{s} \) se napočítalo \( N = 48\,215 \) impulzů:</p>
+\[ f_x = \frac{N}{T_H} = \frac{48\,215}{0{,}1} = 482{,}15\unit{kHz} \]
+<p>Jeden impulz odpovídá \( 1/T_H = 10\unit{Hz} \), to je rozlišení měření.</p></div>
+
+<h3 id="kmitocet-perioda">Při měření periody si signál a oscilátor vymění místo</h3>
+<div id="cnT"></div>
+\[ T_x = \frac{N}{f_0} = N\cdot T_0 \qquad f_x = \frac{1}{T_x} \]
+<p>\( f_0 \) je kmitočet oscilátoru v Hz a \( T_0 \) jeho perioda v sekundách.</p>
+<div class="box example"><p>Oscilátor má \( f_0 = 10\unit{MHz} \), během jedné periody signálu se napočítalo \( N = 20\,013 \):</p>
+\[ \begin{aligned} T_x &= \frac{N}{f_0} = \frac{20\,013}{10\cdot10^6} = 2{,}0013\unit{ms} \\[10pt] f_x &= \frac{1}{T_x} = \frac{1}{2{,}0013\cdot10^{-3}} = 499{,}68\unit{Hz} \end{aligned} \]</div>
+<h4 id="kmitocet-interval">Časový interval</h4>
+<p>Stejně se měří <b>časový interval</b> \( \Delta t \) mezi impulzy START a STOP. Pro každý impulz se volí napěťová úroveň a hrana (vzestupná, sestupná).</p>
+<ul>
+<li><b>Jeden kanál:</b> START i STOP z téhož signálu, například délka impulzu nebo perioda.</li>
+<li><b>Dva kanály:</b> START z prvního a STOP z druhého signálu, například zpoždění.</li>
+</ul>
+
+<h3 id="kmitocet-kvantovani">Čítač se může splést o jeden impulz</h3>
+<p>Otevření hradla není sladěné s počítanými impulzy. Výsledek se proto může lišit o ±1 impulz. Tato <b>kvantovací chyba</b> je relativně tím menší, čím víc impulzů se napočítá:</p>
+\[ \delta_k = \pm\frac{1}{N}\cdot100\ [\%] \]
+<p>Při měření kmitočtu je \( N = f_x\cdot T_H \), při měření periody \( N = f_0/f_x \).</p>
+<div class="box example"><p>Kmitočet 50 Hz, \( T_H = 1\unit{s} \), \( f_0 = 10\unit{MHz} \).</p>
+<ol class="steps">
+<li>Přímé měření kmitočtu:
+\[ \begin{aligned} N &= f_x\cdot T_H = 50\cdot1 = 50 \\[10pt] \delta_k &= \frac{1}{50}\cdot100 = 2\unit{\%} \end{aligned} \]</li>
+<li>Měření periody:
+\[ \begin{aligned} N &= \frac{f_0}{f_x} = \frac{10\cdot10^6}{50} = 200\,000 \\[10pt] \delta_k &= \frac{1}{200\,000}\cdot100 = 0{,}0005\unit{\%} \end{aligned} \]</li>
+</ol></div>
+<div class="card"><h4>Interaktivně: kmitočet, nebo perioda?</h4>
+<p>Čáry ukazují kvantovací chybu obou způsobů pro \( f_0 = 10\unit{MHz} \). Měň měřený kmitočet a dobu hradla.</p>
+<div id="ctCtl"></div><div id="ctPlot"></div><p class="out" id="ctOut" aria-live="polite"></p></div>
+<p>Oba způsoby jsou stejně přesné při <b>hraničním kmitočtu</b>:</p>
+\[ f_h = \sqrt{\frac{f_0}{T_H}} \]
+<p>Pod ním je lepší měřit periodu, nad ním kmitočet. Pro \( f_0 = 10\unit{MHz} \) a \( T_H = 1\unit{s} \) je \( f_h = 3{,}16\unit{kHz} \).</p>
+<p>Delší doba hradla chybu zmenší, ale pro nízké kmitočty by byla neúnosná. Chyba 0,001 % vyžaduje 100 000 impulzů, u signálu 10 Hz tedy 10 000 s, skoro tři hodiny.</p>
+
+<h3 id="kmitocet-chyby">Další chyby čítače</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Chyba</th><th>Příčina</th><th>Kmitočet</th><th>Perioda</th><th>Interval</th></tr></thead><tbody>
+<tr><td><b>časové základny</b></td><td>nepřesnost a nestálost oscilátoru</td><td>ano</td><td>ano</td><td>ano</td></tr>
+<tr><td><b>kvantovací</b></td><td>±1 impulz</td><td>ano</td><td>ano</td><td>ano</td></tr>
+<tr><td><b>spouštění</b></td><td>šum posune okamžik START a STOP, je náhodná</td><td>ne</td><td>ano</td><td>ano</td></tr>
+<tr><td><b>systematická</b></td><td>rozdílné zpoždění signálů na cestě START a STOP</td><td>ne</td><td>ne</td><td>ano</td></tr>
+</tbody></table></div>
+<div class="box example"><p>Měří se \( f_x = 5\unit{MHz} \), \( T_H = 1\unit{s} \), oscilátor má chybu \( \delta_0 = 2\cdot10^{-6} \):</p>
+\[ \begin{aligned} \Delta_0 &= \delta_0\cdot f_x = 2\cdot10^{-6}\cdot5\cdot10^6 = 10\unit{Hz} \\[10pt] \Delta_k &= \frac{1}{T_H} = 1\unit{Hz} \\[10pt] \Delta_f &= \pm(10 + 1) = \pm11\unit{Hz} \end{aligned} \]
+<p>Tady rozhoduje oscilátor. Delší doba hradla by už skoro nepomohla.</p></div>
+
+<h3 id="kmitocet-metody">Další metody měření kmitočtu</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Princip</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td><b>osciloskop</b></td><td>odečte se perioda kurzory, nebo automaticky</td><td>u zkresleného nebo zarušeného signálu může automatika ukázat špatný údaj</td></tr>
+<tr><td><b>srovnávací</b></td><td>dva průběhy v čase, generátor se ladí na stejnou periodu, pak \( f_x = f_n \)</td><td>i pro nesinusové signály</td></tr>
+<tr><td><b>Lissajousova</b></td><td>osciloskop v režimu XY, generátor se ladí, až obrazec stojí</td><td>jen pro sinusové signály</td></tr>
+<tr><td><b>můstková, rezonanční</b></td><td>obvod RC nebo LC se naladí na měřený kmitočet</td><td>analogové, například Wienův můstek</td></tr>
+<tr><td><b>s přímým údajem</b></td><td>převodník kmitočtu na stejnosměrné napětí nebo proud</td><td>údaj bez ladění, i jako sonda k multimetru</td></tr>
+</tbody></table></div>
+<h4 id="kmitocet-lissajous">Poměr kmitočtů z Lissajousova obrazce</h4>
+<p>Na vodorovnou osu se přivede signál s kmitočtem \( f_X \), na svislou \( f_Y \). Spočítej, kolikrát se obrazec dotkne horní strany (\( n_h \)) a boční strany (\( n_b \)):</p>
+\[ \frac{f_Y}{f_X} = \frac{n_h}{n_b} \]
+<div class="g3">
+<div class="card"><h4>1 : 1</h4><div id="li1"></div><p>Jeden dotek nahoře, jeden z boku.</p></div>
+<div class="card"><h4>2 : 1</h4><div id="li2"></div><p>Dva doteky nahoře, jeden z boku: \( f_Y = 2f_X \).</p></div>
+<div class="card"><h4>3 : 2</h4><div id="li3"></div><p>Tři doteky nahoře, dva z boku: \( f_Y = 1{,}5f_X \).</p></div>
+</div>
+<ul class="take">
+<li>Kmitočet: \( f_x = N/T_H \), perioda: \( T_x = N/f_0 \).</li>
+<li>Kvantovací chyba je ±1 impulz, relativně \( 1/N \).</li>
+<li>Nízký kmitočet se měří přes periodu, vysoký přímo.</li>
+<li>Chyba oscilátoru se projeví vždy, chyba spouštění jen u periody a intervalu.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 12. FÁZE ===================== -->
+<section id="faze" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 7 (fázový posuv). Příklady vlastní, doplněno určení kvadrantu podle sklonu elipsy a rozlišení číslicové metody.</span></div>
+<h2>Fázový posuv je časový posun vyjádřený jako část periody</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Fázový posuv se určuje jen mezi signály <b>stejného kmitočtu</b>. Celá perioda odpovídá 360°.
+<dl><dt>Z času</dt><dd>Změří se posun a perioda, osciloskopem nebo čítačem.</dd>
+<dt>Z elipsy</dt><dd>Osciloskop v režimu XY, jen pro sinusové signály.</dd></dl></div>
+
+<h3 id="faze-cas">Posun se dělí periodou</h3>
+\[ \varphi = \frac{\Delta t}{T}\cdot360^\circ \qquad \varphi = \frac{\Delta t}{T}\cdot2\pi\unit{rad} \]
+<p>\( \Delta t \) je čas mezi stejnými body obou průběhů, například průchody nulou nahoru. \( T \) je perioda. Oba časy dosaď ve stejné jednotce. Signál, který prochází nulou později, je <b>zpožděný</b>.</p>
+<div class="box example"><p>Na osciloskopu má perioda 8 dílků a posun 1,5 dílku. Časová základna je stejná, proto stačí dosadit dílky:</p>
+\[ \varphi = \frac{1{,}5}{8}\cdot360 = 67{,}5^\circ \]</div>
+<div class="card"><h4>Interaktivně: posun v čase a elipsa</h4>
+<p>Signál u<sub>2</sub> je zpožděný za u<sub>1</sub>. První graf ukazuje průběhy v čase, druhý režim XY (u<sub>1</sub> vodorovně, u<sub>2</sub> svisle).</p>
+<div id="phCtl"></div><div class="g2"><div id="phT"></div><div id="phX"></div></div><p class="out" id="phOut" aria-live="polite"></p></div>
+
+<h3 id="faze-lissajous">Z elipsy se posuv určí poměrem dvou délek</h3>
+<p>Kanál X i Y musí mít nulu uprostřed. Odečte se průsečík elipsy se svislou osou \( Y_0 \) a největší výchylka \( Y_m \):</p>
+\[ \sin\varphi = \frac{Y_0}{Y_m} \]
+<p>\( Y_0 \) i \( Y_m \) dosaď v dílcích, obě od středu, nebo obě jako celou výšku.</p>
+<div class="box example"><p>Elipsa protíná svislou osu 1,5 dílku od středu a její nejvyšší bod je 3 dílky nad středem:</p>
+\[ \varphi = \arcsin\frac{1{,}5}{3} = 30^\circ \]
+<p>Kdyby byla nakloněná doleva, šlo by o \( 180^\circ - 30^\circ = 150^\circ \).</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Obrazec</th><th>Fázový posuv</th></tr></thead><tbody>
+<tr><td>úsečka stoupající doprava</td><td>0°</td></tr>
+<tr><td>elipsa nakloněná doprava</td><td>0° až 90°, \( \varphi = \arcsin(Y_0/Y_m) \)</td></tr>
+<tr><td>elipsa s osami ve směru X a Y, při stejných výchylkách kružnice</td><td>90°</td></tr>
+<tr><td>elipsa nakloněná doleva</td><td>90° až 180°, \( \varphi = 180^\circ - \arcsin(Y_0/Y_m) \)</td></tr>
+<tr><td>úsečka klesající doprava</td><td>180°</td></tr>
+</tbody></table></div>
+<div class="box warning"><p>Z elipsy nepoznáš, který signál je zpožděný. Posuv 30° a −30° dá stejný obrazec. Zjistí se to z průběhů v čase.</p></div>
+
+<h3 id="faze-citac">Čítač změří posun i periodu počtem impulzů</h3>
+<div class="dg-wide" data-blocks='{"w":1010,"h":220,"alt":"Blokové schéma číslicového fázoměru s čítačem","nodes":{"x":{"x":16,"y":60,"t":"io","label":"u_1"},"y":{"x":16,"y":165,"t":"io","label":"u_2"},"a":{"x":160,"y":60,"label":"tvarovač 1"},"b":{"x":160,"y":165,"label":"tvarovač 2"},"r":{"x":430,"y":60,"label":"ovládání hradla"},"h":{"x":645,"y":60,"label":"hradlo","hot":true},"o":{"x":645,"y":165,"label":"krystalový oscilátor"},"c":{"x":860,"y":60,"label":"čítač"},"z":{"x":860,"y":165,"label":"výpočet a displej"}},"edges":[["x","a"],["y","b"],["a","r",{"label":"START"}],["b","r",{"via":[[430,165]],"label":"STOP"}],["r","h"],["o","h"],["h","c"],["c","z"]]}'></div>
+<p>Tvarovače vytvoří z obou signálů obdélníky. Hrana \( u_1 \) hradlo otevře, hrana \( u_2 \) zavře. Druhým měřením se zjistí celá perioda:</p>
+\[ \varphi = \frac{\Delta t}{T}\cdot360^\circ = \frac{N_{\Delta t}}{N_T}\cdot360^\circ \]
+<p>\( N_{\Delta t} \) a \( N_T \) jsou počty impulzů oscilátoru za posun a za periodu. Kmitočet oscilátoru se vykrátí.</p>
+<div class="box example"><p>Oscilátor \( f_0 = 10\unit{MHz} \), signál 1 kHz, napočítáno \( N_{\Delta t} = 1250 \) a \( N_T = 10\,000 \):</p>
+\[ \varphi = \frac{1250}{10\,000}\cdot360 = 45^\circ \]
+<p>Jeden impulz odpovídá \( 360/10\,000 = 0{,}036^\circ \). U signálu 1 MHz by se za periodu napočítalo jen 10 impulzů a jeden impulz by odpovídal 36°.</p></div>
+<ul>
+<li><b>Výhody:</b> funguje i pro nesinusové signály a zachytí posuv v každé periodě.</li>
+<li><b>Nevýhoda:</b> na vysokých kmitočtech je málo impulzů a velká chyba.</li>
+</ul>
+
+<h3 id="faze-metody">Přehled metod</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Princip</th><th>Signály</th></tr></thead><tbody>
+<tr><td><b>osciloskop, dva kanály</b></td><td>odečte se Δt a T, nebo se použije vestavěná funkce</td><td>libovolné periodické</td></tr>
+<tr><td><b>Lissajousův obrazec</b></td><td>rozměry elipsy v režimu XY</td><td>jen sinusové</td></tr>
+<tr><td><b>čítač</b></td><td>počet impulzů za posun a za periodu</td><td>libovolné periodické, nižší kmitočty</td></tr>
+<tr><td><b>kompenzační</b></td><td>známé napětí se nastaví na stejnou velikost a fázi, rozdíl je pak nulový; posuv se odečte na nastavovacím prvku</td><td>jen sinusové</td></tr>
+<tr><td><b>impulsový fázoměr</b></td><td>ze signálů se vytvoří impulzy, jejichž střední hodnota je úměrná posuvu</td><td>přímý údaj</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>\( \varphi = \Delta t/T\cdot360^\circ \), oba signály musí mít stejný kmitočet.</li>
+<li>Elipsa: \( \sin\varphi = Y_0/Y_m \), nakloněná doleva znamená víc než 90°.</li>
+<li>Čítač: \( \varphi = N_{\Delta t}/N_T\cdot360^\circ \).</li>
 </ul>
 </div>
 </section>

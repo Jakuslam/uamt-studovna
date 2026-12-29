@@ -87,5 +87,10 @@ Studovna.glossary = {
   'mezifrekvenci': 'Pevný kmitočet, na který směšovač převádí měřený signál.',
   'TRMS': 'Skutečná efektivní hodnota, platí pro každý průběh.',
   'AM': 'Amplitudová modulace: mění se amplituda nosného signálu.',
-  'FM': 'Kmitočtová modulace: mění se kmitočet nosného signálu.'
+  'FM': 'Kmitočtová modulace: mění se kmitočet nosného signálu.',
+  'hradlo': 'Logický obvod, který propouští impulzy jen po dobu otevření.',
+  'Hradlo': 'Logický obvod, který propouští impulzy jen po dobu otevření.',
+  'hradla': 'Logický obvod, který propouští impulzy jen po dobu otevření.',
+  'časová základna': 'Zdroj přesného času: u čítače krystalový oscilátor, u osciloskopu nastavení s/dílek.',
+  'tvarovač': 'Obvod, který z obecného signálu vytvoří obdélník.'
 };
