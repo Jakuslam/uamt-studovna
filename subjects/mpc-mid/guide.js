@@ -26,7 +26,7 @@ cards:[
  ['vstup',0,'Vozík s třením: co prozradí pomalá a co rychlá změna síly?','Pomalá tření, rychlá hmotnost. Oboje najednou frekvence kolem 1/T.'],
  ['vstup',0,'Jaký stupeň má skok, sinus a PRBS s periodou M?','1, 2 a M.'],
  ['vstup',0,'Jaký stupeň buzení potřebuje přenos n-tého řádu?','Bezpečně 2n, protože má 2n parametrů.'],
- ['vstup',0,'Jaká je nejdelší perioda PRBS z n buněk?','2<sup>n</sup> − 1. Stav samých nul se nesmí objevit.'],
+ ['vstup',0,'Jaká je nejdelší perioda PRBS z n registrů?','2<sup>n</sup> − 1. Stav samých nul se nesmí objevit.'],
  ['vstup',0,'Jaká je střední hodnota PRBS s hodnotami ±1?','1/M, jedniček je o jednu víc.'],
  ['vstup',0,'Podle čeho zvolíš délku a takt PRBS?','Nejdelší pulz n·p musí být delší než doba náběhu.'],
  ['mnc',0,'Vzorec nejmenších čtverců?','θ̂ = (Φ<sup>T</sup>Φ)<sup>−1</sup>Φ<sup>T</sup>Y.'],
@@ -328,27 +328,52 @@ hot('w-tempo',host=>{const nar=innerWidth<760,box=mk(host),M=20,B=20,F0=10,T=120
    const o=rows[1][j][1],tx=(n,s)=>{const t=settle(s);return `${n} ustálená ${t==null?vd(false,'nestihne se'):`za ${nv(t,t<10?1:0,{w:4})} s`}`};o.style.cssText='margin:.3em 0 0;font-size:15px;line-height:1.7';o.innerHTML=tx('hmotnost',q.m)+'<br>'+tx('tření',q.b).replace('ustálená','ustálené')})}draw()});
 
 /* ================= persistent excitation: matrix R_u(n) ================= */
-const PB={k:['konstanta (skok)',m=>1,()=>1],i:['jeden impuls',m=>0,k=>k===3?1:0],s:['jedna sinusovka',m=>.5*Math.cos(1*m),k=>Math.sin(k)],d:['dvě sinusovky',m=>.5*Math.cos(.7*m)+.5*Math.cos(2*m),k=>Math.sin(.7*k)+Math.sin(2*k)],p:['PRBS s periodou 7',m=>m%7===0?1:-1/7,k=>prbs(3,60)[k]],b:['bílý šum',m=>m?0:1,(k,x)=>x[k]]};
-hot('w-pb',host=>{const box=mk(host),a=mk(host),mx=mk(host,'scroll'),out=line(host,2);const v=S.ui.controls(box,[{id:'u',label:'vstup',value:'s',options:Object.entries(PB).map(([k,x])=>[k,x[0]])},{id:'n',label:'zkoumaný stupeň \\(n\\)',min:1,max:8,value:3,step:1,int:true}],()=>draw());mx.style.minHeight='252px';
- const w=randn(60,rng(2)).map(x=>clamp(x,-2.4,2.4));
- function draw(){const [,R,f]=PB[v.u],n=R0(v.n),A=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>R(Math.abs(i-j)))),e=eigs(A),ok=e[0]>1e-6;let g=0;for(let k=1;k<=12;k++){const B=Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>R(Math.abs(i-j))));if(eigs(B)[0]>1e-6)g=k;else break}
+const PB={k:['konstanta (skok)',m=>1,()=>1],i:['jeden impuls',m=>0,k=>k===3?1:0],s:['jedna sinusovka',m=>.5*Math.cos(1*m),k=>Math.sin(k)],d:['dvě sinusovky',m=>.5*Math.cos(.7*m)+.5*Math.cos(2*m),k=>Math.sin(.7*k)+Math.sin(2*k)],p:['PRBS s periodou 3',m=>m%3===0?1:-1/3,k=>[1,1,-1][k%3]],b:['bílý šum',m=>m?0:1,(k,x)=>x[k]]};
+/* the matrix always stays 6 x 6; frames mark its leading blocks (green = largest full-rank one, red = the next one) */
+hot('w-pb',host=>{const NM=6,U=100/6.7,RH=32,box=mk(host),a=mk(host),mx=mk(host),out=line(host,3);const v=S.ui.controls(box,[{id:'u',label:'vstup',value:'s',options:Object.entries(PB).map(([k,x])=>[k,x[0]])}],()=>draw());
+ const w=randn(60,rng(2)).map(x=>clamp(x,-2.4,2.4)),fx=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('.',',').replace('-','−');
+ const at=(l,t,ww,hh,css,html='')=>`<span style="position:absolute;left:${l}%;top:${t}px;width:${ww}%;height:${hh}px;box-sizing:border-box;${css}">${html}</span>`,cell='display:flex;align-items:center;';
+ mx.style.cssText='max-width:440px;margin:14px auto 16px';
+ function draw(){const [,R,f]=PB[v.u],low=k=>eigs(Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>R(Math.abs(i-j)))))[0],E=Array.from({length:NM},(_,i)=>low(i+1)),bad=E.findIndex(x=>x<1e-6),g=bad<0?NM:bad,open=bad<0,T=26,H=NM*RH;let q='';
   pl(a,{h:180,x:{label:'k (vzorek)',min:0,max:50},y:{label:'u(k)',min:-2.5,max:2.5,step:1},series:[{data:Array.from({length:51},(_,k)=>[k,f(k,w)]),c:1,step:true}]});
-  mx.innerHTML=`<table style="width:auto;margin:0 auto;font-variant-numeric:tabular-nums;font-size:13px">${A.map(r=>`<tr>${r.map((x,j)=>`<td style="text-align:right;padding:4px 6px;border:0">${S.num(x,2)}</td>`).join('')}</tr>`).join('')}</table>`;
-  out(`Nejmenší vlastní číslo matice ${nv(e[0],3,{w:6})}. Vstup ${vd(ok,ok?'budí stupně n':'stupně n nebudí')}. Největší dosažitelný stupeň: <b class="nv" style="min-width:12ch">${g>=12?'neomezený':g}</b>`)}draw()});
+  /* frames first, numbers above them */
+  if(open)q+=at(0,T,100,H+24,'border:3px solid var(--c3);border-right:0;border-bottom:0;border-radius:8px 0 0 0;background:color-mix(in srgb,var(--c3) 14%,transparent);-webkit-mask:linear-gradient(90deg,#000 82%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 82%,transparent) intersect,linear-gradient(#000 80%,transparent)');
+  else{q+=at(0,T,U*(g+1),RH*(g+1),'border:2px dashed var(--c2);border-radius:8px');if(g)q+=at(0,T,U*g,RH*g,'border:3px solid var(--c3);border-radius:8px;background:color-mix(in srgb,var(--c3) 14%,transparent)')}
+  for(let i=0;i<NM;i++){const ok=i<g;q+=at(i*U,0,U,T-4,cell+`justify-content:center;font-size:13px;font-weight:700;color:var(--${ok?'c3':'c2'})`,`${i+1} ${ok?'✓':'✗'}`);
+   for(let j=0;j<NM;j++)q+=at(j*U,T+i*RH,U,RH,cell+`justify-content:flex-end;padding-right:${U*.13}%;font-size:13.5px;font-variant-numeric:tabular-nums;${Math.max(i,j)<g?'font-weight:600':'color:var(--mut)'}`,fx(R(Math.abs(i-j))));
+   q+=at(NM*U,T+i*RH,.7*U,RH,cell+'justify-content:center;color:var(--mut)','⋯')+at(i*U,T+H,U,24,cell+'justify-content:center;color:var(--mut)','⋮')}
+  q+=at(NM*U,T+H,.7*U,24,cell+'justify-content:center;color:var(--mut)','⋱');
+  const br=s=>`<span style="position:absolute;top:${T-4}px;bottom:-4px;${s}:0;width:7px;border:2px solid var(--ink);border-${s==='left'?'right':'left'}:0"></span>`;
+  mx.innerHTML=`<p style="margin:0 0 4px;font-size:13px;color:var(--mut);text-align:center">velikost bloku <i>n</i> a jestli má plnou hodnost</p><div style="position:relative;padding:0 13px" role="img" aria-label="Matice autokorelací 6 × 6">${br('left')}${br('right')}<div style="position:relative;height:${T+H+24}px">${q}</div></div>`;
+  const bl=k=>`${k} × ${k}`,ev=k=>nv(E[k-1],2,{w:4});
+  out(`Stupeň buzení: <b class="nv" style="min-width:9ch">${open?'libovolný':g}</b><br>`+(open?'Zelený rámeček se nikdy neuzavře. I kdybys matici zvětšoval dál, plnou hodnost má pořád.':g?`Zelený blok ${bl(g)} má plnou hodnost (nejmenší vlastní číslo ${ev(g)}). Blok ${bl(g+1)} už ne (${ev(g+1)}): jeho poslední sloupec jde složit z předchozích.`:'Všechny autokorelace jsou nulové. Plnou hodnost nemá ani blok 1 × 1.'))}draw()});
 
 /* ================= PRBS generator ================= */
-hot('w-prbs',host=>{const box=mk(host),cells=mk(host),c=mk(host),bar=mk(host),out=line(host,3);cells.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:86px;margin-top:8px';keep(cells,136);let P;
- const v=S.ui.controls(box,[{id:'n',label:'počet buněk \\(n\\)',min:3,max:6,value:4,step:1,int:true},{id:'t',label:'zpětná vazba',value:'g',options:[['g','ze správných buněk'],['b','z buněk 1 a 2']]},{id:'s',label:'start',value:'1',options:[['1','samé jedničky'],['0','samé nuly']]}],()=>re());
+hot('w-prbs',host=>{const box=mk(host),cells=mk(host),c=mk(host),bar=mk(host),out=line(host,3);cells.style.cssText='overflow-x:auto;margin-top:8px;min-height:200px';let P;
+ const v=S.ui.controls(box,[{id:'n',label:'počet registrů \\(n\\)',min:3,max:6,value:4,step:1,int:true},{id:'t',label:'zpětná vazba',value:'g',options:[['g','ze správných registrů'],['b','z registrů 1 a 2']]},{id:'s',label:'start',value:'1',options:[['1','samé jedničky'],['0','samé nuly']]}],()=>re());
  let st=[],per=0,T=[];
  const re=()=>{const n=R0(v.n);T=v.t==='g'?TAPS[n]:[1,2];let r=new Array(n).fill(+v.s);st=[r];const L=2*(2**n)+6;for(let k=0;k<L;k++){const f=T.reduce((a,t)=>a^r[t-1],0);r=[f,...r.slice(0,n-1)];st.push(r)}per=0;const a=st[n].join();for(let k=1;k<st.length-n;k++)if(st[n+k].join()===a){per=k;break}if(!P)P=player(bar,{max:0,ms:380,unit:'takt',draw});P.stop();P.max=Math.min(L-1,48);P.set(Math.min(6,P.max))};
- function draw(k){const n=R0(v.n),r=st[k],nx=st[k+1][0],box=(t,hot,lab)=>`<span style="display:inline-grid;justify-items:center;gap:3px"><span style="font-size:12px;color:var(--mut)">${lab}</span><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:8px;border:2px solid ${hot?'var(--acc2)':'var(--line)'};background:${t?'color-mix(in srgb,var(--acc) 22%,var(--bg))':'var(--bg)'};font:700 18px Inter,sans-serif">${t}</span></span>`;
-  cells.innerHTML=box(nx,true,'XOR')+'<span aria-hidden="true" style="padding-top:18px">→</span>'+r.map((x,i)=>box(x,T.includes(i+1),i+1)).join('')+'<span aria-hidden="true" style="padding-top:18px">→ výstup</span>'+box(r[n-1],false,'u');
+ /* shift register drawn as in the lecture: z^-1 chain, coefficients a_i, modulo-2 adders; the bits sit right on the wires */
+ function scheme(n,r){const D=94,W=104+(n-1)*D+72,X=i=>104+i*D,Y1=56,YA=108,YX=162,on=i=>T.includes(i+1),sub=(s,i,t='')=>`${s}<tspan dy="4" font-size="11">${i}</tspan>${t?`<tspan dy="-4">${t}</tspan>`:''}`;
+  const w=(d,h='',m=true)=>`<path d="${d}" class="dg-wire${h?' hot':''}"${m?` marker-end="url(#prbsar${h})"`:''}/>`,tx=(x,y,t,s='')=>`<text x="${x}" y="${y}" class="dg-txt" text-anchor="middle" ${s}>${t}</text>`,num='style="font:700 15px Inter,sans-serif"';
+  const chip=(x,y,b)=>`<rect x="${x-12}" y="${y-13}" width="24" height="26" rx="6" fill="${b?'color-mix(in srgb,var(--acc) 28%,var(--bg))':'var(--bg)'}" stroke="var(--acc)" stroke-width="1.6"/>`+tx(x,y+5.5,b,num);
+  const sum=new Array(n+1).fill(0);for(let i=n-1;i>=0;i--)sum[i]=sum[i+1]^(on(i)?r[i]:0);
+  let q='';for(let i=0;i<n;i++){const x=X(i),last=i===n-1,h=on(i)?'h':'';
+   q+=w(`M${i?X(i-1)+12:22},${Y1}H${x-64}`)+`<rect x="${x-64}" y="${Y1-20}" width="40" height="40" rx="2" class="dg-blk"/>`+tx(x-44,Y1+6,'z<tspan dy="-6" font-size="11">−1</tspan>')+w(`M${x-24},${Y1}H${x-12}`,'',false)+tx(x,Y1-26,sub('x',i+1,'(k)'));
+   q+=`<g${h?'':' opacity=".38"'}>`+w(`M${x},${Y1+13}V${YA-15}`,h,false)+(last?w(`M${x},${YA+15}V${YX}H${X(i-1)+15}`,h):w(`M${x},${YA+15}V${YX-15}`,h))+`<circle cx="${x}" cy="${YA}" r="15" class="dg-blk${h?' hot':''}"/>`+tx(x,YA+5,h?1:0,num)+tx(x+27,YA+5,sub('a',i+1))+'</g>';
+   if(!last){q+=`<circle cx="${x}" cy="${YX}" r="15" class="dg-blk"/><g class="dg-wire" style="stroke-width:1.4"><circle cx="${x}" cy="${YX}" r="7"/><path d="M${x-7},${YX}h14M${x},${YX-7}v14"/></g>`;
+    if(i)q+=w(`M${x-15},${YX}H${X(i-1)+15}`);q+=tx(x+D/2,YX-8,sum[i+1],'style="font:600 13px Inter,sans-serif;fill:var(--mut)"')}
+   q+=chip(x,Y1,r[i])}
+  q+=w(`M${X(0)-15},${YX}H22V${Y1}`,'',false)+chip(22,YA,sum[0])+w(`M${X(n-1)+12},${Y1}H${W-10}`)+tx(W-30,Y1-12,'u(k)');
+  const mk=(id,c)=>`<marker id="prbsar${id}" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="${id?6.6:9}" markerHeight="${id?6.6:9}" orient="auto"><path d="M0,1 L10,5 L0,9 L2.6,5 z" class="dg-arrow${c}"/></marker>`;
+  return `<svg class="dg blocks" viewBox="0 0 ${W} 190" width="${W}" height="190" style="display:block;margin:0 auto;max-width:100%;min-width:${R0(W*.78)}px;height:auto" role="img" aria-label="Generátor PRBS: posuvný registr se zpětnou vazbou přes sčítačky modulo 2"><defs>${mk('','')}${mk('h',' hot')}</defs>${q}</svg>`}
+ function draw(k){const n=R0(v.n),r=st[k];cells.innerHTML=scheme(n,r);
   const s=st.slice(0,k+1).map((q,i)=>[i,q[n-1]]);s.push([k+1,r[n-1]]);pl(c,{h:190,x:{label:'takt',min:0,max:P.max+1},y:{label:'výstup',min:-.25,max:1.25,ticks:[0,1]},series:[{data:s,c:1,step:true}],marks:[{x:k+.5,y:r[n-1],shape:'dot',c:2}],lines:per>1&&per<P.max?[{x:n,c:4},{x:n+per,c:4,label:'perioda'}]:[]});
-  const M=2**n-1;out(`Zvýrazněné buňky jdou do XOR a výsledek se vloží na začátek. Perioda ${nv(per,0,{w:2})} taktů, nejdelší možná ${nv(M,0,{w:2})}: ${vd(per===M,per===M?'správná PRBS':v.s==='0'?'generátor stojí':'zkrácená posloupnost')}`)}
+  const M=2**n-1;out(`Číslo úplně vlevo vejde s dalším taktem do prvního registru.<br>Perioda ${nv(per,0,{w:2})} taktů, nejdelší možná ${nv(M,0,{w:2})}: ${vd(per===M,per===M?'správná PRBS':v.s==='0'?'generátor stojí':'zkrácená posloupnost')}`)}
  re()});
 
 /* ================= choosing PRBS for a plant ================= */
-hot('w-prbsvolba',host=>{const box=mk(host),c=mk(host),out=line(host,3);const v=S.ui.controls(box,[{id:'n',label:'počet buněk \\(n\\)',min:3,max:9,value:4,step:1,int:true},{id:'p',label:'takt [vzorků] \\(p\\)',min:1,max:12,value:1,step:1,int:true}],()=>draw());
+hot('w-prbsvolba',host=>{const box=mk(host),c=mk(host),out=line(host,3);const v=S.ui.controls(box,[{id:'n',label:'počet registrů \\(n\\)',min:3,max:9,value:4,step:1,int:true},{id:'p',label:'takt [vzorků] \\(p\\)',min:1,max:12,value:1,step:1,int:true}],()=>draw());
  function draw(){const n=R0(v.n),p=R0(v.p),a=[1,-.9],b=[0,.1],rise=Math.log(9)/-Math.log(.9),N=260,u=prbs(n,N,p),y=filt(b,a,u),tm=n*p,per=(2**n-1)*p;
   pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:N},y:{label:'u, y',min:-1.4,max:1.4,step:.5},series:[{data:xy(u),c:4,thin:true,step:true,label:'vstup'},{data:xy(y),...ST,c:1,label:'výstup soustavy'}],legend:true});
   out(`Nejdelší pulz ${nv(tm,0,{w:3})} vzorků, doba náběhu soustavy ${S.num(rise,0)} vzorků: ${vd(tm>rise,tm>rise?'výstup se stihne ustálit':'výstup nikdy nedojede k ustálené hodnotě')}<br>Celá perioda trvá ${nv(per,0,{w:4})} vzorků, tak dlouhý musí být aspoň pokus.`)}draw()});
