@@ -322,7 +322,7 @@ Studovna.glossary={
 "r3: index jedince":"druhý jedinec v rozdílu.",
 "j_rand: povinná složka":"náhodný index složky, která se z mutantu převezme vždy.",
 "f(u): hodnota zkušebního vektoru":"účelová funkce v bodě u.",
-"f(xᵢ): hodnota cílového vektoru":"účelová funkce v bodě xᵢ.",
+"f(xᵢ): hodnota cílového vektoru":"účelová funkce v bodě x<sub>i</sub>.",
 "NP: velikost populace":"počet jedinců.",
 "w: setrvačnost":"jakou část předchozí rychlosti si částice zachová.",
 "μ: počet rodičů":"v evolučních strategiích.",

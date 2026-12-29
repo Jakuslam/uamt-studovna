@@ -9,7 +9,7 @@ cards:[
  ['hledani',0,'Euler, nebo Hamilton: co prochází hrany?','Euler hrany (snadné), Hamilton uzly (NP-úplné).'],
  ['hledani',0,'Co znamená NP-úplné?','Řešení se dá ověřit v polynomiálním čase, ale polynomiální algoritmus, který ho vždy najde, není znám. Každou úlohu z NP lze na ni převést.'],
  ['hledani',0,'Co je kostra grafu?','Podgraf se všemi uzly, který je souvislý a nemá kružnice. Má n − 1 hran.'],
- ['hledani',0,'Kolik hran a hamiltonovských kružnic má Kₙ?','n(n − 1)/2 hran a (n − 1)!/2 kružnic.'],
+ ['hledani',0,'Kolik hran a hamiltonovských kružnic má K<sub>n</sub>?','n(n − 1)/2 hran a (n − 1)!/2 kružnic.'],
  ['hledani',1,'Co si pamatuje BFS a co IDS?','BFS celé patro, O(b^d). IDS jen aktuální větev, lineárně v hloubce.'],
  ['hledani',0,'Jaká struktura je OPEN u BFS a DFS?','BFS fronta (FIFO), DFS zásobník (LIFO).'],
  ['hledani',1,'Přípustná heuristika?','Nikdy nepřecení: h(n) ≤ h*(n) ve všech uzlech.'],
@@ -218,10 +218,10 @@ if($('#deW')){const fn=(x,y)=>x*x+y*y;let pts,seed=3;
   draw(g,st,p){contours(g,fn,[-6.5,6.5,-6.5,6.5],[1,4,9,16,25,36],60,'line');const P=pts,xi=P[R.i],a=P[R.r1],b=P[R.r2],c=P[R.r3],v=[a[0]+p.F*(b[0]-c[0]),a[1]+p.F*(b[1]-c[1])];
    const u=[0,1].map(j=>R.cr[j]<=p.CR||j===R.jr?v[j]:xi[j]),win=fn(...u)<=fn(...xi);
    for(const q of P)g.dot(...q,{c:'mut',size:4});g.arrow(...c,...b,{c:'c5',w:2,dash:[5,4]});g.arrow(...a,...v,{c:'c5',w:2.5});
-   g.dot(...xi,{c:'ink',size:6});g.text(...xi,'xᵢ',{c:'ink',bold:true,dx:8,dy:-8});g.dot(...a,{c:'c1',size:5});g.text(...a,'r1',{c:'c1',dx:8,dy:-8});g.dot(...b,{c:'c1',size:5});g.text(...b,'r2',{c:'c1',dx:8,dy:-8});g.dot(...c,{c:'c1',size:5});g.text(...c,'r3',{c:'c1',dx:8,dy:-8});
+   g.dot(...xi,{c:'ink',size:6});g.text(...xi,'x',{c:'ink',bold:true,dx:-20,dy:-8});g.text(...xi,'i',{c:'ink',bold:true,size:10,dx:-12,dy:-4});g.dot(...a,{c:'c1',size:5});g.text(...a,'r1',{c:'c1',dx:8,dy:-8});g.dot(...b,{c:'c1',size:5});g.text(...b,'r2',{c:'c1',dx:8,dy:-8});g.dot(...c,{c:'c1',size:5});g.text(...c,'r3',{c:'c1',dx:8,dy:-8});
    g.dot(...v,{c:'c5',size:6});g.text(...v,'v',{c:'c5',bold:true,size:15,dx:9,dy:14});g.circle(...u,.18,{c:win?'c3':'c2',w:3});g.text(...u,'u',{c:win?'c3':'c2',bold:true,size:15,dx:-12,dy:-14,align:'right'});
-   const _o=$('#deOut');if(_o)_o.innerHTML=`v = r1 + F·(r2 − r3) = (${fmt(v[0])}; ${fmt(v[1])}) · křížení: náhodná čísla ${R.cr.map(fmt).join(' a ')} vs. CR = ${fmt(p.CR)}, složka ${R.jr+1} se z v bere vždy → u = (${fmt(u[0])}; ${fmt(u[1])})<br>Selekce: f(u) = ${fmt(fn(...u))} ${win?'≤':'>'} f(xᵢ) = ${fmt(fn(...xi))} → <b>${win?'u nahradí xᵢ':'xᵢ zůstává'}</b>. `}});
- const row=btnRow($('#deW'),[['n','Nové losování']],A.side);const o=statLine(null,A.side);o.id='deOut';statLine(null,A.side,'mut').innerHTML='<b>xᵢ</b> = cílový jedinec, <b>r1, r2, r3</b> = tři další náhodní jedinci, fialová čárkovaná šipka = rozdíl r2 − r3, plná fialová = jeho F-násobek přiložený k r1 → mutant <b>v</b>. Kroužek <b>u</b> = zkušební vektor po křížení (zelený vyhrál nad xᵢ, červený prohrál).';row.onclick=()=>{seed=Math.floor(Math.random()*1e6);R=roll();A.paint()};A.paint()}
+   const _o=$('#deOut');if(_o)_o.innerHTML=`v = r1 + F·(r2 − r3) = (${fmt(v[0])}; ${fmt(v[1])}) · křížení: náhodná čísla ${R.cr.map(fmt).join(' a ')} vs. CR = ${fmt(p.CR)}, složka ${R.jr+1} se z v bere vždy → u = (${fmt(u[0])}; ${fmt(u[1])})<br>Selekce: f(u) = ${fmt(fn(...u))} ${win?'≤':'>'} f(x<sub>i</sub>) = ${fmt(fn(...xi))} → <b>${win?'u nahradí x<sub>i</sub>':'x<sub>i</sub> zůstává'}</b>. `}});
+ const row=btnRow($('#deW'),[['n','Nové losování']],A.side);const o=statLine(null,A.side);o.id='deOut';statLine(null,A.side,'mut').innerHTML='<b>x<sub>i</sub></b> = cílový jedinec, <b>r1, r2, r3</b> = tři další náhodní jedinci, fialová čárkovaná šipka = rozdíl r2 − r3, plná fialová = jeho F-násobek přiložený k r1 → mutant <b>v</b>. Kroužek <b>u</b> = zkušební vektor po křížení (zelený vyhrál nad x<sub>i</sub>, červený prohrál).';row.onclick=()=>{seed=Math.floor(Math.random()*1e6);R=roll();A.paint()};A.paint()}
 
 /* ===== PSO swarm on a multimodal 2D function ===== */
 if($('#psoW')){const fn=(x,y)=>x*x+y*y+6-3*Math.cos(2*x)-3*Math.cos(2*y);
@@ -365,8 +365,8 @@ if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.ex
    node('x1','x₁',null,false,F(X[0]));node('x2','x₂',null,false,F(X[1]));node('b1','1',null,false);node('b2','1',null,false);
    node('h','h',has('h')?`z = ${f(V.zh)}, h = ${f(V.h)}`:has('zh')?`z = ${f(V.zh)}`:null,hot('zh','h','dh'));
    node('o','y*',has('y')?`z = ${f(V.zo)}, y* = ${f(V.y)}`:has('zo')?`z = ${f(V.zo)}`:null,hot('zo','y','do'),null,true);
-   if(has('dh'))g.text(N.h[0],N.h[1]+.42,`δₕ = ${f(V.dh)}`,{c:'c2',bold:true,size:13,align:'center',dy:-12});
-   if(has('do'))g.text(N.o[0],N.o[1]-.42,`δₒ = ${f(V.do)}`,{c:'c2',bold:true,size:13,align:'center',dy:14});
+   if(has('dh'))g.text(N.h[0],N.h[1]+.42,`δ = ${f(V.dh)}`,{c:'c2',bold:true,size:13,align:'center',dy:-12});
+   if(has('do'))g.text(N.o[0],N.o[1]-.42,`δ = ${f(V.do)}`,{c:'c2',bold:true,size:13,align:'center',dy:14});
    if(has('E'))g.text(N.o[0],N.o[1]+1.15,`E = ${f(V.E)}`,{c:hot('E')?'acc':'ink',bold:true,size:14,align:'center'});
    const T=[`Iterace ${it}. Parametry jsou na hranách, vstupy x₁ = 0,5 a x₂ = 1, požadovaný výstup y = ${F(p.t)}. Začni dopředným průchodem.`,
     `Součet skrytého neuronu: z = w₁x₁ + w₂x₂ + b = ${F(P.w1,4)}·0,5 + ${F(P.w2,4)}·1 + ${F(P.b,4)} = <b>${f(V.zh)}</b>`,
@@ -374,10 +374,10 @@ if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.ex
     `Součet výstupního neuronu: z = v·h + c = ${F(P.v,4)}·${f(V.h)} + ${F(P.c,4)} = <b>${f(V.zo)}</b>`,
     `Výstup sítě: y* = σ(${f(V.zo)}) = <b>${f(V.y)}</b>. Dopředný průchod je hotový.`,
     `Chyba: E = ½(y* − y)² = ½(${f(V.y)} − ${F(p.t)})² = <b>${f(V.E)}</b>. Teď zpětný průchod.`,
-    `Chyba výstupního neuronu: δₒ = (y* − y) · y*(1 − y*) = ${f(V.y-p.t)} · ${f(V.y*(1-V.y))} = <b>${f(V.do)}</b>`,
-    `Gradienty vah do výstupu: ∂E/∂v = δₒ · h = <b>${f(V.gv)}</b>, ∂E/∂c = δₒ · 1 = <b>${f(V.gc)}</b>`,
-    `Chyba se vrací přes váhu v: δₕ = δₒ · v · h(1 − h) = ${f(V.do)} · ${F(P.v,4)} · ${f(V.h*(1-V.h))} = <b>${f(V.dh)}</b>. Použije se <b>původní</b> v.`,
-    `Gradienty vah do skrytého neuronu: ∂E/∂w₁ = δₕ·x₁ = <b>${f(V.gw1)}</b>, ∂E/∂w₂ = δₕ·x₂ = <b>${f(V.gw2)}</b>, ∂E/∂b = δₕ = <b>${f(V.gb)}</b>`,
+    `Chyba výstupního neuronu: δ<sub>o</sub> = (y* − y) · y*(1 − y*) = ${f(V.y-p.t)} · ${f(V.y*(1-V.y))} = <b>${f(V.do)}</b>`,
+    `Gradienty vah do výstupu: ∂E/∂v = δ<sub>o</sub> · h = <b>${f(V.gv)}</b>, ∂E/∂c = δ<sub>o</sub> · 1 = <b>${f(V.gc)}</b>`,
+    `Chyba se vrací přes váhu v: δ<sub>h</sub> = δ<sub>o</sub> · v · h(1 − h) = ${f(V.do)} · ${F(P.v,4)} · ${f(V.h*(1-V.h))} = <b>${f(V.dh)}</b>. Použije se <b>původní</b> v.`,
+    `Gradienty vah do skrytého neuronu: ∂E/∂w₁ = δ<sub>h</sub>·x₁ = <b>${f(V.gw1)}</b>, ∂E/∂w₂ = δ<sub>h</sub>·x₂ = <b>${f(V.gw2)}</b>, ∂E/∂b = δ<sub>h</sub> = <b>${f(V.gb)}</b>`,
     V.old?`Úprava všech parametrů najednou: w ← w − η·∂E/∂w (η = ${F(p.eta)}). Např. v: ${F(V.old.v,4)} − ${F(p.eta)}·${f(V.gv)} = <b>${F(P.v,4)}</b>, w₁: ${F(V.old.w1,4)} → <b>${F(P.w1,4)}</b>.`:''][k];
    if(bpTx)bpTx.innerHTML=T;if(bpSt)bpSt.innerHTML=`<b>Krok ${k} z ${STAGES.length-1}</b>`+(hist.length?` · E po iteracích: ${hist.map(e=>F(e,4)).join(' → ')}`:'')}});
  const row=btnRow($('#bpW'),[['s','Další krok'],['i','Celá iterace'],['r','Znovu']],A.side);bpSt=statLine(null,A.side);bpTx=statLine(null,A.side);
