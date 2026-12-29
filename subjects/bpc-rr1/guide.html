@@ -305,9 +305,9 @@
 <p>První plyne z časové rovnice, druhý se ladí v praxi (Ziegler–Nichols), třetí se hodí na Bodeho graf a hodograf.</p>
 <table class="formulas"><tbody>
 <tr><td>\( K_R = r_0,\quad T_I = \dfrac{r_0}{r_i},\quad T_D = \dfrac{r_d}{r_0} \)</td><td>zesílení a časové konstanty</td></tr>
-<tr><td>\( T_I = T_1+T_2,\quad T_D = \dfrac{T_1T_2}{T_1+T_2},\quad K_R = k_r(T_1+T_2) \)</td><td>z tvaru s nulami; \( k_r = r_i = K_R/T_I \)</td></tr>
+<tr><td>\( T_I = T_1+T_2,\ \ K_R = k_r(T_1+T_2) \)<br>\( T_D = \dfrac{T_1T_2}{T_1+T_2} \)</td><td>z tvaru s nulami; \( k_r = r_i = K_R/T_I \)</td></tr>
 <tr><td>\( T_{1,2} = \dfrac{T_I}{2}\left(1 \pm \sqrt{1-\dfrac{4T_D}{T_I}}\right) \)</td><td>zpátky k nulám; reálné jen pro \( T_I \ge 4T_D \)</td></tr>
-<tr><td>PI: \( r_0 + \dfrac{r_i}{p} = k_r\dfrac{T_rp+1}{p},\quad T_r = \dfrac{r_0}{r_i} \)</td><td>PI ve dvou tvarech</td></tr>
+<tr><td>PI: \( r_0 + \dfrac{r_i}{p} = k_r\dfrac{T_rp+1}{p},\ \ T_r = \dfrac{r_0}{r_i} \)</td><td>PI ve dvou tvarech</td></tr>
 <tr><td>\( p_p = \dfrac{100}{r_0}\ [\%] \)</td><td>pásmo proporcionality: o kolik % rozsahu se musí změnit vstup, aby výstup přeběhl celý</td></tr>
 </tbody></table>
 <div class="box example" data-t="přepočet PID"><p>\( \dfrac{(10p+1)^2}{p} = 100p + 20 + \dfrac1p = 20\left(1 + \dfrac{1}{20p} + 5p\right) \), tedy \( K_R = 20,\ T_I = 20\,\mathrm{s},\ T_D = 5\,\mathrm{s} \). Dvojnásobná nula sedí s \( T_I = 4T_D \).</p></div>
@@ -769,7 +769,7 @@
 <ol class="steps">
 <li>\( F_w(p) = \dfrac{k_p p + k_i}{4p^3+5p^2+(1+k_p)p+k_i} \)</li>
 <li>\( F_w(\mathrm{j}\omega) = \dfrac{k_i + \mathrm{j}k_p\omega}{[k_i-5\omega^2]+\mathrm{j}[(1+k_p)\omega-4\omega^3]} \)</li>
-<li>\( |F_w|^2 = \dfrac{k_i^2 + k_p^2\,\omega^2}{k_i^2 + [(1+k_p)^2-10k_i]\,\omega^2 + [25-8(1+k_p)]\,\omega^4 + 16\,\omega^6} \)</li>
+<li>\( |F_w|^2 \) má v čitateli \( k_i^2 + k_p^2\,\omega^2 \), ve jmenovateli \( k_i^2 + [(1+k_p)^2-10k_i]\,\omega^2 + [25-8(1+k_p)]\,\omega^4 + 16\,\omega^6 \)</li>
 <li>U \( \omega^2 \): \( k_p^2 = (1+k_p)^2-10k_i \Rightarrow 10k_i = 1+2k_p \)<br>U \( \omega^4 \): \( 0 = 25-8(1+k_p) \Rightarrow k_p = 2{,}125 \), tedy \( k_i = 0{,}525 \)</li>
 <li>\( \Delta = 4p^3+5p^2+3{,}125p+0{,}525 \): \( 5\cdot3{,}125 \gt 4\cdot0{,}525 \), stabilní.</li>
 </ol>
