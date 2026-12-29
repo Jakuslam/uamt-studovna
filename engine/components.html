@@ -40,7 +40,7 @@ details.cmp-src>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(
 <a class="back" href="../index.html">← Předměty</a>
 <span class="brand"><i></i><b>UAMT studovna:</b></span>
 <div class="cside-t">Konvence a komponenty</div>
-<nav class="sec" aria-label="Kapitoly"><a href="#top">Úvod</a><a href="#zasady">Zásady</a><a href="#matematika">Matematika</a><a href="#boxy">Boxy</a><a href="#kod">Kód</a><a href="#obrazky">Obrázky</a><a href="#schemata">Schémata</a><a href="#logika">Logika</a><a href="#grafy">Grafy</a><a href="#lti">Regulační grafy</a><a href="#simulace">Simulace a 3D</a><a href="#dalsi">Další</a></nav>
+<nav class="sec" aria-label="Kapitoly"><a href="#top">Úvod</a><a href="#zasady">Zásady</a><a href="#matematika">Matematika</a><a href="#boxy">Boxy</a><a href="#kod">Kód</a><a href="#obrazky">Obrázky</a><a href="#schemata">Schémata</a><a href="#logika">Logika</a><a href="#grafy">Grafy</a><a href="#lti">Regulační grafy</a><a href="#portrety">Stavové portréty</a><a href="#simulace">Simulace a 3D</a><a href="#dalsi">Další</a></nav>
 <div class="cside-f"><a class="theme-btn" data-repo-link></a><a class="theme-btn" data-issue-link></a><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
 </aside>
 <div class="cmain">
@@ -615,7 +615,16 @@ const sk = Studovna.sketch(document.getElementById(&#x27;lt3&#x27;), {
 });
 document.getElementById(&#x27;lt3b&#x27;).onclick = () =&gt; {
   const r = sk.grade(); document.getElementById(&#x27;lt3o&#x27;).textContent = r.msg; sk.reveal();
-};</code></pre></details></div></div></section><section id="simulace" class="band"><div class="in"><h2>Simulace a 3D</h2><p><code>Studovna.sim</code> pro 2D (mechanika, robotika v rovině, regulační smyčky v čase), <code>Studovna.view3d</code> pro prostorové zobrazení (manipulátory, souřadné systémy). Souřadnice světa, osa <i>y</i> (2D) resp. <i>z</i> (3D) nahoru. Animace se spouští tlačítkem, nikdy sama.</p><div class="cmp"><h3>2D: hmotnost – pružina – tlumič s průběhem v čase</h3><div class="cmp-demo"><div id="sm1"></div></div><p class="cmp-note"><code>step</code> mění stav (Euler stačí pro ukázky, přesněji RK4 nebo menší <code>dt</code>), <code>draw</code> kreslí. <code>trace</code> přidá graf průběhu. Bez <code>step</code> je to statický nákres překreslovaný posuvníky.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;sm1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.sim(document.getElementById(&#x27;sm1&#x27;), {
+};</code></pre></details></div></div></section><section id="portrety" class="band"><div class="in"><h2>Stavové portréty</h2><p><code>Studovna.phase</code> (soubor <code>engine/phase.js</code>, v příručce ho přidej za <code>lti.js</code> a <code>sim.js</code>) kreslí stavovou rovinu systému 2. řádu: šedé trajektorie se šipkami, rovnovážné stavy rozlišené podle typu, vrstevnice, přepínací čáry a trajektorie z bodů, které jde <b>přetáhnout</b>. Vedle nich jsou časové průběhy a volitelně obrázek zařízení, vše spojené jedním časem. Všechny portréty tak vypadají stejně.</p><div class="cmp"><h3>Stavová rovina, čas a skutečnost</h3><div class="cmp-demo"><div id="ph1"></div></div><p class="cmp-note"><code>f(x, y, v, q)</code> vrací derivace, <code>v</code> jsou hodnoty posuvníků. Relé s hysterezí: <code>mem:(x,y,q,v)=>q</code>. Přidat jde <code>curves</code> (přepínací čáry, vrstevnice), <code>regions</code> (obarvené plochy), <code>iso</code> (izokliny se sklonem), <code>nul:true</code> (kde je derivace nula), <code>alt</code> (druhý systém ze stejného bodu, čárkovaně), <code>dots</code> (značky po stejném čase), <code>time</code> (vlastní časové grafy) a <code>out</code> (řádek s výsledky). Úplný popis je v hlavičce souboru.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;ph1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.phase(document.getElementById(&#x27;ph1&#x27;), {
+  f: (x, y, v) =&gt; [y, -Math.sin(x) - v.b * y],
+  x: [-7, 7], y: [-3, 3], xl: &#x27;x_1 [rad]&#x27;, yl: &#x27;x_2 [rad/s]&#x27;,
+  init: [[-2, 1]], T: 20,
+  controls: [{ id: &#x27;b&#x27;, label: &#x27;tlumení \\(b\\)&#x27;, min: 0, max: 1, step: 0.05, value: 0.2 }],
+  pic: { vb: &#x27;0 0 240 142&#x27;, title: &#x27;Kyvadlo&#x27;, draw: x =&gt; {
+    const a = 120 + 52 * Math.sin(x), b = 74 + 52 * Math.cos(x);
+    return `&lt;line x1=&quot;120&quot; y1=&quot;74&quot; x2=&quot;${a}&quot; y2=&quot;${b}&quot; class=&quot;pl-s c1&quot;/&gt;&lt;circle cx=&quot;${a}&quot; cy=&quot;${b}&quot; r=&quot;9&quot; class=&quot;pl-mk dot c1&quot;/&gt;`;
+  } }
+});</code></pre></details></div><div class="cmp"><h3>Statický portrét (i do drillu)</h3><div class="cmp-demo"><div data-phase='{"f":["y","x-x*x*x-0.4*y"],"x":[-2,2],"y":[-1.5,1.5],"traj":[[-1.6,1.1]],"eq":"plain"}'></div></div><p class="cmp-note">Rovnice jsou texty v proměnných <code>x</code>, <code>y</code>. <code>eq:"plain"</code> nakreslí rovnovážné stavy bez rozlišení typu (aby otázka neprozradila odpověď). V <code>questions.js</code>: <code>fig: phaseFig({f:['y','-x'], x:[-3,3], y:[-2,2]})</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div data-phase=&#x27;{&quot;f&quot;:[&quot;y&quot;,&quot;x-x*x*x-0.4*y&quot;],&quot;x&quot;:[-2,2],&quot;y&quot;:[-1.5,1.5],&quot;traj&quot;:[[-1.6,1.1]],&quot;eq&quot;:&quot;plain&quot;}&#x27;&gt;&lt;/div&gt;</code></pre></details></div></div></section><section id="simulace" class="band"><div class="in"><h2>Simulace a 3D</h2><p><code>Studovna.sim</code> pro 2D (mechanika, robotika v rovině, regulační smyčky v čase), <code>Studovna.view3d</code> pro prostorové zobrazení (manipulátory, souřadné systémy). Souřadnice světa, osa <i>y</i> (2D) resp. <i>z</i> (3D) nahoru. Animace se spouští tlačítkem, nikdy sama.</p><div class="cmp"><h3>2D: hmotnost – pružina – tlumič s průběhem v čase</h3><div class="cmp-demo"><div id="sm1"></div></div><p class="cmp-note"><code>step</code> mění stav (Euler stačí pro ukázky, přesněji RK4 nebo menší <code>dt</code>), <code>draw</code> kreslí. <code>trace</code> přidá graf průběhu. Bez <code>step</code> je to statický nákres překreslovaný posuvníky.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;sm1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.sim(document.getElementById(&#x27;sm1&#x27;), {
   world: [-0.3, 2.3, -0.5, 0.6],
   controls: [
     { id: &#x27;m&#x27;, label: &#x27;Hmotnost \\(m\\)&#x27;, min: 0.2, max: 5, step: 0.1, value: 1, unit: &#x27;kg&#x27; },
@@ -686,6 +695,7 @@ Studovna.view3d(document.getElementById(&#x27;v1&#x27;), {
 <script src="plot.js"></script>
 <script src="lti.js"></script>
 <script src="sim.js"></script>
+<script src="phase.js"></script>
 <script src="guide.js"></script>
 <script src="search.js"></script>
 <script src="calculator-math.js"></script>
@@ -928,6 +938,18 @@ const sk = Studovna.sketch(document.getElementById('lt3'), {
 document.getElementById('lt3b').onclick = () => {
   const r = sk.grade(); document.getElementById('lt3o').textContent = r.msg; sk.reveal();
 };
+}
+{
+Studovna.phase(document.getElementById('ph1'), {
+  f: (x, y, v) => [y, -Math.sin(x) - v.b * y],
+  x: [-7, 7], y: [-3, 3], xl: 'x_1 [rad]', yl: 'x_2 [rad/s]',
+  init: [[-2, 1]], T: 20,
+  controls: [{ id: 'b', label: 'tlumení \\(b\\)', min: 0, max: 1, step: 0.05, value: 0.2 }],
+  pic: { vb: '0 0 240 142', title: 'Kyvadlo', draw: x => {
+    const a = 120 + 52 * Math.sin(x), b = 74 + 52 * Math.cos(x);
+    return `<line x1="120" y1="74" x2="${a}" y2="${b}" class="pl-s c1"/><circle cx="${a}" cy="${b}" r="9" class="pl-mk dot c1"/>`;
+  } }
+});
 }
 {
 Studovna.sim(document.getElementById('sm1'), {

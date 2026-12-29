@@ -555,6 +555,21 @@ document.getElementById('lt3b').onclick = () => {
   const r = sk.grade(); document.getElementById('lt3o').textContent = r.msg; sk.reveal();
 };''',demo='<div id="lt3"></div><p><button class="btn" id="lt3b">Zkontrolovat</button> <span id="lt3o" aria-live="polite"></span></p>',note='Student kreslí myší nebo prstem (víc tahů, Zpět, Smazat). <code>target.type</code>: <code>fn</code> = funkce x → y (kontrola pokrytí a přesnosti v toleranci <code>tol</code>, <code>axis:\'y2\'</code> = ve stupních fáze), <code>set</code> = křivka v rovině (Nyquist, hodograf; <code>branches</code> pro víc větví, kontrola úplnosti i toho, co je navíc), <code>points</code> s <code>mode:\'points\'</code> = klikání bodů. <code>keys</code> jsou klíčové body, které musí sedět. <code>grade()</code> vrací <code>{ok, msg}</code>, <code>reveal()</code> dokreslí správný průběh. V drillu stejná specifikace jako typ otázky <code>DR(…)</code>.')
 
+# ---------------------------------------------------------------- stavové portréty
+sec('portrety','Stavové portréty','<p><code>Studovna.phase</code> (soubor <code>engine/phase.js</code>, v příručce ho přidej za <code>lti.js</code> a <code>sim.js</code>) kreslí stavovou rovinu systému 2. řádu: šedé trajektorie se šipkami, rovnovážné stavy rozlišené podle typu, vrstevnice, přepínací čáry a trajektorie z bodů, které jde <b>přetáhnout</b>. Vedle nich jsou časové průběhy a volitelně obrázek zařízení, vše spojené jedním časem. Všechny portréty tak vypadají stejně.</p>')
+item('Stavová rovina, čas a skutečnost',js=r'''
+Studovna.phase(document.getElementById('ph1'), {
+  f: (x, y, v) => [y, -Math.sin(x) - v.b * y],
+  x: [-7, 7], y: [-3, 3], xl: 'x_1 [rad]', yl: 'x_2 [rad/s]',
+  init: [[-2, 1]], T: 20,
+  controls: [{ id: 'b', label: 'tlumení \\(b\\)', min: 0, max: 1, step: 0.05, value: 0.2 }],
+  pic: { vb: '0 0 240 142', title: 'Kyvadlo', draw: x => {
+    const a = 120 + 52 * Math.sin(x), b = 74 + 52 * Math.cos(x);
+    return `<line x1="120" y1="74" x2="${a}" y2="${b}" class="pl-s c1"/><circle cx="${a}" cy="${b}" r="9" class="pl-mk dot c1"/>`;
+  } }
+});''',demo='<div id="ph1"></div>',note='<code>f(x, y, v, q)</code> vrací derivace, <code>v</code> jsou hodnoty posuvníků. Relé s hysterezí: <code>mem:(x,y,q,v)=>q</code>. Přidat jde <code>curves</code> (přepínací čáry, vrstevnice), <code>regions</code> (obarvené plochy), <code>iso</code> (izokliny se sklonem), <code>nul:true</code> (kde je derivace nula), <code>alt</code> (druhý systém ze stejného bodu, čárkovaně), <code>dots</code> (značky po stejném čase), <code>time</code> (vlastní časové grafy) a <code>out</code> (řádek s výsledky). Úplný popis je v hlavičce souboru.')
+item('Statický portrét (i do drillu)',demo=r'''<div data-phase='{"f":["y","x-x*x*x-0.4*y"],"x":[-2,2],"y":[-1.5,1.5],"traj":[[-1.6,1.1]],"eq":"plain"}'></div>''',note='Rovnice jsou texty v proměnných <code>x</code>, <code>y</code>. <code>eq:"plain"</code> nakreslí rovnovážné stavy bez rozlišení typu (aby otázka neprozradila odpověď). V <code>questions.js</code>: <code>fig: phaseFig({f:[\'y\',\'-x\'], x:[-3,3], y:[-2,2]})</code>.')
+
 # ---------------------------------------------------------------- simulace
 sec('simulace','Simulace a 3D','<p><code>Studovna.sim</code> pro 2D (mechanika, robotika v rovině, regulační smyčky v čase), <code>Studovna.view3d</code> pro prostorové zobrazení (manipulátory, souřadné systémy). Souřadnice světa, osa <i>y</i> (2D) resp. <i>z</i> (3D) nahoru. Animace se spouští tlačítkem, nikdy sama.</p>')
 item('2D: hmotnost – pružina – tlumič s průběhem v čase',js=r'''
@@ -633,7 +648,7 @@ sec('dalsi','Další pravidla','''
 
 # ---------------------------------------------------------------- výstup
 nav=''.join(f'<a href="#{s["id"]}">{s["title"].split(" ")[0] if s["id"]!="dalsi" else "Další"}</a>' for s in sections)
-navnames={'zasady':'Zásady','matematika':'Matematika','boxy':'Boxy','kod':'Kód','obrazky':'Obrázky','schemata':'Schémata','logika':'Logika','grafy':'Grafy','lti':'Regulační grafy','simulace':'Simulace a 3D','dalsi':'Další'}
+navnames={'zasady':'Zásady','matematika':'Matematika','boxy':'Boxy','kod':'Kód','obrazky':'Obrázky','schemata':'Schémata','logika':'Logika','grafy':'Grafy','lti':'Regulační grafy','portrety':'Stavové portréty','simulace':'Simulace a 3D','dalsi':'Další'}
 nav='<a href="#top">Úvod</a>'+''.join(f'<a href="#{s["id"]}">{navnames[s["id"]]}</a>' for s in sections)
 body=[]
 scripts=[]
@@ -716,6 +731,7 @@ details.cmp-src>summary{{cursor:pointer;font-size:14px;font-weight:600;color:var
 <script src="plot.js"></script>
 <script src="lti.js"></script>
 <script src="sim.js"></script>
+<script src="phase.js"></script>
 <script src="guide.js"></script>
 <script src="search.js"></script>
 <script src="calculator-math.js"></script>

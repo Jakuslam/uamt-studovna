@@ -11,6 +11,8 @@ const texn=(x,d=2)=>String(+(+x).toFixed(d)).replace('.','{,}');
 /* plot for a question (engine/plot.js): fig: plotFig('pz', '1', '1 2 5') – kinds: bode, nyquist, step, impulse, pz, rlocus;
    live plot in the course convention (engine/lti.js): fig: ltiFig({kind:'bode', k:2, p:[[-1,0],[0,0]], margins:true}) */
 const ltiFig=spec=>`<div data-lti='${JSON.stringify(spec).replace(/'/g,'&#39;')}'></div>`;
+/* state portrait (engine/phase.js), static, all equilibria drawn alike: phaseFig({f:['y','-x-0.4*y'], x:[-3,3], y:[-2,2], traj:[[2,1]]}) */
+const phaseFig=spec=>`<div data-phase='${JSON.stringify({eq:'plain',...spec}).replace(/'/g,'&#39;')}'></div>`;
 const plotFig=(kind,num,den,attrs='')=>`<div class="ctrl" data-plot="${kind}" data-num="${num}" data-den="${den}" ${attrs}></div>`;
 /* matrix for a question (KaTeX): mtx([[1,0],[-2,3]]) – every number is centred in its cell; a minus sign is only added in front and does not
    move the number: in a column with a negative number each entry gets an equal invisible \phantom{-} on the right (and the
@@ -51,6 +53,6 @@ const svg=(inner,vb='0 0 120 80',w=200)=>`<svg viewBox="${vb}" width="${w}" role
 const G=[],TOP={},SEC={};
 /* add(topic, required 0/1, weight, guide anchor, generator) */
 const add=(t,req,w,a,f)=>G.push({t,req,w,a,f});
-Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,ltiFig,esc,S,SA,M,TF,MT,OR,NU,TB,DR,cls,tfPool,svg,add,G,TOP,SEC,
+Studovna.drill={R,pick,shuf,sample,uniq,fmt,texn,mtx,plotFig,ltiFig,phaseFig,esc,S,SA,M,TF,MT,OR,NU,TB,DR,cls,tfPool,svg,add,G,TOP,SEC,
  topics:o=>Object.assign(TOP,o),sections:o=>Object.assign(SEC,o)};
 })();

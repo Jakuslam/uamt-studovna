@@ -26,7 +26,7 @@ const S=Studovna,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('#pid').textContent=S.subject||'(chybí ?p=…)';
 if(!S.subject){$('#sum').textContent='Doplň do adresy ?p=id-predmetu.'}
-else{const p='../subjects/'+S.subject+'/';S.load([p+'subject.js','content.js','plot.js','lti.js','drill-api.js',p+'questions.js'],src=>{$('#sum').innerHTML='<span class="bad">Nepodařilo se načíst</span> '+esc(src)+' – chyba v souboru nebo špatné id.'},run)}
+else{const p='../subjects/'+S.subject+'/';S.load([p+'subject.js','content.js','plot.js','lti.js','phase.js','drill-api.js',p+'questions.js'],src=>{$('#sum').innerHTML='<span class="bad">Nepodařilo se načíst</span> '+esc(src)+' – chyba v souboru nebo špatné id.'},run)}
 /* figures: render the guide in a hidden frame and look for labels that overlap each other
    or stick out of their SVG (the static checks above cannot see layout) */
 function figs(){const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');

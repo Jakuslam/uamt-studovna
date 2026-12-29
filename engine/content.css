@@ -240,6 +240,16 @@ svg.logic .sch-w.lvx{stroke:var(--mut);stroke-dasharray:5 4}svg.logic .sch-w.lvz
 .siso-grid{display:grid;gap:12px 20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:780px){.siso-grid.n2,.siso-grid.n3,.siso-grid.n4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(min-width:780px){.siso-grid.n3>:last-child{grid-column:1/-1}}
+/* state portraits (engine/phase.js): the plane on the left, time plots and the picture on the right, one column on phones */
+.ph{margin:14px 0}.ph-grid .ph{margin:0}.ph-one{max-width:640px}.ph-ctl{margin-bottom:12px}
+.ph-grid{display:grid;gap:10px 22px;grid-template-columns:minmax(0,1fr)}.ph-grid>*{min-width:0}
+@media(min-width:780px){.ph-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ph .pl,.ph-grid .pl{margin:0}.ph-r{display:flex;flex-direction:column;gap:4px}.ph-hd{stroke:none}.ph-leg{margin-left:36px}.ph-leg svg{flex:none}
+/* the picture and the 3D view are framed like the plots and start on the same lines */
+.ph-pic,.ph-r>.sim{margin:10px 14px 0 58px;border:1px solid var(--mut)}.ph-pic{padding:4px 8px}.ph-pic svg{display:block;width:100%;height:142px}
+@media(max-width:779px){.ph-pic,.ph-r>.sim{margin-left:54px}}
+.ph-bar input[type=range]{flex:1 1 160px;min-height:30px;accent-color:var(--acc2);padding:0;border:0;background:none}.ph-bar button:first-child{width:46px}
+.ph-out{margin:8px 0 16px}
 .siso-cell{min-width:0}.siso-cell .pl{margin:2px 0 0}
 .siso-h{font:600 13px Inter,system-ui,sans-serif;color:var(--mut)}
 .siso-out{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-top:10px}

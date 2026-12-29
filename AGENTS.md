@@ -42,7 +42,7 @@ Zeptej se najednou, jen na to, co chybí:
 1. `CONTRIBUTING.md` – celé (pravidla, formáty dat, konvence obsahu).
 2. `templates/new-subject/` – všech 5 souborů (krátké).
 3. `engine/drill-api.js` – stavebnice otázek.
-4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/lti.js` (živé regulační grafy, sisotool, kreslení), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
+4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/lti.js` (živé regulační grafy, sisotool, kreslení), `engine/phase.js` (stavové portréty), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
 5. `subjects/mpc-aup/` (jediný předmět s plným obsahem) **jen cíleně** (grep na konkrétní vzor: interaktivní prvek, typ otázky, struktura kapitoly).
 6. Podklady v `materials/<id>/`: nejdřív `poznamky.md` a `zkouska/` (priority, penzum, otázky), pak **text** z `materials/<id>/text/` – PDF nečti přímo, viz Podklady níže.
 

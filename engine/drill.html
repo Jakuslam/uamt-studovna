@@ -117,7 +117,7 @@ details.ts>div{padding:0 14px 12px}
 <script>
 /* load the subject given by ?p=… and then the engine */
 if(!Studovna.subject){document.getElementById('q').textContent='Chybí předmět. Otevři drill z rozcestníku.'}
-else{const p='../subjects/'+Studovna.subject+'/';Studovna.load([p+'subject.js',p+'glossary.js','glossary.js','content.js','plot.js','lti.js','sim.js','drill-api.js',p+'questions.js','drill.js'],()=>{document.getElementById('q').textContent='Předmět „'+Studovna.subject+'“ se nepodařilo načíst.'})}
+else{const p='../subjects/'+Studovna.subject+'/';Studovna.load([p+'subject.js',p+'glossary.js','glossary.js','content.js','plot.js','lti.js','sim.js','phase.js','drill-api.js',p+'questions.js','drill.js'],()=>{document.getElementById('q').textContent='Předmět „'+Studovna.subject+'“ se nepodařilo načíst.'})}
 </script>
 </body>
 </html>

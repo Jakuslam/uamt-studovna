@@ -108,10 +108,11 @@ Studovna.defineSubject({
 | P&ID, mechanika, ostatní | vlastní inline SVG s třídami `dg-*` |
 | Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
 | živé regulační grafy v časových konstantách (Bode s obrácenou osou fáze, Nyquist, hodograf, přechodovka), tažení nul a pólů | `Studovna.lti.plot` / `<div data-lti='{…}'>`, interaktivně `Studovna.sisotool` (obojí `engine/lti.js`) |
+| stavový / fázový portrét systému 2. řádu, tažení počátečního stavu, časové průběhy vedle | `Studovna.phase` / `<div data-phase='{…}'>` (`engine/phase.js`, načti za `lti.js` a `sim.js`), v drillu `phaseFig({…})` |
 | student má něco nakreslit a zkontrolovat (Bode, Nyquist, přechodovka, hodograf, body) | `Studovna.sketch`, v drillu otázka `DR(…)` |
 | jiný graf (průběh funkce, body, model) | `Studovna.plot` – ne ručně kreslené SVG křivky |
 | 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku; čtvercový svět s `side:true` = kresba vlevo, ovládání a texty vpravo v `A.side`) |
-| 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
+| 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH), plocha z = f(x, y) přes `g.surface` (hladké obarvení, vrstevnice) |
 | posuvníky a kalkulačky | `Studovna.ui.controls`, čísla ve výsledcích jako hodnotový štítek `Studovna.nv(v, d, {sign, w})` (pevný počet míst a šířka, nic neodskakuje), v plátně a SVG `Studovna.num`, jinde `Studovna.fmt`. Posuvník spojité veličiny jede **spojitě** sám (`step` je jen krok šipek na klávesnici); počet, řád nebo index dostane `int: true`, spojitá veličina s celočíselným krokem a bez jednotky `int: false` |
 | vědecká kalkulačka vedle příručky a drillu | Okno předmětu používá `Studovna.calculator`. Pro číselné otázky stačí běžné `NU(…)`. Tlačítko pro přenos výsledku se zobrazí samo a odpověď zkontroluje až student. |
 
