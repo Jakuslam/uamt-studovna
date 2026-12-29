@@ -135,6 +135,21 @@ hot('w-rov',h=>S.phase(h,{f:(x,y,v)=>[y,-2*y+v.a*x-x*x*x],x:[-2.2,2.2],y:[-2,2],
  out:(r,v,o)=>`Rovnovážných stavů: ${nv(v.a>0?3:1,0)}. Krajní leží v \\(x_1\\) = ± ${v.a>0?nv(Math.sqrt(v.a),2):S.nvNone(4)}.`}));
 
 /* ---------- 4: tangent ---------- */
+/* tunnel diode: load line against the characteristic; the state remembers which branch it is on */
+hot('w-dioda',host=>{const box=mk(host),bar=mk(host,'siso-btns'),g=mk(host,'ph-grid'),a=mk(g),b=mk(g),out=line(host);bar.style.margin='2px 0 8px';
+ const H=u=>((31.25*u-37.5)*u+11.55)*u,F=u=>u+H(u)/* supply voltage that holds the diode at u, R = 1 kΩ */,U1=.238,U2=.562;let u=.1;
+ const roots=U=>{const R=[];let p=-.001,q=F(p)-U;for(let i=1;i<=1300;i++){const x=i/1000,y=F(x)-U;if(q<0!==y<0)R.push(p+(x-p)*q/(q-y));p=x;q=y}return R};
+ /* the voltage moves monotonically to the next equilibrium in the direction of the current surplus */
+ const settle=U=>{const R=roots(U),up=F(u)<U;u=up?R.filter(r=>r>=u-1e-6)[0]:R.filter(r=>r<=u+1e-6).pop();if(u==null)u=up?R[R.length-1]:R[0]};
+ const v=S.ui.controls(box,[{id:'U',label:'napětí zdroje \\(U\\)',min:.5,max:1.55,step:.01,value:1,unit:'V',digits:3}],()=>{settle(v.U);draw()});
+ for(const [t,U] of [['krátký impulz nahoru',1.5],['krátký impulz dolů',.55]]){const k=mk(bar,'','button');k.type='button';k.textContent=t;k.onclick=()=>{settle(U);settle(v.U);draw()}}
+ const br=(lo,hi)=>lin(lo,hi,80).map(x=>[F(x),x]),hs=innerWidth>779?330:270;
+ function draw(){const R=roots(v.U),mk3=R.map(r=>[r,H(r),r>U1&&r<U2]);
+  S.plot(a,{h:hs,left:46,x:{label:'napětí na diodě [V]',min:0,max:1},y:{label:'proud [mA]',min:0,max:1.6},series:[{data:lin(0,.86,200).map(x=>[x,H(x)]),c:1,label:'tunelová dioda'},{data:[[0,v.U],[1,v.U-1]],c:4,label:'zdroj s odporem 1 kΩ'}],marks:[...mk3.map(m=>({x:m[0],y:m[1],shape:m[2]?'o':'dot',c:m[2]?2:3,size:m[2]?6:7})),{x:u,y:H(u),shape:'o',c:1,size:11}],legend:true});
+  S.plot(b,{h:hs,left:46,x:{label:'napětí zdroje U [V]',min:.5,max:1.55},y:{label:'napětí na diodě [V]',min:0,max:1},series:[{data:br(.03,U1),c:3,label:'stabilní'},{data:br(U1,U2),c:2,dash:'dash',label:'nestabilní'},{data:br(U2,.86),c:3}],marks:[{x:v.U,y:u,shape:'o',c:1,size:11}],legend:true});
+  out(`Rovnovážných stavů: ${nv(R.length,0,{w:1})}. Napětí na diodě ${nv(u,2,{w:4})} V. Stav obvodu: ${vd(R.length>1?true:null,(R.length>1?'zapamatovaná ':'vynucená ')+(u<.4?'nula':'jednička'))}`)}
+ settle(v.U);draw()});
+
 hot('w-tecna',host=>{const box=mk(host),c=mk(host),out=line(host);const v=S.ui.controls(box,[{id:'h',label:'pracovní bod \\(h_0\\)',min:.1,max:4,step:.1,value:1,unit:'m',digits:2}],()=>draw());
  function draw(){const h=v.h,k=.5/Math.sqrt(h),q=Math.sqrt(h);S.plot(c,{h:270,x:{label:'hladina h [m]',min:0,max:5},y:{label:'odtok q [l/s]',min:0,max:3},series:[{data:lin(0,5,300).map(x=>[x,Math.sqrt(x)]),c:1,label:'skutečný odtok √h'},{data:[[0,q-k*h],[5,q+k*(5-h)]],c:4,dash:'dash',label:'tečna = lineární náhrada'}],marks:[{x:h,y:q,shape:'dot',c:4,size:8}],legend:true});
   const e=1.0,re=Math.sqrt(h+e),le=q+k*e;out(`Sklon tečny ${nv(k,2)} (l/s)/m. O metr výš vyjde podle tečny ${nv(le,2)} l/s, ve skutečnosti ${nv(re,2)} l/s.`)}draw()});
@@ -282,6 +297,22 @@ hot('w-def',host=>{const bar=mk(host,'siso-btns'),box=mk(host),eq=line(host),g=m
   out(`\\(a\\) = ${nv(A,2,{sign:true})}, determinant \\(ac-b^2\\) = ${nv(d,2,{sign:true,w:5})}: forma je <b class="nv" style="min-width:12.5em;text-align:center">${n}</b>`)}upd()});
 
 /* ---------- 11b: Lyapunov function along a trajectory, bowl in 3D ---------- */
+/* satellite: Euler's equations with braking k on every axis; the whole run is computed at once, the 3D view and the time line read it */
+hot('w-druz',host=>{const J=[1,1.6,2.4],T=20,dt=.01,N=T/dt,M=S.m3,box=mk(host),g=mk(host,'ph-grid'),l=mk(g),r=mk(g,'ph-r'),pa=mk(r),pb=mk(r),out=line(host);let W=[],R=[],pw=null,pe=null,tl=-1;
+ const v=S.ui.controls(box,[{id:'o',label:'roztočená kolem',value:'1',options:[['0','podélné osy panelů (nejmenší J)'],['1','prostřední osy'],['2','osy s anténou (největší J)']]},{id:'k',label:'brzdění \\(k\\)',min:0,max:.6,step:.02,value:0,digits:2}],()=>{run();A.reset()});
+ const d=w=>[((J[1]-J[2])*w[1]*w[2]-v.k*w[0])/J[0],((J[2]-J[0])*w[0]*w[2]-v.k*w[1])/J[1],((J[0]-J[1])*w[0]*w[1]-v.k*w[2])/J[2]],ad=(a,b,h)=>a.map((x,i)=>x+h*b[i]),En=w=>.5*(J[0]*w[0]**2+J[1]*w[1]**2+J[2]*w[2]**2);
+ const rot=(w,h)=>{const n=Math.hypot(...w),a=n*h;if(n<1e-9)return M.I();const [x,y,z]=w.map(q=>q/n),c=Math.cos(a),s=Math.sin(a),C=1-c;return [c+x*x*C,x*y*C-z*s,x*z*C+y*s,0,y*x*C+z*s,c+y*y*C,y*z*C-x*s,0,z*x*C-y*s,z*y*C+x*s,c+z*z*C,0,0,0,0,1]};
+ /* body axis of the spin points up at the start */
+ const R0=[[0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,1],[0,0,1,0,1,0,0,0,0,1,0,0,0,0,0,1],M.I()];
+ function run(){const o=+v.o;let w=[.05,.05,.05],Q=R0[o];w[o]=3;W=[w];R=[Q];for(let i=0;i<N;i++){const a=d(w),b=d(ad(w,a,dt/2)),c=d(ad(w,b,dt/2)),e=d(ad(w,c,dt)),n=w.map((x,j)=>x+dt/6*(a[j]+2*b[j]+2*c[j]+e[j]));Q=M.mul(Q,rot(w.map((x,j)=>(x+n[j])/2),dt));w=n;W.push(w);R.push(Q)}tl=-1;
+  const f=Math.min(...W.map(q=>q[o]))<-1,E=En(W[N]);out(`Energie za ${T} s: ${nv(En(W[0]),2,{w:5})} → ${nv(E,2,{w:5})} J. Pohyb: ${vd(v.k>0?true:f?false:null,v.k>0?'energie klesá, družice se zastaví':f?'převrací se':'točí se klidně dál')}`)}
+ const pick=f=>W.filter((_,i)=>i%5===0).map((w,i)=>[i*5*dt,f(w)]);
+ function plots(t){if(tl>=0&&Math.abs(t-tl)<.08&&t>0)return;const cur=[{x:t,c:6}],x={min:0,max:T};if(tl<0||!pw){const a={h:innerWidth>779?255:210,left:46,x:{...x,label:''},y:{label:'rychlosti ω [rad/s]',min:-4,max:4,step:2},series:[0,1,2].map(j=>({data:pick(w=>w[j]),c:[1,4,3][j],label:'ω_'+(j+1)})),legend:true,lines:cur},b={h:innerWidth>779?200:150,left:46,x:{...x,label:'t [s]'},y:{label:'energie V [J]',min:0,max:12},series:[{data:pick(En),c:2}],lines:cur};plots.a=a;plots.b=b;pw=S.plot(pa,a);pe=S.plot(pb,b)}else{pw.update({...plots.a,lines:cur});pe.update({...plots.b,lines:cur})}tl=t}
+ run();const o3=()=>+v.o;
+ const A=S.view3d(l,{h:innerWidth>779?350:290,dt,tmax:T,step:()=>{},view:{az:-32,el:16,zoom:.98,dist:6},grid:0,axes:0,alt:'Družice s panely a anténou, táhni pro otočení',draw:(q,p,st,t)=>{const i=Math.min(N,Math.round(t/dt)),Q=R[i],at=(x,y,z)=>M.mul(Q,M.trans(x,y,z)),e=[0,0,0];e[o3()]=.95;
+  q.line([0,0,-1.12],[0,0,1.12],{c:'mut',w:1.4,dash:[5,5]});q.text([0,0,1.12],'původní směr osy',{c:'mut',size:12,dx:8,dy:-2});
+  q.box(Q,.42,.44,.3);q.box(at(.62,0,0),.72,.4,.03,{fill:'c1'});q.box(at(-.62,0,0),.72,.4,.03,{fill:'c1'});q.cyl(at(0,0,.15),.13,.1,{fill:'c4'});q.arrow([0,0,0],M.apply(Q,e),{c:'c2',w:3.5});plots(t)}})});
+
 hot('w-ljap',h=>{const SY={
  nd:{t:'W negativně definitní',n:'ẋ₁ = −x₁ + 2x₂, ẋ₂ = −2x₁ − x₂³, V = ½(x₁² + x₂²)',f:(x,y)=>[-x+2*y,-2*x-y*y*y],V:(x,y)=>(x*x+y*y)/2,W:(x,y)=>-x*x-y**4,lv:[.12,.5,1.12,2,3.1,4.5],i:[[2.3,1.6]],T:6,r:'globálně asymptoticky stabilní',ok:true},
  nsd:{t:'W jen negativně semidefinitní (kyvadlo, V = energie)',f:(x,y)=>[y,-Math.sin(x)-.3*y],V:(x,y)=>y*y/2+1-Math.cos(x),W:(x,y)=>-.3*y*y,lv:[.1,.4,.9,1.5,2,3,4.5],i:[[2.4,.6]],T:20,r:'lokálně stabilní, LaSalle přidá asymptoticky',ok:true},
@@ -350,6 +381,16 @@ hot('w-onoff',host=>{const box=mk(host),c=mk(host),c2=mk(host),out=line(host);co
   S.plot(c,{h:240,left:46,x:{label:'t [min]',min:0,max:120},y:{label:'teplota [°C]',min:15,max:65},series:[{data:o.map(p=>[p[0],p[1]]),c:1,label:'teplota'}],lines:[{y:up,c:4},{y:lo,c:4}]});S.plot(c2,{h:110,left:46,x:{label:'',min:0,max:120},y:{label:'relé',min:-.2,max:1.2,ticks:[0,1]},series:[{data:o.map(p=>[p[0],p[2]]),c:4,step:true}]});
   const a=T*Math.log((v.m-lo)/(v.m-up)),b=T*Math.log((up-t0)/Math.max(.01,lo-t0)),ok=lo>t0+.02;out(`Topí ${nv(a,1,{w:4})} min, chladne ${ok?nv(b,1,{w:5}):S.nvNone(5)} min, sepnutí za hodinu ${ok?nv(60/(a+b),1,{w:4}):S.nvNone(4)}.`)}draw()});
 
+/* ---------- 19a: dither against dry friction (m = 1 kg, F_t = 1 N) ---------- */
+hot('w-dith',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host),T=.5,E=5,dt=.0005;
+ const tri=t=>{const s=((t/T)%1+1)%1;return s<.25?4*s:s<.75?2-4*s:4*s-4};
+ const v=S.ui.controls(box,[{id:'d',label:'přidat rychlé kmitání',type:'check',value:false},{id:'F',label:'řídicí síla \\(F_0\\)',min:0,max:1.2,step:.05,value:.6,unit:'N',digits:2}],()=>draw());
+ function draw(){const f=[],w=[];let x=0,s=0,n=0,mx=0;for(let k=0;k<=E/dt;k++){const t=k*dt,F=v.F+(v.d?tri(t):0);if(k%10===0){f.push([t,F]);w.push([t,100*x])}if(t>=E-T){s+=x;n++;mx=Math.max(mx,x)}
+   if(x===0){if(Math.abs(F)>1+1e-9)x+=dt*(F-sgn(F))}else{const y=x+dt*(F-sgn(x));x=y*x<0?0:y}}
+  S.plot(a,{h:210,left:60,x:{label:'',min:0,max:E},y:{label:'síla [N]',min:-1.5,max:2.5,step:.5},series:[{data:f,c:1,label:'celková síla'}],lines:[{y:1,c:4},{y:-1,c:4,label:'mez tření'}]});
+  S.plot(b,{h:200,left:60,x:{label:'t [s]',min:0,max:E},y:{label:'rychlost [cm/s]',...rng(w.map(q=>q[1]),[0,.5])},series:[{data:w,c:3}]});
+  const go=mx>1e-6;out(`Průměrná rychlost na konci ${nv(100*s/n,2,{w:6})} cm/s. Těleso ${vd(go,go?(v.F>1?'zrychluje, síla překonala tření':'popojíždí'):v.F<.001?'stojí, nic ho netlačí':'stojí, tření ho drží')}`)}draw()});
+
 /* ---------- 19b: positional servomechanism with a three-state relay ---------- */
 const CUT=(c,v)=>[[-9,9]].map(()=>v.K<1e-6?[[c,-9],[c,9]]:[[c-9*v.K*1,9],[c+9*v.K,-9]])[0];
 hot('w-servo',h=>S.phase(h,{f:(e,w,v,q)=>{if(q===undefined){const s=e+v.K*w;q=s>v.e?1:s<-v.e?-1:0}return [w,-(w+1.5*q)]},mem:(e,w,q,v)=>{const s=e+v.K*w,d=v.e*.8;return s>v.e?1:s<-v.e?-1:q>0&&s>d?1:q<0&&s<-d?-1:0},q0:()=>0,x:[-3.2,3.2],y:[-2,2],xl:'e',yl:'ω',init:[[2.6,0]],T:14,dt:.004,eq:false,stream:true,
@@ -403,6 +444,24 @@ hot('w-smct',h=>{const A0=3,DEG=180/PI,lin1=(x,y)=>-7*x-4*y,sm=(x,y)=>-2*y-A0*Ma
   pic:{vb:'0 0 240 142',title:'Rameno (čárkovaně to s Taylorem)',alt:'Rameno s nákladem pro oba regulátory',draw:(x,y,v,t,q,b)=>`<path d="M80,130H160" class="pl-zero"/><path d="M120,128V8" class="pl-ann"/>${b?arm(b[0],v.a,true):''}${arm(x,v.a)}<circle cx="120" cy="128" r="5" style="fill:var(--ink)"/>`},
   time:[{label:'náklon φ [°]',y:[{f:x=>x*DEG}],inc:[0]},{label:'zásah u(t)',y:[{f:sm,alt:lin1}]}],
   out:(r,v,{alts})=>{const e=q=>Math.abs(q.x[q.x.length-1]*DEG),s=e(r[0]),l=e(alts[0]);return `Náklon po 5 s: klouzavé ${nv(s,1)}°, Taylor ${nv(l,1)}°. Taylor: ${vd(l<2?true:v.a>=7?false:null,l<2?'stojí nahoře':v.a>=7?'náklad neudrží':Math.abs(v.d)<.05?'dojíždí pomalu':'zůstal nakloněný')}`}})});
+
+/* ---------- 20c: curved switching interfaces; e = the part without the input is made to obey ė = −K e ---------- */
+hot('w-smck',h=>{const B=2,F=.05,UM=30,ab=Math.abs,sn=Math.sin;
+ /* z, dz = [∂z/∂x₁, ∂z/∂x₂] for the curve (c) and the plain line (l); g = the equation without the input, r = bound of the unknown term, d = the unknown term, ax = axis of the input */
+ const SY={
+  p:{t:'ẋ₁ = x₁² + x₂ (parabola)',ax:1,g:(x,y)=>x*x+y,d:(x,y,a)=>a*sn(x),r:x=>2*ab(sn(x)),c:[(x,y,K)=>y+x*x+K*x,(x,y,K)=>[2*x+K,1]],l:[(x,y,K)=>y+K*x,(x,y,K)=>[K,1]],i:[1.4,1],n:'x₂ = −x₁² − Kx₁',X:[-3,3],Y:[-6,4]},
+  o:{t:'ẋ₁ = x₁ + x₂³ (třetí odmocnina)',ax:1,g:(x,y)=>x+y*y*y,d:(x,y,a)=>a*x,r:x=>2*ab(x),c:[(x,y,K)=>y*y*y+(K+1)*x,(x,y,K)=>[K+1,3*y*y]],l:[(x,y,K)=>y+K*x,(x,y,K)=>[K,1]],i:[1.5,1.3],n:'x₂³ = −(K + 1)x₁',X:[-3,3],Y:[-3,3]},
+  s:{t:'ẋ₂ = x₂² + x₁ (ležatá parabola)',ax:0,g:(x,y)=>y*y+x,d:(x,y,a)=>a*sn(y),r:(x,y)=>2*ab(sn(y)),c:[(x,y,K)=>x+y*y+K*y,(x,y,K)=>[1,2*y+K]],l:[(x,y,K)=>x+K*y,(x,y,K)=>[1,K]],i:[1,1.4],n:'x₁ = −x₂² − Kx₂',X:[-6,4],Y:[-3,3]},
+  h:{t:'ẋ₁ = −x₁³ + x₂ (člen, který pomáhá)',ax:1,g:(x,y)=>-x*x*x+y,d:(x,y,a)=>a*sn(x),r:x=>2*ab(sn(x)),c:[(x,y,K)=>y-x*x*x+K*x,(x,y,K)=>[K-3*x*x,1]],l:[(x,y,K)=>y+K*x,(x,y,K)=>[K,1]],i:[1.5,2],n:'x₂ = x₁³ − Kx₁',X:[-2,2],Y:[-4,4]}};
+ const Z=(x,y,v)=>SY[v.s][v.r][0](x,y,v.K);
+ const U=(x,y,v)=>{const q=SY[v.s],D=q[v.r][1](x,y,v.K),b=Math.max(D[q.ax],1e-4)/* 3x₂² may vanish */;return clamp(-D[1-q.ax]*q.g(x,y)/b-(q.r(x,y)+B)*clamp(Z(x,y,v)/F,-1,1),-UM,UM)};
+ const ln=v=>v.s==='s'?'x₁ = −Kx₂':'x₂ = −Kx₁';
+ S.phase(h,{f:(x,y,v)=>{const q=SY[v.s],a=q.d(x,y,v.a)+U(x,y,v),b=q.g(x,y);return q.ax?[b,a]:[a,b]},stream:true,x:v=>SY[v.s].X,y:v=>SY[v.s].Y,init:[SY.p.i],T:10,sec:8,dt:.002,eq:()=>[],
+  controls:[{id:'s',label:'rovnice bez vstupu',value:'p',options:Object.entries(SY).map(([k,s])=>[k,s.t])},{id:'r',label:'rozhraní',value:'c',options:[['c','křivka podle návrhu'],['l','obyčejná přímka']]},{id:'K',label:'rychlost klouzání \\(K\\)',min:.6,max:2,step:.1,value:1,digits:2},{id:'a',label:'skutečný parametr \\(a\\)',min:-2,max:2,step:.1,value:1,digits:2}],
+  onControl:(v,id)=>id==='s'?{init:[SY[v.s].i]}:null,
+  curves:v=>[{f:(x,y)=>Z(x,y,v),c:4,w:2.6,dash:true,leg:'rozhraní z = 0'}],
+  time:[{label:'x_1(t)',y:[{f:x=>x}],lim:[-6,6]},{label:'x_2(t)',y:[{f:(x,y)=>y}],lim:[-6,6]},{label:'zásah u(t)',y:[{f:U,c:6}],lim:[-32,32]}],
+  out:(r,v)=>{const q=r[0],n=q.x.length-1,e=Math.hypot(q.x[n],q.y[n]),away=q.end==='far'||e>4,ok=!away&&e<.5;return `Rozhraní: ${v.r==='c'?SY[v.s].n:ln(v)}. Stav: ${vd(ok?true:away?false:null,ok?'dojel do počátku':away?'utekl':'zastavil se vedle počátku')}`}})});
 
 /* ---------- 21: step of the solver ---------- */
 hot('w-solv',host=>{const box=mk(host),c=mk(host),out=line(host);const v=S.ui.controls(box,[{id:'h',label:'krok výpočtu',min:.02,max:.4,step:.01,value:.2,unit:'s',digits:2}],()=>draw());

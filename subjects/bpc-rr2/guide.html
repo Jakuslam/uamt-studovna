@@ -166,7 +166,7 @@
 <!-- ============================================================ 3 -->
 <section id="rovnovaha" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: skripta kap. 4.1.3 (rovnovážné stavy) a 4.3.2 (trajektorie systémů prvního řádu), cvičení 1, státnicový okruh 2. Ukázky vlastní.</span></div>
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.1.3 (rovnovážné stavy, obvod s tunelovou diodou) a 4.3.2 (trajektorie systémů prvního řádu), cvičení 1, státnicový okruh 2. Ukázky vlastní.</span></div>
 <h2>Rovnovážný stav je místo, kde jsou všechny derivace nula</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka</b>
 <p>Když systém postavíš přesně do rovnovážného stavu a nic do něj nestrčí, zůstane tam navždy.</p>
@@ -200,6 +200,26 @@
 <li>Rovnovážné stavy: \( (0;\,0) \) a \( (2;\,0) \). <b>Vždy je zapiš jako celý stav</b>, ne jen \( x_1 \).</li>
 <li>S nenulovým vstupem řeš \( x_1^2 - 2x_1 - u = 0 \), tedy \( x_1 = 1 \pm \sqrt{1+u} \). Pro \( u \lt -1 \) rovnováha neexistuje.</li>
 </ol></div>
+
+<h3 id="tunelova-dioda">Tři rovnovážné stavy jako paměť: obvod s tunelovou diodou</h3>
+<p>Tunelová dioda má zvláštní charakteristiku: v prostředku s rostoucím napětím proud <b>klesá</b>. Napájíš ji ze zdroje <i>U</i> přes odpor. Rovnovážné stavy leží tam, kde přímka odporu protne křivku diody. <b>Jeď s napětím pomalu nahoru, až stav přeskočí, a pak zase zpátky.</b></p>
+<div id="w-dioda"></div>
+<ul>
+<li><b>Mezi skoky</b> má obvod dva stabilní stavy. Který platí, záleží na tom, odkud jsi přijel. Tak si pamatuje jeden bit.</li>
+<li><b>Prostřední stav</b> (prázdný kroužek) spočítáš, ale nikdy ho nenaměříš. Je nestabilní.</li>
+<li><b>Skok</b> nastane, když se stabilní stav potká s nestabilním a oba zmizí.</li>
+</ul>
+<details id="dioda-vypocet"><summary>Proč je prostřední stav nestabilní (výpočet)</summary><div>
+<p>Stavy jsou napětí na kondenzátoru \( x_1 \) a proud cívkou \( x_2 \), <i>h</i> je charakteristika diody:</p>
+\[ \begin{aligned} \dot x_1 &= \tfrac1C\left(x_2 - h(x_1)\right)\\ \dot x_2 &= \tfrac1L\left(U - x_1 - Rx_2\right) \end{aligned} \]
+<ol class="steps">
+<li><b>Rovnováha:</b> \( x_2 = h(x_1) \) a zároveň \( x_2 = \dfrac{U-x_1}{R} \), tedy průsečík křivky a přímky.</li>
+<li><b>Jacobiho matice:</b>
+\[ \mathbf J = \begin{bmatrix} -\dfrac{h'}{C} & \phantom{-}\dfrac1C\\[5mm] -\dfrac1L & -\dfrac RL \end{bmatrix},\qquad \det\mathbf J = \frac{1+Rh'}{LC} \]</li>
+<li><b>Krajní stavy:</b> křivka stoupá, \( h' \gt 0 \). Stopa je záporná a determinant kladný, stav je <b>stabilní</b>.</li>
+<li><b>Prostřední stav:</b> křivka klesá strměji než přímka, \( h' \lt -\tfrac1R \). Determinant je záporný, je to <b>sedlo</b>.</li>
+</ol>
+<p>Jde to poznat rovnou z obrázku, stačí porovnat sklony obou čar.</p></div></details>
 
 <h3 id="izolovane">Izolovaný, nebo ne: má kolem sebe volno?</h3>
 <p><b>Izolovaný</b> rovnovážný stav má kolem sebe okolí bez dalšího rovnovážného stavu. <b>Neizolované</b> tvoří souvislou čáru nebo plochu.</p>
@@ -733,7 +753,7 @@
 <!-- ============================================================ 12 -->
 <section id="volba-v" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.5 (energetická analogie, Krasovského metoda, metoda variabilního gradientu), cvičení 3, zápisky ke státnicím. Příklady vlastní.</span></div>
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.4 (řízená družice) a 4.5.5 (energetická analogie, Krasovského metoda, metoda variabilního gradientu), cvičení 3, zápisky ke státnicím. Příklady vlastní.</span></div>
 <h2>Kde vzít funkci V: součet čtverců, energie, Krasovskij</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka</b>
 <p>Obecný návod na V neexistuje. Existují čtyři pokusy, které stojí za to zkusit v tomhle pořadí.</p>
@@ -767,6 +787,26 @@
 <p>Hmota na nelineární pružině s tlumičem: \( \dot x_1 = x_2,\ \dot x_2 = -g(x_1) - a\,x_2 \). Kinetická energie plus energie napjaté pružiny:</p>
 \[ V = \frac{x_2^2}{2} + \int_0^{x_1} g(s)\,\mathrm ds,\qquad W = x_2(-g - a x_2) + g\,x_2 = -a\,x_2^2 \]
 <p>Pružina se z výpočtu zkrátila úplně, zbylo jen tření. <i>V</i> je PD, když pružina vždy <b>táhne zpátky</b>: \( x_1\,g(x_1) \gt 0 \). <i>W</i> je NSD, asymptotickou stabilitu přidá <a href="#lasalle">LaSalleova úvaha</a>.</p>
+
+<h3 id="druzice">Družice: tři stavy a Ljapunov pořád stačí</h3>
+<p>Družice se nechtěně roztočila. Stavy jsou tři úhlové rychlosti kolem hlavních os, portrét v rovině tedy nenakreslíš. Trysky brzdí každou osu úměrně její rychlosti, konstantou <i>k</i>. Zastaví se vždy? Spusť ukázku nejdřív <b>bez brzdění</b>.</p>
+<div id="w-druz"></div>
+<ul>
+<li><b>Prostřední osa bez brzdění:</b> družice se sama od sebe <b>převrací</b>. Rotace kolem prostřední osy je nestabilní. Kolem zbylých dvou os se točí klidně.</li>
+<li><b>Energie přitom stojí:</b> rychlosti si ji jen přelévají mezi osami.</li>
+<li><b>S brzděním</b> energie klesá, ať se družice převrací jakkoli. Nakonec se zastaví.</li>
+</ul>
+<details id="druzice-vypocet"><summary>Důkaz na tři řádky</summary><div>
+<p>Momenty setrvačnosti jsou \( J_1, J_2, J_3 \), rovnice pohybu:</p>
+\[ \begin{aligned} J_1\dot\omega_1 &= (J_2-J_3)\,\omega_2\omega_3 - k\omega_1\\ J_2\dot\omega_2 &= (J_3-J_1)\,\omega_1\omega_3 - k\omega_2\\ J_3\dot\omega_3 &= (J_1-J_2)\,\omega_1\omega_2 - k\omega_3 \end{aligned} \]
+<ol class="steps">
+<li><b>V je energie rotace,</b> pozitivně definitní a neomezená do všech směrů:
+\[ V = \tfrac12\left(J_1\omega_1^2 + J_2\omega_2^2 + J_3\omega_3^2\right) \]</li>
+<li><b>Derivace:</b> každou rovnici vynásob její rychlostí a sečti:
+\[ \begin{aligned} W &= S\,\omega_1\omega_2\omega_3 - k\left(\omega_1^2+\omega_2^2+\omega_3^2\right)\\ S &= J_2-J_3+J_3-J_1+J_1-J_2 = 0 \end{aligned} \]</li>
+<li><b>Závěr:</b> pro \( k \gt 0 \) je <i>W</i> negativně definitní, klid je <b>globálně asymptoticky stabilní</b>. Momenty setrvačnosti ani nemusíš znát.</li>
+</ol>
+<p>Pro \( k = 0 \) je \( W = 0 \). Klid je pak jen stabilní. Ustálená <b>rotace</b> kolem některé osy je jiný rovnovážný stav a o tom tahle <i>V</i> nic neříká.</p></div></details>
 
 <h3 id="krasovskij">Krasovského metoda: V z rychlosti stavu</h3>
 <p><b>Lidsky:</b> v rovnovážném stavu je rychlost \( \dot{\mathbf x} = \mathbf f = 0 \). Měř tedy, jak daleko jsi od „stání“: \( V = f_1^2 + f_2^2 \). Když rychlost pořád klesá, systém se musí zastavit.</p>
@@ -1084,7 +1124,7 @@
 <!-- ============================================================ 19 -->
 <section id="rele" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: skripta kap. 5.3 (reléové systémy, polohový servomechanismus, systémy s proměnnou strukturou, návrh podle Ljapunova), cvičení 5, státnicový okruh 4. Ukázky vlastní.</span></div>
+<div class="sh"><span class="src">Zdroje: skripta kap. 5.3 (reléové systémy, polohový servomechanismus, systémy s proměnnou strukturou, návrh podle Ljapunova) a 4.3.2 (dynamické mazání), cvičení 5, státnicový okruh 4. Ukázky vlastní.</span></div>
 <h2>Reléové řízení: jen zapnuto a vypnuto, a přesto to reguluje</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka</b>
 <p>Relé je nejlevnější výkonový prvek. Plynulý zásah nahradí tím, <b>kdy</b> spíná.</p>
@@ -1124,6 +1164,24 @@
 <div class="box example" data-t="kdy servo zastaví napoprvé"><p>Nejhorší případ: motor vjede do pásma plnou rychlostí \( \omega_{max} \). Brzdí exponenciálně s časovou konstantou <i>T</i>, takže dojede o \( \omega_{max}T \) dál.</p>
 <ul><li>Bez rychlostní vazby je na to šířka \( 2e_1 \): \( \;2e_1 \gt \omega_{max}T \).</li>
 <li>S vazbou začne brzdit o \( K\omega_{max} \) dřív: \( \;2e_1 + K\omega_{max} \gt \omega_{max}T \).</li></ul></div>
+
+<h3 id="dynamicke-mazani">Dynamické mazání: jak kmitáním obelstít tření</h3>
+<p>Zaseknutá zásuvka: táhneš a nic. Zatřeseš s ní a jde. Stejně se pomáhá ventilům a servům. K malé řídicí síle se přidá rychlé kmitání a suché tření přestane vadit. <b>Zapni kmitání</b> a pak měň sílu:</p>
+<div id="w-dith"></div>
+<ul>
+<li><b>Bez kmitání</b> se těleso nehne, dokud síla nepřekoná tření \( F_t = 1 \) N. Regulátor tu má necitlivost.</li>
+<li><b>S kmitáním</b> součet sil v každé periodě na chvíli tření překročí. Těleso popojede i při malé síle, a to ve směru, kam tlačíš.</li>
+<li><b>Bez řídicí síly</b> se nehýbe ani s kmitáním. Samotné kmity ho nikam neposunou.</li>
+</ul>
+<details id="mazani-vypocet"><summary>Jak rychle popojede</summary><div>
+<p>Kmitavá síla má pilový průběh s periodou <i>T</i> a výškou právě \( F_t \). Její strany mají sklon \( 4F_t/T \).</p>
+<ol class="steps">
+<li>Nad mez \( F_t \) vyčnívá trojúhelník s výškou \( F_0 \) a základnou
+\[ 2F_0 : \frac{4F_t}{T} = \frac{F_0T}{2F_t} \]</li>
+<li>Jeho plocha je impulz síly. Po vydělení hmotností dá největší rychlost:
+\[ v_{max} = \frac{F_0^2\,T}{4mF_t} \]</li>
+</ol>
+<p>Cena: pohyb je trhaný, pohon hlučí a víc se opotřebuje. Kmitání proto musí být rychlé proti zbytku soustavy, ta pak vnímá jen průměr.</p></div></details>
 
 <h3 id="promenna-struktura">Proměnná struktura: ze dvou špatných regulátorů jeden dobrý</h3>
 <p>Dvojitý integrátor s P regulátorem kmitá netlumeně pro <b>každé</b> zesílení. Velké dá elipsy na výšku, malé na šířku. Když mezi nimi ve správnou chvíli přepínáš, energie při každém čtvrtoběhu klesne.</p>
@@ -1224,12 +1282,73 @@
 <p><b>Proč to funguje:</b> pro \( V = \tfrac12z^2 \) je \( \dot V = z\dot z \le |z|\,(|\Delta| - \rho - b_0) \le -b_0|z| \). Vzdálenost od rozhraní klesá aspoň rychlostí \( b_0 \), takže ho stav dosáhne v <b>konečném čase</b> \( t \le |z(0)|/b_0 \) a už neopustí.</p>
 <p><b>Na rozhraní</b> platí \( x_2 = -Kx_1 \), tedy \( \dot x_1 = (2-K)x_1 \). Ze systému 2. řádu je systém <b>1. řádu</b>, jehož rychlost sis zvolil a na <i>a</i> nezávisí.</p>
 
+<h3 id="smc-krivka">Když rozhraní není přímka</h3>
+<p>Tvar rozhraní neurčuješ náhodou, vyjde z <b>prvního kroku</b> návrhu. Předepiš první rovnici chování, které je určitě stabilní, a vyjádři \( x_2 \):</p>
+\[ \dot x_1 = -Kx_1,\quad K \gt 0 \]
+<p>Je-li první rovnice lineární, vyjde přímka. Je-li v ní \( x_1^2 \), \( x_1^3 \) nebo \( x_2^3 \), rozhraní se <b>ohne</b>, aby nelinearitu vyrušilo. Přepni si systém a pak zkus místo křivky obyčejnou přímku. (Místo sign je v ukázce <a href="#drnceni">nasycení</a>, ať zásah nedrnčí.)</p>
+<div id="w-smck"></div>
+<ul>
+<li><b>Parabola s přímkou:</b> po přímce platí \( \dot x_1 = x_1^2 - Kx_1 \). To míří do nuly jen pro \( x_1 \lt K \), z větší dálky stav uteče.</li>
+<li><b>Odmocnina s přímkou:</b> po přímce platí \( \dot x_1 = x_1 - K^3x_1^3 \). Blízko nuly je třetí mocnina slabá, a stav se proto zastaví <b>vedle</b> počátku.</li>
+<li><b>Pomáhající člen:</b> \( -x_1^3 \) táhne k nule sám. Rušit ho nemusíš, přímka stačí.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>První rovnice</th><th>Rozhraní</th><th>Tvar</th></tr></thead><tbody>
+<tr><td>\( \dot x_1 = cx_1 + x_2 \)</td><td>\( x_2 = -(K+c)x_1 \)</td><td>přímka</td></tr>
+<tr><td>\( \dot x_1 = x_1^2 + x_2 \)</td><td>\( x_2 = -x_1^2 - Kx_1 \)</td><td>parabola</td></tr>
+<tr><td>\( \dot x_1 = x_1 + x_2^3 \)</td><td>\( x_2 = -\sqrt[3]{(K+1)x_1} \)</td><td>třetí odmocnina</td></tr>
+<tr><td>\( \dot x_1 = \sin x_1 + x_2 \)</td><td>\( x_2 = -\sin x_1 - Kx_1 \)</td><td>zvlněná přímka</td></tr>
+<tr><td>\( \dot x_1 = -x_1^3 + x_2 \)</td><td>\( x_2 = -Kx_1 \)</td><td>přímka, \( -x_1^3 \) pomáhá</td></tr>
+</tbody></table></div>
+<p>Zbytek <a href="#smc-postup">postupu</a> se nemění. Jen při derivaci <i>z</i> musíš zderivovat i zakřivenou část. Celé výpočty:</p>
+<details id="smc-parabola"><summary>Parabola: \( \dot x_1 = x_1^2 + x_2,\ \ \dot x_2 = a\sin x_1 + u,\ \ |a| \le 2 \)</summary><div>
+<ol class="steps">
+<li><b>Rozhraní:</b> z \( x_1^2 + x_2 = -Kx_1 \) je
+\[ z = x_2 + x_1^2 + Kx_1 = 0 \]</li>
+<li><b>Derivace:</b> \( x_1^2 \) dá \( 2x_1\dot x_1 \), tedy
+\[ \dot z = a\sin x_1 + u + (2x_1+K)(x_1^2+x_2) \]</li>
+<li><b>Vyruš známé:</b> \( u_{eq} = -(2x_1+K)(x_1^2+x_2) \).</li>
+<li><b>Přetlač neznámé:</b> \( |a\sin x_1| \le 2|\sin x_1| \), tedy
+\[ u = u_{eq} - (2|\sin x_1| + b_0)\operatorname{sign} z \]</li>
+</ol></div></details>
+<details id="smc-odmocnina"><summary>Třetí odmocnina: \( \dot x_1 = x_1 + x_2^3,\ \ \dot x_2 = ax_1 + u,\ \ |a| \le 2 \)</summary><div>
+<ol class="steps">
+<li><b>Rozhraní:</b> z \( x_1 + x_2^3 = -Kx_1 \) je \( x_2^3 = -(K+1)x_1 \). Odmocňovat netřeba, bez odmocniny se líp derivuje:
+\[ z = x_2^3 + (K+1)x_1 = 0 \]</li>
+<li><b>Derivace:</b>
+\[ \dot z = 3x_2^2(ax_1+u) + (K+1)(x_1+x_2^3) \]</li>
+<li><b>Vyruš známé.</b> Před <i>u</i> stojí \( 3x_2^2 \), proto se jím dělí:
+\[ u_{eq} = -\frac{(K+1)(x_1+x_2^3)}{3x_2^2} \]</li>
+<li><b>Přetlač neznámé:</b> \( |ax_1| \le 2|x_1| \), tedy
+\[ u = u_{eq} - (2|x_1| + b_0)\operatorname{sign} z \]</li>
+</ol>
+<p><b>Pozor na \( x_2 = 0 \):</b> dělíš nulou a zásah roste nade všechny meze. Skutečný pohon má strop, v ukázce je to \( |u| \le 30 \).</p></div></details>
+<details id="smc-lezata"><summary>Vstup v první rovnici: \( \dot x_1 = a\sin x_2 + u,\ \ \dot x_2 = x_2^2 + x_1,\ \ |a| \le 2 \)</summary><div>
+<p>Vstup teď není v druhé rovnici, ale v první. Role se <b>prohodí</b>: nejdřív stabilizuješ \( x_2 \) pomocí \( x_1 \).</p>
+<ol class="steps">
+<li><b>Rozhraní:</b> z \( x_2^2 + x_1 = -Kx_2 \) je
+\[ z = x_1 + x_2^2 + Kx_2 = 0 \]
+To je parabola položená na bok.</li>
+<li><b>Derivace:</b>
+\[ \dot z = a\sin x_2 + u + (2x_2+K)(x_2^2+x_1) \]</li>
+<li><b>Řízení:</b>
+\[ \begin{aligned} u_{eq} &= -(2x_2+K)(x_2^2+x_1)\\ u &= u_{eq} - (2|\sin x_2| + b_0)\operatorname{sign} z \end{aligned} \]</li>
+</ol></div></details>
+<details id="smc-pomaha"><summary>Pomáhající člen: \( \dot x_1 = -x_1^3 + x_2,\ \ \dot x_2 = a\sin x_1 + u,\ \ |a| \le 2 \)</summary><div>
+<ol class="steps">
+<li><b>Zkus přímku</b> \( x_2 = -Kx_1 \) a \( V_1 = \tfrac12x_1^2 \):
+\[ W_1 = x_1(-x_1^3 - Kx_1) = -x_1^4 - Kx_1^2 \]
+Oba členy jsou záporné, přímka funguje všude.</li>
+<li><b>Řízení</b> pro \( z = x_2 + Kx_1 \):
+\[ \begin{aligned} u_{eq} &= -K(-x_1^3+x_2)\\ u &= u_{eq} - (2|\sin x_1| + b_0)\operatorname{sign} z \end{aligned} \]</li>
+</ol>
+<p>Křivka \( x_2 = x_1^3 - Kx_1 \) by fungovala taky, jen bys platil zásahem za rušení něčeho, co ti pomáhalo.</p></div></details>
+
 <h3 id="smc-varianty">Na co si dát pozor</h3>
 <div class="g2">
 <div class="card"><h4>Neznámý parametr v první rovnici</h4><p>\( \dot x_1 = (1+a)x_1 + x_2,\ |a| \le 2 \): <i>K</i> musí vyhovět <b>nejhoršímu</b> případu, \( K \gt 3 \). Člen \( K a x_1 \) v \( \dot z \) je pak neznámý a patří do \( \Delta \): \( \rho = 2K|x_1| + \dots \)</p></div>
 <div class="card"><h4>Neznámé zesílení u řídicího členu</h4><p>\( \dot x_1 = (1+a)x_2,\ -0{,}5 \le a \le 1 \): nejhorší je <b>nejmenší</b> \( 1+a = 0{,}5 \). Tam nejméně pomáháš, a <i>K</i> proto musí být větší.</p></div>
 <div class="card"><h4>Vstup vynásobený konstantou</h4><p>\( \dot x_2 = \dots + 5u \): celé řízení vyděl pěti, \( u = \tfrac15(\dots) \). Zapomenutá konstanta je častá chyba.</p></div>
-<div class="card"><h4>Křivka místo přímky</h4><p>\( \dot x_1 = x_1^2 + x_2 \): zvol \( x_2 = -x_1^2 - Kx_1 \), rozhraní je parabola. V \( \dot z \) nezapomeň zderivovat i \( x_1^2 \) (vyjde \( 2x_1\dot x_1 \)).</p></div>
+<div class="card"><h4>Nelinearita v první rovnici</h4><p>Obyčejná přímka nemusí stačit, rozhraní pak vyjde <a href="#smc-krivka">zakřivené</a>. V \( \dot z \) nezapomeň zderivovat i křivou část.</p></div>
 </div>
 <div class="box example" data-t="když je nejisté i zesílení vstupu"><p>\( \dot x_2 = f(\mathbf x) + (1+\delta)\,u \), \( |\delta| \le 0{,}2 \). Pak \( \Delta = \delta(u_{eq}+v) \), závisí na samotném <i>v</i>: \( |\Delta| \le 0{,}2|u_{eq}| + 0{,}2|v| \). Tedy \( \rho = 0{,}2|u_{eq}| \), \( k = 0{,}2 \) a</p>
 \[ v = -\frac{\rho + b_0}{1-k}\operatorname{sign} z \]
