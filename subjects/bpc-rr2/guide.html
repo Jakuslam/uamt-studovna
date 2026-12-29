@@ -1166,22 +1166,22 @@
 <li>S vazbou začne brzdit o \( K\omega_{max} \) dřív: \( \;2e_1 + K\omega_{max} \gt \omega_{max}T \).</li></ul></div>
 
 <h3 id="dynamicke-mazani">Dynamické mazání: jak kmitáním obelstít tření</h3>
-<p>Zaseknutá zásuvka: táhneš a nic. Zatřeseš s ní a jde. Stejně se pomáhá ventilům a servům. K malé řídicí síle se přidá rychlé kmitání a suché tření přestane vadit. <b>Zapni kmitání</b> a pak měň sílu:</p>
+<p>Zaseknutá zásuvka: táhneš a nic. Zatřeseš s ní a jde. Stejně se pomáhá ventilům a servům: k řídicí síle se přidá rychlé kmitání. Tření tu drží silou \( F_t = 1 \) N. <b>Stáhni kmitání na nulu</b> a zase ho přidej:</p>
 <div id="w-dith"></div>
 <ul>
-<li><b>Bez kmitání</b> se těleso nehne, dokud síla nepřekoná tření \( F_t = 1 \) N. Regulátor tu má necitlivost.</li>
-<li><b>S kmitáním</b> součet sil v každé periodě na chvíli tření překročí. Těleso popojede i při malé síle, a to ve směru, kam tlačíš.</li>
-<li><b>Bez řídicí síly</b> se nehýbe ani s kmitáním. Samotné kmity ho nikam neposunou.</li>
+<li><b>Bez kmitání</b> má těleso necitlivost: dokud síla nepřekoná 1 N, stojí. Regulátor by malou odchylku nikdy nedotáhl.</li>
+<li><b>S kmitáním silnějším než tření</b> necitlivost zmizí. Těleso jede i při nepatrné síle. Čím silnější kmitání, tím víc se zelená křivka blíží rovné čáře.</li>
+<li><b>Slabé kmitání</b> nepomůže. Dokud součet obou sil nepřekročí 1 N, nehne se nic.</li>
 </ul>
-<details id="mazani-vypocet"><summary>Jak rychle popojede</summary><div>
-<p>Kmitavá síla má pilový průběh s periodou <i>T</i> a výškou právě \( F_t \). Její strany mají sklon \( 4F_t/T \).</p>
+<details id="mazani-vypocet"><summary>Kam se tření podělo</summary><div>
+<p>Nikam, pořád brzdí silou 1 N. Jen se při kmitání <b>střídá jeho směr</b>: těleso jede chvíli dopředu, chvíli dozadu, a tření vždycky proti němu. V průměru přes periodu se skoro vyruší.</p>
 <ol class="steps">
-<li>Nad mez \( F_t \) vyčnívá trojúhelník s výškou \( F_0 \) a základnou
-\[ 2F_0 : \frac{4F_t}{T} = \frac{F_0T}{2F_t} \]</li>
-<li>Jeho plocha je impulz síly. Po vydělení hmotností dá největší rychlost:
-\[ v_{max} = \frac{F_0^2\,T}{4mF_t} \]</li>
+<li><b>Bez řídicí síly</b> trvá pohyb dopředu i dozadu stejně dlouho. Průměrné tření je nula.</li>
+<li><b>S malou silou</b> \( F_0 \) jede těleso o chvilku déle dopředu. Vyjde
+\[ \overline F = F_t\,\frac{t_{vpřed}-t_{vzad}}{T} \]</li>
+<li><b>Čím rychleji</b> těleso v průměru jede, tím větší je ten rozdíl. Průměrné tření roste s rychlostí, chová se tedy jako <b>viskózní</b>. Skok v nule se kmitáním vyhladil.</li>
 </ol>
-<p>Cena: pohyb je trhaný, pohon hlučí a víc se opotřebuje. Kmitání proto musí být rychlé proti zbytku soustavy, ta pak vnímá jen průměr.</p></div></details>
+<p>Úplně bez tření to není, zelená křivka má menší sklon než ta bez tření. Další cena: pohon hlučí a víc se opotřebuje. Kmity taky musí být rychlé proti zbytku soustavy, aby z nich vnímala jen průměr. V ukázce jsou zpomalené, ať jsou vidět.</p></div></details>
 
 <h3 id="promenna-struktura">Proměnná struktura: ze dvou špatných regulátorů jeden dobrý</h3>
 <p>Dvojitý integrátor s P regulátorem kmitá netlumeně pro <b>každé</b> zesílení. Velké dá elipsy na výšku, malé na šířku. Když mezi nimi ve správnou chvíli přepínáš, energie při každém čtvrtoběhu klesne.</p>

@@ -381,15 +381,20 @@ hot('w-onoff',host=>{const box=mk(host),c=mk(host),c2=mk(host),out=line(host);co
   S.plot(c,{h:240,left:46,x:{label:'t [min]',min:0,max:120},y:{label:'teplota [°C]',min:15,max:65},series:[{data:o.map(p=>[p[0],p[1]]),c:1,label:'teplota'}],lines:[{y:up,c:4},{y:lo,c:4}]});S.plot(c2,{h:110,left:46,x:{label:'',min:0,max:120},y:{label:'relé',min:-.2,max:1.2,ticks:[0,1]},series:[{data:o.map(p=>[p[0],p[2]]),c:4,step:true}]});
   const a=T*Math.log((v.m-lo)/(v.m-up)),b=T*Math.log((up-t0)/Math.max(.01,lo-t0)),ok=lo>t0+.02;out(`Topí ${nv(a,1,{w:4})} min, chladne ${ok?nv(b,1,{w:5}):S.nvNone(5)} min, sepnutí za hodinu ${ok?nv(60/(a+b),1,{w:4}):S.nvNone(4)}.`)}draw()});
 
-/* ---------- 19a: dither against dry friction (m = 1 kg, F_t = 1 N) ---------- */
-hot('w-dith',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host),T=.5,E=5,dt=.0005;
- const tri=t=>{const s=((t/T)%1+1)%1;return s<.25?4*s:s<.75?2-4*s:4*s-4};
- const v=S.ui.controls(box,[{id:'d',label:'přidat rychlé kmitání',type:'check',value:false},{id:'F',label:'řídicí síla \\(F_0\\)',min:0,max:1.2,step:.05,value:.6,unit:'N',digits:2}],()=>draw());
- function draw(){const f=[],w=[];let x=0,s=0,n=0,mx=0;for(let k=0;k<=E/dt;k++){const t=k*dt,F=v.F+(v.d?tri(t):0);if(k%10===0){f.push([t,F]);w.push([t,100*x])}if(t>=E-T){s+=x;n++;mx=Math.max(mx,x)}
-   if(x===0){if(Math.abs(F)>1+1e-9)x+=dt*(F-sgn(F))}else{const y=x+dt*(F-sgn(x));x=y*x<0?0:y}}
-  S.plot(a,{h:210,left:60,x:{label:'',min:0,max:E},y:{label:'síla [N]',min:-1.5,max:2.5,step:.5},series:[{data:f,c:1,label:'celková síla'}],lines:[{y:1,c:4},{y:-1,c:4,label:'mez tření'}]});
-  S.plot(b,{h:200,left:60,x:{label:'t [s]',min:0,max:E},y:{label:'rychlost [cm/s]',...rng(w.map(q=>q[1]),[0,.5])},series:[{data:w,c:3}]});
-  const go=mx>1e-6;out(`Průměrná rychlost na konci ${nv(100*s/n,2,{w:6})} cm/s. Těleso ${vd(go,go?(v.F>1?'zrychluje, síla překonala tření':'popojíždí'):v.F<.001?'stojí, nic ho netlačí':'stojí, tření ho drží')}`)}draw()});
+/* ---------- 19a: dither against dry friction: m = 1 kg, dry friction 1 N, viscous 10 N·s/m; triangular dither with the period T ---------- */
+hot('w-dith',host=>{const box=mk(host),g=mk(host,'ph-grid'),l=mk(g),r=mk(g,'ph-r'),a=mk(r),b=mk(r),out=line(host),T=.4,B=10,E=3.2,dt=.001,wide=innerWidth>779;
+ const tri=t=>{const s=(t/T)%1;return s<.25?4*s:s<.75?2-4*s:4*s-4},step=(x,F)=>{if(x===0&&Math.abs(F)<=1)return 0;const y=x+dt*(F-(x?sgn(x):sgn(F))-B*x);return y*x<0?0:y};
+ /* mean speed [cm/s] in the steady state */
+ const mean=(F,A)=>{let x=0,s=0;const n=Math.round(T/dt);for(let k=0;k<5*n;k++){x=step(x,F+A*tri(k*dt));if(k>=3*n)s+=x}return 50*s/n};
+ let key=null,ch=[];const FS=lin(0,2,21),sym=q=>[...q.slice(1).reverse().map(p=>[-p[0],-p[1]]),...q],free=[[-2,-20],[2,20]],still=[[-2,-10],[-1,0],[1,0],[2,10]];
+ const v=S.ui.controls(box,[{id:'A',label:'síla kmitání',min:0,max:4,step:.1,value:3,unit:'N',digits:2},{id:'F',label:'řídicí síla \\(F_0\\)',min:-2,max:2,step:.05,value:.4,unit:'N',digits:2}],()=>draw());
+ function draw(){if(key!==v.A){key=v.A;ch=sym(FS.map(F=>[F,mean(F,v.A)]))}
+  const f=[],p=[],q=[];let x=0,y=0,z=0,u=0;for(let k=0;k<=E/dt;k++){const F=v.F+v.A*tri(k*dt);if(k%10===0){f.push([k*dt,F]);p.push([k*dt,100*y]);q.push([k*dt,100*u])}x=step(x,F);y+=x*dt;z=step(z,v.F);u+=z*dt}
+  const now=mean(v.F,v.A),old=Math.abs(v.F)>1?10*(v.F-sgn(v.F)):0,M=6.2;
+  S.plot(l,{h:wide?439:290,left:50,x:{label:'řídicí síla F_0 [N]',min:-2,max:2},y:{label:'průměrná rychlost [cm/s]',min:-14,max:14,step:5},series:[{data:free,c:4,dash:'dot',label:'kdyby suché tření nebylo'},{data:still,c:2,dash:'dash',label:'bez kmitání'},{data:ch,c:3,label:'s kmitáním'}],marks:[{x:v.F,y:old,shape:'o',c:2,size:7},{x:v.F,y:now,shape:'dot',c:3,size:9}],legend:true});
+  S.plot(a,{h:wide?205:200,left:50,x:{label:'',min:0,max:E},y:{label:'celková síla [N]',min:-M,max:M,step:2},series:[{data:f,c:1,label:'celková síla'},{data:[[0,1],[E,1]],c:4,dash:'dash',label:'mez tření ± 1 N'},{data:[[0,-1],[E,-1]],c:4,dash:'dash'}],legend:true});
+  S.plot(b,{h:wide?205:200,left:50,x:{label:'t [s]',min:0,max:E},y:{label:'dráha [cm]',...rng([...p,...q].map(w=>w[1]),[0,v.F<0?-5:5])},series:[{data:q,c:2,dash:'dash',label:'bez kmitání'},{data:p,c:3,label:'s kmitáním'}]});
+  const go=Math.abs(now)>.02,ov=Math.abs(v.F)>1;out(`Průměrná rychlost: bez kmitání ${nv(old,1,{sign:true,w:5})} cm/s, s kmitáním ${nv(now,1,{sign:true,w:5})} cm/s. Těleso ${vd(go?true:Math.abs(v.F)<.001?null:false,ov?'jede i bez kmitání':go?'jede jen díky kmitání':Math.abs(v.F)<.001?'stojí, nikdo netlačí':'stojí, tření ho drží')}`)}draw()});
 
 /* ---------- 19b: positional servomechanism with a three-state relay ---------- */
 const CUT=(c,v)=>[[-9,9]].map(()=>v.K<1e-6?[[c,-9],[c,9]]:[[c-9*v.K*1,9],[c+9*v.K,-9]])[0];
