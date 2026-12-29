@@ -277,14 +277,27 @@ hot('w-spek',host=>{const box=mk(host),c=mk(host),out=line(host,2);const v=S.ui.
   out(`Průměrná chyba do 1,2 rad/vzorek ${nv(er,1,{w:4})} dB. Rezonanční vrchol v odhadu ${nv(pe,1,{sign:true,w:5})} dB, ve skutečnosti ${S.num(pk,1,{sign:true})} dB.`)}draw()});
 /* ================= error valley over the parameters (a, b) ================= */
 /* contour J = level of the quadratic form with matrix Q around the minimum m: two branches b(a) */
-const ell=(Q,m,l,x0,x1)=>{const [[A,B],[,C]]=Q,hi=[],lo=[],W=A-B*B/C,amax=Math.sqrt(l/Math.max(W,1e-12));for(const a of lin(Math.max(x0,m[0]-amax),Math.min(x1,m[0]+amax),160)){const x=a-m[0],q=(B*x/C)**2-(A*x*x-l)/C,s=Math.sqrt(Math.max(q,0));hi.push([a,m[1]-B*x/C+s]);lo.push([a,m[1]-B*x/C-s])}const o=[...hi,[NaN,NaN],...lo];if(m[0]-amax>x0)o.push([NaN,NaN],hi[0],lo[0]);if(m[0]+amax<x1)o.push([NaN,NaN],hi[hi.length-1],lo[lo.length-1]);return o};
-const INP={k:['konstanta',(N)=>new Array(N).fill(1)],s:['jedna sinusovka',(N)=>Array.from({length:N},(_,k)=>1.41*Math.sin(.5*k))],p:['PRBS',N=>prbs(7,N)]};
-hot('w-udoli',host=>{const box=mk(host),c=mk(host),out=line(host,2);keep(c,392);const v=S.ui.controls(box,[{id:'u',label:'vstup',value:'k',options:Object.entries(INP).map(([k,x])=>[k,x[0]])},sgl('z','šum v rovnici',0,.3,.05,2)],()=>draw());
- function draw(){const N=200,r=rng(6),u=INP[v.u][1](N),e=randn(N,r),y=[0];for(let k=1;k<N;k++)y[k]=.8*y[k-1]+.5*u[k-1]+v.z*e[k];const F=[],Y=[];for(let k=60;k<N;k++){F.push(row(y,u,k,1,1));Y.push(y[k])}const q=normal(F,F,Y),n=Y.length,Q=q.A.map(z=>z.map(x=>x/n)),t=q.x,x0=-1.4,x1=0,y0=-.05,y1=1.2,L=[.002,.01,.04,.12,.3];
-  const ei=eigs(Q),c0=ei[1]/Math.max(ei[0],1e-12),m=t||[-.8,.5],ser=L.map((l,i)=>({data:ell(Q,m,l,x0,x1).map(p=>p[1]>y1+.1||p[1]<y0-.1?[p[0],NaN]:p),c:1,thin:i>1,tip:false,label:i?'':'vrstevnice stejné chyby'})).map((s,i)=>i?{...s,label:undefined}:s);
-  const flat=c0>1e4;if(flat)ser.push({data:[[x0,2.5*(1+x0)],[x1,2.5]],c:2,label:'dno údolí: b = 2,5·(1 + a)',tip:false});
-  pl(c,{h:340,x:{label:'parametr a',min:x0,max:x1,step:.2},y:{label:'parametr b',min:y0,max:y1,step:.2},series:ser,marks:[{x:-.8,y:.5,shape:'x',c:3,label:'skutečnost',size:7},...(t&&!flat?[{x:t[0],y:t[1],shape:'dot',c:1,size:8}]:[])],legend:true,tip:false});
-  out(`${vd(flat?false:c0>150?null:true,flat?'jednoznačné minimum neexistuje':c0>150?'minimum leží v dlouhém žlabu':'minimum je jediné a ostré')} Nejstrmější směr údolí je proti nejplošímu ${flat?'<b class="nv" style="min-width:6ch">     ∞</b>':nv(c0,0,{w:6})}krát strmější.`)}draw()});
+/* ================= constant against switching input: three models of the same gain ================= */
+hot('w-udoli',host=>{const nar=innerWidth<760,N=80,M=[['A',-.5,1.25,6,null],['C',-.95,.125,2,'dash'],['B',-.8,.5,1,'dot']],lab={A:'model A (rychlý)',B:'model B (střední)',C:'model C (pomalý)'},e=randn(N,rng(3)),on=k=>k<10||(k>=30&&k<42)||(k>=50&&k<70)?1:0;
+ /* every run starts settled at u = 1, y = 2.5 */
+ const sim=(a,b,u)=>{const y=[b/(1+a)];for(let k=1;k<N;k++)y[k]=-a*y[k-1]+b*u[k-1];return y};
+ legend(host,[[4,'změřený výstup (tečky)'],...[...M].sort((p,q)=>p[0]<q[0]?-1:1).map(q=>[q[3],lab[q[0]],q[4]])]);
+ const g=mk(host);g.style.cssText=nar?'':'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px';
+ [['Vstup stojí',()=>1,false,'čáry leží na sobě, správný nepoznáš'],['Vstup se mění',on,true,'sedí jen model B']].forEach(([t,f,ok,say])=>{const d=mk(g),u=Array.from({length:N},(_,k)=>f(k)),y=sim(-.8,.5,u);
+  mk(d,'','p').innerHTML=`<b>${t}</b>`;const cu=mk(d),cy=mk(d);
+  pl(cu,{h:105,x:{min:0,max:N,step:20,label:''},y:{label:'vstup u',min:-.25,max:1.25,ticks:[0,1]},series:[{data:xy(u),c:4,step:true}],tip:false});
+  pl(cy,{h:nar?210:240,x:{label:'k (vzorek)',min:0,max:N,step:20},y:{label:'výstup y',min:-.3,max:3,step:1},series:M.map(([n,a,b,c,dash])=>({data:xy(sim(a,b,u)),...ST,c,...(dash?{dash}:{}),tip:false})),marks:y.map((v,k)=>({x:k,y:v+.05*e[k],shape:'dot',c:4,size:2.6})).filter((_,k)=>k%2===0),tip:false});
+  mk(d,'','p').innerHTML=vd(ok,say)})});
+
+/* ================= line fit: vertical against perpendicular distances, the same points side by side ================= */
+hot('w-tls',host=>{const n=14,X=lin(-3,3,n),SD=.9,ME=[['ls','Nejmenší čtverce'],['tls','Úplné nejmenší čtverce']],memo={};
+ const pts=(k,s)=>{const r=rng(s),ex=randn(n,r),ey=randn(n,r);return X.map((x,i)=>[x+(k==='xy'?SD*ex[i]:0),x+SD*ey[i]])};
+ const fit=(P,m)=>{const mx=mean(P.map(p=>p[0])),my=mean(P.map(p=>p[1]));let a=0,b=0,c=0;for(const [x,y] of P){a+=(x-mx)**2;b+=(x-mx)*(y-my);c+=(y-my)**2}const s=m==='ls'?b/a:(c-a+Math.sqrt((c-a)**2+4*b*b))/(2*b);return {s,q:my-s*mx}};
+ const typ=(k,m)=>memo[k+m]||(memo[k+m]=Array.from({length:300},(_,i)=>fit(pts(k,500+i),m).s).sort((p,q)=>p-q)[150]);
+ legend(host,[[4,'změřené body (tečky)'],[2,'chyba, kterou metoda zmenšuje'],[1,'proložená přímka'],[3,'správná přímka',1]]);
+ panels(host,{rows:[['xy','v obou souřadnicích'],['y','jen ve svislém směru']],cols:ME,h:300,note:3,pick:'kde je šum',always:true,start:'xy',cell(c,say,k,m){const P=pts(k,236),f=fit(P,m),L=6,seg=[];for(const [x,y] of P){const e=y-f.s*x-f.q,t=m==='ls'?[x,y-e]:[x+f.s*e/(1+f.s**2),y-e/(1+f.s**2)];seg.push([x,y],t,[NaN,NaN])}
+  pl(c,{title:ME.find(q=>q[0]===m)[1]+(m==='ls'?': svislé vzdálenosti':': kolmé vzdálenosti'),h:300,equal:true,x:{label:'x',min:-4.6,max:4.6,step:2},y:{label:'y',min:-4.6,max:4.6,step:2},series:[{data:seg,c:2,tip:false},{data:[[-L,-L],[L,L]],c:3,dash:'dash',tip:false},{data:[[-L,f.q-L*f.s],[L,f.q+L*f.s]],c:1,tip:false}],marks:P.map(([x,y])=>({x,y,shape:'dot',c:4,size:4})),tip:false});
+  const z=typ(k,m),ok=Math.abs(z-1)<.05;say(`Sklon tady ${nv(f.s,2,{w:4})}, správně je 1,00.<br>Typicky ze 300 pokusů ${nv(z,2,{w:4})}: ${vd(ok,ok?'míří správně':z<1?'přímka je moc plochá':'přímka je moc strmá')}`)}})});
 
 /* ================= two unknowns seen only together: receipts for coffee and cake (50 and 30 Kč) ================= */
 const crossing=(p,q)=>{const d=p[0]*q[1]-p[1]*q[0];return Math.abs(d)<1e-9?null:[(p[2]*q[1]-p[1]*q[2])/d,(p[0]*q[2]-p[2]*q[0])/d]};
@@ -300,11 +313,11 @@ hot('w-pruzina',host=>{const nar=innerWidth<620,anim=mk(host),txt=mk(host),out=l
  /* steady motion under F0·sin(ωt), always below resonance, so force and position have the same sign */
  const amp=(s,w)=>F0/(s.k-s.m*w*w),cm=x=>nv(100*x,0,{w:3});let key='';
  const say=w=>{if(key===w)return;key=w;const a=amp(A,w),b=amp(B,w);out(w<3?`Závaží se vychýlí o ${cm(b)} cm, podle modelu A o ${cm(a)} cm a podle modelu B o ${cm(b)} cm.<br>${vd(false,'sedí oba, nevíš, který je správný')}`:`Závaží se vychýlí o ${cm(b)} cm, podle modelu A o ${cm(a)} cm a podle modelu B o ${cm(b)} cm.<br>${vd(true,'sedí jen model B')}`)};
- const H=nar?6.6:3.6,mid=H*.46,am=nar?2:1.12,Y=x=>mid+x/.25*am,gx=nar?4.5:3.75,gw=10-gx-.2,X=u=>gx+gw*u/TM,mh=nar?.4:.25;
+ const H=nar?6.6:3.6,mid=H*.46,am=nar?2:1.12,Y=x=>mid+x/.25*am,gx=nar?4.5:3.75,gw=10-gx-.2,X=u=>gx+gw*u/TM,MH=nar?.42:.27;
  S.sim(anim,{world:[0,10,0,H],...(nar?{h:250}:{}),alt:'Dvě různá závaží na pružinách kmitají pod stejnou silou, vedle průběh jejich polohy a měření',tmax:TM,dt:.02,resetOnChange:true,init:()=>({}),step(){},
   controls:[{id:'w',label:'jak rychle síla kmitá',value:'2',options:[['2','1. pokus: pomalu'],['4','2. pokus: dvakrát rychleji']]}],
   draw(g,st,p,t){const w=+p.w;say(w);const top=H-.2,x=s=>amp(s,w)*Math.sin(w*t);
-   [[A,'A','c1',nar?1.05:.85],[B,'B','c6',nar?3.05:2.45]].forEach(([s,n,c,cx])=>{const y=Y(x(s));g.ground(cx-.55,cx+.55,top,{});g.spring(cx,top,cx,y+mh,{coils:7,width:nar?.22:.15,c:'ink'});g.rect(cx-mh*1.4,y-mh,mh*2.8,2*mh,{c,fill:'line'});g.text(cx,y,n,{align:'center',bold:true,size:15,c});g.text(cx,nar?.55:.34,`${s.m} kg`,{align:'center',size:13});g.text(cx,nar?.12:.1,`${s.k} N/m`,{align:'center',size:13});
+   [[A,'A','c1',nar?1.05:.85,.8,9,1.3,.1],[B,'B','c6',nar?3.05:2.45,1.13,5,3.2,.19]].forEach(([s,n,c,cx,q,coils,w,wd])=>{const mh=MH*q,y=Y(x(s));/* area of the block = its mass (1 : 2); the stiffer spring has thicker wire and fewer turns */g.ground(cx-.55,cx+.55,top,{});g.spring(cx,top,cx,y+mh,{coils,width:wd*(nar?1.4:1),w,c:'ink'});g.rect(cx-mh*1.4,y-mh,mh*2.8,2*mh,{c,fill:'line'});g.text(cx,y,n,{align:'center',bold:true,size:15,c});g.text(cx,nar?.55:.34,`${s.m} kg`,{align:'center',size:13});g.text(cx,nar?.12:.1,`${s.k} N/m`,{align:'center',size:13});
     g.line(cx+mh*1.4,y,X(t),y,{c,w:1,dash:[2,4]})});
    g.line(gx,mid,X(TM),mid,{c:'line',w:1});
    const cv=(s,o)=>g.path(Array.from({length:253},(_,i)=>[X(i*.025),Y(amp(s,w)*Math.sin(w*i*.025))]),o);
@@ -430,11 +443,23 @@ hot('w-rmnc',host=>{const box=mk(host),bar=mk(host),t=mk(host),a=mk(host),b=mk(h
  re()});
 
 /* ================= forgetting ================= */
-hot('w-zap',host=>{const box=mk(host),a=mk(host),b=mk(host),txt=mk(host),out=line(txt,3),N=500;keep(txt,150);const v=S.ui.controls(box,[{id:'s',label:'co se stane',value:'j',options:[['j','soustava se skokem změní'],['d','soustava se mění pomalu'],['w','vstup na 200 vzorků ztuhne'],['n','nic, vše je stálé']]},{id:'t',label:'typ zapomínání',value:'s',options:[['s','stálé'],['v','proměnné']]},{id:'l',label:'zapomínání \\(\\lambda\\)',min:.85,max:1,value:.97,step:.01,digits:3},sgl('z','šum / signál',0,.4,.1,2)],()=>draw());
- function draw(){const r=rng(19),u=tele(N,r,.3),aT=k=>v.s==='j'?(k<250?-.8:-.5):v.s==='d'?-.65-.15*Math.cos(2*PI*k/N):-.8;if(v.s==='w')for(let k=200;k<400;k++)u[k]=1;const q=recursive({kind:'ls',lam:v.l}),A=[],B=[],T=[];let y=0,l=v.l,l0=0;const sc=v.z*1.1*.6;for(let k=0;k<N;k++){if(v.t==='v'){l=k&&u[k]!==u[k-1]?v.l:.99*l+.01;q.setLam(l);l0+=l/N}if(k)y=-aT(k)*y+.5*u[k-1]+sc*r.g();q.step(y,u[k]);A.push([k,q.th[0]]);B.push([k,q.th[1]]);T.push([k,clamp(q.P[0][0]+q.P[1][1],1e-4,1e6)])}
-  pl(a,{h:260,x:{label:'k (vzorek)',min:0,max:N},y:{label:'odhad',min:-1.4,max:1.2,step:.4},series:[{...ST,data:Array.from({length:N},(_,k)=>[k,aT(k)]),c:3,dash:'dash',label:'skutečnost'},{data:[[0,.5],[N,.5]],c:3,dash:'dash'},{...ST,data:cut(A,-2,2),c:1,label:'odhad a'},{...ST,data:cut(B,-2,2),c:4,label:'odhad b'}],areas:v.s==='w'?[{x0:200,x1:400,c:4}]:[],legend:true});
-  pl(b,{h:180,x:{label:'k (vzorek)',min:0,max:N},y:{label:'stopa matice P',log:true,min:1e-4,max:1e6,ticks:[1e-4,1e-2,1,100,1e4,1e6]},series:[{...ST,data:T,c:5}],areas:v.s==='w'?[{x0:200,x1:400,c:4}]:[],legend:false});
-  let e=0,m=0;for(let k=60;k<N;k++){const x=Math.hypot(A[k][1]-aT(k),B[k][1]-.5);e+=x*x;m=Math.max(m,x)}out(`${v.t==='v'?`Po změně vstupu je λ zpátky na nastavené hodnotě, jinak roste k jedné. V průměru ${nv(l0,3)}.`:`Metoda si pamatuje zhruba ${v.l>.9985?'<b class="nv" style="min-width:5ch"> vše</b>':nv(1/(1-v.l),0,{w:5})} vzorků.`} Průměrná chyba odhadu ${nv(Math.sqrt(e/(N-60)),3)}, největší ${nv(m,2,{w:6})} (od vzorku 60).`)}draw()});
+/* four ways of forgetting on the same rare-step input, 40 noise records each; lambda drawn for the first record */
+hot('w-zap',host=>{const N=1000,CH=500,SW=[60,170,250,370,460,530,650,720,840,930],X=[...new Set([...PTS(200,20),...Array.from({length:160},(_,i)=>200+5*i),N-1])],memo={},inp=mk(host);
+ const ME=[['1','Nezapomíná: λ = 1'],['c','Stálé: λ = 0,95'],['v','Proměnné: skok vstupu vrátí λ na 0,95'],['e','Podle chyby: λ klesne, když chyba skočí']];
+ const uOf=w=>{let c=1;return Array.from({length:N},(_,k)=>{if(SW.includes(k)&&!(w==='w'&&k>300&&k<800))c=-c;return c})},aOf=(w,k)=>w==='j'&&k>=CH?.5:.8;
+ const run=(w,m,s)=>{const u=uOf(w),r=rng(s),A=[],L=[];let y=0,yo=0,l=.95,v=1,P=0,ta=0,tb=0,p=1e4,q=0,z=1e4;/* plain 2 × 2 recursion, 160 000 steps have to stay quick */
+  for(let k=0;k<N;k++){yo=y;if(k)y=aOf(w,k)*y+.5*u[k-1]+.1*r.g();const f=k?-yo:0,g=k?u[k-1]:0,e=k?y-f*ta-g*tb:0;
+   if(m==='1')l=1;else if(m==='v')l=k&&u[k]!==u[k-1]?.95:.99*l+.01;else if(m==='e'){l=k>30&&Math.abs(e)>4*Math.sqrt(v)?.8:.95*l+.05;if(k>5)v=.98*v+.02*Math.min(e*e,9*v)}
+   if(k){const a=p*f+q*g,b=q*f+z*g,d=l+f*a+g*b;ta+=a/d*e;tb+=b/d*e;p=(p-a*a/d)/l;q=(q-a*b/d)/l;z=(z-b*b/d)/l}A.push(ta);L.push([k,l]);if(k>200)P=Math.max(P,p+z)}return {A,L,P}};
+ const go=panels(host,{rows:[['j','soustava se v půlce změní'],['w','vstup na dlouho ztuhne']],cols:ME,h:350,note:3,pick:'co se stane',always:true,start:'j',cell(c,say,w,m){
+  const R=memo[w+m]||(memo[w+m]=Array.from({length:40},(_,i)=>run(w,m,41+i))),B=spread(R.map(r=>[X.map(k=>r.A[k])]),0),zone=w==='w'?[{x0:370,x1:840,c:4}]:[],ln=w==='j'?[{x:CH,c:2}]:[];
+  if(!c._a){c._a=mk(c);c._b=mk(c)}
+  const u=uOf(w);if(inp._w!==w){inp._w=w;pl(inp,{h:125,x:{min:0,max:N,step:100},y:{label:'vstup u',min:-1.4,max:2.6,ticks:[-1,1]},series:[{...ST,data:xy(u),c:4}],areas:zone,lines:w==='j'?[{x:CH,c:2,label:'soustava se změní'}]:[],tip:false})}
+  pl(c._a,{title:ME.find(q=>q[0]===m)[1],h:215,x:{min:0,max:N,step:250},y:{label:'odhad a',min:-1.05,max:-.35,step:.1},series:[{...ST,data:[[0,-.8],[CH,-aOf(w,CH)],[N,-aOf(w,N)]],...TRUE,label:undefined},{data:X.map((k,i)=>[k,B[i].mid]),c:1}],areas:[...zone,...bandOf(X,B,1,[-1.05,-.35])],lines:ln,tip:false});
+  pl(c._b,{h:105,x:{label:'k (vzorek)',min:0,max:N,step:250},y:{label:'λ',min:.78,max:1.02,ticks:[.8,.9,1]},series:[{data:R[0].L,c:6}],areas:zone,lines:ln,tip:false});
+  const wd=(a,b)=>{let s=0,n=0;X.forEach((k,i)=>{if(k>=a&&k<b){s+=B[i].hi-B[i].lo;n++}});return s/n/2};
+  if(w==='j'){let t=0;X.forEach((k,i)=>{if(k>=CH&&Math.abs(B[i].mid+.5)>.1)t=k-CH});const ok=t<450;say(`V klidu kolísá o ± ${nv(wd(250,CH),3,{w:5})}.<br>${ok?`Změnu dožene za ${nv(t,0,{w:3})} vzorků.`:vd(false,'změnu nezachytí')}`)}
+  else{const P=R.map(r=>r.P).sort((a,b)=>a-b)[20];say(`Bez pohybu kolísá o ± ${nv(wd(500,840),3,{w:5})}.<br>Nejistota <b>P</b> naroste nejvýš na ${nv(P,2,{w:5})}.`)}}});host.insertBefore(inp.nextSibling,inp)});
 
 /* ================= finite word length: P against U D Uᵀ ================= */
 hot('w-odm',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host,3),N=200;const v=S.ui.controls(box,[{id:'b',label:'bity mantisy',min:8,max:24,value:12,step:1,int:true},{id:'l',label:'zapomínání \\(\\lambda\\)',value:'0.98',options:[['1','1 (nezapomíná)'],['0.98','0,98']]}],()=>draw());
@@ -445,15 +470,15 @@ hot('w-odm',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host,3),N=2
 
 /* ================= instrumental variables ================= */
 /* equation error of the demo system y(k)=0.8y(k−1)+0.5u(k−1)+ν(k) for each kind of noise */
-const NU={arx:['\\nu(k)=e(k)','jen dnešní šum, stačí už \\(d=0\\)'],oe:['\\nu(k)=e(k)-0{,}8\\,e(k-1)','dnešní a včerejší šum, stačí \\(d=1\\)'],armax:['\\nu(k)=e(k)+0{,}8\\,e(k-1)','dnešní a včerejší šum, stačí \\(d=1\\)'],ararx:['\\nu(k)=0{,}85\\,\\nu(k-1)+e(k)','všechny staré šumy, žádné \\(d\\) nestačí úplně']};
+const NU={arx:['\\nu(k)=e(k)','jen dnešní šum, stačí i obyčejné nejmenší čtverce'],oe:['\\nu(k)=e(k)-0{,}8\\,e(k-1)','dnešní a včerejší šum, stačí \\(d=1\\)'],armax:['\\nu(k)=e(k)+0{,}8\\,e(k-1)','dnešní a včerejší šum, stačí \\(d=1\\)'],ararx:['\\nu(k)=0{,}85\\,\\nu(k-1)+e(k)','všechny staré šumy, žádné \\(d\\) nestačí úplně']};
 /* exact correlations of the instrument y(k−1−d) with the equation error ν(k) and with the regressor y(k−1), from impulse responses */
 const ivCor=(kind,s,D)=>{const n=400,imp=Array.from({length:n},(_,k)=>k?0:1),ac=(f,g,m)=>{let q=0;for(let i=0;i+m<n;i++)q+=f[i]*g[i+m];return q},x=filt(S1.b,conv(S1.a,[1,-.3]),imp),[nb,na]=NOISE[kind][1](S1.a),h=filt(nb,na,imp),nu=filt(S1.a,[1],h),Vx=ac(x,x,0),g=s*s*Vx/ac(h,h,0),Vy=Vx*(1+s*s),Vn=g*ac(nu,nu,0);
  return Array.from({length:D+1},(_,d)=>({d,e:g*ac(h,nu,d+1)/Math.sqrt(Vy*Vn),r:(ac(x,x,d)+g*ac(h,h,d))/Vy}))};
-hot('w-iv',host=>{const box=mk(host),eq=line(host,2),cor=mk(host),say=line(host,2),c=mk(host),out=line(host,4);keep(host.children[1],80);const v=S.ui.controls(box,[{id:'k',label:'odkud je šum',value:'oe',options:NOPT},sgl('z','šum / signál',.05,1.5,.6,2),{id:'d',label:'zpoždění výstupů \\(d\\)',min:0,max:12,value:1,step:1,int:true},{id:'N',label:'počet vzorků \\(N\\)',min:100,max:1500,value:400,step:100,int:true}],()=>draw());
+hot('w-iv',host=>{const box=mk(host),eq=line(host,2),cor=mk(host),say=line(host,2),c=mk(host),out=line(host,4);keep(host.children[1],80);const v=S.ui.controls(box,[{id:'k',label:'odkud je šum',value:'oe',options:NOPT},sgl('z','šum / signál',.05,1.5,.6,2),{id:'d',label:'zpoždění výstupů \\(d\\)',min:1,max:12,value:1,step:1,int:true},{id:'N',label:'počet vzorků \\(N\\)',min:100,max:1500,value:400,step:100,int:true}],()=>draw());
  function draw(){const d=R0(v.d),o={N:R0(v.N),s:v.z,kind:v.k,d,runs:70},L=cloudData('ls',o),V=cloudData('ivd',o),M=cloudData('ivm',o),C=ivCor(v.k,v.z,12),e=Math.abs(C[d].e/C[d].r); /* what matters is the ratio of both correlations */
   eq(`Chyba rovnice: \\(${NU[v.k][0]}\\)<br>Obsahuje ${NU[v.k][1]}.`);
   const stem=(q,o,c,label)=>C.map((p,i)=>({data:[[p.d+o,0],[p.d+o,p[q]]],c,tip:false,...(i?{}:{label})}));
-  pl(cor,{h:230,x:{label:'zpoždění d',min:-.6,max:12.6,ticks:C.map(p=>p.d)},y:{label:'korelace',min:-.6,max:1.05,ticks:[-.5,0,.5,1]},series:[...stem('r',-.13,1,'s regresorem (má být velká)'),...stem('e',.13,2,'s chybou rovnice (má být 0)')],marks:C.flatMap(p=>[{x:p.d-.13,y:p.r,shape:'dot',c:1},{x:p.d+.13,y:p.e,shape:'dot',c:2}]),areas:[{x0:d-.45,x1:d+.45,c:4}],legend:true,tip:false});
+  pl(cor,{h:230,x:{label:'zpoždění d (0 = nejmenší čtverce)',min:-.6,max:12.6,ticks:C.map(p=>p.d)},y:{label:'korelace',min:-.6,max:1.05,ticks:[-.5,0,.5,1]},series:[...stem('r',-.13,1,'s regresorem (má být velká)'),...stem('e',.13,2,'s chybou rovnice (má být 0)')],marks:C.flatMap(p=>[{x:p.d-.13,y:p.r,shape:'dot',c:1},{x:p.d+.13,y:p.e,shape:'dot',c:2}]),areas:[{x0:d-.45,x1:d+.45,c:4}],legend:true,tip:false});
   say(`Pro <i>d</i> = ${nv(d,0,{w:2})} je korelace \\(y(k-1-d)\\) s chybou rovnice ${nv(C[d].e,2,{sign:true,w:5})}: ${vd(e<1e-6?true:e<.05?null:false,e<1e-6?'nekorelované, zpoždění stačí':e<.05?'slabě korelované, malé vychýlení':'korelované, odhad se vychýlí')}`);
   cloudPlot(c,[{P:L,c:2,label:'nejmenší čtverce'},{P:V,c:4,label:'zpožděné výstupy'},{P:M,c:1,label:'pomocný model'}],340,[-1.1,-.1,.2,.8]);const f=P=>{const q=stat(P);return `posun ${nv(q.bias,3,{w:6})}, rozptýlení ${nv(q.spread,3,{w:6})}`};
   out(`Nejmenší čtverce: ${f(L)}<br>Zpožděné výstupy: ${f(V)}<br>Pomocný model: ${f(M)}`)}draw()});

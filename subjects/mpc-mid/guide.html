@@ -505,10 +505,16 @@
 <li><b>Pokaždé jinak:</b> stejná chyba s cenami skoro nehne.</li>
 </ul>
 <p>V nejmenších čtvercích je účtenka jeden řádek matice \( \Phi \), počty kusů jsou její sloupce a ceny jsou hledané parametry. Když je jeden sloupec násobkem druhého, jsou <b>lineárně závislé</b> a \( \Phi^{\mathsf T}\Phi \) nejde invertovat.</p>
-<h3 id="udoli">Údolí chyby: jedno dno, nebo nekonečný žlab</h3>
-<p>Totéž u dynamické soustavy. Na osách jsou parametry modelu <i>a</i>, <i>b</i>. Každá čára spojuje modely, které se na datech pletou stejně. Čti to jako mapu: hledáš dno údolí.</p>
+<h3 id="udoli">Vstup stojí: různé soustavy vypadají stejně</h3>
+<p>Totéž u dynamické soustavy \( y(k)+a\,y(k-1)=b\,u(k-1) \). Změřil jsi výstup a máš tři modely, každý jinak rychlý. Který je správný?</p>
 <div id="w-udoli"></div>
-<p>U konstantního vstupu je výstup po ustálení také konstantní a z rovnice \( y+a\,y=b\,u \) zbyde jen podíl \( \dfrac{b}{1+a} \). <b>Každá dvojice se stejným podílem sedí dokonale</b>, i když popisuje úplně jinou soustavu. Šum v rovnici soustavu trochu rozhýbe, žlab ale zůstane plochý.</p>
+<p><b>Proč to ze stojícího vstupu nejde poznat:</b> ustálený výstup je pořád stejný, \( y(k)=y(k-1)=y \). Z rovnice zbyde \( y\,(1+a)=b\,u \), takže data prozradí jen podíl</p>
+\[ \frac yu=\frac b{1+a} \]
+<div class="scroll"><table><thead><tr><th></th><th>Model A</th><th>Model B</th><th>Model C</th></tr></thead><tbody>
+<tr><th><i>a</i>, <i>b</i></th><td>−0,5; 1,25</td><td>−0,8; 0,5</td><td>−0,95; 0,125</td></tr>
+<tr><th>\( \dfrac b{1+a} \)</th><td>2,5</td><td>2,5</td><td>2,5</td></tr>
+</tbody></table></div>
+<p>To je účtenka se stejným poměrem: jedna rovnice pro dvě neznámé. Konstantní vstup prozradí <b>zesílení, ale ne rychlost</b>. Tu uvidíš, až se vstup změní.</p>
 <h3 id="jedna-frekvence">Jedna frekvence: dva různé modely sedí na data stejně</h3>
 <p>Na pružině visí závaží. Tlačíš na něj silou, která se mění jako sinusovka, a měříš jeho polohu. Z těch dat chceš zjistit <b>hmotnost závaží <i>m</i></b> a <b>tuhost pružiny <i>k</i></b>. Máš dva kandidáty:</p>
 <ul>
@@ -585,8 +591,15 @@
 <p>Dosud byl vstup přesné číslo, protože ho posíláš ty sám. Někdy ho ale taky jen měříš, třeba průtok ventilem. Šum je pak v obou signálech a odhad se vychýlí i tehdy, když v regresoru staré výstupy vůbec nejsou.</p>
 <ul>
 <li><b>Nejjednodušší obrana:</b> do výpočtu dej hodnotu, kterou jsi do akčního členu poslal, ne tu změřenou. Smí se to, jen když ji akční člen opravdu provede.</li>
-<li><b>Úplné nejmenší čtverce</b> (total least squares) připustí chybu ve všech sloupcích. U prokládání přímky to znamená měřit <b>kolmou</b> vzdálenost bodů místo svislé. Musíš ale vědět, jak velký je šum v jednom signálu proti druhému, a odhad bývá rozkolísanější.</li>
+<li><b>Úplné nejmenší čtverce</b> (total least squares) počítají s chybou ve všech sloupcích matice \( \Phi \), nejen ve výstupu.</li>
 </ul>
+<p>Rozdíl je nejlíp vidět na prokládání přímky. Obyčejné nejmenší čtverce zmenšují <b>svislé</b> vzdálenosti, protože věří, že <i>x</i> je přesné. Úplné zmenšují <b>kolmé</b> vzdálenosti.</p>
+<div id="w-tls"></div>
+<ul>
+<li><b>Šum v obou souřadnicích:</b> svislé vzdálenosti dají moc plochou přímku, kolmé sedí.</li>
+<li><b>Šum jen svisle:</b> je to naopak. Kolmé vzdálenosti počítají s šumem, který tam není.</li>
+</ul>
+<p>Kolmá vzdálenost platí pro <b>stejně velký šum</b> v obou souřadnicích. Musíš tedy vědět, jak velký je šum v jednom signálu proti druhému.</p>
 </div></details>
 <h3 id="dve-cesty">Dvě cesty ven</h3>
 <div class="g2">
@@ -676,18 +689,23 @@
 </div></details>
 <h3 id="zapominani">Zapomínání: sledovat změny, nebo mít klidný odhad</h3>
 <p>Bez zapomínání <b>P</b> klesá k nule a metoda po čase přestane reagovat. Koeficient \( \lambda\lt1 \) dá vzorku starému <i>i</i> kroků váhu \( \lambda^i \). Paměť je zhruba \( \dfrac{1}{1-\lambda} \) vzorků.</p>
+<h4 id="promenne-zapominani">Proměnné zapomínání</h4>
+<p>Koeficient sám dorůstá k jedné, takže se metoda postupně uklidní:</p>
+\[ \lambda(k)=\lambda_0\,\lambda(k-1)+1-\lambda_0 \]
+<p>Typicky \( \lambda_0=0{,}99 \) a \( \lambda(0)=0{,}95 \). Na cvičení se navíc <b>při skoku vstupu vrátí na 0,95</b>. Právě tehdy totiž přicházejí nové informace o soustavě.</p>
+<p>V ukázce jsou čtyři způsoby vedle sebe na stejném vstupu. Poslední je navíc proti přednášce: \( \lambda \) klesne, až když předpověď začne chybovat.</p>
 <div id="w-zap"></div>
 <ul>
-<li><b>Soustava se skokem změní:</b> porovnej \( \lambda=1 \) a 0,95. Bez zapomínání se odhad k nové hodnotě plazí.</li>
-<li><b>Nic se nemění:</b> každé \( \lambda\lt1 \) jen škodí, odhad trvale kolísá a nikdy se neustálí.</li>
-<li><b>Vstup ztuhne:</b> staré informace se zapomínají a nové nepřicházejí. <b>P</b> roste exponenciálně a první pohyb nebo šum pak odhad vystřelí. Říká se tomu navíjení <b>P</b>. Nejlíp je vidět pro \( \lambda=0{,}9 \).</li>
+<li><b>Chvíli po změně odhad jde i špatným směrem.</b> Vstup se zrovna nehýbe, takže data o novém <i>a</i> skoro nic neříkají. Správně se chytí až s dalšími skoky vstupu.</li>
+<li><b>Stálé \( \lambda \)</b> změnu dožene, ale odhad pořád kolísá.</li>
+<li><b>Proměnné</b> reaguje na skok vstupu, ne na změnu soustavy. Dožene ji o něco později, ale mezi skoky je klidnější. Když vstup skáče často, \( \lambda \) nestihne dorůst a chová se to jako stálé zapomínání.</li>
+<li><b>Podle chyby:</b> dokud model sedí, skoro nezapomíná. Citlivost na chybu ale musíš dobře nastavit, jinak spustí i na šum nebo přehlédne pomalou změnu.</li>
+<li><b>Vstup ztuhne:</b> stálé zapomínání staré informace ztrácí a nové nepřicházejí. <b>P</b> roste exponenciálně a první pohyb nebo šum pak odhad vystřelí. Říká se tomu navíjení <b>P</b>.</li>
 </ul>
 <h4 id="zapominani-cas">Paměť si urči v sekundách, ne ve vzorcích</h4>
 <p>Pro \( \lambda=0{,}95 \) si metoda pamatuje asi 20 vzorků. Při vzorkování po 0,1 s jsou to 2 s, při vzorkování po 0,01 s už jen 0,2 s. <b>Stejné \( \lambda \) teď zapomíná desetkrát rychleji.</b> Nejdřív si proto řekni, za jakou dobu \( T_\lambda \) mají data zestárnout, a \( \lambda \) dopočítej:</p>
 \[ \lambda=\mathrm e^{-T_s/T_\lambda} \]
 <p>Příklad: paměť 10 s a perioda 0,05 s dají \( \lambda=\mathrm e^{-0{,}005}=0{,}995 \). Vzorek starý 10 s má pak váhu už jen 37 %.</p>
-<h4 id="promenne-zapominani">Proměnné zapomínání</h4>
-<p>Na začátku je dobré zapomenout nepřesný start, později už ne. Používá se \( \lambda(k)=\lambda_0\,\lambda(k-1)+1-\lambda_0 \), typicky s \( \lambda_0=0{,}99 \) a \( \lambda(0)=0{,}95 \). Metoda tak nejdřív rychle zapomíná a postupně se uklidní, protože hodnota sama doroste k jedné. Na cvičení se navíc při každé výrazné změně vstupu vrátí zpátky na 0,95: právě tehdy přicházejí nové informace. Zkus to v ukázce u vstupu, který ztuhne: <i>P</i> pak naroste mnohem méně.</p>
 <details id="navijeni"><summary>Co s navíjením P</summary><div>
 <ul>
 <li>Když se vstup nehýbe, odhad zmraz a <b>P</b> neměň.</li>
@@ -739,12 +757,12 @@
 <p>Soustava je pořád stejná, 1. řádu:</p>
 \[ y(k)=0{,}8\,y(k-1)+0{,}5\,u(k-1)+\nu(k) \]
 <p>Mění se jen chyba rovnice \( \nu \), a právě ta rozhoduje, jaké zpoždění stačí. V \( y(k-1-d) \) jsou šumy \( e(k-1-d) \) a starší. <b>Žádný z nich nesmí být zároveň v \( \nu(k) \).</b></p>
-<p>Zkus \( d=0 \), to jsou obyčejné nejmenší čtverce. Pak \( d=1 \) a zvyšuj až na 12. Totéž zopakuj pro jiný šum.</p>
+<p>Začni na \( d=1 \) a zvyšuj až na 12. Totéž zopakuj pro jiný šum. Bez zpoždění (\( d=0 \)) by to byly obyčejné nejmenší čtverce, ty jsou v ukázce pro srovnání.</p>
 <div id="w-iv"></div>
 <ul>
 <li><b>Bílý na snímači a barevný MA:</b> chyba rovnice sahá o jeden vzorek zpátky. Od \( d=1 \) je korelace přesně nula a posun zmizí. Další zpoždění už jen oslabí souvislost s regresorem a rozhází mrak.</li>
 <li><b>Barevný AR:</b> chyba rovnice si pamatuje celou minulost. Korelace s ní při větším <i>d</i> slábne, ale skoro stejně rychle slábne i souvislost s regresorem. Vychýlení proto delší zpoždění neodstraní, pomůže pomocný model.</li>
-<li><b>Bílý v rovnici:</b> nekorelované je to už pro \( d=0 \). Pomocné proměnné nic nezlepší, jen přidají rozptyl.</li>
+<li><b>Bílý v rovnici:</b> regresor s chybou nesouvisí ani bez zpoždění. Pomocné proměnné nic nezlepší, jen přidají rozptyl.</li>
 <li><b>Vyšší řád:</b> šum na snímači u soustavy řádu <i>n</i> sahá v chybě rovnice o <i>n</i> vzorků zpátky, stačí tedy \( d=n \).</li>
 </ul>
 <div class="box example" data-t="sestavení matic"><p>Soustava 1. řádu, zpožděné výstupy s \( d=1 \). Naměřeno \( y=0;\ 2;\ 1;\ 2{,}5;\ 1{,}4 \) a \( u=1;\ 0;\ 1;\ 0 \) pro \( k=0,1,2,\ldots \) První rovnice, pro kterou existuje \( y(k-2) \), je \( k=2 \):</p>
