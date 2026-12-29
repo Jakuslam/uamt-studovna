@@ -83,7 +83,7 @@ cards:[
 ['mereni',0,'Kolik bodů je potřeba k určení projektivní transformace rovina–rovina a proč?','4 body (8 neznámých matice 3×3 s h33 = 1, každý bod dá 2 rovnice).'],
 ['mereni',0,'Co je subpixelové měření?','Určení polohy hrany přesněji než na 1 pixel z průběhu jasu přes několik pixelů (inflexní bod, parabola, proložení mnoha bodů).'],
 ['tri',1,'Na čem závisí přesnost aktivní triangulace?','Lepší s větší bází, vyšším rozlišením a delším ohniskem; horší s větším čipem (pixely) a větší vzdáleností.'],
-['tri',1,'Jaký kalibrační model se používá v úloze 2 a jak se řeší?','l = (k·t1 + t2)/(k·t3 + 1) → k·t1 + t2 − l·k·t3 = l → Bt = L → t = (BᵀB)⁻¹BᵀL. Aspoň 3 body.'],
+['tri',1,'Jaký kalibrační model se používá v úloze 2 a jak se řeší?','l = (k·t1 + t2)/(k·t3 + 1) → k·t1 + t2 − l·k·t3 = l → Bt = L → t = (B<sup>T</sup>B)<sup>−1</sup>B<sup>T</sup>L. Aspoň 3 body.'],
 ['tri',1,'Vzorce pro stereo s rovnoběžnými osami?','p = x′ − x″; X = x′·b/p; Y = y′·b/p; Z = f·b/p.'],
 ['tri',1,'Jak ovlivní báze stereo měření?','Větší báze = větší paralaxa = přesnější hloubka, ale menší společně viditelný prostor. Volí se největší, při které obě kamery vidí celý objekt.'],
 ['tri',1,'Jak roste chyba hloubky se vzdáleností ve stereu?','ΔZ ≈ Z²/(f·b)·Δp – s kvadrátem vzdálenosti.'],
@@ -127,7 +127,7 @@ cards:[
 ['segm',0,'Snakes vs. level-set – hlavní rozdíl?','Snakes deformují přímo konturu (citlivé na inicializaci, neumí změnit topologii). Level-set mění funkci, kontura je její nulová hladina → umí dělení a slučování objektů.'],
 ['popis',0,'Co měří energie a entropie histogramu?','Energie Σ p² = uniformita (1 pro jednolitý jas). Entropie −Σ p·log₂ p = neuspořádanost (maximum pro rovnoměrný histogram).'],
 ['popis',0,'Kdy pomůže jádrová (kernel) PCA?','Když třídy nejsou lineárně oddělitelné (např. soustředná mezikruží) – nelineární transformace je převede na oddělitelné.'],
-['klas',0,'Čím se liší Mahalanobisova vzdálenost od Eukleidovské?','√((X − V)ᵀ Σ⁻¹ (X − V)) – zohlední rozptyl a korelaci příznaků (kovarianční matice). Eukleidovská selže při různých rozsazích a korelaci.'],
+['klas',0,'Čím se liší Mahalanobisova vzdálenost od Eukleidovské?','√((X − V)<sup>T</sup> Σ<sup>−1</sup> (X − V)) – zohlední rozptyl a korelaci příznaků (kovarianční matice). Eukleidovská selže při různých rozsazích a korelaci.'],
 ['klas',0,'Čím je zvláštní levo-pravý Markovův model?','Stav se nemůže vrátit (a_ij = 0 pro j < i): jen smyčka, krok vpřed nebo skok. Použití pro časové posloupnosti, např. rozpoznávání řeči.'],
 ['ocr',0,'Proč se Braillovo písmo snímá šikmým světlem?','Body i papír mají stejnou barvu; šikmé světlo vytvoří u každého bodu dvojici světlo + stín. Difúzní světlo by reliéf skrylo.'],
 ['tri',0,'Jak se z interferogramu určí deformace a co interferometrie neumí?','d_z = (λ/2)·ΔS, ΔS = změna interferenčního řádu. Jednoznačná jen v rozsahu λ/2 a nepozná, zda řád roste, či klesá.'],
@@ -542,7 +542,7 @@ if($('#clPlot')){
  draw()}
 /* ---------- Stereo top view ---------- */
 if($('#stSv')){const sv=$('#stSv');
- const V=S.ui.controls($('#stCtl'),[{id:'b',label:'Báze bₓ',min:50,max:800,step:10,value:300,unit:'mm',digits:3},{id:'X',label:'Bod X',min:-600,max:600,step:10,value:100,unit:'mm',digits:3},{id:'Z',label:'Bod Z',min:400,max:2500,step:10,value:1500,unit:'mm',digits:4}],()=>draw());
+ const V=S.ui.controls($('#stCtl'),[{id:'b',label:'Báze b<sub>x</sub>',min:50,max:800,step:10,value:300,unit:'mm',digits:3},{id:'X',label:'Bod X',min:-600,max:600,step:10,value:100,unit:'mm',digits:3},{id:'Z',label:'Bod Z',min:400,max:2500,step:10,value:1500,unit:'mm',digits:4}],()=>draw());
  const fpx=12/.00465,HW=640,s=200/2500,cx=210,cy=222,P=(X,Z)=>`${(cx+X*s).toFixed(1)} ${(cy-Z*s).toFixed(1)}`;
  function draw(){const b=V.b,X=V.X,Z=V.Z,xl=-b/2,xr=b/2,t=HW/fpx,ZM=2600;
   const x1=fpx*(X-xl)/Z,x2=fpx*(X-xr)/Z,p=x1-x2,in1=Math.abs(x1)<=HW,in2=Math.abs(x2)<=HW;
@@ -551,7 +551,7 @@ if($('#stSv')){const sv=$('#stSv');
   h+=`<path d="M${P(xl,0)}L${P(X,Z)}" stroke="var(--red)" stroke-width="1.6"/><path d="M${P(xr,0)}L${P(X,Z)}" stroke="var(--sl)" stroke-width="1.6"/>`;
   h+=`<circle cx="${cx+X*s}" cy="${cy-Z*s}" r="5" fill="${in1&&in2?'var(--ink)':'var(--mut)'}"/><text x="${cx+X*s+8}" y="${cy-Z*s-6}" font-size="12" fill="var(--ink)" class="halo">P</text>`;
   for(const[x,c,l]of [[xl,'var(--red)','L'],[xr,'var(--sl)','P']])h+=`<rect x="${cx+x*s-9}" y="${cy-2}" width="18" height="14" rx="2" fill="${c}"/><text x="${cx+x*s}" y="${cy+9}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${l}</text>`;
-  h+=`<path d="M${cx+xl*s} ${cy+22}H${cx+xr*s}" stroke="var(--ink)"/><path d="M${cx+xl*s} ${cy+18}v8M${cx+xr*s} ${cy+18}v8" stroke="var(--ink)"/><text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">bₓ = ${b} mm</text>`;
+  h+=`<path d="M${cx+xl*s} ${cy+22}H${cx+xr*s}" stroke="var(--ink)"/><path d="M${cx+xl*s} ${cy+18}v8M${cx+xr*s} ${cy+18}v8" stroke="var(--ink)"/><text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">b<tspan dy="3" font-size="9">x</tspan><tspan dy="-3"> = ${b} mm</tspan></text>`;
   sv.innerHTML=h;
   $('#stOut').innerHTML=!(in1&&in2)?`Bod není vidět z ${in1?'pravé':in2?'levé':'žádné'} kamery – paralaxu nelze změřit.`:`x′ = ${nv(x1,1,{sign:true,w:6})} px, x″ = ${nv(x2,1,{sign:true,w:6})} px · p = ${nv(p,1,{w:5})} px · Z = f·b/p = ${nv(fpx*b/p,0,{w:5})} mm · chyba 1 px v p ≈ ${nv(Z*Z/(fpx*b),1,{w:5})} mm`}
  draw()}

@@ -867,7 +867,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <li><b>Watershed</b> (rozvodí) – jas = výška terénu, terén se zaplavuje z lokálních minim; kde by se voda dvou povodí slila, postaví se hráz. Na šumu dává příliš mnoho oblastí → předzpracování, minimální výška hráze, dodatečné spojení.</li></ul></div>
 <div class="card"><ul>
 <li><b>Shluková analýza</b> – každý pixel = vektor vlastností (barva, okolí, poloha; <b>normalizované</b>), v N-rozměrném prostoru tvoří shluky. Učení <b>bez učitele</b>. Vzdálenost Manhattan (k = 1), Eukleidovská (k = 2), Čebyševova (max).</li>
-<li><b>K-means</b> – zadáš počet shluků K. Opakuj: (a) přiřaď každý vzor nejbližšímu středu μⱼ, (b) přepočítej středy jako průměr přiřazených vzorů; skonči, když se žádný vzor nepřesune. Hranice mezi středy tvoří Voroného diagram.</li>
+<li><b>K-means</b> – zadáš počet shluků K. Opakuj: (a) přiřaď každý vzor nejbližšímu středu μ<sub>j</sub>, (b) přepočítej středy jako průměr přiřazených vzorů; skonči, když se žádný vzor nepřesune. Hranice mezi středy tvoří Voroného diagram.</li>
 <li><b>Mean-shift</b> – v okně kolem vzoru spočítej těžiště (maximum hustoty), posuň se tam a opakuj, dokud se poloha mění. Vzory, které dokonvergují do stejného maxima, tvoří shluk; počet shluků se nezadává. Prostor např. [x, y, jas] nebo [x, y, r, g, b].</li></ul></div>
 </div>
 <details><summary>Znalostní metody: srovnání se vzorem, AAM</summary><div>

@@ -159,7 +159,7 @@ add('tri',1,2,'kalibrace-mnc',()=>pick([
  ()=>NU('Kolik kalibračních bodů je minimálně potřeba pro model l = (k·t₁ + t₂)/(k·t₃ + 1)?',3,.1,'','Tři neznámé t₁, t₂, t₃.'),
  ()=>S('Jak vypadá řádek matice B soustavy Bt = L pro kalibrační bod (k, l)?','[k, 1, −l·k]',['[k, l, 1]','[1, k, k²]','[k, 1, l]','[l, k, −1]'],'Z k·t₁ + t₂ − l·k·t₃ = l.'),
  ()=>S('Proč se v úloze 2 používá kalibrace místo výpočtu z geometrie?','geometrie (báze, f, čip) se změří nepřesně a výpočet je náročný',['geometrie se nedá spočítat','kalibrace nepotřebuje měření vzdáleností','řádková kamera nemá ohnisko','kvůli laserové bezpečnosti'],''),
- ()=>S('Jaký je vzorec pro řešení přeurčené soustavy Bt = L nejmenšími čtverci?','t = (BᵀB)⁻¹BᵀL',['t = B⁻¹L','t = BᵀL','t = L/B','t = (BBᵀ)⁻¹L'],'Pseudoinverze B⁺.')])());
+ ()=>S('Jaký je vzorec pro řešení přeurčené soustavy Bt = L nejmenšími čtverci?','t = (B<sup>T</sup>B)<sup>−1</sup>B<sup>T</sup>L',['t = B<sup>−1</sup>L','t = B<sup>T</sup>L','t = L/B','t = (BB<sup>T</sup>)<sup>−1</sup>L'],'Pseudoinverze B<sup>+</sup>.')])());
 add('tri',1,3,'stereo-vzorce',()=>pick([
  ()=>{const f=pick([1200,2580,3000]),b=pick([100,200,300]),p=+(20+R(200)).toFixed(0);return NU(`Stereo s rovnoběžnými osami: f = ${f} px, báze ${b} mm, paralaxa ${p} px. Jaká je hloubka Z?`,+(f*b/p).toFixed(1),Math.max(1,f*b/p*.005),'mm',`Z = f·b/p = ${fmt(f*b/p,1)} mm.`)},
  ()=>{const x1=40+R(200),x2=x1-(20+R(60)),b=pick([100,200]);return NU(`Bod má v levém snímku x′ = ${x1} px, v pravém x″ = ${x2} px, báze ${b} mm. Jaká je souřadnice X bodu?`,+(x1*b/(x1-x2)).toFixed(1),.5,'mm',`Paralaxa p = x′ − x″ = ${x1-x2} px; X = x′·b/p = ${fmt(x1*b/(x1-x2),1)} mm.`)},
@@ -167,7 +167,7 @@ add('tri',1,3,'stereo-vzorce',()=>pick([
  ()=>{const Z=pick([1000,2000,3000]),f=2580,b=pick([100,300]);return NU(`Stereo: f = ${f} px, báze ${b} mm, vzdálenost ${Z} mm. O kolik mm se změní hloubka při chybě paralaxy 1 px?`,+(Z*Z/(f*b)).toFixed(2),Math.max(.05,Z*Z/(f*b)*.02),'mm',`Z = f·b/p → ΔZ ≈ Z²/(f·b)·Δp = ${Z}²/(${f}·${b}) = ${fmt(Z*Z/(f*b),2)} mm.`)}])());
 add('tri',0,2,'metody3d',()=>pick([
  ()=>MT('Přiřaď metodu 3D měření k principu.',[['dálkoměr měřící dobu letu pulzu','dToF'],['fázový posun modulovaného světla','iToF'],['série snímků při změně zaostření','shape-from-focus'],['interference předmětové a referenční vlny','interferometrie']],''),
- ()=>S('Co popisuje fundamentální matice?','epipolární geometrii dvou kamer (x_Rᵀ F x_L = 0)',['zkreslení objektivu','vnitřní parametry jedné kamery','transformaci barev','Houghův prostor'],''),
+ ()=>S('Co popisuje fundamentální matice?','epipolární geometrii dvou kamer (x_R<sup>T</sup> F x_L = 0)',['zkreslení objektivu','vnitřní parametry jedné kamery','transformaci barev','Houghův prostor'],''),
  ()=>S('Proč je interferometrie jednoznačná jen v rozsahu λ/2?','z interferogramu nejde poznat, zda řád roste, nebo klesá',['laser má malý výkon','kamera má malé rozlišení','záření se ohýbá','kvůli šumu'],'')])());
 
 /* ---------- DESCRIPTION ---------- */
@@ -270,7 +270,7 @@ add('popis',0,2,'histogram-deskriptory',()=>{const h=pick([[0,0,8,0],[4,4,4,4],[
   :NU(`Histogram objektu má četnosti ${h.join(', ')} (úrovně 0–3). Spočítej entropii histogramu.`,+et.toFixed(3),.01,'bit',`p = ${p.map(v=>fmt(v,3)).join(', ')}; entropie −Σ p·log₂ p = ${fmt(et,3)} bit.`)});
 add('klas',0,2,'metriky',()=>pick([
  ()=>{const dx=pick([1,2,3,4]),dy=pick([.05,.1,.2]),sx=pick([2,4,5]),sy=pick([.05,.1]);const d=Math.sqrt((dx/sx)**2+(dy/sy)**2);return NU(`Příznaky jsou nekorelované se směrodatnými odchylkami σ₁ = ${sx}, σ₂ = ${fmt(sy,2)}. Vzor se od etalonu liší o Δ = (${dx}; ${fmt(dy,2)}). Jaká je Mahalanobisova vzdálenost?`,+d.toFixed(3),.01,'',`√((${dx}/${sx})² + (${fmt(dy,2)}/${fmt(sy,2)})²) = ${fmt(d,3)}. Eukleidovsky by vyšlo ${fmt(Math.hypot(dx,dy),3)} – rozhodla by jen první složka.`)},
- ()=>MT('Přiřaď metriku.',[['√Σ(xᵢ − vᵢ)²','Eukleidovská'],['Σ|xᵢ − vᵢ|','Manhattan'],['max|xᵢ − vᵢ|','Čebyševova'],['√((X − V)ᵀ Σ⁻¹ (X − V))','Mahalanobisova']],'')])());
+ ()=>MT('Přiřaď metriku.',[['√Σ(x<sub>i</sub> − v<sub>i</sub>)<sup>2</sup>','Eukleidovská'],['Σ|x<sub>i</sub> − v<sub>i</sub>|','Manhattan'],['max|x<sub>i</sub> − v<sub>i</sub>|','Čebyševova'],['√((X − V)<sup>T</sup> Σ<sup>−1</sup> (X − V))','Mahalanobisova']],'')])());
 add('klas',0,1,'boosting',()=>S('Který Markovův model se typicky používá pro rozpoznávání řeči?','levo-pravý (jen přechody vpřed)',['ergodický (každý s každým)','model bez smyček','model s jedním stavem','plně skrytý bez přechodů'],'a_ij = 0 pro j < i.'));
 add('ocr',0,1,'carove',()=>S('Jaké osvětlení zvolíš pro strojové čtení Braillova písma?','šikmé směrové (body vrhají stín)',['difúzní kopule','zadní (transmisní)','koaxiální bílé','UV pro fluorescenci'],'Body i papír mají stejnou barvu – rozliší je jen světlo a stín.'));
 add('tri',0,1,'metody3d',()=>pick([
@@ -323,7 +323,7 @@ add('mereni',1,1,'lokalizace',()=>pick([
  ()=>{const b1=40+R(40),b2=b1+60+R(80);return NU(`Okraje láhve v jednom sloupci jsou b₁ = ${b1} px a b₂ = ${b2} px. Kde je střed?`,(b1+b2)/2,.1,'px',`c = ½(b₁ + b₂) = ${fmt((b1+b2)/2,1)} px.`)}])());
 add('mereni',0,1,'homogenni',()=>pick([
  ()=>{const w=pick([2,4,5,0.5]),x=R(20)+1,y=R(20)+1;return NU(`Bod má homogenní souřadnice (${fmt(w*x,1)}; ${fmt(w*y,1)}; ${fmt(w,1)}). Jaká je jeho skutečná souřadnice x?`,x,.01,'',`Vyděl poslední složkou: x = ${fmt(w*x,1)}/${fmt(w,1)} = ${x}.`)},
- ()=>S('Jak v homogenních souřadnicích dostaneš přímku procházející dvěma body p₁, p₂?','vektorovým součinem p₁ × p₂',['skalárním součinem p₁ · p₂','součtem p₁ + p₂','rozdílem p₁ − p₂','maticí 3 × 3 z obou bodů'],'Bod a přímka jsou duální: l = p₁ × p₂, průsečík p = l₁ × l₂, bod leží na přímce, když lᵀp = 0.'),
+ ()=>S('Jak v homogenních souřadnicích dostaneš přímku procházející dvěma body p₁, p₂?','vektorovým součinem p₁ × p₂',['skalárním součinem p₁ · p₂','součtem p₁ + p₂','rozdílem p₁ − p₂','maticí 3 × 3 z obou bodů'],'Bod a přímka jsou duální: l = p₁ × p₂, průsečík p = l₁ × l₂, bod leží na přímce, když l<sup>T</sup>p = 0.'),
  ()=>S('Proč se při kalibraci rovnice typu a = (t₁₁b + t₁₂)/(t₂₁b + t₂₂) přenásobují jmenovatelem?','aby byla chyba lineární v neznámých a nehrozilo dělení nulou',['aby vyšlo celé číslo','aby šlo použít Fourierovu transformaci','aby odpadla potřeba kalibračních bodů','aby se zmenšil šum v obraze'],'Přenásobená rovnice je lineární v t a řeší se nejmenšími čtverci.')])());
 add('mereni',0,1,'homogenni',()=>{const pool=[['převod snímku do pohledu z jiného směru','rektifikace'],['změna tvaru obrazu podle dvojic bodů','warping'],['plynulý přechod jednoho obrazu v druhý','morphing']];return cls(pool,['rektifikace','warping','morphing'],x=>`Jak se jmenuje: ${x}?`,p=>`${p[0]} → ${p[1]}.`,{mq:'Přiřaď pojem.',pm:.5})});
 add('mereni',0,1,'hough-kruznice',()=>pick([
@@ -332,7 +332,7 @@ add('mereni',0,1,'hough-kruznice',()=>pick([
  ()=>S('Jak zobecněná Houghova transformace popíše tvar bez analytické rovnice?','tabulkou (LUT) relativních poloh bodů hranice k referenčnímu bodu',['Freemanovým kódem','polynomem 3. stupně','histogramem jasu','momenty 2. řádu'],'Každý hranový bod hlasuje pro polohy referenčního bodu (těžiště) podle tabulky.')])());
 add('mereni',0,1,'hough-kruznice',()=>M('Jaké jsou nevýhody Houghovy transformace?',['blízké rovnoběžky splynou v jedno maximum','dá přímku, ne úsečku','tlustá hrana dá víc přímek','výpočetně náročná'],['velmi citlivá na šum','nesnese přerušenou hranici','nefunguje při částečném zakrytí'],'Výhody jsou naopak malá citlivost na šum, přerušenou hranici i zakrytí.',{n:5,minGood:2}));
 add('tri',0,1,'stereo-obecne',()=>pick([
- ()=>S('Co přinese epipolární geometrie při hledání korespondencí ve stereu?','zúží hledání z 2D na 1D (epipolární přímka)',['odstraní potřebu kalibrace','zvětší bázi','zmenší šum v obraze','určí barvu bodu'],'Bod z jednoho snímku leží ve druhém na epipolární přímce; xᵀ_R F x_L = 0.'),
+ ()=>S('Co přinese epipolární geometrie při hledání korespondencí ve stereu?','zúží hledání z 2D na 1D (epipolární přímka)',['odstraní potřebu kalibrace','zvětší bázi','zmenší šum v obraze','určí barvu bodu'],'Bod z jednoho snímku leží ve druhém na epipolární přímce; x<sup>T</sup>_R F x_L = 0.'),
  ()=>OR('Seřaď kroky obecné stereo rekonstrukce z významných bodů.',['najdi významné body (SIFT, ORB…)','odfiltruj chybné páry (RANSAC)','spočítej fundamentální matici','urči vnější parametry','trianguluj body'],'Body → RANSAC → F → vnější parametry → triangulace.'),
  ()=>{const pool=[['zobrazovací konstanty, střed projekce, zkosení','vnitřní parametry K'],['poloha a natočení kamery','vnější parametry (R | t)'],['vztah dvou snímků nezávislý na scéně','fundamentální matice F']];return cls(pool,['vnitřní parametry K','vnější parametry (R | t)','fundamentální matice F'],x=>`Co je: ${x}?`,p=>`${p[0]} → ${p[1]}.`,{pm:.5})}])());
 add('popis',0,1,'hranicni',()=>pick([

@@ -188,7 +188,7 @@ A('Posun obrazu téhož bodu mezi dvěma snímky; ve stereu p = x′ − x″, Z
 A('Vzdálenost mezi dvěma pohledy (laser–kamera, kamera–kamera); větší báze = přesnější měření hloubky.','báze','Báze','bázi');
 A('Vzdálenost středu promítání od snímače vyjádřená v pixelech (f / velikost pixelu).','zobrazovací konstanta','zobrazovací konstanty','zobrazovací konstantu');
 A('Bod z jednoho snímku leží ve druhém snímku na epipolární přímce; hledání korespondence se zúží na 1D.','epipolární','Epipolární','epipolárními','epipolární přímce');
-A('Popisuje epipolární geometrii dvou kamer: x_Rᵀ F x_L = 0.','fundamentální');
+A('Popisuje epipolární geometrii dvou kamer: x_R<sup>T</sup> F x_L = 0.','fundamentální');
 A('Geometrická transformace snímku do pohledu z jiného směru (např. stereo snímky s korespondencemi ve stejných řádcích).','rektifikace','Rektifikace','rektifikaci');
 A('Změna tvaru obrazu podle dvojic odpovídajících si bodů („obraz na gumě“).','warping','Warping');
 A('Plynulý přechod mezi dvěma obrazy: postupný warping obou a prolínání.','morphing','Morphing');
@@ -196,7 +196,7 @@ A('Bod (x, y) zapsaný jako (wx, wy, w); projektivní transformace jsou pak nás
 A('Zobrazení rovina → rovina včetně perspektivy; matice 3×3, 8 parametrů, 4 body.','projektivní','Projektivní');
 A('Jas z lineární interpolace čtyř sousedních pixelů (v x a pak v y).','bilineární','Bilineární');
 A('Jas z 4×4 sousedních pixelů kubickými polynomy; hladší než bilineární.','bikubická');
-A('Pseudoinverze B⁺ = (BᵀB)⁻¹Bᵀ dává řešení přeurčené soustavy metodou nejmenších čtverců.','pseudoinverzní','pseudoinverze');
+A('Pseudoinverze B<sup>+</sup> = (B<sup>T</sup>B)<sup>−1</sup>B<sup>T</sup> dává řešení přeurčené soustavy metodou nejmenších čtverců.','pseudoinverzní','pseudoinverze');
 A('Reprezentant třídy v příznakovém prostoru (vzor); klasifikace podle nejmenší vzdálenosti od etalonu.','etalon','etalony','etalonu','Etalon','etalonů','etalonem');
 A('Obvod²/plocha; nejmenší má kruh (4π ≈ 12,6), čím protáhlejší nebo členitější tvar, tím větší.','kompaktnost','Kompaktnost');
 A('Plocha objektu / plocha jeho konvexního obalu; 1 = konvexní tvar.','konvexnost','Konvexnost');
@@ -217,7 +217,7 @@ A('Maximum vyzařování černého tělesa λmax = b/T, b ≈ 2,898·10⁻³ m·
 A('Spektrum vyzařování černého tělesa v závislosti na teplotě.','Planckův','Plancka');
 A('Restaurace obrazu minimalizující střední kvadratickou chybu při známé statistice šumu.','Wienerův');
 A('Harrisův detektor rohů: odezva R = det M − k(tr M)² ze strukturního tenzoru; R ≫ 0 roh, R < 0 hrana.','Harrisův','Harrisova','Harrisovu','Harris');
-A('Mahalanobisova vzdálenost √((X − V)ᵀ Σ⁻¹ (X − V)) – zohlední rozptyl a korelaci příznaků.','Mahalanobisova','Mahalanobisovou','Mahalanobis');
+A('Mahalanobisova vzdálenost √((X − V)<sup>T</sup> Σ<sup>−1</sup> (X − V)) – zohlední rozptyl a korelaci příznaků.','Mahalanobisova','Mahalanobisovou','Mahalanobis');
 A('Jádrová (kernel) PCA – PCA po nelineární transformaci příznaků; oddělí i nelineárně uspořádané třídy.','jádrová','kernel PCA');
 A('Potlačení nemaxim (non-maximum suppression) – v Cannyho detektoru ponechá jen lokální maxima gradientu ve směru gradientu (hrana šířky 1 px).','NMS');
 A('Nyquistova frekvence = polovina vzorkovací frekvence; vyšší frekvence se při vzorkování přeloží (aliasing).','Nyquist','Nyquistova');
