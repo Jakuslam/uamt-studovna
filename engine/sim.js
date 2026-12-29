@@ -61,7 +61,12 @@ S.ui.controls=(host,defs,onChange0)=>{const v={},labs=[];host.classList.add('sim
     r.value=Math.min(d.max,Math.max(d.min,Math.round((+r.value+k*d.step)/d.step)*d.step));set(+r.value)});
    lab.appendChild(r)}
   host.appendChild(lab)}
- vis();S.typeset&&S.typeset(host);return v};
+ vis();S.typeset&&S.typeset(host);
+ /* controls with when: keep the room of the tallest choice, so switching does not move the page (a difference over one row stays – an empty gap would be worse) */
+ if(labs.some(([d])=>d.when)&&window.ResizeObserver){let w0=0;const fit=()=>{const w=host.clientWidth;if(!w||w===w0)return;w0=w;host.style.minHeight='';const H=[host.offsetHeight],see=q=>{for(const [d,l] of labs)if(d.when)l.style.display=d.when(q)?'':'none';H.push(host.offsetHeight)};
+   for(const [d] of labs)for(const o of d.options||(d.type==='check'?[[true],[false]]:[])){see({...v,[d.id]:o[0]})}vis();const hi=Math.max(...H),lo=Math.min(...H);
+   if(hi-lo>3&&hi-lo<=75){host.style.boxSizing='border-box';host.style.alignContent='start';host.style.minHeight=hi+'px'}};let f0=0;new ResizeObserver(()=>{cancelAnimationFrame(f0);f0=requestAnimationFrame(fit)}).observe(host)}
+ return v};
 
 /* ---------- shared core: canvas, loop, buttons ---------- */
 const col=n=>S.color(n==='x'?'ax-x':n==='y'?'ax-y':n==='z'?'ax-z':n||'ink');
