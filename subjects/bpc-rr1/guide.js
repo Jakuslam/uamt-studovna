@@ -25,7 +25,7 @@ cards:[
  ['frek',0,'Jak vypadá dopravní zpoždění v komplexní rovině a v Bodeho grafu?','V komplexní rovině jednotková kružnice obíhaná dokola (spirála, když je s ním setrvačný člen). V Bodeho grafu amplituda 0 dB a fáze −ωτ, v logaritmické ose čím dál strmější pokles.'],
  ['frek',0,'Fáze jako součet úhlů: jak?','Fáze = součet úhlů vektorů od nul k bodu jω minus součet úhlů vektorů od pólů k jω (+ 180° pro záporné zesílení).'],
  ['reg',0,'Co dělají složky P, I a D?','P reaguje úměrně odchylce, I odstraní trvalou odchylku (ale zpomalí a ubere fázi), D zrychlí a utlumí děj (ale zesílí šum).'],
- ['reg',0,'Přepočti r₀, rᵢ, r_d na K_R, T_I, T_D.','K_R = r₀, T_I = r₀/rᵢ, T_D = r_d/r₀.'],
+ ['reg',0,'Přepočti r₀, r<sub>i</sub>, r_d na K_R, T_I, T_D.','K_R = r₀, T_I = r₀/r<sub>i</sub>, T_D = r_d/r₀.'],
  ['reg',0,'Kdy má PID regulátor reálné nuly?','Když T_I ≥ 4T_D; nuly jsou kořeny T_I·T_D·p² + T_I·p + 1.'],
  ['reg',0,'Proč reálný PD a PID potřebují realizační konstantu ε?','Ideální derivace má nekonečné zesílení na vysokých kmitočtech (nerealizovatelné, zesiluje šum). Člen 1/(εp + 1) zesílení nad 1/ε zastaví.'],
  ['reg',0,'Jak vypadá přechodová charakteristika reálného PD regulátoru?','Skok na K_R·T_D/ε, který exponenciálně (časová konstanta ε) klesne na K_R.'],
@@ -256,7 +256,7 @@ hot('w-rs',host=>{const EX=[['1 6 11 6 5','4. řád: p⁴ + 6p³ + 11p² + 6p + 
  const parse=()=>{const c=inp.value.trim().replace(/−/g,'-').split(/[\s;]+/).map(x=>+x.replace(',','.'));return c.length>=3&&c.length<=9&&c.every(finite)&&c[0]!==0?c.map(x=>x*Math.sign(c[0])):null};
  const btn=(t,g)=>{const b=mk('button','',bar);b.type='button';b.textContent=t;b.addEventListener('click',g);return b};
  const last=()=>plan?2*(plan.R.length-1):0,prev=btn('◀ Zpět',()=>{step--;draw()}),next=btn('Další krok ▶',()=>{step++;draw()}),all=btn('Celý postup',()=>{step=last();draw()}),reset=btn('Od začátku',()=>{step=0;draw()});
- function load(){const c=parse();plan=c?solve(c):null;pol.innerHTML=plan?`\\(\\Delta(p) = ${c.map((x,i)=>{const e=c.length-1-i,m=Math.abs(x);return m<1e-12?'':(x<0?'-':'+')+(m===1&&e?'':f(m).replace(',','{,}'))+(e?e>1?`p^{${e}}`:'p':'')}).join('').replace(/^\+/,'')}\\)`:'';S.typeset&&S.typeset(pol);step=0;wrap.style.minHeight=plan?34*(2*plan.R.length-1)+'px':'';/* room for the whole table, so nothing jumps while stepping */draw()}
+ function load(){const c=parse();plan=c?solve(c):null;pol.innerHTML=plan?`\\(\\Delta(p) = ${c.map((x,i)=>{const e=c.length-1-i,m=Math.abs(x);return m<1e-12?'':(x<0?'-':'+')+(m===1&&e?'':f(m).replace(',','{,}'))+(e?e>1?`p^{${e}}`:'p':'')}).join('').replace(/^\+/,'')}\\)`:'';S.typeset&&S.typeset(pol);step=0;wrap.style.minHeight=34*(2*Math.max(4,plan?plan.R.length:0)-1)+'px';/* room for the whole table of a fifth-order polynomial, so nothing jumps while stepping or changing the example */draw()}
  function draw(){prev.disabled=!plan||step<=0;reset.disabled=!plan||step<=0;next.disabled=all.disabled=!plan||step>=last();
   if(!plan){wrap.innerHTML='';txt.textContent='Zadej tři až devět čísel oddělených mezerou, první nesmí být nula. Chybějící mocninu zapiš jako 0.';return}
   const n=plan.R[0].a.length,dec=x=>(f(x).split(',')[1]||'').length,/* columns are aligned on the decimal comma: missing decimals are added invisibly */
@@ -470,7 +470,7 @@ hot('w-lead-k',()=>{const A=L.plot($('w-lead-k'),{kind:'bode',k:1}),B=L.plot($('
  const add=(on,o)=>{const c=logCtl(box,o,()=>draw());c.el=box.lastElementChild;c.on=on;return c};
  const ac=add('lead',{label:'poměr α',min:1,max:20,value:6}),wc=add('lead',{label:'střed \\(\\omega_m\\)',min:.05,max:5,value:.6,unit:'rad/s'}),bc=add('lag',{label:'poměr β',min:1,max:20,value:10}),zc=add('lag',{label:'zlom nuly \\(1/T\\)',min:.002,max:2,value:.02,unit:'rad/s'});S.typeset&&S.typeset(box);
  const Fs={k:.25,p:[[0,0],[-1/3,0],[-1.25,0]]},type=()=>sel.querySelector('select').value,has=t=>type()===t||type()==='both';
- const show=()=>[ac,wc,bc,zc].forEach(c=>{c.el.style.display=has(c.on)?'':'none'});sel.querySelector('select').addEventListener('change',()=>{show();draw()});show();
+ const show=()=>[ac,wc,bc,zc].forEach(c=>{c.el.style.display=has(c.on)?'':'none'});sel.querySelector('select').addEventListener('change',()=>{show();draw()});if(innerWidth>600){box.style.boxSizing='border-box';box.style.alignContent='start';box.style.minHeight=box.offsetHeight+'px'}/* room for all four sliders, so the choice does not move the page */show();
  function draw(){const a=has('lead')?ac.v:1,b=has('lag')?bc.v:1,T=1/(wc.v*Math.sqrt(a)),z=zc.v,K={k:b,z:[],p:[]},marks=[],w=has('lag')?[1e-4,has('lead')?100:10]:[.01,100],ph=r=>Math.asin((r-1)/(r+1))*180/PI;
   if(has('lead')){K.z.push([-1/(a*T),0]);K.p.push([-1/T,0])}
   if(has('lag')){K.z.push([-z,0]);K.p.push([-z/b,0])}/* with the gain β: raises the low frequencies, leaves the high ones */

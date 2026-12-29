@@ -1124,9 +1124,9 @@
 <tr><td>\( \mat{F}_u = (\mat I+\mat{S}\mat{R})^{-1}\mat{V} \)</td><td>porucha přes matici <b>V</b></td></tr>
 </tbody></table>
 <div class="box example" data-t="autonomní regulátor 2 × 2"><p>První vstup hýbe oběma výstupy, druhý jen druhým:</p>
-\[ \mat{S} = \begin{bmatrix}\dfrac{1}{p+1} & 0\\[2mm] \dfrac{2}{p+1} & \dfrac{1}{p+3}\end{bmatrix},\qquad \mat{S}^{-1} = \begin{bmatrix} p+1 & 0\\ -2(p+3) & p+3\end{bmatrix} \]
+\[ \mat{S} = \begin{bmatrix}\dfrac{1}{p+1} & 0\\[5mm] \dfrac{2}{p+1} & \dfrac{1}{p+3}\end{bmatrix},\qquad \mat{S}^{-1} = \begin{bmatrix} \phantom{-}p+1\phantom{-} & 0\\ -2(p+3)\phantom{-} & p+3\end{bmatrix} \]
 <p>Chceme, aby se každý kanál choval jako integrátor, \( \mat\Delta = \mathrm{diag}\left(\dfrac{K_1}{p},\ \dfrac{K_2}{p}\right) \):</p>
-\[ \mat{R} = \mat{S}^{-1}\mat\Delta = \begin{bmatrix}\dfrac{K_1(p+1)}{p} & 0\\[2mm] -\dfrac{2K_1(p+3)}{p} & \dfrac{K_2(p+3)}{p}\end{bmatrix} \]
+\[ \mat{R} = \mat{S}^{-1}\mat\Delta = \begin{bmatrix}\phantom{-}\dfrac{K_1(p+1)}{p}\phantom{-} & 0\\[5mm] -\dfrac{2K_1(p+3)}{p}\phantom{-} & \dfrac{K_2(p+3)}{p}\end{bmatrix} \]
 <p>Na diagonále PI regulátory, mimo ni oddělovací člen, který do druhého vstupu pošle přesně tolik, aby vyrušil vliv prvního.</p></div>
 <details><summary>Zpětná vazba s maticemi a druhy autonomnosti</summary><div>
 <p>Začni od výstupu a piš bloky proti směru signálu. Zpětná vazba: \( \mat{G}_1(\mat I+\mat{G}_2\mat{G}_1)^{-1} = (\mat I+\mat{G}_1\mat{G}_2)^{-1}\mat{G}_1 \).</p>
