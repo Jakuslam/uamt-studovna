@@ -17,22 +17,574 @@
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
 <span class="tab" data-no-gloss>BPC-MVE · Měření v elektrotechnice</span>
-<h1>Měření v elektrotechnice</h1>
+<h1>Naměřené číslo má cenu až tehdy, když víš, jak moc se mu dá věřit</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Chyby a nejistoty měření, A/D převodníky, analogové a digitální voltmetry, osciloskopy, spektrální analyzátory a měření proudu, výkonu, frekvence, fáze i pasivních veličin.</p>
-<div class="warn"><b>Zakončení:</b> zápočet a zkouška: laboratoře až 40 b (min. 15 b), písemná zkouška až 60 b (min. 20 b). Laboratorní výuka je povinná.</div>
-<p class="src">Zdroje: obsah předmětu zatím není zpracovaný – základní údaje vycházejí ze sylabů předmětu BPC-MVE (FEKT VUT, program BPC-AMT).</p>
+<p style="font-size:18px">Jak stránku používat: každá kapitola začíná <b>hlavní myšlenkou</b>, za ní je postup s příkladem. Odvození a doplňky jsou v rozbalovacích blocích <b>+</b>.</p>
+<div class="warn"><b>Zakončení:</b> zápočet a zkouška: laboratoře až 40 b (min. 15 b), písemná zkouška až 60 b (min. 20 b, 90 minut). Laboratorní výuka je povinná.</div>
+<p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Tento předmět je zatím založený jako rozpracovaná kostra. Kapitoly příručky, slovníček i otázky do drillu teprve přibudou.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a> a <a href="#chyba-metody">Chyba metody</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
-<nav class="sec" aria-label="Kapitoly"></nav>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#kviz">Kartičky</a>
+</nav>
 
-<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-MVE (obsah zatím není zpracovaný). Při rozporu mají přednost oficiální podklady a vyhláška garanta.</p></div></footer>
+<!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
+<section id="zaklady" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 1 (měřicí metody, měřicí přístroj, parametry signálu). Příklady vlastní, tvary signálů doplněny.</span></div>
+<h2>Měření porovnává veličinu s její jednotkou, výsledek závisí na metodě i přístroji</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Výsledkem měření je číslo a jednotka. Než se začne měřit, musí být jasné tři věci:
+<dl><dt>Metoda</dt><dd>Odečte se hodnota přímo, nebo se porovná se známou hodnotou?</dd>
+<dt>Přístroj</dt><dd>Z jakých bloků se skládá a jak malou změnu rozezná?</dd>
+<dt>Signál</dt><dd>Která hodnota proměnného signálu se měří: maximální, střední, nebo efektivní?</dd></dl></div>
+
+<h3 id="zaklady-metody">Přímé měření se odečte, nepřímé se dopočítá</h3>
+<p><b>Přímé měření:</b> výsledek ukáže přístroj, například napětí na voltmetru. <b>Nepřímé měření:</b> výsledek se vypočítá z jiných naměřených veličin, například odpor z napětí a proudu, \( R = U/I \).</p>
+<p>Měřicí metody se dále dělí podle toho, jak se získá hodnota:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Princip</th><th>Příklad</th></tr></thead><tbody>
+<tr><td><b>základní</b> (přímá)</td><td>měří se podle definice veličiny</td><td>odpor z napětí a proudu podle Ohmova zákona</td></tr>
+<tr><td><b>srovnávací</b> (komparační)</td><td>porovná se se známou hodnotou stejného druhu</td><td>dvěma odpory v sérii teče stejný proud, porovnají se úbytky napětí</td></tr>
+<tr><td><b>substituční</b></td><td>neznámá hodnota se nahradí nastavitelným normálem, dokud není údaj stejný</td><td>místo neznámého rezistoru se zapojí odporová dekáda</td></tr>
+<tr><td><b>diferenční</b></td><td>měří se jen rozdíl proti známé hodnotě</td><td>voltmetr mezi zkoušeným a přesným zdrojem 10 V</td></tr>
+<tr><td><b>nulová</b></td><td>účinek veličiny se vyrovná stejně velkým opačným účinkem, indikátor ukazuje nulu</td><td>vyvážený můstek</td></tr>
+</tbody></table></div>
+<div class="box warning"><p>Slovo „přímá“ má dva významy. <b>Přímé měření</b> znamená, že se výsledek jen odečte. <b>Přímá (základní) metoda</b> znamená měření podle definice, a výsledek se přitom může dopočítat.</p></div>
+<div class="box example"><p><b>Srovnávací metoda.</b> Známý odpor \( R_N = 100\unit{Ω} \) a neznámý \( R_X \) jsou v sérii. Úbytky jsou \( U_N = 1{,}250\unit{V} \) a \( U_X = 0{,}850\unit{V} \). Proud je stejný, proto:</p>
+\[ \begin{aligned} \frac{U_X}{R_X} &= \frac{U_N}{R_N} \\[10pt] R_X &= R_N\cdot\frac{U_X}{U_N} = 100\cdot\frac{0{,}850}{1{,}250} = 68{,}0\unit{Ω} \end{aligned} \]</div>
+<div class="box example"><p><b>Diferenční metoda.</b> Zkoušený zdroj se porovnává s přesným zdrojem \( U_N = 10{,}000\unit{V} \). Voltmetr mezi nimi ukazuje rozdíl \( U_D = 3{,}0\unit{mV} \) a má chybu 1 %:</p>
+\[ \begin{aligned} U_X &= U_N + U_D \\ &= 10{,}000 + 0{,}003 = 10{,}003\unit{V} \\[10pt] \Delta_{U_D} &= \frac{1\cdot3{,}0}{100} = 0{,}03\unit{mV} \\[10pt] \frac{\Delta_{U_D}}{U_X}\cdot100 &= \frac{0{,}00003}{10{,}003}\cdot100 \\ &= 0{,}0003\,\% \end{aligned} \]
+<p>Voltmetr s chybou 1 % přidá k výsledku jen 0,0003 %. Rozhoduje pak přesnost známého zdroje.</p></div>
+
+<h3 id="zaklady-pristroj">Číslicový přístroj má navíc A/D převodník</h3>
+<p>Analogový přístroj zobrazuje údaj spojitě, obvykle ručkou na stupnici:</p>
+<div class="dg-wide" data-blocks='{"w":652,"h":110,"alt":"Analogový přístroj: měřicí převodník, analogový obvod, indikátor","nodes":{"x":{"x":16,"y":62,"t":"io","label":"x(t)"},"p":{"x":170,"y":62,"label":"měřicí převodník"},"a":{"x":365,"y":62,"label":"analogový obvod"},"i":{"x":560,"y":62,"label":"indikátor"}},"edges":[["x","p"],["p","a"],["a","i"]]}'></div>
+<p>Číslicový přístroj převede hodnotu na číslo s konečným počtem úrovní:</p>
+<div class="dg-wide" data-blocks='{"w":812,"h":110,"alt":"Číslicový přístroj: měřicí převodník, A/D převodník, logický obvod, indikátor","nodes":{"x":{"x":16,"y":62,"t":"io","label":"x(t)"},"p":{"x":150,"y":62,"label":"měřicí převodník"},"a":{"x":340,"y":62,"label":"A/D převodník","hot":true},"l":{"x":530,"y":62,"label":"logický obvod"},"i":{"x":720,"y":62,"label":"indikátor"}},"edges":[["x","p"],["p","a"],["a","l"],["l","i"]]}'></div>
+<ul>
+<li><b>Měřicí převodník</b> upraví velikost nebo druh veličiny: bočník, předřadný odpor, zesilovač, měřicí transformátor.</li>
+<li><b>Indikátor</b> zobrazí výsledek: stupnice, displej, obrazovka.</li>
+</ul>
+<h4 id="zaklady-citlivost">Citlivost a rozlišení</h4>
+<p><b>Citlivost</b> \( S \) je poměr změny údaje \( \Delta\alpha \) ke změně měřené veličiny \( \Delta X \). <b>Rozlišení</b> je nejmenší změna veličiny, kterou přístroj rozezná. U číslicového přístroje je to jeden krok posledního místa displeje.</p>
+<div class="box example"><p>Analogový voltmetr s rozsahem 60 V má stupnici se 120 dílky:</p>
+\[ S = \frac{\Delta\alpha}{\Delta U} = \frac{120}{60} = 2\unit{dílky/V} \]
+<p>Změna o 1 V posune ručku o 2 dílky.</p></div>
+<h4 id="zaklady-vlastnosti">Statické a dynamické vlastnosti</h4>
+<p><b>Statické vlastnosti</b> popisují měření ustálené veličiny: přesnost, kmitočtový rozsah, vstupní impedance, opakovatelnost. <b>Dynamické vlastnosti</b> popisují měření rychlých změn: rychlost odezvy a dynamická chyba, která při nich vzniká.</p>
+
+<h3 id="zaklady-signal">Velikost proměnného signálu popisují čtyři různé hodnoty</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Hodnota</th><th>Značka</th><th>Co udává</th></tr></thead><tbody>
+<tr><td>maximální</td><td>\( U_{max} \)</td><td>největší okamžitá hodnota, u harmonického signálu bez stejnosměrné složky je to amplituda \( U_m \)</td></tr>
+<tr><td>mezivrcholová (peak-to-peak)</td><td>\( U_{pp} \)</td><td>rozdíl největší a nejmenší hodnoty</td></tr>
+<tr><td>střední (stejnosměrná složka)</td><td>\( U_S \)</td><td>průměr za periodu</td></tr>
+<tr><td>efektivní (RMS)</td><td>\( U_{ef} \)</td><td>stejnosměrné napětí, které má na stejném odporu stejný tepelný účinek</td></tr>
+</tbody></table></div>
+\[ U_S = \frac{1}{T}\int_0^T u(t)\,\mathrm{d}t \]
+\[ U_{ef} = \sqrt{\frac{1}{T}\int_0^T u^2(t)\,\mathrm{d}t} \]
+<p>\( T \) je perioda signálu, kmitočet je \( f = 1/T \). Všechny čtyři hodnoty jsou ve voltech. Pro proud platí stejné vztahy s \( i(t) \) a výsledkem v ampérech.</p>
+<p>Tři signály se stejnou amplitudou 10 V mají různou efektivní hodnotu (čárkovaně):</p>
+<div class="g3">
+<div class="card"><h4>Obdélník</h4><div id="wvR"></div><p>\( U_{ef} = U_m = 10{,}0\unit{V} \)</p></div>
+<div class="card"><h4>Sinus</h4><div id="wvS"></div><p>\( U_{ef} = \dfrac{U_m}{\sqrt2} = 7{,}07\unit{V} \)</p></div>
+<div class="card"><h4>Trojúhelník</h4><div id="wvT"></div><p>\( U_{ef} = \dfrac{U_m}{\sqrt3} = 5{,}77\unit{V} \)</p></div>
+</div>
+<div class="box warning"><p>Vztah \( U_{ef} = U_m/\sqrt2 \) platí <b>jen pro sinus</b> bez stejnosměrné složky.</p></div>
+
+<h4 id="zaklady-rms">Výpočet efektivní hodnoty</h4>
+<div class="box example"><p>Pulzy mají úroveň \( U_m = 10\unit{V} \) po dobu \( t_1 = 2{,}5\unit{ms} \), zbytek periody \( T = 10\unit{ms} \) je napětí nulové.</p>
+<ol class="steps">
+<li>Podíl doby zapnutí na periodě, <b>střída</b>:
+\[ s = \frac{t_1}{T} = \frac{2{,}5}{10} = 0{,}25 \]</li>
+<li>Střední hodnota:
+\[ \begin{aligned} U_S &= \frac{1}{T}\int_0^{t_1} U_m\,\mathrm{d}t = s\cdot U_m \\[10pt] &= 0{,}25\cdot10 = 2{,}5\unit{V} \end{aligned} \]</li>
+<li>Efektivní hodnota:
+\[ \begin{aligned} U_{ef} &= \sqrt{\frac{1}{T}\int_0^{t_1} U_m^2\,\mathrm{d}t} = U_m\sqrt{s} \\[10pt] &= 10\cdot\sqrt{0{,}25} = 5{,}0\unit{V} \end{aligned} \]</li>
+</ol></div>
+<div class="card"><h4>Interaktivně: pulzy s různou střídou</h4>
+<p>Měň střídu a sleduj, že efektivní hodnota je vždy větší než střední.</p>
+<div id="stCtl"></div><div id="stPlot"></div><p class="out" id="stOut" aria-live="polite"></p></div>
+<p>Má-li signál stejnosměrnou i střídavou složku, sčítají se druhé mocniny jejich efektivních hodnot. Pro \( U_S = 3\unit{V} \) a střídavou složku s efektivní hodnotou 4 V:</p>
+\[ U_{ef} = \sqrt{U_S^2 + U_{ef,AC}^2} = \sqrt{3^2 + 4^2} = 5\unit{V} \]
+<div class="box warning"><p>Údaj <b>Amplitude</b> na osciloskopu není amplituda \( U_m \). Je to rozdíl horní a dolní ustálené úrovně signálu.</p></div>
+
+<h3 id="zaklady-podminky">Chyba přístroje platí jen za referenčních podmínek</h3>
+<ul>
+<li><b>Referenční podmínky</b> jsou úzké meze teploty, vlhkosti, tlaku a napájení. Platí v nich základní chyba přístroje.</li>
+<li><b>Pracovní podmínky</b> jsou širší. Přístroj se v nich smí používat, ale mimo referenční meze přibude <b>přídavná chyba</b>.</li>
+</ul>
+<p>Výpočet přídavné chyby je v kapitole <a href="#chyby-specifikace">Chyby měření</a>.</p>
+<ul class="take">
+<li>Srovnávací, substituční, diferenční a nulová metoda využívají známou hodnotu.</li>
+<li>Měřicí převodník → A/D převodník → logický obvod → indikátor. Analogový přístroj A/D převodník nemá.</li>
+<li>Efektivní hodnota se počítá z druhé mocniny signálu a určuje tepelný účinek.</li>
+<li>Dělení \( \sqrt2 \) platí jen pro sinus.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 2. CHYBY MĚŘENÍ ===================== -->
+<section id="chyby" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 1 (chyby měření, chyba přístroje, zápis výsledku), přednáška 2 (značení nejistot). Příklady vlastní.</span></div>
+<h2>Chyba říká, jak daleko může být údaj přístroje od pravé hodnoty</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Žádný přístroj neukáže přesně pravou hodnotu, proto se k výsledku vždy uvádí chyba.
+<dl><dt>Problém</dt><dd>Pravou hodnotu při běžném měření neznáš, takže skutečnou odchylku nespočítáš.</dd>
+<dt>Nápad</dt><dd>Výrobce zaručuje <b>největší možnou chybu</b>. Spočítáš ji z údaje, rozsahu a technické specifikace.</dd>
+<dt>Cena</dt><dd>Část chyby závisí na rozsahu, ne na údaji. Malá hodnota na velkém rozsahu se proto měří špatně.</dd></dl></div>
+
+<h3 id="chyby-druhy">Soustavnou chybu jde opravit, náhodnou zmenšit, hrubou vyřadit</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Chyba</th><th>Jak se projeví</th><th>Příklady</th><th>Co s ní</th></tr></thead><tbody>
+<tr><td><b>soustavná</b> (systematická)</td><td>při opakování stejná velikost i znaménko</td><td>chyba metody, chyba nuly, chyba zesílení</td><td>odstranit kalibrací, výpočtem nebo korekcí</td></tr>
+<tr><td><b>náhodná</b></td><td>pokaždé jiná, obvykle s Gaussovým rozdělením</td><td>šum, neznámé změny podmínek</td><td>zmenšit opakováním a průměrem</td></tr>
+<tr><td><b>hrubá</b></td><td>jedna hodnota výrazně vybočí</td><td>omyl, porucha přístroje</td><td>hodnotu vyřadit</td></tr>
+</tbody></table></div>
+<p><b>Chyba nuly</b> (aditivní) posune všechny údaje o stejnou hodnotu. <b>Chyba zesílení</b> (multiplikativní) roste úměrně s měřenou hodnotou. Obě jsou soustavné.</p>
+<p>Stejné rozdělení se používá pro celou sérii měření. <b>Správnost</b> (accuracy) říká, jak blízko je průměr k pravé hodnotě, a kazí ji soustavná chyba. <b>Přesnost</b> (precision) říká, jak blízko jsou údaje u sebe, a kazí ji náhodná chyba. V grafech je osm měření napětí 5 V, čárkovaně je pravá hodnota.</p>
+<div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,max(330px,40%)),1fr))">
+<div class="card"><h4>Správné a přesné</h4><div id="spPP"></div><p>Malý rozptyl kolem pravé hodnoty.</p></div>
+<div class="card"><h4>Nesprávné, ale přesné</h4><div id="spNP"></div><p>Soustavná chyba. Průměrování nepomůže, korekce ano.</p></div>
+<div class="card"><h4>Správné, ale nepřesné</h4><div id="spPN"></div><p>Náhodná chyba. Průměr z více měření ji zmenší.</p></div>
+<div class="card"><h4>Nesprávné a nepřesné</h4><div id="spNN"></div><p>Obě chyby najednou.</p></div>
+</div>
+
+<h3 id="chyby-absolutni">Absolutní chyba má jednotku, relativní je v procentech, korekce má opačné znaménko</h3>
+<p>Ve vzorcích zastupuje <b>\( X \) měřenou veličinu</b>: napětí \( U \), proud \( I \), odpor \( R \), výkon \( P \) a podobně. Při výpočtu ho nahradíš konkrétní veličinou i v indexu. Chyba napětí je tedy \( \Delta_U \) ve voltech, chyba proudu \( \Delta_I \) v ampérech.</p>
+<p>\( X_M \) je naměřená hodnota (údaj přístroje), \( X_P \) pravá hodnota. Pravou hodnotu nahrazuje údaj výrazně přesnějšího přístroje, tzv. konvenčně pravá hodnota.</p>
+<div class="scroll"><table class="formulas"><thead><tr><th>Veličina</th><th>Vztah</th><th>Jednotka</th></tr></thead><tbody>
+<tr><td>absolutní chyba</td><td>\( \Delta_X = X_M - X_P \)</td><td class="u">stejná jako \( X \) (V, A, Ω…)</td></tr>
+<tr><td>relativní chyba</td><td>\( \delta_X = \dfrac{\Delta_X}{X_P}\cdot 100 \)</td><td class="u">%</td></tr>
+<tr><td>korekce</td><td>\( K_X = X_P - X_M = -\Delta_X \)</td><td class="u">stejná jako \( X \)</td></tr>
+</tbody></table></div>
+<p>U malých chyb se v relativní chybě smí dělit naměřenou hodnotou \( X_M \), protože se od pravé liší jen nepatrně.</p>
+
+<h3 id="chyby-korekce">Korekční křivka: kolik k údaji přičíst</h3>
+<p>Při kalibraci se údaj zkoušeného přístroje porovná s přesnějším přístrojem v několika bodech stupnice. Vynesená korekce \( K \) v závislosti na údaji je <b>korekční křivka</b>. Body se spojují úsečkami, protože mezi nimi se nic neměřilo.</p>
+<div class="box example"><p>Kalibrace voltmetru s rozsahem 10 V:</p>
+<div class="scroll"><table><thead><tr><th>\( U_M \) [V]</th><th>\( U_P \) [V]</th><th>\( \Delta_U \) [V]</th><th>\( \delta_U \) [%]</th><th>\( K_U \) [V]</th></tr></thead><tbody>
+<tr><td>2,00</td><td>1,97</td><td>+0,03</td><td>+1,5</td><td>−0,03</td></tr>
+<tr><td>4,00</td><td>3,98</td><td>+0,02</td><td>+0,5</td><td>−0,02</td></tr>
+<tr><td>6,00</td><td>6,03</td><td>−0,03</td><td>−0,5</td><td>+0,03</td></tr>
+<tr><td>8,00</td><td>8,06</td><td>−0,06</td><td>−0,7</td><td>+0,06</td></tr>
+<tr><td>10,00</td><td>10,02</td><td>−0,02</td><td>−0,2</td><td>+0,02</td></tr>
+</tbody></table></div>
+<div id="korPlot"></div>
+<p>Voltmetr ukáže \( U_M = 7{,}00\unit{V} \). Korekce se odečte na úsečce mezi body 6 V a 8 V, údaj 7 V leží v její polovině:</p>
+\[ K_U = \frac{0{,}03 + 0{,}06}{2} = +0{,}045\unit{V} \]
+<p>Opravená hodnota:</p>
+\[ U = U_M + K_U = 7{,}00 + 0{,}045 = 7{,}045\unit{V} \]</div>
+
+<h3 id="chyby-analog">Analogový přístroj: absolutní chyba je na celé stupnici stejná</h3>
+<p><b>Třída přesnosti</b> \( \delta_{TP} \) je největší dovolená chyba v procentech z rozsahu \( X_R \). Používá se jen řada hodnot, např. 0,05; 0,1; 0,2; 0,3; 0,5; 1; 1,5.</p>
+\[ \Delta_X = \pm\frac{\delta_{TP}\cdot X_R}{100} \qquad\quad \delta_X = \pm\,\delta_{TP}\cdot\frac{X_R}{X_M} \]
+<p>Na začátku stupnice je \( X_M \) malé a relativní chyba prudce roste. Proto se měří v poslední třetině stupnice.</p>
+<div class="box example"><p>Voltmetr s třídou přesnosti 1,5 a rozsahem 100 V. Absolutní chyba je všude stejná:</p>
+\[ \Delta_U = \pm\frac{\delta_{TP}\cdot U_R}{100} = \pm\frac{1{,}5\cdot100}{100} = \pm1{,}5\unit{V} \]
+<p>Relativní chyba při údaji 90 V a 20 V:</p>
+\[ \begin{aligned} \delta_{90} &= \pm1{,}5\cdot\frac{100}{90} = \pm1{,}7\,\% \\[10pt] \delta_{20} &= \pm1{,}5\cdot\frac{100}{20} = \pm7{,}5\,\% \end{aligned} \]</div>
+<div class="box tip"><p><b>Třída přesnosti z kalibrace:</b> vezmi největší \( |\Delta_X| \), vyděl ho rozsahem a zaokrouhli nahoru na nejbližší hodnotu z řady. V kalibraci výše vychází třída 1:</p>
+\[ \begin{aligned} \frac{|\Delta_U|_{\max}}{U_R}\cdot100 &= \frac{0{,}06}{10}\cdot100 = 0{,}6\,\% \\[10pt] \delta_{TP} &= 1 \end{aligned} \]</div>
+
+<h3 id="chyby-cislicovy">Číslicový přístroj: část chyby z údaje, část z rozsahu</h3>
+<p>Výrobce udává dvě složky. První je v procentech z <b>naměřené hodnoty</b> (of reading). Druhá je v procentech z <b>rozsahu</b> (of range), nebo v počtu jednotek posledního místa displeje, tzv. <b>digitů</b> (dgt, counts).</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Zápis výrobce</th><th>Absolutní chyba</th></tr></thead><tbody>
+<tr><td>±⁠(0,05 % z údaje + 0,01 % z rozsahu)</td><td>\( \Delta_X = \pm\dfrac{\delta_M X_M + \delta_R X_R}{100} \)</td></tr>
+<tr><td>±⁠(0,5 % z údaje + 2 dgt)</td><td>\( \Delta_X = \pm\left(\dfrac{\delta_M X_M}{100} + d\cdot\text{rozlišení}\right) \)</td></tr>
+</tbody></table></div>
+<p><b>Rozlišení</b> je hodnota jednoho digitu: rozsah dělený počtem kroků displeje \( D \).</p>
+<div class="scroll"><table><thead><tr><th>Displej</th><th>\( D \)</th><th>Největší údaj</th><th>Rozlišení na rozsahu</th></tr></thead><tbody>
+<tr><td>3½ místa</td><td>2 000</td><td>1999</td><td>20 V → 10 mV</td></tr>
+<tr><td>3¾ místa</td><td>4 000</td><td>3999</td><td>40 V → 10 mV</td></tr>
+<tr><td>4½ místa</td><td>20 000</td><td>19999</td><td>20 V → 1 mV</td></tr>
+<tr><td>4¾ místa</td><td>40 000</td><td>39999</td><td>40 V → 1 mV</td></tr>
+</tbody></table></div>
+<h4 id="chyby-dosazeni">Co kam dosadit</h4>
+<p>Poslední sloupec platí pro příklad níže: voltmetr 3½ místa, rozsah 20 V, ±(0,5 % z údaje + 2 dgt), údaj 12,34 V.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Značka</th><th>Co to je</th><th>Kde to vzít</th><th>Jednotka</th><th>Příklad</th></tr></thead><tbody>
+<tr><td>\( X_M \)</td><td>naměřená hodnota</td><td>údaj na displeji nebo stupnici</td><td>jednotka veličiny</td><td>12,34 V</td></tr>
+<tr><td>\( X_R \)</td><td>rozsah</td><td>nastavení přístroje</td><td>jednotka veličiny</td><td>20 V</td></tr>
+<tr><td>\( \delta_M \)</td><td>chyba z údaje</td><td>specifikace: „% z údaje“, „% of reading“</td><td>%</td><td>0,5 %</td></tr>
+<tr><td>\( \delta_R \)</td><td>chyba z rozsahu</td><td>specifikace: „% z rozsahu“, „% of range“; z digitů \( \delta_R = \dfrac{d}{D}\cdot100 \)</td><td>%</td><td>2/2000 · 100 = 0,1 %</td></tr>
+<tr><td>\( d \)</td><td>počet digitů</td><td>specifikace: „dgt“, „counts“</td><td>bez jednotky</td><td>2</td></tr>
+<tr><td>\( D \)</td><td>počet kroků displeje</td><td>tabulka displejů výše</td><td>bez jednotky</td><td>2 000</td></tr>
+<tr><td>\( \delta_{TP} \)</td><td>třída přesnosti</td><td>číslo na stupnici analogového přístroje</td><td>%</td><td>(jen analogový)</td></tr>
+</tbody></table></div>
+<p>Procenta dosazuj jako číslo (0,5, ne 0,005), dělení stem je už ve vzorci. \( X_M \) a \( X_R \) musí být ve <b>stejné jednotce</b> a chyba vyjde v téže jednotce: z voltů volty, z miliampérů miliampéry. Index \( R \) tu znamená rozsah (range), ne odpor.</p>
+<div class="box example"><p>Voltmetr 3½ místa, rozsah 20 V, ±⁠(0,5 % z údaje + 2 dgt), údaj 12,34 V.</p>
+<ol class="steps">
+<li>Rozlišení:
+\[ \text{rozlišení} = \frac{U_R}{D} = \frac{20}{2000} = 0{,}01\unit{V} \]</li>
+<li>Absolutní chyba:
+\[ \begin{aligned} \Delta_U &= \pm\left(\frac{\delta_M\cdot U_M}{100} + d\cdot\text{rozlišení}\right) \\[10pt] &= \pm\left(\frac{0{,}5\cdot12{,}34}{100} + 2\cdot0{,}01\right) \\[10pt] &= \pm(0{,}0617 + 0{,}02) = \pm0{,}0817\unit{V} \end{aligned} \]</li>
+<li>Relativní chyba:
+\[ \begin{aligned} \delta_U &= \frac{\Delta_U}{U_M}\cdot100 \\[10pt] &= \pm\frac{0{,}0817}{12{,}34}\cdot100 = \pm0{,}66\,\% \end{aligned} \]</li>
+<li>Zápis výsledku, chyba zaokrouhlená nahoru:
+\[ U = (12{,}34 \pm 0{,}09)\unit{V} \]</li>
+</ol></div>
+<div class="box warning"><p>Procenta „z údaje“ se nikdy nepočítají z rozsahu. Dosazení 20 V místo 12,34 V v kroku 2 je častá chyba.</p></div>
+
+<h4 id="chyby-rozsah">Stejné napětí na třech rozsazích</h4>
+<p>Tentýž přístroj měří 1,5 V. Složka z údaje je pokaždé 7,5 mV, složka z digitů roste s rozsahem. Na rozsahu 20 V:</p>
+\[ \begin{aligned} \Delta_U &= \pm\left(\frac{0{,}5\cdot1{,}5}{100} + 2\cdot\frac{20}{2000}\right) \\[10pt] &= \pm(0{,}0075 + 0{,}02) = \pm0{,}0275\unit{V} \\[10pt] \delta_U &= \pm\frac{0{,}0275}{1{,}5}\cdot100 = \pm1{,}8\,\% \end{aligned} \]
+<p>Stejně pro ostatní rozsahy:</p>
+<div class="scroll"><table><thead><tr><th>Rozsah</th><th>Rozlišení</th><th>2 dgt</th><th>\( \Delta_U \)</th><th>\( \delta_U \)</th></tr></thead><tbody>
+<tr><td>2 V</td><td>1 mV</td><td>2 mV</td><td>9,5 mV</td><td><b>0,63 %</b></td></tr>
+<tr><td>20 V</td><td>10 mV</td><td>20 mV</td><td>27,5 mV</td><td><b>1,8 %</b></td></tr>
+<tr><td>200 V</td><td>100 mV</td><td>200 mV</td><td>207,5 mV</td><td><b>14 %</b></td></tr>
+</tbody></table></div>
+<p>Správný je <b>nejmenší rozsah, do kterého se hodnota vejde</b>.</p>
+<div class="card"><h4>Interaktivně: relativní chyba podle údaje</h4>
+<p>Oba voltmetry mají rozsah 20 V. Analogový má třídu přesnosti 1, číslicový (3½ místa) chybu ±⁠(0,5 % z údaje + 2 dgt). Posouvej údaj od konce rozsahu k nule a sleduj, jak rostou obě křivky.</p>
+<div id="relCtl"></div><div id="relPlot"></div><p class="out" id="relOut" aria-live="polite"></p><p class="out" id="relOut2" aria-live="polite"></p></div>
+<details id="chyby-specifikace"><summary>Čtení specifikace: kalibrační interval a teplota</summary><div>
+<ul>
+<li><b>Doba od kalibrace</b> (24 hodin, 90 dní, 1 rok): vlastnosti přístroje se časem mění, a tak pro delší dobu platí větší chyba.</li>
+<li><b>Referenční podmínky</b>, např. 23 °C ± 5 °C: jen v nich platí základní chyba.</li>
+<li><b>Teplotní koeficient</b>: mimo tento rozsah přibude přídavná chyba za každý °C.</li>
+<li><b>Pracovní podmínky</b>: širší rozmezí, ve kterém se přístroj smí používat.</li>
+</ul>
+<div class="box example"><p>Základní chyba platí pro 18 až 28 °C, teplotní koeficient je ±⁠(0,0005 % z údaje + 0,0001 % z rozsahu) na °C. Přístroj pracuje při 33 °C, tedy o \( 33 - 28 = 5\unit{°C} \) nad hranicí. Přídavná chyba:</p>
+\[ \begin{aligned} \delta_M' &= 5\cdot0{,}0005 = 0{,}0025\,\% \text{ z údaje} \\ \delta_R' &= 5\cdot0{,}0001 = 0{,}0005\,\% \text{ z rozsahu} \end{aligned} \]</div>
+</div></details>
+
+<h3 id="chyby-neprime">Nepřímé měření: u součtu se sčítají absolutní chyby, u součinu relativní</h3>
+<p>Při nepřímém měření se výsledek počítá z jiných naměřených veličin. Největší možná chyba předpokládá nejhorší případ, kdy se všechny chyby sejdou stejným směrem. Proto se sčítají absolutní hodnoty.</p>
+<div class="scroll"><table class="formulas"><thead><tr><th>Výpočet</th><th>Co se sčítá</th></tr></thead><tbody>
+<tr><td>\( Y = X_1 \pm X_2 \)</td><td>absolutní chyby: \( |\Delta_Y| = |\Delta_1| + |\Delta_2| \)</td></tr>
+<tr><td>\( Y = X_1 X_2 \), \( Y = X_1/X_2 \)</td><td>relativní chyby: \( |\delta_Y| = |\delta_1| + |\delta_2| \)</td></tr>
+</tbody></table></div>
+<div class="box example"><p><b>Výkon</b> z \( U = 12{,}34\unit{V} \), \( \delta_U = 0{,}7\,\% \) a \( I = 0{,}500\unit{A} \), \( \delta_I = 1{,}2\,\% \):</p>
+\[ \begin{aligned} P &= U\cdot I = 12{,}34\cdot0{,}500 = 6{,}17\unit{W} \\[10pt] \delta_P &= \delta_U + \delta_I = 0{,}7 + 1{,}2 = 1{,}9\,\% \\[10pt] \Delta_P &= \frac{\delta_P\cdot P}{100} = \frac{1{,}9\cdot6{,}17}{100} = 0{,}117\unit{W} \\[10pt] P &= (6{,}17 \pm 0{,}12)\unit{W} \end{aligned} \]</div>
+<div class="box warning"><p><b>Rozdíl dvou blízkých hodnot</b> chybu zvětší. Pro \( U_1 = (10{,}0 \pm 0{,}1)\unit{V} \) a \( U_2 = (9{,}5 \pm 0{,}1)\unit{V} \), tedy vstupy s chybou kolem 1 %:</p>
+\[ \begin{aligned} U &= U_1 - U_2 = 10{,}0 - 9{,}5 = 0{,}5\unit{V} \\[10pt] \Delta_U &= \Delta_{U1} + \Delta_{U2} = 0{,}1 + 0{,}1 = 0{,}2\unit{V} \\[10pt] \delta_U &= \frac{0{,}2}{0{,}5}\cdot100 = 40\,\% \end{aligned} \]</div>
+<details id="chyby-hromadeni"><summary>Odkud pravidla plynou: zákon o hromadění chyb</summary><div>
+<p>Pro obecnou funkci \( Y = f(X_1, \dots, X_n) \) platí</p>
+\[ |\Delta_Y| = \left|\frac{\partial Y}{\partial X_1}\right||\Delta_1| + \dots + \left|\frac{\partial Y}{\partial X_n}\right||\Delta_n| \]
+<p>Derivace říká, kolikrát se malá změna vstupu zvětší na výstupu. Pro \( R = U/I \) (index \( R \) je zde odpor):</p>
+<ol class="steps">
+<li>\( \dfrac{\partial R}{\partial U} = \dfrac{1}{I} \), \( \left|\dfrac{\partial R}{\partial I}\right| = \dfrac{U}{I^2} \)</li>
+<li>\( |\Delta_R| = \dfrac{|\Delta_U|}{I} + \dfrac{U}{I^2}|\Delta_I| \)</li>
+<li>Po vydělení \( R = U/I \) zbude \( |\delta_R| = |\delta_U| + |\delta_I| \).</li>
+</ol>
+</div></details>
+
+<h3 id="chyby-zapis">Zápis výsledku: nejdřív zaokrouhli chybu, pak hodnotu</h3>
+<ol class="steps">
+<li>Chybu zaokrouhli <b>nahoru</b> na 1 platnou číslici. Začíná-li číslicí 1 nebo 2, nech 2 platné číslice.</li>
+<li>Naměřenou hodnotu zaokrouhli běžně na stejný počet desetinných míst.</li>
+<li>Obojí zapiš do závorky se společnou jednotkou.</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>Výpočet</th><th>Zápis</th><th>Proč</th></tr></thead><tbody>
+<tr><td>12,3456 ± 0,0317</td><td><b>12,35 ± 0,04</b></td><td>chyba nahoru na 1 číslici</td></tr>
+<tr><td>4,7182 ± 0,0132</td><td><b>4,718 ± 0,014</b></td><td>začíná 1, zůstanou 2 číslice</td></tr>
+<tr><td>230 ± 0,8</td><td><b>230,0 ± 0,8</b></td><td>k hodnotě se doplní nula</td></tr>
+<tr><td>47,62 ± 0,93</td><td><b>48 ± 1</b></td><td>0,93 nahoru je 1</td></tr>
+</tbody></table></div>
+<p>Zaokrouhluje se až konečný výsledek. S mezivýsledky počítej na více míst.</p>
+
+<h3 id="chyby-nejistoty">Nejistoty mají vlastní značky, veličina se píše do závorky</h3>
+<p>Vedle chyby se k výsledku uvádí <b>nejistota</b>: udává interval, ve kterém měřená hodnota leží s určitou pravděpodobností. Malé \( x \) v závorce je naměřená hodnota veličiny \( X \). Pro napětí se tedy píše \( u_A(U) \), pro proud \( u_A(I) \).</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Značka</th><th>Název</th><th>Z čeho se určí</th><th>Jednotka</th></tr></thead><tbody>
+<tr><td>\( u_A(x) \)</td><td>standardní nejistota typu A</td><td>z rozptylu opakovaných měření</td><td>stejná jako \( X \)</td></tr>
+<tr><td>\( u_B(x) \)</td><td>standardní nejistota typu B</td><td>z jiných známých zdrojů, hlavně z chyby přístroje \( \Delta_X \)</td><td>stejná jako \( X \)</td></tr>
+<tr><td>\( u_C(x) \)</td><td>kombinovaná standardní nejistota</td><td>sloučením \( u_A(x) \) a \( u_B(x) \)</td><td>stejná jako \( X \)</td></tr>
+<tr><td>\( U(x) \)</td><td>rozšířená nejistota</td><td>\( k_r\cdot u_C(x) \), koeficient \( k_r \) je bez jednotky</td><td>stejná jako \( X \)</td></tr>
+</tbody></table></div>
+<div class="box example"><p>U proudu měřeného v miliampérech vyjdou \( \Delta_I \), \( u_A(I) \), \( u_B(I) \), \( u_C(I) \) i \( U(I) \) v mA. Jen relativní chyba \( \delta_I \) je v procentech.</p></div>
+<div class="box warning"><p>Velké \( U \) má dva významy. Samotné \( U \) je napětí, \( U(x) \) se závorkou je rozšířená nejistota veličiny \( x \).</p></div>
+<p>Nejistoty se zaokrouhlují jinak než chyby, na 2 platné číslice. Výpočet je v kapitole <a href="#nejistoty">Nejistoty měření</a>.</p>
+<ul class="take">
+<li>\( X \) je měřená veličina. Absolutní chyba i všechny nejistoty mají její jednotku, relativní chyba je v procentech.</li>
+<li>Procenta z údaje počítej z naměřené hodnoty, digity z rozlišení na zvoleném rozsahu.</li>
+<li>Vol nejmenší rozsah, do kterého se hodnota vejde.</li>
+<li>Soustavná chyba se opravuje korekcí \( K_X = -\Delta_X \), náhodná se zmenší průměrováním.</li>
+<li>Chyba se zaokrouhluje nahoru, hodnota na stejný řád.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 3. NEJISTOTY MĚŘENÍ ===================== -->
+<section id="nejistoty" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednášky 2 a 3 (nejistoty přímého a nepřímého měření, kompatibilita). Příklady vlastní, vliv počtu měření a relativní tvar doplněny.</span></div>
+<h2>Nejistota udává interval, ve kterém hodnota leží s danou pravděpodobností</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Chyba přístroje je nejhorší možný případ. Nejistota místo toho pracuje s pravděpodobností.
+<dl><dt>Typ A</dt><dd>Zjistí se z rozptylu opakovaných měření.</dd>
+<dt>Typ B</dt><dd>Zjistí se z jiných údajů, hlavně z chyby přístroje od výrobce.</dd>
+<dt>Výsledek</dt><dd>Obě se sloučí, vynásobí koeficientem 2 a zapíšou: \( x \pm U(x) \), pravděpodobnost 95 %.</dd></dl></div>
+
+<h3 id="nejistoty-postup">Postup je vždy stejný: A, B, sloučit, rozšířit, zapsat</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Krok</th><th>Vztah</th><th>Co dosadit</th></tr></thead><tbody>
+<tr><td>1. průměr</td><td>\( \bar{x} = \dfrac1n\displaystyle\sum_{i=1}^{n} x_i \)</td><td>\( x_i \) jsou jednotlivé údaje, \( n \) jejich počet</td></tr>
+<tr><td>2. nejistota typu A</td><td>\( u_A(x) = k_s\cdot s_{\bar{x}} \)</td><td>\( s_{\bar{x}} \) je směrodatná odchylka průměru, \( k_s \) koeficient pro málo měření</td></tr>
+<tr><td>3. nejistota typu B</td><td>\( u_B(x) = \dfrac{\Delta_{max}}{\chi} \)</td><td>\( \Delta_{max} \) je největší chyba přístroje, \( \chi = \sqrt3 \) pro běžný přístroj</td></tr>
+<tr><td>4. kombinovaná</td><td>\( u_C(x) = \sqrt{u_A^2(x) + u_B^2(x)} \)</td><td>obě nejistoty ve stejné jednotce</td></tr>
+<tr><td>5. rozšířená</td><td>\( U(x) = k_r\cdot u_C(x) \)</td><td>\( k_r = 2 \) pro pravděpodobnost 95 %</td></tr>
+</tbody></table></div>
+<p>Písmeno \( x \) nahradíš měřenou veličinou, stejně jako u chyb. Všechny nejistoty mají její jednotku, koeficienty \( k_s \), \( \chi \) a \( k_r \) jsou bez jednotky.</p>
+
+<h3 id="nejistoty-a">Typ A se počítá z rozptylu opakovaných měření</h3>
+<p>Příčinou jsou náhodné jevy. Směrodatná odchylka průměru je</p>
+\[ s_{\bar{x}} = \sqrt{\frac{1}{n(n-1)}\sum_{i=1}^{n}(x_i - \bar{x})^2} \]
+<p>Pro \( n \ge 10 \) je \( u_A(x) = s_{\bar{x}} \). Z menšího počtu měření se rozptyl odhaduje nespolehlivě, proto se výsledek zvětší koeficientem \( k_s \):</p>
+<div class="scroll"><table><thead><tr><th>\( n \)</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead><tbody>
+<tr><td>\( k_s \)</td><td>7,0</td><td>2,3</td><td>1,7</td><td>1,4</td><td>1,3</td><td>1,3</td><td>1,2</td><td>1,2</td></tr>
+</tbody></table></div>
+<p>Ukazuje-li přístroj při opakování pořád stejnou hodnotu, je \( u_A(x) = 0 \) a zbývá jen typ B.</p>
+
+<h3 id="nejistoty-b">Typ B se počítá z největší chyby přístroje</h3>
+<p>Největší chyba \( \Delta_{max} \) se určí stejně jako v kapitole <a href="#chyby-cislicovy">Chyby měření</a>. Dělí se koeficientem \( \chi \), který závisí na tom, jak pravděpodobné jsou chyby uvnitř mezí \( \pm\Delta_{max} \). Čárkovaně je vyznačena nejistota \( \pm u_B \).</p>
+<div class="g3">
+<div class="card"><h4>Rovnoměrné, χ = √3</h4><div id="pdR"></div><p>Všechny chyby v mezích jsou stejně pravděpodobné. <b>Běžné měřicí přístroje.</b></p></div>
+<div class="card"><h4>Normální, χ = 2</h4><div id="pdN"></div><p>Malé chyby jsou pravděpodobnější. Přesné přístroje a etalony.</p></div>
+<div class="card"><h4>Trojúhelníkové, χ = √6</h4><div id="pdT"></div><p>Chyby blízko mezí jsou málo pravděpodobné. Vyspělé technologie.</p></div>
+</div>
+<div class="box example"><p>Číslicový ampérmetr má na rozsahu 200 mA chybu ±⁠(0,2 % z údaje + 0,05 % z rozsahu) a ukazuje 85,0 mA:</p>
+\[ \begin{aligned} \Delta_{max} &= \frac{\delta_M\cdot I_M + \delta_R\cdot I_R}{100} \\[10pt] &= \frac{0{,}2\cdot85{,}0 + 0{,}05\cdot200}{100} = 0{,}27\unit{mA} \\[10pt] u_B(I) &= \frac{\Delta_{max}}{\sqrt3} = \frac{0{,}27}{\sqrt3} = 0{,}16\unit{mA} \end{aligned} \]</div>
+<h4 id="nejistoty-zdroje">Více zdrojů nejistoty typu B</h4>
+<p>Kromě přístroje může výsledek ovlivnit metoda (vlastní ohřev, nepřesná konstanta) nebo obsluha (zaokrouhlování, odečet). Pro každý zdroj se určí vlastní \( u_B \). Mají-li zdroje stejnou jednotku a jsou nezávislé, sečtou se druhé mocniny:</p>
+\[ u_B(x) = \sqrt{u_{B1}^2 + u_{B2}^2 + \dots} \]
+<p>U součástky nebo etalonu s certifikátem je už uvedená rozšířená nejistota. Standardní nejistotu dostaneš vydělením koeficientem \( k_r \):</p>
+\[ u_C(R) = \frac{U(R)}{k_r} \]
+
+<h3 id="nejistoty-c">Kombinovaná nejistota platí pro 68 %, rozšířená pro 95 %</h3>
+<p>Kombinovaná nejistota \( u_C(x) \) spojuje oba typy. V intervalu \( x \pm u_C(x) \) leží hodnota s pravděpodobností jen 68 %. Proto se násobí <b>koeficientem rozšíření</b> \( k_r \):</p>
+<div class="scroll"><table><thead><tr><th>\( k_r \)</th><th>1</th><th>2</th><th>2,58</th><th>3</th></tr></thead><tbody>
+<tr><td>pravděpodobnost</td><td>68 %</td><td><b>95 %</b></td><td>99 %</td><td>99,7 %</td></tr>
+</tbody></table></div>
+<p>Nejčastěji se používá \( k_r = 2 \).</p>
+<div class="card"><h4>Interaktivně: koeficient rozšíření</h4>
+<p>Plocha pod křivkou mezi \( -k_r u_C \) a \( +k_r u_C \) je pravděpodobnost, že hodnota leží v intervalu.</p>
+<div id="krCtl"></div><div id="krPlot"></div><p class="out" id="krOut" aria-live="polite"></p></div>
+<h4 id="nejistoty-pocet">Opakováním klesá jen typ A</h4>
+<div class="card"><h4>Interaktivně: počet měření</h4>
+<p>Jedno měření kolísá se směrodatnou odchylkou 6 mV, nejistota přístroje je 2 mV. Zvětšuj počet měření a sleduj kombinovanou nejistotu.</p>
+<div id="nCtl"></div><div id="nPlot"></div><p class="out" id="nOut" aria-live="polite"></p></div>
+<p>Kombinovaná nejistota nikdy neklesne pod \( u_B \). Když je \( u_A \) výrazně menší než \( u_B \), pomůže už jen přesnější přístroj nebo lepší rozsah.</p>
+
+<h3 id="nejistoty-priklad">Celý výpočet přímého měření</h3>
+<div class="box example"><p>Voltmetr 4½ místa, rozsah 20 V, chyba ±⁠(0,05 % z údaje + 3 dgt). Šest měření [V]: 12,345; 12,351; 12,348; 12,342; 12,350; 12,346.</p>
+<ol class="steps">
+<li>Průměr:
+\[ \begin{aligned} \bar{U} &= \frac{1}{6}\,(12{,}345 + \dots + 12{,}346) \\[10pt] &= 12{,}347\unit{V} \end{aligned} \]</li>
+<li>Směrodatná odchylka průměru. Odchylky od průměru jsou −2, +4, +1, −5, +3 a −1 mV:
+\[ \begin{aligned} s_{\bar{U}} &= \sqrt{\frac{\sum (U_i - \bar{U})^2}{n(n-1)}} \\[10pt] &= \sqrt{\frac{2^2 + 4^2 + 1^2 + 5^2 + 3^2 + 1^2}{6\cdot5}} \\[10pt] &= \sqrt{\frac{56}{30}} = 1{,}37\unit{mV} \end{aligned} \]</li>
+<li>Nejistota typu A, pro \( n = 6 \) je \( k_s = 1{,}3 \):
+\[ u_A(U) = k_s\cdot s_{\bar{U}} = 1{,}3\cdot1{,}37 = 1{,}8\unit{mV} \]</li>
+<li>Největší chyba přístroje, rozlišení je \( 20/20\,000 = 0{,}001\unit{V} \):
+\[ \begin{aligned} \Delta_{max} &= \frac{\delta_M\cdot\bar{U}}{100} + d\cdot\text{rozlišení} \\[10pt] &= \frac{0{,}05\cdot12{,}347}{100} + 3\cdot0{,}001 \\[10pt] &= 0{,}0092\unit{V} = 9{,}2\unit{mV} \end{aligned} \]</li>
+<li>Nejistota typu B:
+\[ u_B(U) = \frac{\Delta_{max}}{\sqrt3} = \frac{9{,}2}{\sqrt3} = 5{,}3\unit{mV} \]</li>
+<li>Kombinovaná nejistota:
+\[ \begin{aligned} u_C(U) &= \sqrt{u_A^2(U) + u_B^2(U)} \\[10pt] &= \sqrt{1{,}8^2 + 5{,}3^2} = 5{,}6\unit{mV} \end{aligned} \]</li>
+<li>Rozšířená nejistota:
+\[ U(U) = k_r\cdot u_C(U) = 2\cdot5{,}6 = 11{,}2\unit{mV} \]</li>
+<li>Zápis, nejistota zaokrouhlená nahoru na 2 platné číslice:
+\[ U = (12{,}347 \pm 0{,}012)\unit{V},\quad k_r = 2 \]</li>
+</ol></div>
+<div class="box warning"><p>Při méně než 10 měřeních se nesmí zapomenout na \( k_s \). Do \( \Delta_{max} \) se za údaj dosazuje průměr, ne rozsah.</p></div>
+
+<h3 id="nejistoty-zapis">Nejistota se zaokrouhluje na 2 platné číslice</h3>
+<ol class="steps">
+<li>Rozšířenou nejistotu zaokrouhli <b>vždy nahoru</b> na 2 platné číslice.</li>
+<li>Hodnotu zaokrouhli na stejný počet desetinných míst.</li>
+<li>Uveď jednotku a \( k_r \) nebo pravděpodobnost.</li>
+</ol>
+<div class="scroll"><table class="stack"><thead><tr><th>Výpočet</th><th>Zápis</th><th>Proč</th></tr></thead><tbody>
+<tr><td>12,3456 ± 0,03172</td><td><b>12,346 ± 0,032</b></td><td>nahoru na 2 číslice</td></tr>
+<tr><td>4,7182 ± 0,0108</td><td><b>4,718 ± 0,011</b></td><td>nahoru na 2 číslice</td></tr>
+<tr><td>4,7182 ± 0,0132</td><td><b>4,718 ± 0,014</b></td><td>nahoru, i když další číslice je jen 2</td></tr>
+<tr><td>230,4 ± 0,8</td><td><b>230,40 ± 0,80</b></td><td>doplní se nuly na 2 číslice</td></tr>
+</tbody></table></div>
+<p>Mezivýsledky \( u_A \) a \( u_B \) se obvykle zaokrouhlují také na 2 platné číslice.</p>
+
+<h3 id="nejistoty-neprime">U nepřímého měření se nejistoty váží koeficienty citlivosti</h3>
+<p>Výsledek \( y \) se počítá z naměřených hodnot \( x_1, x_2, \dots \) podle známého vztahu \( y = f(x_1, x_2, \dots) \). Pro nezávislé vstupy platí <b>zákon šíření nejistot</b>:</p>
+\[ u_C(y) = \sqrt{A_1^2\,u_C^2(x_1) + A_2^2\,u_C^2(x_2) + \dots} \]
+\[ A_i = \frac{\partial f}{\partial x_i} \]
+<p><b>Koeficient citlivosti</b> \( A_i \) říká, o kolik se změní výsledek, když se vstup \( x_i \) změní o jednotku. Dosazují se do něj naměřené hodnoty. Jeho jednotka je jednotka výsledku dělená jednotkou vstupu.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Vztah</th><th>První koeficient</th><th>Druhý koeficient</th></tr></thead><tbody>
+<tr><td>\( U = U_1 \pm U_2 \)</td><td>\( A_{U_1} = 1 \)</td><td>\( A_{U_2} = \pm1 \)</td></tr>
+<tr><td>\( P = U\cdot I \)</td><td>\( A_U = I \)</td><td>\( A_I = U \)</td></tr>
+<tr><td>\( R = \dfrac{U}{I} \)</td><td>\( A_U = \dfrac{1}{I} \)</td><td>\( A_I = -\dfrac{U}{I^2} \)</td></tr>
+<tr><td>\( P = R\cdot I^2 \)</td><td>\( A_R = I^2 \)</td><td>\( A_I = 2RI \)</td></tr>
+</tbody></table></div>
+<p>Znaménko koeficientu nehraje roli, protože se umocňuje na druhou.</p>
+<div class="box example"><p><b>Výkon</b> z napětí \( U = 12{,}347\unit{V} \), \( u_C(U) = 0{,}0056\unit{V} \) a proudu \( I = 0{,}4985\unit{A} \), \( u_C(I) = 0{,}00069\unit{A} \):</p>
+<ol class="steps">
+<li>Hodnota výkonu:
+\[ P = U\cdot I = 12{,}347\cdot0{,}4985 = 6{,}155\unit{W} \]</li>
+<li>Koeficienty citlivosti:
+\[ \begin{aligned} A_U &= \frac{\partial P}{\partial U} = I = 0{,}4985\unit{A} \\[10pt] A_I &= \frac{\partial P}{\partial I} = U = 12{,}347\unit{V} \end{aligned} \]</li>
+<li>Příspěvky ke kombinované nejistotě:
+\[ \begin{aligned} A_U\cdot u_C(U) &= 0{,}4985\cdot0{,}0056 \\ &= 0{,}0028\unit{W} \\[10pt] A_I\cdot u_C(I) &= 12{,}347\cdot0{,}00069 \\ &= 0{,}0085\unit{W} \end{aligned} \]</li>
+<li>Kombinovaná nejistota:
+\[ \begin{aligned} u_C(P) &= \sqrt{0{,}0028^2 + 0{,}0085^2} \\[10pt] &= 0{,}0089\unit{W} \end{aligned} \]</li>
+<li>Rozšířená nejistota a zápis:
+\[ \begin{aligned} U(P) &= k_r\cdot u_C(P) \\ &= 2\cdot0{,}0089 = 0{,}018\unit{W} \\[10pt] P &= (6{,}155 \pm 0{,}018)\unit{W},\quad k_r = 2 \end{aligned} \]</li>
+</ol></div>
+<h4 id="nejistoty-bilance">Bilanční tabulka ukáže, co nejistotu způsobuje</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Veličina</th><th>Odhad</th><th>Standardní nejistota</th><th>Koeficient citlivosti</th><th>Příspěvek</th></tr></thead><tbody>
+<tr><td>\( U \)</td><td>12,347 V</td><td>0,0056 V</td><td>0,4985 A</td><td>0,0028 W</td></tr>
+<tr><td>\( I \)</td><td>0,4985 A</td><td>0,00069 A</td><td>12,347 V</td><td>0,0085 W</td></tr>
+<tr><td>\( P \)</td><td>6,155 W</td><td>–</td><td>–</td><td><b>0,0089 W</b></td></tr>
+</tbody></table></div>
+<p>Převažuje příspěvek proudu. Přesnější voltmetr by tady skoro nepomohl, přesnější ampérmetr ano.</p>
+<details id="nejistoty-relativni"><summary>Rychlejší výpočet pro součin a podíl</summary><div>
+<p>Pro \( P = UI \) i \( R = U/I \) jde počítat s relativními nejistotami:</p>
+\[ \frac{u_C(P)}{P} = \sqrt{\left(\frac{u_C(U)}{U}\right)^2 + \left(\frac{u_C(I)}{I}\right)^2} \]
+<p>V příkladu výše jsou relativní nejistoty 0,045 % a 0,138 %:</p>
+\[ \begin{aligned} \frac{u_C(P)}{P} &= \sqrt{0{,}045^2 + 0{,}138^2} = 0{,}145\,\% \\[10pt] u_C(P) &= \frac{0{,}145\cdot6{,}155}{100} = 0{,}0089\unit{W} \end{aligned} \]
+</div></details>
+
+<h3 id="nejistoty-kompatibilita">Dvě měření jsou kompatibilní, když se jejich intervaly překrývají</h3>
+<p>Stejný odpor změřily tři přístroje. Interval každého výsledku je \( R \pm U(R) \). Výsledky jsou <b>kompatibilní</b>, když se intervaly překrývají nebo dotýkají aspoň v jednom bodě.</p>
+<div class="scroll"><table><thead><tr><th>Přístroj</th><th>\( R \) [Ω]</th><th>\( U(R) \) [Ω]</th><th>Interval [Ω]</th></tr></thead><tbody>
+<tr><td>A</td><td>99,82</td><td>0,05</td><td>99,77 až 99,87</td></tr>
+<tr><td>B</td><td>100,10</td><td>0,40</td><td>99,70 až 100,50</td></tr>
+<tr><td>C</td><td>99,95</td><td>0,03</td><td>99,92 až 99,98</td></tr>
+</tbody></table></div>
+<div id="kompPlot"></div>
+<p>Přístroj B je kompatibilní s A i s C. Přístroje A a C kompatibilní nejsou, protože jejich rozdíl je větší než součet nejistot:</p>
+\[ \begin{aligned} |R_A - R_C| &= |99{,}82 - 99{,}95| = 0{,}13\unit{Ω} \\[10pt] U(R_A) + U(R_C) &= 0{,}05 + 0{,}03 = 0{,}08\unit{Ω} \end{aligned} \]
+<p>Aspoň jeden z nich tedy měří s chybou, kterou jeho nejistota nezahrnuje.</p>
+<ul class="take">
+<li>Typ A je z rozptylu opakovaných měření, typ B z chyby přístroje dělené \( \sqrt3 \).</li>
+<li>Pro \( n < 10 \) se typ A násobí koeficientem \( k_s \).</li>
+<li>Nejistoty se sčítají přes druhé mocniny, u nepřímého měření vážené koeficienty citlivosti.</li>
+<li>Do výsledku se píše \( U = 2u_C \) na 2 platné číslice a hodnota na stejný řád.</li>
+<li>Výsledky jsou kompatibilní, když se jejich intervaly aspoň dotýkají.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 4. CHYBA METODY ===================== -->
+<section id="chyba-metody" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 8 (výkon stejnosměrného proudu), přednáška 10 (Ohmova metoda). Příklady vlastní, doplněno zatížení zdroje voltmetrem a hranice mezi zapojeními.</span></div>
+<h2>Přístroj svým vnitřním odporem mění obvod, chybu metody jde spočítat a odečíst</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> I dokonale přesný voltmetr a ampérmetr dají při měření odporu nebo výkonu špatný výsledek, protože samy odebírají proud nebo na nich vzniká úbytek napětí.
+<dl><dt>Problém</dt><dd>Jeden z přístrojů vždy měří i to, co patří druhému přístroji.</dd>
+<dt>Volba</dt><dd>Malý odpor: voltmetr přímo u zátěže. Velký odpor: ampérmetr přímo u zátěže.</dd>
+<dt>Oprava</dt><dd>Chyba je soustavná. Známe-li vnitřní odpor, spočítá se a odečte.</dd></dl></div>
+
+<h3 id="chyba-metody-odpory">Voltmetr má mít velký vnitřní odpor, ampérmetr malý</h3>
+<ul>
+<li><b>Voltmetr</b> má vnitřní odpor \( R_V \). Připojuje se paralelně a teče jím proud \( I_V = U/R_V \). Ideální voltmetr má \( R_V \to \infty \).</li>
+<li><b>Ampérmetr</b> má vnitřní odpor \( R_A \). Zapojuje se do série a vzniká na něm úbytek \( U_A = R_A\cdot I \). Ideální ampérmetr má \( R_A = 0 \).</li>
+</ul>
+<div class="box example"><p><b>Voltmetr zatíží zdroj.</b> Zdroj má napětí naprázdno \( U_0 = 10{,}0\unit{V} \) a vnitřní odpor \( R_i = 100\unit{kΩ} \). Voltmetr má \( R_V = 1\unit{MΩ} \). Odpory \( R_i \) a \( R_V \) tvoří dělič:</p>
+\[ \begin{aligned} U_M &= U_0\cdot\frac{R_V}{R_i + R_V} \\[10pt] &= 10{,}0\cdot\frac{1000}{100 + 1000} = 9{,}09\unit{V} \\[10pt] \delta_M &= \frac{U_M - U_0}{U_0}\cdot100 \\[10pt] &= \frac{9{,}09 - 10{,}0}{10{,}0}\cdot100 = -9{,}1\,\% \end{aligned} \]
+<p>Voltmetr s \( R_V = 10\unit{MΩ} \) by ukázal 9,90 V a chyba by byla jen −1,0 %.</p></div>
+
+<h3 id="chyba-metody-zapojeni">Dvě zapojení, v každém měří jeden přístroj něco navíc</h3>
+<p>Odpor \( R_X = U/I \) i výkon \( P = U\cdot I \) se určují z údajů voltmetru \( U_M \) a ampérmetru \( I_M \).</p>
+<div class="g2">
+<div class="card"><h4>Voltmetr u zátěže</h4>
+<svg class="sch" viewBox="10 10 340 165" role="img" aria-label="Voltmetr připojený přímo k měřenému odporu, ampérmetr před ním"><path class="sch-w" d="M40 80V40H100M140 40H290V80M290 120V160H40V120M200 40V80M200 120V160"/>
+<use href="#sch-vsrc" x="40" y="80"/><use href="#sch-meter" x="100" y="40" transform="rotate(-90 100 40)"/><text x="120" y="44" text-anchor="middle">A</text><use href="#sch-meter" class="hot" x="200" y="80"/><text x="200" y="104" text-anchor="middle">V</text><use href="#sch-res" x="290" y="80"/><text class="sch-tag" x="270" y="104" text-anchor="end">R<tspan dy="3" font-size="11">X</tspan></text>
+<g class="sch-n"><circle cx="200" cy="40" r="2.6"/><circle cx="200" cy="160" r="2.6"/><path d="M80 40L70 36V44Z"/><path d="M252 40L242 36V44Z"/><path d="M200 68L196 58H204Z"/><path d="M66 118L62 108H70Z"/><path d="M310 118L306 108H314Z"/></g><path class="sch-w" d="M66 82V108M310 82V108"/>
+<text x="75" y="28" text-anchor="middle">I<tspan dy="3" font-size="11">M</tspan></text><text x="247" y="28" text-anchor="middle">I<tspan dy="3" font-size="11">X</tspan></text><text x="190" y="68" text-anchor="end">I<tspan dy="3" font-size="11">V</tspan></text><text x="73" y="104">U</text><text x="317" y="104">U<tspan dy="3" font-size="11">X</tspan></text></svg>
+<p>Voltmetr měří správně, \( U_M = U_X \). <b>Ampérmetr měří navíc proud voltmetru:</b> \( I_M = I_X + I_V \).</p><p>Vhodné pro <b>malé odpory</b>, \( R_X \ll R_V \).</p></div>
+<div class="card"><h4>Ampérmetr u zátěže</h4>
+<svg class="sch" viewBox="10 10 340 165" role="img" aria-label="Ampérmetr zapojený přímo do série s měřeným odporem, voltmetr před ním"><path class="sch-w" d="M40 80V40H175M215 40H290V80M290 120V160H40V120M120 40V80M120 120V160"/>
+<use href="#sch-vsrc" x="40" y="80"/><use href="#sch-meter" x="120" y="80"/><text x="120" y="104" text-anchor="middle">V</text><use href="#sch-meter" class="hot" x="175" y="40" transform="rotate(-90 175 40)"/><text x="195" y="44" text-anchor="middle">A</text><use href="#sch-res" x="290" y="80"/><text class="sch-tag" x="270" y="104" text-anchor="end">R<tspan dy="3" font-size="11">X</tspan></text>
+<g class="sch-n"><circle cx="120" cy="40" r="2.6"/><circle cx="120" cy="160" r="2.6"/><path d="M254 40L244 36V44Z"/><path d="M66 118L62 108H70Z"/><path d="M146 118L142 108H150Z"/><path d="M310 118L306 108H314Z"/><path d="M213 68L203 64V72Z"/></g><path class="sch-w" d="M66 82V108M146 82V108M310 82V108M177 68H203"/>
+<text x="249" y="28" text-anchor="middle">I<tspan dy="3" font-size="11">X</tspan></text><text x="195" y="86" text-anchor="middle">U<tspan dy="3" font-size="11">A</tspan></text><text x="73" y="104">U</text><text x="153" y="104">U<tspan dy="3" font-size="11">M</tspan></text><text x="317" y="104">U<tspan dy="3" font-size="11">X</tspan></text></svg>
+<p>Ampérmetr měří správně, \( I_M = I_X \). <b>Voltmetr měří navíc úbytek na ampérmetru:</b> \( U_M = U_X + U_A \).</p><p>Vhodné pro <b>velké odpory</b>, \( R_X \gg R_A \).</p></div>
+</div>
+<p>Chyba metody je rozdíl vypočtené a správné hodnoty. <b>Znaménko se vždy uvádí:</b></p>
+\[ \Delta_M = X_M - X_P \qquad \delta_M = \frac{\Delta_M}{X_P}\cdot100 \]
+<p>\( X_M \) je hodnota vypočtená přímo z údajů přístrojů, \( X_P \) správná hodnota. U odporu dosadíš \( R_M \) a \( R_X \), u výkonu \( P_M \) a \( P_X \). \( \Delta_M \) má jednotku měřené veličiny, \( \delta_M \) je v procentech.</p>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Voltmetr u zátěže</th><th>Ampérmetr u zátěže</th></tr></thead><tbody>
+<tr><td>vypočtený odpor \( U_M/I_M \)</td><td>\( R_M = \dfrac{R_X\cdot R_V}{R_X + R_V} \), <b>menší</b> než správný</td><td>\( R_M = R_X + R_A \), <b>větší</b> než správný</td></tr>
+<tr><td>chyba odporu</td><td>\( \delta_M = -\dfrac{R_X}{R_X + R_V}\cdot100 \)</td><td>\( \delta_M = \dfrac{R_A}{R_X}\cdot100 \)</td></tr>
+<tr><td>správný odpor</td><td>\( R_X = \dfrac{U_M}{I_M - U_M/R_V} \)</td><td>\( R_X = \dfrac{U_M}{I_M} - R_A \)</td></tr>
+<tr><td>chyba výkonu</td><td>\( \Delta_M = \dfrac{U_M^2}{R_V} \), spotřeba voltmetru</td><td>\( \Delta_M = R_A\cdot I_M^2 \), spotřeba ampérmetru</td></tr>
+<tr><td>správný výkon</td><td>\( P_X = U_M I_M - \dfrac{U_M^2}{R_V} \)</td><td>\( P_X = U_M I_M - R_A\cdot I_M^2 \)</td></tr>
+</tbody></table></div>
+<div class="box warning"><p>Vypočtený <b>výkon je vždy větší</b> než správný, protože obsahuje i spotřebu přístroje. U <b>odporu</b> závisí znaménko na zapojení.</p></div>
+
+<h3 id="chyba-metody-odpor">Výpočet pro odpor: stejný rezistor v obou zapojeních</h3>
+<div class="box example"><p><b>Voltmetr u zátěže.</b> Údaje jsou \( U_M = 9{,}40\unit{V} \) a \( I_M = 0{,}2006\unit{mA} \), voltmetr má \( R_V = 1\unit{MΩ} \).</p>
+<ol class="steps">
+<li>Odpor vypočtený z údajů přístrojů:
+\[ R_M = \frac{U_M}{I_M} = \frac{9{,}40}{0{,}2006\cdot10^{-3}} = 46{,}86\unit{kΩ} \]</li>
+<li>Proud voltmetru:
+\[ I_V = \frac{U_M}{R_V} = \frac{9{,}40}{10^6} = 0{,}0094\unit{mA} \]</li>
+<li>Správný odpor:
+\[ \begin{aligned} R_X &= \frac{U_M}{I_M - I_V} \\[10pt] &= \frac{9{,}40}{(0{,}2006 - 0{,}0094)\cdot10^{-3}} \\[10pt] &= 49{,}16\unit{kΩ} \end{aligned} \]</li>
+<li>Chyba metody:
+\[ \begin{aligned} \Delta_M &= R_M - R_X \\ &= 46{,}86 - 49{,}16 = -2{,}30\unit{kΩ} \\[10pt] \delta_M &= \frac{\Delta_M}{R_X}\cdot100 = \frac{-2{,}30}{49{,}16}\cdot100 \\[10pt] &= -4{,}7\,\% \end{aligned} \]</li>
+</ol></div>
+<div class="box example"><p><b>Ampérmetr u zátěže.</b> Údaje jsou \( U_M = 9{,}40\unit{V} \) a \( I_M = 0{,}1908\unit{mA} \), ampérmetr má \( R_A = 100\unit{Ω} = 0{,}10\unit{kΩ} \).</p>
+<ol class="steps">
+<li>Odpor vypočtený z údajů přístrojů:
+\[ R_M = \frac{U_M}{I_M} = \frac{9{,}40}{0{,}1908\cdot10^{-3}} = 49{,}27\unit{kΩ} \]</li>
+<li>Správný odpor:
+\[ \begin{aligned} R_X &= R_M - R_A \\ &= 49{,}27 - 0{,}10 = 49{,}17\unit{kΩ} \end{aligned} \]</li>
+<li>Chyba metody:
+\[ \begin{aligned} \Delta_M &= R_M - R_X = +0{,}10\unit{kΩ} \\[10pt] \delta_M &= \frac{\Delta_M}{R_X}\cdot100 = \frac{0{,}10}{49{,}17}\cdot100 \\[10pt] &= +0{,}20\,\% \end{aligned} \]</li>
+</ol></div>
+<p>Odpor asi 49 kΩ je proti \( R_A \) velký, proto je druhé zapojení výrazně lepší. Po opravě dají obě zapojení stejný výsledek, rozdíl 0,01 kΩ je jen ze zaokrouhlení.</p>
+
+<h3 id="chyba-metody-volba">Které zapojení vybrat</h3>
+<p>Porovnej chybu obou zapojení a vyber menší. Chyby jsou přibližně stejné, když</p>
+\[ R_X \approx \sqrt{R_A\cdot R_V} \]
+<ul>
+<li>\( R_X \) menší než tato hranice: <b>voltmetr u zátěže</b>.</li>
+<li>\( R_X \) větší než tato hranice: <b>ampérmetr u zátěže</b>.</li>
+</ul>
+<div class="card"><h4>Interaktivně: chyba metody podle odporu</h4>
+<p>Přístroje mají \( R_A = 1\unit{Ω} \) a \( R_V = 1\unit{MΩ} \), hranice je 1 kΩ. Měň odpor a sleduj, které zapojení má menší chybu. Graf ukazuje velikost chyby bez znaménka, obě osy jsou logaritmické.</p>
+<div id="cmCtl"></div><div id="cmPlot"></div><p class="out" id="cmOut" aria-live="polite"></p><p class="out" id="cmOut2" aria-live="polite"></p></div>
+<details id="chyba-metody-hranice"><summary>Odkud plyne hranice</summary><div>
+<p>Hledá se odpor, při kterém jsou velikosti obou chyb stejné:</p>
+\[ \begin{aligned} \frac{R_X}{R_X + R_V} &= \frac{R_A}{R_X} \\[10pt] R_X^2 &= R_A\,(R_X + R_V) \end{aligned} \]
+<p>Voltmetr má mnohem větší odpor než zátěž, takže \( R_X + R_V \approx R_V \) a \( R_X \approx \sqrt{R_A R_V} \).</p>
+</div></details>
+
+<h3 id="chyba-metody-vykon">Výpočet pro výkon: odečte se spotřeba přístroje</h3>
+<div class="box example"><p>Přístroje ukazují \( U_M = 24{,}0\unit{V} \) a \( I_M = 1{,}500\unit{A} \). Voltmetr má \( R_V = 1\unit{MΩ} \), ampérmetr \( R_A = 0{,}05\unit{Ω} \).</p>
+<ol class="steps">
+<li>Výkon vypočtený z údajů:
+\[ P_M = U_M\cdot I_M = 24{,}0\cdot1{,}500 = 36{,}0\unit{W} \]</li>
+<li>Kdyby byl <b>voltmetr u zátěže</b>, odečte se jeho spotřeba:
+\[ \Delta_M = \frac{U_M^2}{R_V} = \frac{24{,}0^2}{10^6} = 0{,}00058\unit{W} \]</li>
+<li>Kdyby byl <b>ampérmetr u zátěže</b>, odečte se jeho spotřeba:
+\[ \begin{aligned} \Delta_M &= R_A\cdot I_M^2 \\ &= 0{,}05\cdot1{,}500^2 = 0{,}11\unit{W} \\[10pt] P_X &= P_M - \Delta_M \\ &= 36{,}0 - 0{,}11 = 35{,}89\unit{W} \\[10pt] \delta_M &= \frac{\Delta_M}{P_X}\cdot100 = \frac{0{,}11}{35{,}89}\cdot100 \\[10pt] &= +0{,}31\,\% \end{aligned} \]</li>
+</ol>
+<p>Zátěž má jen asi 16 Ω, proto je lepší voltmetr u zátěže. Jeho spotřeba 0,58 mW je zanedbatelná.</p></div>
+
+<h3 id="chyba-metody-nejistota">Chyba metody není nejistota</h3>
+<p>Nejdřív se chyba metody odečte a teprve z opraveného výsledku se počítá nejistota podle kapitoly <a href="#nejistoty-neprime">Nejistoty měření</a>. Opravu lze vynechat jen tehdy, když je chyba metody proti nejistotě zanedbatelná.</p>
+<ul class="take">
+<li>Voltmetr u zátěže: ampérmetr měří navíc proud voltmetru. Hodí se pro malé odpory.</li>
+<li>Ampérmetr u zátěže: voltmetr měří navíc úbytek na ampérmetru. Hodí se pro velké odpory.</li>
+<li>Hranice je přibližně \( \sqrt{R_A R_V} \).</li>
+<li>Chyba metody má znaménko: \( \Delta_M \) = vypočtená − správná hodnota.</li>
+<li>U výkonu se odečítá spotřeba voltmetru \( U^2/R_V \), nebo ampérmetru \( R_A I^2 \).</li>
+</ul>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards) -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-MVE (rozpracováno). Při rozporu mají přednost oficiální podklady a vyhláška garanta.</p></div></footer>
 
 <script src="../../engine/content.js"></script>
 <script src="../../engine/plot.js"></script>

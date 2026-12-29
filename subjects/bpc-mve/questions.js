@@ -1,7 +1,463 @@
-/* Drill questions – placeholder subject, no questions yet. */
+/* Drill questions of BPC-MVE. Building blocks: engine/drill-api.js, rules: CONTRIBUTING.md. */
 {
-const { topics, sections } = Studovna.drill;
+const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({});
-sections({});
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody' });
+sections({
+  'chyba-metody-odpory': 'Vnitřní odpor voltmetru a ampérmetru', 'chyba-metody-zapojeni': 'Dvě zapojení', 'chyba-metody-odpor': 'Chyba metody u odporu', 'chyba-metody-volba': 'Volba zapojení', 'chyba-metody-vykon': 'Chyba metody u výkonu',
+  'zaklady-metody': 'Měřicí metody', 'zaklady-pristroj': 'Bloky měřicího přístroje', 'zaklady-citlivost': 'Citlivost a rozlišení', 'zaklady-signal': 'Hodnoty signálu', 'zaklady-rms': 'Výpočet efektivní hodnoty',
+  'nejistoty-postup': 'Postup výpočtu nejistoty', 'nejistoty-a': 'Nejistota typu A', 'nejistoty-b': 'Nejistota typu B', 'nejistoty-zdroje': 'Více zdrojů nejistoty', 'nejistoty-c': 'Kombinovaná a rozšířená nejistota',
+  'nejistoty-pocet': 'Vliv počtu měření', 'nejistoty-priklad': 'Nejistota přímého měření', 'nejistoty-zapis': 'Zápis výsledku s nejistotou', 'nejistoty-neprime': 'Nejistota nepřímého měření',
+  'nejistoty-bilance': 'Bilanční tabulka', 'nejistoty-kompatibilita': 'Kompatibilita měření',
+  'chyby-druhy': 'Druhy chyb', 'chyby-absolutni': 'Absolutní a relativní chyba, korekce', 'chyby-korekce': 'Korekční křivka',
+  'chyby-analog': 'Třída přesnosti', 'chyby-cislicovy': 'Chyba číslicového přístroje', 'chyby-rozsah': 'Volba rozsahu',
+  'chyby-dosazeni': 'Co kam dosadit', 'chyby-nejistoty': 'Značení nejistot',
+  'chyby-specifikace': 'Čtení specifikace', 'chyby-neprime': 'Chyby nepřímého měření', 'chyby-zapis': 'Zápis výsledku'
+});
+
+/* error rounded up by the course rule: 1 significant digit, 2 when it starts with 1 or 2 → [value, decimals] */
+const roundErr = e => {
+  const p = Math.floor(Math.log10(e) + 1e-12), n = Math.floor(e / 10 ** p + 1e-9) <= 2 ? 1 : 0, dec = n - p;
+  const v = Math.ceil(e * 10 ** dec - 1e-7) / 10 ** dec;
+  return [v, Math.max(0, dec - (n === 0 && v >= 10 ** (p + 1) * (1 - 1e-9) ? 1 : 0))];
+};
+console.assert([[0.0317, '0.04'], [0.0132, '0.014'], [0.93, '1'], [0.8, '0.8'], [0.02, '0.020'], [0.0817, '0.09']].every(([e, t]) => { const [v, d] = roundErr(e); return v.toFixed(d) === t }), 'roundErr');
+
+const sgn = (x, d) => fmt(x, d).replace('-', '−');
+/* worked solution as aligned KaTeX rows: tx(number, decimals), al('\\Delta_U &= …', …) */
+const tx = (x, d) => fmt(x, d).replace(',', '{,}'), neg = (x, d) => x < 0 ? '(' + tx(x, d) + ')' : tx(x, d);
+/* a long row continues on the next line, so it fits a phone */
+const fold = r => { const i = r.lastIndexOf(' = '); return i > 0 && r.length > 60 && /frac|\^2 \+/.test(r) ? r.slice(0, i) + ' \\\\[10pt] &= ' + r.slice(i + 3) : r };
+const al = (...rows) => '\\[ \\begin{aligned} ' + rows.map(fold).join(' \\\\[10pt] ') + ' \\end{aligned} \\]';
+const DISP = [['3½', 2000], ['4½', 20000], ['3¾', 4000], ['4¾', 40000]];
+/* random digital voltmeter with a reading: range, display, error in % of reading and in digits */
+const meter = () => {
+  const [name, D] = pick(DISP), XR = (D === 2000 || D === 20000 ? 2 : 4) * pick([1, 10, 100]), res = XR / D, dec = Math.round(-Math.log10(res));
+  const X = +(XR * (0.2 + 0.7 * Math.random())).toFixed(Math.max(0, dec)), dM = D < 10000 ? pick([0.3, 0.5, 0.8]) : pick([0.02, 0.05, 0.1]), d = pick([1, 2, 3, 5]);
+  return { name, D, XR, res, dec, X, dM, d, err: dM * X / 100 + d * res };
+};
+const mTxt = m => `Číslicový voltmetr s displejem ${m.name} místa má na rozsahu ${m.XR} V chybu ±(${fmt(m.dM, m.dM < 0.1 ? 2 : 1)} % z údaje + ${m.d} dgt) a ukazuje ${fmt(m.X, m.dec)} V.`;
+
+/* ---- kinds of errors ---- */
+add('chyby', 0, 2, 'chyby-druhy', () => cls([
+  ['posunutá nula voltmetru', 'soustavná'], ['zesílení vstupního zesilovače větší o 1 %', 'soustavná'], ['vliv vnitřního odporu voltmetru na měřený obvod', 'soustavná'],
+  ['tepelný šum', 'náhodná'], ['neznámé drobné kolísání teploty okolí', 'náhodná'], ['kolísání údaje vlivem nahodilého rušení', 'náhodná'],
+  ['přehlédnutá desetinná čárka při zápisu', 'hrubá'], ['uvolněný přívod během jednoho odečtu', 'hrubá'], ['záměna rozsahu při odečtu', 'hrubá']
+], ['soustavná', 'náhodná', 'hrubá'], x => `Jaký druh chyby způsobí: <i>${x}</i>?`, p => `${p[0]} → ${p[1]} chyba`, { keep: true, mq: 'Přiřaď příčině druh chyby.' }));
+
+add('chyby', 0, 2, 'chyby-druhy', () => {
+  const X = pick([5, 10, 12, 24]), off = pick([0, 1]) * pick([-1, 1]) * X * 0.05, sp = pick([0.002, 0.03]) * X;
+  const e = shuf([1, 0.6, 0.2, -0.3, -0.6, -0.9]), data = e.map(k => fmt(X + off + sp * k, 2)).join('; ');
+  const all = ['správné a přesné', 'nesprávné, ale přesné', 'správné, ale nepřesné', 'nesprávné a nepřesné'], small = sp < 0.01 * X;
+  return SA(`Napětí s pravou hodnotou ${fmt(X, 2)} V bylo změřeno šestkrát [V]: ${data}. Správnost je blízkost průměru k pravé hodnotě, přesnost je shoda údajů mezi sebou. Jaké je měření?`,
+    all[(off ? 1 : 0) + (small ? 0 : 2)], all, `Průměr je ${off ? 'zřetelně mimo pravou hodnotu (soustavná chyba)' : 'prakticky roven pravé hodnotě'}, rozptyl údajů je ${small ? 'malý' : 'velký (náhodná chyba)'}.`, { keep: true });
+});
+
+add('chyby', 0, 2, 'chyby-druhy', () => M('Co zmenší nebo odstraní <b>soustavnou</b> chybu?',
+  ['kalibrace přístroje', 'přičtení korekce k údaji', 'výpočet chyby metody a její odečtení', 'vynulování přístroje před měřením'],
+  ['průměr z většího počtu měření', 'delší řada opakovaných odečtů', 'vyřazení nejvíc vybočující hodnoty', 'zápis výsledku na více desetinných míst'],
+  'Soustavná chyba má pokaždé stejnou velikost i znaménko, takže v průměru zůstane celá. Musí se zjistit a odečíst.', { n: 5 }));
+
+add('chyby', 0, 1, 'chyby-absolutni', () => tfPool([
+  ['Relativní chyba v procentech má stejnou jednotku jako měřená veličina.', 0, 'Jednotku měřené veličiny má absolutní chyba. Relativní je poměr.'],
+  ['Korekce má stejnou velikost jako absolutní chyba, ale opačné znaménko.', 1, 'K = −Δ.'],
+  ['Absolutní chyba přístroje s danou třídou přesnosti je na celé stupnici stejná.', 1, 'Počítá se z rozsahu, ne z údaje.'],
+  ['Relativní chyba analogového přístroje je největší na konci stupnice.', 0, 'Na konci stupnice je nejmenší, protože se stejná absolutní chyba dělí největším údajem.'],
+  ['Průměr z mnoha měření odstraní i chybu způsobenou posunutou nulou.', 0, 'Posun nuly je soustavná chyba a v průměru zůstane.'],
+  ['Přepnutím číslicového voltmetru na větší rozsah se složka chyby v digitech zvětší.', 1, 'Jeden digit na větším rozsahu znamená větší napětí.'],
+  ['Chyba výsledku se zaokrouhluje nahoru, i když by běžné zaokrouhlení vedlo dolů.', 1, 'Udaná mez nesmí být menší než vypočtená.']
+]));
+
+/* ---- absolute, relative error, correction ---- */
+add('chyby', 0, 2, 'chyby-absolutni', () => {
+  const XR = pick([10, 30, 100]), XP = +(XR * (0.3 + 0.6 * Math.random())).toFixed(2), D = +(pick([-1, 1]) * XR * (0.004 + 0.012 * Math.random())).toFixed(2), XM = XP + D, rel = 100 * D / XP;
+  return TB(`Voltmetr s rozsahem ${XR} V ukazuje ${fmt(XM, 2)} V. Mnohem přesnější přístroj ukazuje ${fmt(XP, 2)} V. Doplň i se znaménkem.`, ['Veličina', 'Hodnota'],
+    [['absolutní chyba [V]', { v: D, tol: 0.0051 }], ['relativní chyba [%]', { v: rel, tol: Math.abs(rel) * 0.03 + 0.005 }], ['korekce [V]', { v: -D, tol: 0.0051 }]],
+    al(`\\Delta_U &= U_M - U_P = ${tx(XM, 2)} - ${tx(XP, 2)} = ${tx(D, 2)}\\unit{V}`, `\\delta_U &= \\frac{\\Delta_U}{U_P}\\cdot100 = \\frac{${tx(D, 2)}}{${tx(XP, 2)}}\\cdot100 = ${tx(rel, 2)}\\,\\%`, `K_U &= -\\Delta_U = ${tx(-D, 2)}\\unit{V}`) + 'Rozsah se nepoužije, chyba se počítá z obou údajů.');
+});
+
+add('chyby', 0, 2, 'chyby-korekce', () => {
+  const x0 = 10 * (1 + R(6)), k = shuf([-0.6, -0.4, -0.2, 0.2, 0.4, 0.6]).slice(0, 3), x = x0 + 10 + pick([2.5, 5, 7.5]), K = k[1] + (k[2] - k[1]) * (x - x0 - 10) / 10;
+  return NU(`Kalibrací voltmetru vyšly korekce: ${[0, 1, 2].map(i => `při údaji ${x0 + 10 * i} V je K = ${k[i] > 0 ? '+' : '−'}${fmt(Math.abs(k[i]), 1)} V`).join(', ')}. Mezi body je korekční křivka lineární. Přístroj ukazuje ${fmt(x, 1)} V. Jaká je opravená hodnota?`,
+    x + K, 0.011, 'V', `Interpolace mezi ${x0 + 10} V a ${x0 + 20} V:` + al(`K &= ${tx(k[1], 1)} + \\frac{${tx(x, 1)} - ${x0 + 10}}{10}\\cdot\\bigl(${tx(k[2], 1)} - ${neg(k[1], 1)}\\bigr) = ${tx(K, 2)}\\unit{V}`, `U &= U_M + K = ${tx(x, 1)} + ${neg(K, 2)} = ${tx(x + K, 2)}\\unit{V}`) + `Krajní bod ${x0} V se nepoužije.`);
+});
+
+/* ---- accuracy class ---- */
+const TP = [0.1, 0.2, 0.3, 0.5, 1, 1.5];
+add('chyby', 0, 2, 'chyby-analog', () => {
+  const XR = pick([50, 100, 200]), i = 1 + R(5), lo = TP[i - 1], hi = TP[i], max = +((lo + (hi - lo) * (0.25 + 0.6 * Math.random())) * XR / 100).toFixed(3);
+  const xs = [0.2, 0.4, 0.6, 0.8, 1].map(q => q * XR), im = R(4), ds = xs.map((_, j) => (j === im ? 1 : 0.2 + 0.6 * Math.random()) * max * pick([-1, 1]));
+  const f = d => (d < 0 ? '−' : '+') + fmt(Math.abs(d), 3);
+  return SA(`Kalibrace analogového voltmetru s rozsahem ${XR} V dala tyto absolutní chyby: ${xs.map((x, j) => `${x} V: ${f(ds[j])} V`).join('; ')}. Do které nejpřesnější třídy přesnosti přístroj patří?`,
+    fmt(hi, 1), TP.map(t => fmt(t, 1)), `Rozhoduje největší chyba:` + al(`\\frac{|\\Delta_U|_{\\max}}{U_R}\\cdot100 = \\frac{${tx(max, 3)}}{${XR}}\\cdot100 = ${tx(100 * max / XR, 2)}\\,\\%`) + `Nejbližší vyšší hodnota z řady je <b>${fmt(hi, 1)}</b>. Dělí se rozsahem, ne údajem v daném bodě.`, { keep: true });
+});
+
+add('chyby', 0, 2, 'chyby-analog', () => {
+  const XR = pick([30, 60, 120, 300]), t = pick([0.5, 1, 1.5]), X = Math.round(XR * (0.2 + 0.7 * Math.random())), D = t * XR / 100, d = 100 * D / X;
+  return NU(`Ampérmetr s třídou přesnosti ${fmt(t, 1)} má rozsah ${XR} mA a stupnici se ${XR} dílky. Ručka ukazuje ${X} mA. Jak velká může být relativní chyba údaje?`, d, d * 0.02, '%',
+    al(`\\Delta_I &= \\frac{\\delta_{TP}\\cdot I_R}{100} = \\frac{${tx(t, 1)}\\cdot${XR}}{100} = ${tx(D, 2)}\\unit{mA}`, `\\delta_I &= \\frac{\\Delta_I}{I_M}\\cdot100 = \\frac{${tx(D, 2)}}{${X}}\\cdot100 = ${tx(d, 2)}\\,\\%`) + 'Třída přesnosti by byla relativní chybou jen na konci stupnice.');
+});
+
+/* ---- digital instrument ---- */
+add('chyby', 0, 4, 'chyby-cislicovy', () => {
+  const m = meter(), a = m.dM * m.X / 100, b = m.d * m.res, u = 1000;
+  return TB(mTxt(m) + ' Doplň složky chyby.', ['Veličina', 'Hodnota'],
+    [['rozlišení [mV]', { v: m.res * u, tol: m.res * u * 0.01 }], ['složka z údaje [mV]', { v: a * u, tol: a * u * 0.02 }], ['složka z digitů [mV]', { v: b * u, tol: b * u * 0.01 }], ['celková chyba [mV]', { v: m.err * u, tol: m.err * u * 0.02 }], ['relativní chyba [%]', { v: 100 * m.err / m.X, tol: 2 * m.err / m.X }]],
+    `Displej ${m.name} místa má ${m.D} kroků.` + al(`\\text{rozlišení} &= \\frac{U_R}{D} = \\frac{${m.XR}\\unit{V}}{${m.D}} = ${tx(m.res * u, 1)}\\unit{mV}`, `\\frac{\\delta_M U_M}{100} &= \\frac{${tx(m.dM, m.dM < 0.1 ? 2 : 1)}\\cdot${tx(m.X, m.dec)}\\unit{V}}{100} = ${tx(a * u, 2)}\\unit{mV}`, `d\\cdot\\text{rozlišení} &= ${m.d}\\cdot${tx(m.res * u, 1)} = ${tx(b * u, 1)}\\unit{mV}`, `\\Delta_U &= ${tx(a * u, 2)} + ${tx(b * u, 1)} = ${tx(m.err * u, 2)}\\unit{mV}`, `\\delta_U &= \\frac{\\Delta_U}{U_M}\\cdot100 = ${tx(100 * m.err / m.X, 3)}\\,\\%`));
+});
+
+add('chyby', 0, 3, 'chyby-cislicovy', () => {
+  const XR = pick([1, 10, 100]), X = +(XR * (0.15 + 0.8 * Math.random())).toFixed(3), a = pick([0.02, 0.05, 0.1]), b = pick([0.01, 0.02, 0.05]), D = (a * X + b * XR) / 100 * 1000;
+  return NU(`Číslicový voltmetr má na rozsahu ${XR} V chybu ±(${fmt(a, 2)} % of reading + ${fmt(b, 2)} % of range). Ukazuje ${fmt(X, 3)} V. Jaká je největší absolutní chyba?`, D, D * 0.02, 'mV',
+    al('\\Delta_U &= \\frac{\\delta_M U_M + \\delta_R U_R}{100}', `&= \\frac{${tx(a, 2)}\\cdot${tx(X, 3)} + ${tx(b, 2)}\\cdot${XR}}{100}\\unit{V}`, `&= ${tx(a * X * 10, 3)} + ${tx(b * XR * 10, 3)} = ${tx(D, 3)}\\unit{mV}`));
+});
+
+add('chyby', 0, 1, 'chyby-cislicovy', () => MT('Přiřaď displeji počet kroků.', shuf(DISP).slice(0, 3).map(([n, D]) => [`${n} místa`, String(D).replace(/(\d)(?=000$)/, '$1 ')]),
+  'Zlomek popisuje první místo displeje: ½ znamená číslici 0 nebo 1, ¾ číslici 0 až 3. Displej 3½ tedy končí údajem 1999 (2 000 kroků), 3¾ údajem 3999 (4 000 kroků).', ['1 000', '10 000']));
+
+add('chyby', 0, 1, 'chyby-cislicovy', () => OR('Seřaď postup výpočtu chyby číslicového voltmetru se zápisem ±(% z údaje + digity).',
+  ['určit rozlišení z rozsahu a počtu kroků displeje', 'spočítat obě složky chyby', 'složky sečíst', 'součet zaokrouhlit nahoru', 'naměřenou hodnotu zaokrouhlit na stejný řád'],
+  'Zaokrouhluje se až na konci, nejdřív chyba a podle ní hodnota.'));
+
+add('chyby', 0, 3, 'chyby-rozsah', () => {
+  const X = +(pick([1, 10]) * (0.4 + 1.4 * Math.random())).toFixed(2), dM = pick([0.3, 0.5, 0.8]), d = pick([1, 2, 3]);
+  const e = XR => 100 * (dM * X / 100 + d * XR / 2000) / X, rs = [0.2, 2, 20, 200], best = rs.find(r => r > X);
+  return SA(`Voltmetr s displejem 3½ místa má na všech rozsazích chybu ±(${fmt(dM, 1)} % z údaje + ${d} dgt). Měří se napětí asi ${fmt(X, 2)} V. Na kterém rozsahu bude chyba nejmenší?`,
+    best + ' V', rs.map(r => (r < 1 ? '200 mV' : r + ' V')), `Hodnota se musí na rozsah vejít. Potom rozhoduje složka v digitech, která roste s rozsahem: ${rs.filter(r => r > X).map(r => `${r} V → ${fmt(e(r), 2)} %`).join(', ')}.`, { keep: true });
+});
+
+add('chyby', 0, 3, 'chyby-rozsah', () => {
+  const X = pick([3, 5, 8, 12, 15]);let I, s;
+  do {
+    const XA = pick([20, 30, 60]), t = pick([0.5, 1, 1.5]), dM = pick([0.5, 0.8, 1]), d = pick([2, 3, 5]), XB = pick([20, 200]), c = pick([0.1, 0.2, 0.5]), r = pick([0.05, 0.1, 0.2]), XC = pick([50, 100]);
+    I = [[`analogový, rozsah ${XA} V, třída přesnosti ${fmt(t, 1)}`, t * XA / 100], [`číslicový 3½ místa, rozsah ${XB} V, ±(${fmt(dM, 1)} % z údaje + ${d} dgt)`, dM * X / 100 + d * XB / 2000], [`číslicový, rozsah ${XC} V, ±(${fmt(c, 1)} % z údaje + ${fmt(r, 2)} % z rozsahu)`, (c * X + r * XC) / 100]];
+    s = [...I].sort((a, b) => a[1] - b[1]);
+  } while (s[1][1] < 1.15 * s[0][1]);
+  return SA(`Který voltmetr změří napětí ${X} V s nejmenší chybou?`, s[0][0], I.map(x => x[0]), I.map(x => `${x[0]}: Δ = ${fmt(x[1] * 1000, 1)} mV`).join('<br>'));
+});
+
+add('chyby', 0, 1, 'chyby-specifikace', () => {
+  const t0 = pick([20, 23]), w = pick([2, 5]), n = 3 + R(8), T = t0 + w + n, k = m => `teplotní koeficient krát ${m} °C`;
+  return S(`Základní chyba přístroje platí pro ${t0} °C ± ${w} °C. Měří se při ${T} °C. Co se k základní chybě přičte?`,
+    k(n), [k(n + w), k(T), k(n + 2 * w), 'nic, základní chyba platí při každé teplotě'],
+    `Základní chyba platí až do ${t0 + w} °C. Přídavná chyba se počítá jen za stupně nad touto mezí: ${T} − ${t0 + w} = ${n} °C.`);
+});
+
+/* ---- symbols and units ---- */
+add('chyby', 0, 2, 'chyby-nejistoty', () => {
+  const q = shuf([['U', 'napětí', 'V'], ['I', 'proud', 'A'], ['R', 'odpor', 'Ω'], ['f', 'kmitočet', 'Hz'], ['P', 'výkon', 'W']]).slice(0, 3);
+  const sym = [['absolutní chyba', x => `\\Delta_${x}`], ['nejistota typu A', x => `u_A(${x})`], ['nejistota typu B', x => `u_B(${x})`], ['rozšířená nejistota', x => `U(${x})`], ['korekce', x => `K_${x}`]];
+  const rel = q.find(x => x[0] !== 'R'); // δ_R means the share of the range in this course
+  const it = q.map(([x, n, u]) => { const [t, s] = pick(sym); return [`\\( ${s(x)} \\) (${t}, ${n})`, u] });
+  return MT('Přiřaď značce základní jednotku, ve které vyjde.', [...it, [`\\( \\delta_${rel[0]} \\) (relativní chyba, ${rel[1]})`, '%']],
+    'Absolutní chyba, korekce i všechny nejistoty mají jednotku měřené veličiny. Relativní chyba je v procentech.');
+});
+
+add('chyby', 0, 2, 'chyby-dosazeni', () => {
+  const XR = pick([20, 200]), X = +(XR * (0.2 + 0.6 * Math.random())).toFixed(XR === 20 ? 2 : 1), dM = pick([0.3, 0.5, 0.8]), d = pick([2, 3, 5]), XP = +(X * 1.004).toFixed(2), dc = XR === 20 ? 2 : 1;
+  const it = [['naměřená hodnota \\( X_M \\)', `${fmt(X, dc)} mA`], ['rozsah \\( X_R \\)', `${XR} mA`], ['chyba z údaje \\( \\delta_M \\)', `${fmt(dM, 1)} %`], ['chyba z rozsahu \\( \\delta_R \\)', `${fmt(d / 20, 2)} %`]];
+  return MT(`Číslicový ampérmetr s displejem 3½ místa (2 000 kroků) má na rozsahu ${XR} mA chybu ±(${fmt(dM, 1)} % z údaje + ${d} dgt). Ukazuje ${fmt(X, dc)} mA, přesnější přístroj ${fmt(XP, 2)} mA. Co se dosadí do vzorce pro chybu přístroje?`, it,
+    `Chyba přístroje se počítá z jeho údaje a rozsahu, údaj přesnějšího přístroje se nepoužije. Digity na procenta z rozsahu: ${d} / 2000 · 100 = ${fmt(d / 20, 2)} %.`, [`${fmt(XP, 2)} mA`, `${d} %`]);
+});
+
+/* ---- indirect measurement ---- */
+add('chyby', 0, 3, 'chyby-neprime', () => {
+  const U = pick([12, 24, 48]), I = pick([0.25, 0.5, 1.5, 2]), dU = pick([0.4, 0.6, 0.8]), dI = pick([0.9, 1.2, 1.5]), pw = Math.random() < 0.5, Y = pw ? U * I : U / I, d = dU + dI, D = Y * d / 100, un = pw ? 'W' : 'Ω';
+  return NU(`Napětí ${U} V je změřené s relativní chybou ${fmt(dU, 1)} % a proud ${fmt(I, 2)} A s chybou ${fmt(dI, 1)} %. Jaká je největší <b>absolutní</b> chyba vypočteného ${pw ? 'výkonu P = U · I' : 'odporu R = U / I'}?`, D, D * 0.02, un,
+    'U součinu i podílu se sčítají relativní chyby.' + al(pw ? `P &= U\\cdot I = ${U}\\cdot${tx(I, 2)} = ${tx(Y, 2)}\\unit{W}` : `R &= \\frac{U}{I} = \\frac{${U}}{${tx(I, 2)}} = ${tx(Y, 2)}\\unit{Ω}`, `\\delta_${pw ? 'P' : 'R'} &= \\delta_U + \\delta_I = ${tx(dU, 1)} + ${tx(dI, 1)} = ${tx(d, 1)}\\,\\%`, `\\Delta_${pw ? 'P' : 'R'} &= \\frac{${tx(d, 1)}\\cdot${tx(Y, 2)}}{100} = ${tx(D, 3)}\\unit{${un}}`));
+});
+
+add('chyby', 0, 2, 'chyby-neprime', () => {
+  const U1 = pick([10, 20, 50]), dif = pick([0.5, 1, 2]), U2 = U1 - dif, d1 = pick([0.02, 0.05, 0.1]), d2 = pick([0.02, 0.05, 0.1]), r = 100 * (d1 + d2) / dif;
+  return NU(`Úbytek napětí na vodiči se určí jako rozdíl napětí na začátku (${fmt(U1, 2)} ± ${fmt(d1, 2)}) V a na konci (${fmt(U2, 2)} ± ${fmt(d2, 2)}) V. Jaká je největší <b>relativní</b> chyba úbytku?`, r, r * 0.02, '%',
+    'U rozdílu se sčítají absolutní chyby.' + al(`U &= U_1 - U_2 = ${tx(U1, 2)} - ${tx(U2, 2)} = ${tx(dif, 2)}\\unit{V}`, `\\Delta_U &= \\Delta_{U1} + \\Delta_{U2} = ${tx(d1, 2)} + ${tx(d2, 2)} = ${tx(d1 + d2, 2)}\\unit{V}`, `\\delta_U &= \\frac{\\Delta_U}{U}\\cdot100 = \\frac{${tx(d1 + d2, 2)}}{${tx(dif, 2)}}\\cdot100 = ${tx(r, 1)}\\,\\%`) + 'Rozdíl blízkých hodnot chybu výrazně zvětší.');
+});
+
+/* ---- rounding ---- */
+add('chyby', 0, 3, 'chyby-zapis', () => {
+  let x, e, v, d;
+  do { const p = pick([-3, -2, -1]); e = +((1.1 + 8.3 * Math.random()) * 10 ** p).toPrecision(3); [v, d] = roundErr(e); x = 5 + 90 * Math.random() } while (d < 1 || Math.abs(+e.toFixed(d) - v) < 1e-9 || Math.abs(+x.toFixed(d) - +x.toFixed(d - 1)) < 1e-9);
+  const n = 5, w = (a, b, k) => `(${fmt(a, k)} ± ${b}) V`;
+  return SA(`Výpočet dal U = ${fmt(x, n)} V a největší chybu ${fmt(e, Math.max(2, 2 - Math.floor(Math.log10(e))))} V. Který zápis je správný?`, w(x, fmt(v, d), d),
+    [w(x, fmt(v, d), d), w(x, fmt(e, d), d), w(x, fmt(v, d), d + 1), w(x, fmt(v, d), d - 1)],
+    `Chyba se zaokrouhlí nahoru na 1 platnou číslici, a začíná-li 1 nebo 2, na 2 platné číslice: ${fmt(v, d)} V. Hodnota se zapíše na stejný počet desetinných míst (${d}).`);
+});
+
+/* ================= basics of measurement ================= */
+add('zaklady', 0, 3, 'zaklady-metody', () => cls([
+  ['odpor se vypočítá z napětí a proudu podle Ohmova zákona', 'základní'], ['výkon se vypočítá ze změřeného napětí a proudu podle P = U · I', 'základní'],
+  ['úbytek napětí na neznámém rezistoru se porovná s úbytkem na známém', 'srovnávací'], ['stejným ampérmetrem se postupně změří proud známým a neznámým rezistorem a oba údaje se porovnají', 'srovnávací'],
+  ['místo rezistoru se zapojí dekáda a nastaví se, aby ampérmetr ukazoval totéž', 'substituční'], ['místo kondenzátoru se zapojí nastavitelný normál a hledá se stejný údaj přístroje', 'substituční'],
+  ['voltmetr měří jen odchylku zkoušeného zdroje od přesného zdroje 5 V', 'diferenční'], ['měří se jen odchylka proudu od známého proudu 20 mA', 'diferenční'],
+  ['můstek se vyvažuje, dokud galvanometr neukáže nulu', 'nulová'], ['neznámé napětí se vyrovná stejně velkým opačným napětím, proud indikátorem je nulový', 'nulová']
+], ['základní', 'srovnávací', 'substituční', 'diferenční', 'nulová'], x => `O jakou měřicí metodu jde: <i>${x}</i>?`, p => `${p[0]} → ${p[1]} metoda`, { keep: true, mq: 'Přiřaď postupu měřicí metodu.' }));
+
+add('zaklady', 0, 2, 'zaklady-metody', () => tfPool([
+  ['U diferenční metody se chyba voltmetru uplatní jen na malém rozdílu.', 1, 'Voltmetr měří jen rozdíl proti známé hodnotě. Hlavní vliv má přesnost známé hodnoty.'],
+  ['U nulové metody musí mít indikátor přesně kalibrovanou stupnici.', 0, 'Indikátor jen musí spolehlivě ukázat nulu. Důležitá je jeho citlivost.'],
+  ['Měření odporu z napětí a proudu je nepřímé měření.', 1, 'Výsledek se dopočítá z jiných naměřených veličin.'],
+  ['Přímé měření znamená, že se výsledek vypočítá z definice veličiny.', 0, 'Přímé měření znamená, že se výsledek odečte z přístroje.'],
+  ['U substituční metody se neznámá hodnota nahradí nastavitelným normálem.', 1, 'Normál se nastaví tak, aby přístroj ukázal stejný údaj.'],
+  ['Přístroj se nesmí používat mimo referenční podmínky.', 0, 'Smí, pokud zůstanou splněné pracovní podmínky. Přibude ale přídavná chyba.'],
+  ['Základní chyba přístroje platí za referenčních podmínek.', 1, 'Mimo ně se přičítá přídavná chyba.'],
+  ['Dynamická chyba vzniká při měření rychle se měnícího signálu.', 1, 'Přístroj nestačí změnu sledovat.']
+]));
+
+add('zaklady', 0, 2, 'zaklady-metody', () => {
+  const RN = pick([10, 100, 1000]), UN = +(0.8 + R(12) / 10).toFixed(1), k = 0.4 + R(12) / 10, UX = +(UN * k).toFixed(3), I = UN / RN, RX = RN * UX / UN, U = +(UN + UX + 1.5).toFixed(1);
+  return NU(`Ke zdroji ${fmt(U, 1)} V jsou v sérii připojené známý odpor ${RN} Ω, neznámý odpor a předřadný rezistor. Na známém odporu je napětí ${fmt(UN, 1)} V, na neznámém ${fmt(UX, 3)} V. Jak velký je neznámý odpor?`, RX, RX * 0.01, 'Ω',
+    'Oběma odpory teče stejný proud. Napětí zdroje se nepoužije, protože část je na předřadném rezistoru.' + al('\\frac{U_X}{R_X} &= \\frac{U_N}{R_N}', `R_X &= R_N\\cdot\\frac{U_X}{U_N} = ${RN}\\cdot\\frac{${tx(UX, 3)}}{${tx(UN, 1)}} = ${tx(RX, 1)}\\unit{Ω}`));
+});
+
+const CHAIN = ['měřicí převodník', 'A/D převodník', 'logický obvod', 'indikátor'];
+add('zaklady', 0, 1, 'zaklady-pristroj', () => OR('Seřaď bloky číslicového měřicího přístroje od vstupu k výstupu.', CHAIN, 'Měřicí převodník upraví veličinu, A/D převodník ji převede na číslo, logický obvod ho zpracuje a indikátor zobrazí.'));
+add('zaklady', 0, 2, 'zaklady-pristroj', () => {
+  const i = R(4), dig = CHAIN.map((b, j) => (j === i ? '<b>?</b>' : b)).join(' → ');
+  return S(`Který blok chybí ve schématu číslicového přístroje? ${dig}`, CHAIN[i], ['analogový obvod', 'generátor', 'kmitočtový filtr', 'D/A převodník', 'napájecí zdroj'],
+    `Celý řetězec: ${CHAIN.join(' → ')}.`);
+});
+add('zaklady', 0, 2, 'zaklady-pristroj', () => cls([
+  ['bočník', 'měřicí převodník'], ['předřadný odpor', 'měřicí převodník'], ['vstupní zesilovač', 'měřicí převodník'], ['měřicí transformátor', 'měřicí převodník'],
+  ['stupnice s ručkou', 'indikátor'], ['displej', 'indikátor'], ['obrazovka', 'indikátor'],
+  ['obvod, který přiřadí napětí číslo', 'A/D převodník'], ['obvod, který spojitou hodnotu rozdělí na konečný počet úrovní', 'A/D převodník']
+], ['měřicí převodník', 'A/D převodník', 'indikátor'], x => `Do kterého bloku přístroje patří: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď část přístroje k bloku.' }));
+
+add('zaklady', 0, 1, 'zaklady-citlivost', () => {
+  const XR = pick([30, 60, 120, 300]), N = pick([60, 100, 120, 150]), al0 = Math.round(N * (0.3 + 0.5 * Math.random())), s = N / XR;
+  return NU(`Analogový voltmetr má rozsah ${XR} V a stupnici se ${N} dílky. Ručka ukazuje ${al0} dílků. Jaká je citlivost přístroje?`, s, s * 0.01, 'dílku/V',
+    al(`S &= \\frac{\\Delta\\alpha}{\\Delta U} = \\frac{${N}}{${XR}} = ${tx(s, 2)}\\unit{dílku/V}`) + 'Okamžitá výchylka se nepoužije, citlivost je na celé rovnoměrné stupnici stejná.');
+});
+
+add('zaklady', 0, 2, 'zaklady-signal', () => MT('Přiřaď význam hodnotě signálu.', shuf([
+  ['průměr signálu za periodu', 'střední hodnota'], ['stejnosměrné napětí se stejným tepelným účinkem', 'efektivní hodnota'],
+  ['rozdíl největší a nejmenší okamžité hodnoty', 'mezivrcholová hodnota'], ['největší okamžitá hodnota', 'maximální hodnota'], ['převrácená hodnota periody', 'kmitočet']]).slice(0, 4),
+  'Střední hodnota je stejnosměrná složka, efektivní hodnota (RMS) určuje tepelný účinek, mezivrcholová hodnota je rozkmit.', ['střída']));
+
+add('zaklady', 0, 3, 'zaklady-rms', () => {
+  const Um = pick([5, 10, 12, 24]), T = pick([10, 20, 50]), s = pick([0.1, 0.2, 0.3, 0.4, 0.6, 0.8]), t1 = +(s * T).toFixed(1), us = s * Um, ue = Um * Math.sqrt(s);
+  return TB(`Napětí má tvar pulzů: ${fmt(t1, 1)} ms má hodnotu ${Um} V, zbytek periody ${T} ms je nulové. Doplň.`, ['Veličina', 'Hodnota'],
+    [['střední hodnota [V]', { v: us, tol: us * 0.01 }], ['efektivní hodnota [V]', { v: ue, tol: ue * 0.01 }]],
+    al(`s &= \\frac{t_1}{T} = \\frac{${tx(t1, 1)}}{${T}} = ${tx(s, 2)}`, `U_S &= s\\cdot U_m = ${tx(s, 2)}\\cdot${Um} = ${tx(us, 2)}\\unit{V}`, `U_{ef} &= U_m\\sqrt{s} = ${Um}\\cdot\\sqrt{${tx(s, 2)}} = ${tx(ue, 2)}\\unit{V}`));
+});
+
+add('zaklady', 0, 3, 'zaklady-rms', () => {
+  const us = pick([2, 3, 5, 6]), A = pick([2, 4, 6, 8]), ac = A / Math.SQRT2, ue = Math.hypot(us, ac);
+  return TB(`Sinusové napětí kolísá mezi ${fmt(us - A, 0).replace('-', '−')} V a ${us + A} V. Doplň.`, ['Veličina', 'Hodnota'],
+    [['mezivrcholová hodnota [V]', { v: 2 * A, tol: 0.01 }], ['střední hodnota [V]', { v: us, tol: 0.01 }], ['efektivní hodnota střídavé složky [V]', { v: ac, tol: ac * 0.01 }], ['celková efektivní hodnota [V]', { v: ue, tol: ue * 0.01 }]],
+    al(`U_{pp} &= ${us + A} - ${neg(us - A, 0)} = ${2 * A}\\unit{V}`, `U_S &= \\frac{${us + A} + ${neg(us - A, 0)}}{2} = ${us}\\unit{V}`, `U_{ef,AC} &= \\frac{U_{pp}}{2\\sqrt2} = \\frac{${2 * A}}{2\\sqrt2} = ${tx(ac, 2)}\\unit{V}`, `U_{ef} &= \\sqrt{${us}^2 + ${tx(ac, 2)}^2} = ${tx(ue, 2)}\\unit{V}`));
+});
+
+add('zaklady', 0, 2, 'zaklady-signal', () => {
+  let I, s;
+  do {
+    const f = [['obdélník', 1, 'U_m'], ['sinus', Math.SQRT2, 'U_m/\\sqrt2'], ['trojúhelník', Math.sqrt(3), 'U_m/\\sqrt3']];
+    I = f.map(([n, k, t]) => { const a = pick([6, 8, 10, 12, 15]); return [`${n}, amplituda ${a} V`, a / k, t] }); s = [...I].sort((a, b) => b[1] - a[1]);
+  } while (s[1][1] > 0.93 * s[0][1] || s[0][0].startsWith('obdélník') && Math.random() < 0.6);
+  return SA('Všechny signály jsou souměrné kolem nuly, obdélník má střídu 50 %. Který má největší tepelný účinek na stejném odporu?', s[0][0], I.map(x => x[0]),
+    'Tepelný účinek určuje efektivní hodnota: ' + I.map(x => `${x[0]}: \\( ${x[2]} = ${tx(x[1], 2)}\\unit{V} \\)`).join('; ') + '.');
+});
+
+/* ================= uncertainties ================= */
+const KS = { 2: 7, 3: 2.3, 4: 1.7, 5: 1.4, 6: 1.3, 7: 1.3, 8: 1.2, 9: 1.2 };
+/* uncertainty rounded up to 2 significant digits → [value, decimals] */
+const roundU = u => { const p = Math.floor(Math.log10(u) + 1e-12); let d = 1 - p; const v = Math.ceil(u * 10 ** d - 1e-7) / 10 ** d; if (v >= 10 ** (p + 1) * (1 - 1e-9)) d--; return [v, Math.max(0, d)] };
+console.assert([[0.03172, '0.032'], [0.0108, '0.011'], [0.8, '0.80'], [0.0998, '0.10'], [3.41, '3.5']].every(([u, t]) => { const [v, d] = roundU(u); return v.toFixed(d) === t }), 'roundU');
+
+add('nejistoty', 0, 2, 'nejistoty-b', () => cls([
+  ['rozptyl deseti opakovaných odečtů napětí', 'typ A'], ['náhodné kolísání údaje při opakování', 'typ A'], ['směrodatná odchylka průměru z 20 měření', 'typ A'],
+  ['chyba přístroje udaná výrobcem', 'typ B'], ['nejistota etalonu z kalibračního listu', 'typ B'], ['rozlišení displeje', 'typ B'], ['vlastní ohřev měřeného rezistoru', 'typ B'], ['nepřesná hodnota použité konstanty', 'typ B']
+], ['typ A', 'typ B'], x => `Do které nejistoty patří: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď zdroj typu nejistoty.' }));
+
+add('nejistoty', 0, 2, 'nejistoty-c', () => tfPool([
+  ['Větším počtem měření jde kombinovanou nejistotu zmenšit pod nejistotu typu B.', 0, 'Klesá jen typ A. Typ B zůstane stejný a tvoří spodní mez.'],
+  ['Kombinovaná nejistota je součtem nejistot typu A a typu B.', 0, 'Sčítají se jejich druhé mocniny a výsledek se odmocní.'],
+  ['Když přístroj při opakování ukazuje stále stejnou hodnotu, je nejistota typu A nulová.', 1, 'Údaje nemají žádný rozptyl. Zbývá nejistota typu B.'],
+  ['Rozšířená nejistota má stejnou jednotku jako měřená veličina.', 1, 'Koeficient rozšíření je bez jednotky.'],
+  ['Koeficient rozšíření 2 odpovídá pravděpodobnosti asi 95 %.', 1, 'Koeficient 1 odpovídá 68 %, koeficient 3 odpovídá 99,7 %.'],
+  ['Výsledky dvou měření jsou kompatibilní jen tehdy, když mají stejnou nejistotu.', 0, 'Stačí, když se jejich intervaly překrývají nebo dotýkají.'],
+  ['Záporný koeficient citlivosti nejistotu výsledku zmenšuje.', 0, 'Koeficient se umocňuje na druhou, takže na znaménku nezáleží.'],
+  ['Pro méně než 10 měření se nejistota typu A násobí koeficientem větším než 1.', 1, 'Z malého počtu měření je odhad rozptylu nespolehlivý.']
+]));
+
+add('nejistoty', 0, 4, 'nejistoty-a', () => {
+  let x, m, s, n;
+  do { n = 3 + R(4); const b = 200 + R(700); x = Array.from({ length: n }, () => b + R(13) - 6); m = x.reduce((a, c) => a + c, 0) / n; s = Math.sqrt(x.reduce((a, c) => a + (c - m) ** 2, 0) / n / (n - 1)) } while (m % 1 || s < 0.8);
+  const q = x.reduce((a, c) => a + (c - m) ** 2, 0), u = KS[n] * s;
+  return TB(`Napětí bylo změřeno ${n}krát [mV]: ${x.join('; ')}. Koeficient pro ${n} měření je k<sub>s</sub> = ${fmt(KS[n], 1)}. Doplň.`, ['Veličina', 'Hodnota'],
+    [['průměr [mV]', { v: m, tol: 0.05 }], ['směrodatná odchylka průměru [mV]', { v: s, tol: s * 0.02 }], ['nejistota typu A [mV]', { v: u, tol: u * 0.03 }]],
+    al(`\\bar{U} &= ${tx(m, 0)}\\unit{mV}`, `\\textstyle\\sum (U_i - \\bar{U})^2 &= ${q}\\unit{mV^2}`, `s_{\\bar{U}} &= \\sqrt{\\frac{${q}}{${n}\\cdot${n - 1}}} = ${tx(s, 2)}\\unit{mV}`, `u_A(U) &= k_s\\cdot s_{\\bar{U}} = ${tx(KS[n], 1)}\\cdot${tx(s, 2)} = ${tx(u, 2)}\\unit{mV}`) + `Odchylky od průměru: ${x.map(c => (c < m ? '−' : '') + Math.abs(c - m)).join('; ')} mV.`);
+});
+
+add('nejistoty', 0, 1, 'nejistoty-c', () => MT('Přiřaď koeficientu rozšíření pravděpodobnost.', [['1', '68 %'], ['2', '95 %'], ['2,58', '99 %'], ['3', '99,7 %']],
+  'Čím větší koeficient, tím širší interval a tím větší pravděpodobnost, že v něm hodnota leží.', ['50 %']));
+
+add('nejistoty', 0, 1, 'nejistoty-b', () => {
+  const D = [['rovnoměrné', '√3', 'běžný číslicový multimetr'], ['normální', '2', 'etalon nebo velmi přesný přístroj'], ['trojúhelníkové', '√6', 'výrobek vyspělé technologie']];
+  return Math.random() < 0.5 ? MT('Přiřaď rozdělení chyb koeficient χ, kterým se dělí největší chyba.', D.map(d => [d[0], d[1]]), 'Rovnoměrné rozdělení má v mezích všechny chyby stejně pravděpodobné, proto má nejmenší dělitel a největší nejistotu.', ['3'])
+    : (d => SA(`Jakým koeficientem χ se dělí největší chyba, když jde o: <i>${d[2]}</i>?`, d[1], ['√3', '2', '√6', '3'], `Používá se ${d[0]} rozdělení, χ = ${d[1]}.`, { keep: true }))(pick(D));
+});
+
+add('nejistoty', 0, 4, 'nejistoty-b', () => {
+  const m = meter(), u = 1000, uB = m.err / Math.sqrt(3);
+  return NU(mTxt(m) + ' Jaká je standardní nejistota typu B?', uB * u, uB * u * 0.02, 'mV',
+    al(`\\Delta_{max} &= \\frac{\\delta_M U_M}{100} + d\\cdot\\text{rozlišení}`, `&= ${tx(m.dM * m.X / 100 * u, 2)} + ${m.d}\\cdot${tx(m.res * u, 1)} = ${tx(m.err * u, 2)}\\unit{mV}`, `u_B(U) &= \\frac{\\Delta_{max}}{\\sqrt3} = \\frac{${tx(m.err * u, 2)}}{\\sqrt3} = ${tx(uB * u, 2)}\\unit{mV}`));
+});
+
+add('nejistoty', 0, 4, 'nejistoty-priklad', () => {
+  const IR = pick([20, 200]), I = +(IR * (0.3 + 0.6 * Math.random())).toFixed(2), dM = pick([0.1, 0.2, 0.5]), dR = pick([0.02, 0.05, 0.1]), D = (dM * I + dR * IR) / 100, uB = D / Math.sqrt(3), uA = +(uB * (0.3 + 1.2 * Math.random())).toFixed(3), uC = Math.hypot(uA, uB);
+  return TB(`Z 12 měření proudu vyšel průměr ${fmt(I, 2)} mA a nejistota typu A ${fmt(uA, 3)} mA. Ampérmetr má na rozsahu ${IR} mA chybu ±(${fmt(dM, 1)} % z údaje + ${fmt(dR, 2)} % z rozsahu). Doplň hodnoty, rozšířenou nejistotu pro pravděpodobnost 95 %.`, ['Veličina', 'Hodnota'],
+    [['největší chyba přístroje [mA]', { v: D, tol: D * 0.02 }], ['nejistota typu B [mA]', { v: uB, tol: uB * 0.03 }], ['kombinovaná nejistota [mA]', { v: uC, tol: uC * 0.03 }], ['rozšířená nejistota [mA]', { v: 2 * uC, tol: 2 * uC * 0.03 }]],
+    al('\\Delta_{max} &= \\frac{\\delta_M I_M + \\delta_R I_R}{100}', `&= \\frac{${tx(dM, 1)}\\cdot${tx(I, 2)} + ${tx(dR, 2)}\\cdot${IR}}{100} = ${tx(D, 4)}\\unit{mA}`, `u_B(I) &= \\frac{\\Delta_{max}}{\\sqrt3} = ${tx(uB, 4)}\\unit{mA}`, `u_C(I) &= \\sqrt{${tx(uA, 3)}^2 + ${tx(uB, 4)}^2} = ${tx(uC, 4)}\\unit{mA}`, `U(I) &= 2\\cdot${tx(uC, 4)} = ${tx(2 * uC, 4)}\\unit{mA}`) + 'Měření je 10 a víc, koeficient \\( k_s \\) se nepoužije.');
+});
+
+add('nejistoty', 0, 1, 'nejistoty-postup', () => OR('Seřaď postup určení nejistoty přímého měření.',
+  ['spočítat průměr naměřených hodnot', 'určit nejistotu typu A z rozptylu a typu B z chyby přístroje', 'sloučit obě přes druhé mocniny', 'vynásobit koeficientem rozšíření', 'zaokrouhlit nejistotu a podle ní hodnotu'],
+  'Zaokrouhluje se až na konci, nejdřív nejistota na 2 platné číslice, potom hodnota na stejný řád.'));
+
+add('nejistoty', 0, 3, 'nejistoty-zapis', () => {
+  let x, u, v, d;
+  do { u = +((1.05 + 8.7 * Math.random()) * 10 ** pick([-2, -1])).toPrecision(3); [v, d] = roundU(u); x = 5 + 90 * Math.random() } while (d < 2 || Math.abs(u - v) < 1e-9 || +x.toFixed(d) === +x.toFixed(d - 1));
+  const w = (a, b, k) => `(${fmt(a, k)} ± ${b}) V`, o1 = fmt(roundErr(u)[0], roundErr(u)[1]), t = fmt(v, d);
+  const bad = [w(x, fmt(u, d + 1), d), w(x, t, d + 1), w(x, t, d - 1), w(x, fmt(u, d + 1), d + 1)];
+  if (o1 !== t) bad.push(w(x, o1, d));
+  return S(`Výpočet dal U = ${fmt(x, 5)} V a rozšířenou nejistotu ${fmt(u, d + 1)} V. Který zápis je správný?`, w(x, t, d), bad,
+    `Nejistota se zaokrouhlí nahoru na 2 platné číslice: ${t} V. Hodnota se zapíše na stejný počet desetinných míst (${d}).`);
+});
+
+const LAW = [['P = U \\cdot I', [['napětí U', 'I'], ['proud I', 'U']]], ['R = U/I', [['napětí U', '1/I'], ['proud I', '−U/I²']]], ['P = R \\cdot I^2', [['odpor R', 'I²'], ['proud I', '2·R·I']]], ['P = U^2/R', [['napětí U', '2·U/R'], ['odpor R', '−U²/R²']]]];
+add('nejistoty', 0, 3, 'nejistoty-neprime', () => {
+  const [f, p] = pick(LAW), i = R(2);
+  return S(`Výsledek se počítá podle \\( ${f} \\). Jaký je koeficient citlivosti pro ${p[i][0]}?`, p[i][1], [p[1 - i][1], ...LAW.flatMap(l => l[1].map(k => k[1]))],
+    `Koeficient citlivosti je parciální derivace výsledku podle dané veličiny. Druhá veličina se bere jako konstanta: ${p[i][1]}.`);
+});
+
+add('nejistoty', 0, 4, 'nejistoty-neprime', () => {
+  const pw = Math.random() < 0.5, U = pick([5, 10, 12, 24]), I = pick([0.1, 0.2, 0.25, 0.5]), uU = +(U * pick([0.001, 0.002, 0.004])).toFixed(3), uI = +(I * pick([0.002, 0.004, 0.008])).toFixed(4);
+  const Y = pw ? U * I : U / I, a = pw ? I * uU : uU / I, b = pw ? U * uI : U / I / I * uI, uC = Math.hypot(a, b), un = pw ? 'W' : 'Ω', y = pw ? 'P' : 'R', d = pw ? 5 : 3;
+  return TB(`Napětí U = ${U} V má kombinovanou nejistotu ${fmt(uU, 3)} V, proud I = ${fmt(I, 2)} A má ${fmt(uI, 4)} A. Urči ${pw ? 'výkon P = U · I' : 'odpor R = U / I'} a jeho nejistoty pro 95 %.`, ['Veličina', 'Hodnota'],
+    [[`${pw ? 'výkon' : 'odpor'} [${un}]`, { v: Y, tol: Y * 0.002 }], [`kombinovaná nejistota [${un}]`, { v: uC, tol: uC * 0.03 }], [`rozšířená nejistota [${un}]`, { v: 2 * uC, tol: 2 * uC * 0.03 }]],
+    al(pw ? `P &= U\\cdot I = ${tx(Y, 2)}\\unit{W}` : `R &= \\frac{U}{I} = ${tx(Y, 1)}\\unit{Ω}`,
+      pw ? `A_U\\,u_C(U) &= I\\cdot u_C(U) = ${tx(a, d)}\\unit{W}` : `A_U\\,u_C(U) &= \\frac{u_C(U)}{I} = ${tx(a, d)}\\unit{Ω}`,
+      pw ? `A_I\\,u_C(I) &= U\\cdot u_C(I) = ${tx(b, d)}\\unit{W}` : `A_I\\,u_C(I) &= \\frac{U}{I^2}\\,u_C(I) = ${tx(b, d)}\\unit{Ω}`,
+      `u_C(${y}) &= \\sqrt{${tx(a, d)}^2 + ${tx(b, d)}^2}`, `&= ${tx(uC, d)}\\unit{${un}}`, `U(${y}) &= 2\\cdot u_C(${y}) = ${tx(2 * uC, d)}\\unit{${un}}`));
+});
+
+add('nejistoty', 0, 2, 'nejistoty-bilance', () => {
+  const U = pick([5, 12, 24]), I = pick([0.2, 0.5, 2]);let ru, ri;
+  do { ru = pick([0.05, 0.1, 0.2, 0.4, 0.8]); ri = pick([0.05, 0.1, 0.2, 0.4, 0.8]) } while (ru === ri);
+  const a = U * I * ru / 100, b = U * I * ri / 100, r = ['přesnější voltmetr', 'přesnější ampérmetr'];
+  return SA(`Výkon P = U · I se určuje z napětí ${U} V s nejistotou ${fmt(U * ru / 100 * 1000, 1)} mV a proudu ${fmt(I, 1)} A s nejistotou ${fmt(I * ri / 100 * 1000, 2)} mA. Co nejvíc zmenší nejistotu výkonu?`, r[ru > ri ? 0 : 1], [...r, 'obojí stejně'],
+    'Porovnávají se příspěvky, ne samotné nejistoty.' + al(`A_U\\,u_C(U) &= I\\cdot u_C(U) = ${tx(a * 1000, 2)}\\unit{mW}`, `A_I\\,u_C(I) &= U\\cdot u_C(I) = ${tx(b * 1000, 2)}\\unit{mW}`), { keep: true });
+});
+
+add('nejistoty', 0, 3, 'nejistoty-kompatibilita', () => {
+  const pr = [['A', 'B'], ['A', 'C'], ['B', 'C']];let D, ok;
+  const f = () => { const b = 1000 * (1 + R(9)); return ['A', 'B', 'C'].map(n => [n, b + R(41) - 20, pick([3, 5, 8, 12, 20])]) };
+  do { D = f(); ok = pr.filter(([a, b]) => { const p = D.find(d => d[0] === a), q = D.find(d => d[0] === b); return Math.abs(p[1] - q[1]) <= p[2] + q[2] }) } while (ok.length < 1 || ok.length > 2);
+  const t = ([a, b]) => `${a} a ${b}`, g = x => fmt(x / 100, 2);
+  return M(`Stejné napětí změřily tři voltmetry: ${D.map(d => `${d[0]}: (${g(d[1])} ± ${g(d[2])}) V`).join('; ')}. Které dvojice výsledků jsou kompatibilní?`, ok.map(t), pr.filter(p => !ok.includes(p)).map(t),
+    'Intervaly: ' + D.map(d => `${d[0]}: ${g(d[1] - d[2])} až ${g(d[1] + d[2])} V`).join('; ') + '. Kompatibilní jsou ty, které se překrývají nebo dotýkají.');
+});
+
+add('nejistoty', 0, 1, 'nejistoty-zdroje', () => {
+  const k = pick([2, 3]), u = pick([0.02, 0.05, 0.1, 0.4]), U = k * u, Rn = pick([10, 100, 1000]);
+  return NU(`Certifikát normálu ${Rn} Ω uvádí rozšířenou nejistotu ${fmt(U, 2)} Ω pro k<sub>r</sub> = ${k}. Jakou standardní nejistotu dosadíš do zákona šíření nejistot?`, u, u * 0.01, 'Ω',
+    al(`u_C(R) &= \\frac{U(R)}{k_r} = \\frac{${tx(U, 2)}}{${k}} = ${tx(u, 2)}\\unit{Ω}`) + 'Nedělí se \\( \\sqrt3 \\), protože nejde o největší chybu, ale o rozšířenou nejistotu.');
+});
+
+add('nejistoty', 0, 2, 'nejistoty-zdroje', () => {
+  const D = pick([6, 9, 12, 15]), u2 = pick([2, 3, 4, 6]), u1 = D / Math.sqrt(3), u = Math.hypot(u1, u2);
+  return NU(`Největší chyba voltmetru je ${D} mV. Vliv přívodů má standardní nejistotu ${u2} mV a je na chybě voltmetru nezávislý. Jaká je celková nejistota typu B?`, u, u * 0.02, 'mV',
+    al(`u_{B1} &= \\frac{\\Delta_{max}}{\\sqrt3} = \\frac{${D}}{\\sqrt3} = ${tx(u1, 2)}\\unit{mV}`, `u_B(U) &= \\sqrt{u_{B1}^2 + u_{B2}^2}`, `&= \\sqrt{${tx(u1, 2)}^2 + ${u2}^2} = ${tx(u, 2)}\\unit{mV}`) + 'Nejistota přívodů už je standardní, znovu se nedělí.');
+});
+
+add('nejistoty', 0, 2, 'nejistoty-pocet', () => {
+  const a = Math.random() < 0.5;
+  return M(`Nejistota typu ${a ? 'A je mnohem větší než typu B' : 'B je mnohem větší než typu A'}. Co kombinovanou nejistotu výrazně zmenší?`,
+    a ? ['víc opakovaných měření', 'omezení rušení, které údaj rozkmitává', 'průměr z delší série odečtů'] : ['přesnější přístroj', 'menší rozsah, do kterého se hodnota ještě vejde', 'přístroj s menší chybou z údaje'],
+    a ? ['přesnější přístroj se stejným rozptylem údajů', 'větší koeficient rozšíření', 'zápis výsledku na víc míst'] : ['víc opakovaných měření', 'větší koeficient rozšíření', 'zápis výsledku na víc míst'],
+    a ? 'Typ A klesá s počtem měření a s menším rozptylem údajů.' : 'Typ B závisí na chybě přístroje, opakování ho nezmění.', { n: 4 });
+});
+
+/* ================= method error ================= */
+const VZ = 'voltmetr u zátěže', AZ = 'ampérmetr u zátěže';
+/* measuring circuit without values: voltmeter at the load, or ammeter at the load */
+const uiFig = vz => { const xv = vz ? 200 : 120, xa = vz ? 100 : 175;
+  return `<svg class="sch" viewBox="10 14 310 160" width="300" role="img" aria-label="Zdroj, ampérmetr A, voltmetr V a měřený odpor"><path class="sch-w" d="M40 80V40H${xa}M${xa + 40} 40H290V80M290 120V160H40V120M${xv} 40V80M${xv} 120V160"/><use href="#sch-vsrc" x="40" y="80"/><use href="#sch-meter" x="${xa}" y="40" transform="rotate(-90 ${xa} 40)"/><text x="${xa + 20}" y="44" text-anchor="middle">A</text><use href="#sch-meter" x="${xv}" y="80"/><text x="${xv}" y="104" text-anchor="middle">V</text><use href="#sch-res" x="290" y="80"/><text class="sch-tag" x="270" y="104" text-anchor="end">R<tspan dy="3" font-size="11">X</tspan></text><g class="sch-n"><circle cx="${xv}" cy="40" r="2.6"/><circle cx="${xv}" cy="160" r="2.6"/></g></svg>` };
+const ohm = r => r >= 1e6 ? fmt(r / 1e6, 0) + ' MΩ' : r >= 1000 ? fmt(r / 1000, r % 1000 ? 1 : 0) + ' kΩ' : fmt(r, r < 1 ? 2 : 0) + ' Ω';
+
+add('chybaMetody', 0, 3, 'chyba-metody-zapojeni', () => {
+  const vz = Math.random() < 0.5;
+  const good = vz ? ['Ampérmetr měří i proud voltmetru.', 'Voltmetr měří přesně napětí na odporu.', 'Vypočtený odpor je menší než správný.', 'Zapojení se hodí pro malé odpory.', 'Ve vypočteném výkonu je i spotřeba voltmetru.']
+    : ['Voltmetr měří i úbytek na ampérmetru.', 'Ampérmetr měří přesně proud odporem.', 'Vypočtený odpor je větší než správný.', 'Zapojení se hodí pro velké odpory.', 'Ve vypočteném výkonu je i spotřeba ampérmetru.'];
+  const bad = vz ? ['Voltmetr měří i úbytek na ampérmetru.', 'Vypočtený odpor je větší než správný.', 'Zapojení se hodí pro velké odpory.', 'Vypočtený výkon je menší než správný.'] : ['Ampérmetr měří i proud voltmetru.', 'Vypočtený odpor je menší než správný.', 'Zapojení se hodí pro malé odpory.', 'Vypočtený výkon je menší než správný.'];
+  return M(`Odpor a výkon se počítají přímo z údajů přístrojů. Co platí pro toto zapojení?<br>${uiFig(vz)}`, good, bad,
+    vz ? 'Voltmetr je přímo u zátěže: \\( I_M = I_X + I_V \\), proto \\( R_M = U_M/I_M \\) vyjde menší.' : 'Ampérmetr je přímo u zátěže: \\( U_M = U_X + U_A \\), proto \\( R_M = U_M/I_M \\) vyjde větší.', { n: 5 });
+});
+
+add('chybaMetody', 0, 3, 'chyba-metody-volba', () => {
+  const RA = pick([0.1, 1, 10]), RV = pick([1e5, 1e6, 1e7]), b = Math.sqrt(RA * RV), vz = Math.random() < 0.5, R0 = b * (vz ? pick([0.01, 0.03, 0.1]) : pick([10, 30, 100])), RX = +R0.toPrecision(1);
+  const eV = 100 * RX / (RX + RV), eA = 100 * RA / RX, f = x => tx(x, x < 0.01 ? 5 : 3);
+  return SA(`Měříš odpor přibližně ${ohm(RX)}. Ampérmetr má vnitřní odpor ${fmt(RA, RA < 1 ? 1 : 0)} Ω, voltmetr ${ohm(RV)}. Které zapojení má menší chybu metody?`, vz ? VZ : AZ, [VZ, AZ, 'obě stejnou'],
+    'Velikosti chyb:' + al(`\\text{${VZ}: } & \\frac{R_X}{R_X + R_V}\\cdot100 = ${f(eV)}\\,\\%`, `\\text{${AZ}: } & \\frac{R_A}{R_X}\\cdot100 = ${f(eA)}\\,\\%`), { keep: true });
+});
+
+add('chybaMetody', 0, 4, 'chyba-metody-odpor', () => {
+  const RV = pick([100, 200, 1000]), RX = RV * (0.03 + 0.12 * Math.random()), U = pick([5, 8, 10, 12]), I = +(U / RX + U / RV).toFixed(4), RM = U / I, X = U / (I - U / RV), D = RM - X, d = D / X * 100;
+  return TB(`Voltmetr s vnitřním odporem ${ohm(RV * 1000)} je připojený přímo k měřenému odporu a ukazuje ${fmt(U, 2)} V. Ampérmetr před ním ukazuje ${fmt(I, 4)} mA. Doplň, chyby se znaménkem.`, ['Veličina', 'Hodnota'],
+    [['odpor z údajů přístrojů [kΩ]', { v: RM, tol: RM * 0.003 }], ['správný odpor [kΩ]', { v: X, tol: X * 0.003 }], ['relativní chyba metody [%]', { v: d, tol: Math.abs(d) * 0.04 }]],
+    al(`R_M &= \\frac{U_M}{I_M} = \\frac{${tx(U, 2)}}{${tx(I, 4)}} = ${tx(RM, 2)}\\unit{kΩ}`, `I_V &= \\frac{U_M}{R_V} = \\frac{${tx(U, 2)}}{${RV}} = ${tx(U / RV, 4)}\\unit{mA}`, `R_X &= \\frac{U_M}{I_M - I_V} = ${tx(X, 2)}\\unit{kΩ}`, `\\delta_M &= \\frac{R_M - R_X}{R_X}\\cdot100 = ${tx(d, 1)}\\,\\%`) + 'Napětí ve voltech a proud v miliampérech dají odpor v kiloohmech.');
+});
+
+add('chybaMetody', 0, 3, 'chyba-metody-odpor', () => {
+  const RA = pick([0.5, 1, 2, 5]), RX = RA * (8 + R(40)), I = pick([0.05, 0.1, 0.2]), U = +((RX + RA) * I).toFixed(3), RM = U / I, d = RA / RX * 100;
+  return TB(`Ampérmetr s vnitřním odporem ${fmt(RA, 1)} Ω je přímo v sérii s měřeným odporem a ukazuje ${fmt(I * 1000, 0)} mA. Voltmetr před nimi má vnitřní odpor 10 MΩ a ukazuje ${fmt(U, 3)} V. Doplň, chyby se znaménkem.`, ['Veličina', 'Hodnota'],
+    [['odpor z údajů přístrojů [Ω]', { v: RM, tol: RM * 0.003 }], ['správný odpor [Ω]', { v: RX, tol: RX * 0.003 }], ['relativní chyba metody [%]', { v: d, tol: d * 0.04 }]],
+    al(`R_M &= \\frac{U_M}{I_M} = \\frac{${tx(U, 3)}}{${tx(I, 2)}} = ${tx(RM, 1)}\\unit{Ω}`, `R_X &= R_M - R_A = ${tx(RM, 1)} - ${tx(RA, 1)} = ${tx(RX, 1)}\\unit{Ω}`, `\\delta_M &= \\frac{R_M - R_X}{R_X}\\cdot100 = +${tx(d, 2)}\\,\\%`) + 'Odpor voltmetru se nepoužije. Proud voltmetru ampérmetrem v tomto zapojení neteče.');
+});
+
+add('chybaMetody', 0, 4, 'chyba-metody-vykon', () => {
+  const vz = Math.random() < 0.5, U = pick([12, 24, 48]), I = vz ? pick([0.02, 0.05, 0.1]) : pick([0.5, 1, 2]), RV = pick([10, 20, 50]) * 1000, RA = pick([0.05, 0.1, 0.2]), PM = U * I, D = vz ? U * U / RV : RA * I * I, P = PM - D, d = D / P * 100;
+  return TB(`${uiFig(vz)}<br>Voltmetr ukazuje ${U} V a má vnitřní odpor ${ohm(RV)}. Ampérmetr ukazuje ${fmt(I, 2)} A a má vnitřní odpor ${fmt(RA, 2)} Ω. Urči výkon odporu a chybu metody.`, ['Veličina', 'Hodnota'],
+    [['výkon z údajů přístrojů [W]', { v: PM, tol: PM * 0.002 }], ['absolutní chyba metody [W]', { v: D, tol: D * 0.03 }], ['relativní chyba metody [%]', { v: d, tol: d * 0.04 }]],
+    al(`P_M &= U_M\\cdot I_M = ${U}\\cdot${tx(I, 2)} = ${tx(PM, 2)}\\unit{W}`, vz ? `\\Delta_M &= \\frac{U_M^2}{R_V} = \\frac{${U}^2}{${RV / 1000}\\cdot10^3} = ${tx(D, 4)}\\unit{W}` : `\\Delta_M &= R_A\\cdot I_M^2 = ${tx(RA, 2)}\\cdot${tx(I, 1)}^2 = ${tx(D, 4)}\\unit{W}`, `P_X &= P_M - \\Delta_M = ${tx(P, 3)}\\unit{W}`, `\\delta_M &= \\frac{\\Delta_M}{P_X}\\cdot100 = +${tx(d, 2)}\\,\\%`) + `Použije se jen odpor ${vz ? 'voltmetru' : 'ampérmetru'}, protože je přímo u zátěže.`);
+});
+
+add('chybaMetody', 0, 2, 'chyba-metody-zapojeni', () => cls([
+  ['odpor, voltmetr u zátěže', 'záporná'], ['odpor, ampérmetr u zátěže', 'kladná'], ['výkon zátěže, voltmetr u zátěže', 'kladná'], ['výkon zátěže, ampérmetr u zátěže', 'kladná'], ['napětí zdroje s vnitřním odporem, měřené voltmetrem', 'záporná'], ['proud, do obvodu se zapojil ampérmetr', 'záporná']
+], ['kladná', 'záporná'], x => `Jaké znaménko má chyba metody: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď měření znaménko chyby metody.' }));
+
+add('chybaMetody', 0, 2, 'chyba-metody-odpory', () => tfPool([
+  ['Ideální voltmetr má nulový vnitřní odpor.', 0, 'Má nekonečný vnitřní odpor, aby jím netekl proud.'],
+  ['Ideální ampérmetr má nulový vnitřní odpor.', 1, 'Nevzniká na něm pak žádný úbytek napětí.'],
+  ['Chyba metody zmizí, když použijeme přístroje s menší chybou údaje.', 0, 'Závisí na vnitřních odporech a zapojení, ne na přesnosti údaje.'],
+  ['Chybu metody jde výpočtem odstranit, když známe vnitřní odpor přístroje.', 1, 'Je soustavná, takže se spočítá a odečte.'],
+  ['Průměr z více měření chybu metody zmenší.', 0, 'Chyba metody je soustavná, v průměru zůstane celá.'],
+  ['Výkon vypočtený z údajů přístrojů je bez opravy vždy větší než výkon zátěže.', 1, 'Obsahuje i spotřebu voltmetru nebo ampérmetru.'],
+  ['Chyba metody se má započítat do nejistoty místo toho, aby se odečetla.', 0, 'Známá soustavná chyba se odečte, nejistota se počítá z opraveného výsledku.'],
+  ['Větší vnitřní odpor voltmetru znamená menší chybu metody.', 1, 'Voltmetrem teče menší proud.']
+]));
+
+add('chybaMetody', 0, 2, 'chyba-metody-volba', () => {
+  const [RA, RV] = pick([[1, 1e6], [0.1, 1e7], [10, 1e5], [4, 1e6], [0.4, 1e7], [10, 1e7], [1, 1e4]]), b = Math.sqrt(RA * RV);
+  return NU(`Ampérmetr má vnitřní odpor ${fmt(RA, RA < 1 ? 1 : 0)} Ω a voltmetr ${ohm(RV)}. Při jakém měřeném odporu mají obě zapojení přibližně stejně velkou chybu metody?`, b, b * 0.02, 'Ω',
+    al(`R_X &\\approx \\sqrt{R_A\\cdot R_V} = ${tx(b, 0)}\\unit{Ω}`) + 'Pro menší odpory je lepší voltmetr u zátěže, pro větší ampérmetr u zátěže.');
+});
+
+add('chybaMetody', 0, 3, 'chyba-metody-odpory', () => {
+  const U0 = pick([5, 10, 12, 20]), Ri = pick([10, 20, 50, 100, 200]), RV = pick([200, 1000, 2000, 10000]), U = U0 * RV / (Ri + RV), d = (U / U0 - 1) * 100;
+  return TB(`Zdroj má napětí naprázdno ${U0} V a vnitřní odpor ${Ri} kΩ. Měří se voltmetrem s vnitřním odporem ${ohm(RV * 1000)}. Co voltmetr ukáže a jaká je chyba metody se znaménkem?`, ['Veličina', 'Hodnota'],
+    [['údaj voltmetru [V]', { v: U, tol: U * 0.002 }], ['relativní chyba metody [%]', { v: d, tol: Math.abs(d) * 0.05 }]],
+    al(`U_M &= U_0\\cdot\\frac{R_V}{R_i + R_V} = ${U0}\\cdot\\frac{${RV}}{${Ri} + ${RV}} = ${tx(U, 3)}\\unit{V}`, `\\delta_M &= \\frac{U_M - U_0}{U_0}\\cdot100 = ${tx(d, 2)}\\,\\%`));
+});
+
+add('chybaMetody', 0, 2, 'chyba-metody-odpory', () => {
+  const U = pick([1.5, 3, 5]), RZ = pick([10, 20, 47, 100]), RA = pick([0.5, 1, 2, 5]), I0 = U / RZ * 1000, I = U / (RZ + RA) * 1000;
+  return NU(`Ke zdroji ${fmt(U, 1)} V se zanedbatelným vnitřním odporem je připojený rezistor ${RZ} Ω. Do obvodu se zapojí ampérmetr s vnitřním odporem ${fmt(RA, 1)} Ω. O kolik miliampér se údaj liší od původního proudu? Uveď znaménko.`, I - I0, Math.abs(I - I0) * 0.04, 'mA',
+    al(`I_X &= \\frac{U}{R} = ${tx(I0, 2)}\\unit{mA}`, `I_M &= \\frac{U}{R + R_A} = ${tx(I, 2)}\\unit{mA}`, `\\Delta_M &= I_M - I_X = ${tx(I - I0, 2)}\\unit{mA}`));
+});
+
+add('chybaMetody', 0, 2, 'chyba-metody-zapojeni', () => MT('Přiřaď veličině, na čem závisí.', shuf([
+  ['proud voltmetru', 'napětí a odpor voltmetru'], ['úbytek na ampérmetru', 'proud a odpor ampérmetru'], ['chyba výkonu s voltmetrem u zátěže', 'druhá mocnina napětí a odpor voltmetru'], ['chyba výkonu s ampérmetrem u zátěže', 'druhá mocnina proudu a odpor ampérmetru']]),
+  'Platí \\( I_V = U/R_V \\), \\( U_A = R_A I \\), spotřeba voltmetru \\( U^2/R_V \\) a ampérmetru \\( R_A I^2 \\).', ['odpor voltmetru i ampérmetru']));
 }
