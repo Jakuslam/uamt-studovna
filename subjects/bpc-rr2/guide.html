@@ -17,26 +17,1373 @@
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
 <span class="tab" data-no-gloss>BPC-RR2 · Řízení a regulace 2</span>
-<h1>Řízení a regulace 2</h1>
+<h1>Nelineární systémy: kam se stav pohne, kde se zastaví a jak ho řídit</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Analýza a řízení nelineárních systémů, stavové a fázové trajektorie, mezní cykly, harmonická linearizace, Ljapunovova metoda a Popovovo kritérium stability, robustní řízení a anti-windup.</p>
-<div class="warn"><b>Zakončení:</b> zápočet a zkouška: projekty a minitesty až 30 b (min. 10 b), písemná zkouška až 70 b. Účast na cvičeních je podmínkou zápočtu.</div>
-<p class="src">Zdroje: obsah předmětu zatím není zpracovaný – základní údaje vycházejí ze sylabů předmětu BPC-RR2 (FEKT VUT, program BPC-AMT).</p>
+<p style="font-size:18px">V RR1 bylo všechno lineární: přenos, póly, hotovo. Skutečné soustavy mají <b>nasycení, relé, tření, sinusy</b>, a přenos pro ně neexistuje. RR2 ukazuje, co místo něj: <b>nakreslit si, kam se stav pohybuje</b>, dokázat stabilitu bez řešení rovnic a navrhnout regulátor, který si s nelinearitou poradí.</p>
+<ol class="steps">
+<li><b>Jak se systém chová</b> – <a href="#nelinearita">nelinearity</a>, <a href="#stav">stavová rovina</a>, <a href="#rovnovaha">rovnovážné stavy</a>, <a href="#linearizace">linearizace</a>, <a href="#typy">typy trajektorií</a>, <a href="#izokliny">izokliny</a></li>
+<li><b>Bude kmitat?</b> – <a href="#cykly">mezní cykly</a>, <a href="#ekvivalentni">ekvivalentní přenos</a>, <a href="#harmonicka">harmonická rovnováha</a></li>
+<li><b>Je stabilní?</b> – <a href="#stabilita">druhy stability</a>, <a href="#ljapunov">Ljapunov</a>, <a href="#volba-v">volba funkce V</a>, <a href="#popov">Popov</a>, <a href="#nestabilita">nestabilita</a>, <a href="#prehled">přehled všech metod</a></li>
+<li><b>Jak ho řídit</b> – <a href="#windup">wind-up</a>, <a href="#gain">gain scheduling</a>, <a href="#zpetnovazebni">zpětnovazební linearizace</a>, <a href="#rele">relé</a>, <a href="#klouzavy">klouzavý režim</a>, <a href="#ktery-regulator">co z toho kdy použít</a></li>
+<li><b>Odkud vzít model</b> – <a href="#resitelnost">řešitelnost</a>, <a href="#identifikace">identifikace</a></li>
+</ol>
+<p>Každá kapitola začíná <b>lidským vysvětlením</b>, pak je <b>ukázka, se kterou jde hýbat</b>, a teprve potom vzorce. Odvození a výjimky jsou pod <b>+</b>; na první čtení je přeskoč.</p>
+<div class="warn"><b>Zakončení:</b> projekty a minitesty až 30 b, zápočet od 10 b a účast na cvičeních; písemná zkouška až 70 b. Počítá se na papíře: rovnovážné stavy, stavové portréty izoklinami, harmonická rovnováha, Ljapunov, Popov, zpětnovazební linearizace, klouzavý režim.</div>
+<p class="src">Zdroje: skripta Šolc, Václavek, Vavřín: Řízení a regulace II, řešená cvičení a zadání projektů z BPC-RR2, osnova předmětu na vut.cz, zápisky ke státnicím. Výklad, příklady a grafy jsou vlastní. Podklady z přednášek k dispozici nebyly; co v podkladech chybělo, je doplněné podle běžné literatury (Khalil: Nonlinear Systems; Slotine, Li: Applied Nonlinear Control) a u kapitoly označené.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Tento předmět je zatím založený jako rozpracovaná kostra. Kapitoly příručky, slovníček i otázky do drillu teprve přibudou.</p></div>
+<div class="card"><h4>Jak se tu kreslí stavový portrét</h4>
+<div id="w-legenda"></div>
+<p style="font-size:14px;margin:.4em 0 0">Všechny stavové diagramy v příručce i v drillu mají stejné značky. <b>Šedé čáry</b> ukazují, kam to stav táhne. <b>Barevná čára</b> je trajektorie z bodu, který můžeš přetáhnout.</p></div>
+<div class="card" style="margin-top:12px"><h4>Značení</h4><p style="font-size:14px;margin:0">\( x_1, x_2 \) stavy, <i>u</i> vstup, <i>y</i> výstup, tečka = derivace podle času. Fázová rovina má na osách odchylku \( e \) a její rychlost \( \omega = \dot e \). \( F(p) \) lineární část, \( f(e) \) nelinearita, \( N_e(A) \) ekvivalentní přenos, <i>V</i> Ljapunovova funkce, \( W = \dot V \) její derivace.</p></div>
 </div>
 </div>
 </div>
 </header>
-<nav class="sec" aria-label="Kapitoly"></nav>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#nelinearita">Nelinearity</a><a href="#stav">Stavová rovina</a><a href="#rovnovaha">Rovnovážné stavy</a><a href="#linearizace">Linearizace</a><a href="#typy">Typy trajektorií</a><a href="#izokliny">Izokliny</a><a href="#cykly">Mezní cykly</a><a href="#ekvivalentni">Ekvivalentní přenos</a><a href="#harmonicka">Harmonická rovnováha</a><a href="#stabilita">Druhy stability</a><a href="#ljapunov">Ljapunovovy metody</a><a href="#volba-v">Volba funkce V</a><a href="#popov">Popovovo kritérium</a><a href="#nestabilita">Věty o nestabilitě</a><a href="#prehled">Přehled stability</a><a href="#windup">Nasycení a wind-up</a><a href="#gain">Gain scheduling</a><a href="#zpetnovazebni">Zpětnovazební linearizace</a><a href="#rele">Reléové řízení</a><a href="#klouzavy">Klouzavý režim</a><a href="#resitelnost">Řešitelnost a simulace</a><a href="#identifikace">Identifikace</a><a href="#otazky">Typické úlohy</a><a href="#kviz">Kartičky</a>
+</nav>
 
-<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-RR2 (obsah zatím není zpracovaný). Při rozporu mají přednost oficiální podklady a vyhláška garanta.</p></div></footer>
+<!-- ============================================================ 1 -->
+<section id="nelinearita" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 3.2 (typické nelinearity) a 3.3 (popis dynamických systémů), státnicový okruh 1, cvičení 1. Ukázka vlastní.</span></div>
+<h2>U nelineárního systému záleží na velikosti signálu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Lineární systém na dvojnásobný vstup odpoví dvojnásobným výstupem. Nelineární ne.</p>
+<dl>
+<dt>Příklad</dt><dd>Zesilovač napájený 12 V nevydá 20 V, ať na vstup dáš cokoli. Malý signál zesílí desetkrát, velký sotva dvakrát.</dd>
+<dt>Co přestane platit</dt><dd>Superpozice. Tím padá přenos \( F(p) \), frekvenční charakteristika i věta „stabilita = póly vlevo“.</dd>
+<dt>Co se objeví nového</dt><dd>Víc rovnovážných stavů najednou, stabilita závislá na tom, <b>odkud začneš</b>, a kmity, které si samy drží stálou amplitudu.</dd>
+</dl></div>
+
+<h3 id="vyzkousej-nelinearity">Stejná sinusovka, různá amplituda</h3>
+<p>Na vstup nelinearity <i>e</i> jde sinusovka o amplitudě <i>A</i>. Vlevo je <b>statická převodní charakteristika</b>: na vodorovné ose vstup, na svislé výstup. Vpravo to samé v čase.</p>
+<div id="w-nel"></div>
+<ul>
+<li><b>Nasycení, malé <i>A</i>:</b> výstup je věrná kopie. Zvětši <i>A</i> a vršky se uříznou – „zesílení“ klesá.</li>
+<li><b>Necitlivost, malé <i>A</i>:</b> na výstupu není nic.</li>
+<li><b>Relé:</b> výstup má pořád stejnou velikost, na <i>A</i> nezáleží vůbec.</li>
+<li><b>Hystereze:</b> bod v charakteristice jede jinudy tam a jinudy zpátky. Výstup závisí na tom, co bylo předtím.</li>
+</ul>
+
+<h3 id="typicke-nelinearity">Typické nelinearity a kde se s nimi potkáš</h3>
+<div class="scroll"><table class="stack" id="tab-nel"><thead><tr><th>Nelinearita</th><th>Tvar</th><th>Kde vzniká</th><th>Co udělá v regulaci</th></tr></thead><tbody>
+<tr><td><b>nasycení</b></td><td data-nl="sat"></td><td>každý akční člen: napájení, plně otevřený ventil</td><td>velké odchylky se regulují pomaleji; s integrátorem <a href="#windup">wind-up</a></td></tr>
+<tr><td><b>necitlivost</b></td><td data-nl="dz"></td><td>tření v ložisku, překrytí šoupátka, malé napětí motor neroztočí</td><td>trvalá odchylka uvnitř pásma, zato tlumí drobné kmity</td></tr>
+<tr><td><b>ideální relé</b></td><td data-nl="relay"></td><td>komparátor, směr otáčení naplno vpřed / vzad</td><td>rychlé přepínání, kmity</td></tr>
+<tr><td><b>třístavové relé</b></td><td data-nl="relay3"></td><td>servopohon vpřed / stop / vzad</td><td>v pásmu necitlivosti klid, mimo něj plný zásah</td></tr>
+<tr><td><b>relé s hysterezí</b></td><td data-nl="hyst"></td><td>termostat, lednička</td><td>přepíná méně často, za to kmitá s větší amplitudou</td></tr>
+<tr><td><b>vůle v převodech</b></td><td data-nl="backlash"></td><td>ozubená kola: motor se otočí zpět, zátěž chvíli stojí</td><td>zpožďuje fázi, často rozkmitá polohovou smyčku</td></tr>
+<tr><td><b>tření</b></td><td data-nl="fric"></td><td>pohyb v mechanice (suché + viskózní)</td><td>zastaví pohyb kousek od cíle</td></tr>
+<tr><td><b>obecná funkce</b></td><td data-nl="gen"></td><td>dioda, odpor vzduchu \( v|v| \), odtok \( \sqrt h \), \( \sin\varphi \)</td><td>zesílení se mění s pracovním bodem</td></tr>
+</tbody></table></div>
+
+<h3 id="deleni-nelinearit">Tři otázky, kterými nelinearitu zařadíš</h3>
+<div class="g2">
+<div class="card"><h4>Má dynamiku?</h4><p><b>Statická</b> (bez dynamiky): výstup je hned daný vstupem, popíše ji graf. <b>Dynamická</b>: na výstup se čeká, popíšou ji diferenciální rovnice.</p></div>
+<div class="card"><h4>Má paměť?</h4><p><b>Bez paměti</b>: jednomu <i>e</i> patří jedno <i>y</i> (nasycení, necitlivost, ideální relé). <b>S pamětí</b>: záleží, odkud signál přišel (hystereze, vůle). To už není funkce \( y=f(e) \), ale algoritmus.</p></div>
+</div>
+<p><b>Proč se nelinearita často považuje za „parazitní“:</b> nechtěli jsme ji, prostě v zařízení je. Jindy ji naopak přidáš schválně: hysterezi, aby relé nedrnčelo, necitlivost, aby pohon neustále nepopojížděl.</p>
+<details id="obecny-popis"><summary>Obecný popis nelineárního dynamického systému</summary><div>
+\[ \dot{\mathbf x} = \mathbf f(\mathbf x, \mathbf u),\qquad \mathbf y = \mathbf g(\mathbf x, \mathbf u) \]
+<p>Lineární systém je zvláštní případ \( \mathbf f = \mathbf A\mathbf x + \mathbf B\mathbf u \). Když v <b>f</b> vystupuje navíc čas, je systém <b>t-variantní</b> (parametry se mění samy, třeba raketě ubývá palivo). Celý kurz pracuje s <b>t-invariantními</b> systémy.</p>
+<p>Kdykoli to jde, rozděl systém na <b>statickou nelinearitu</b> \( f(e) \) a <b>lineární dynamiku</b> \( F(p) \). Přesně tenhle tvar potřebuje <a href="#harmonicka">harmonická rovnováha</a> i <a href="#popov">Popovovo kritérium</a>.</p>
+<div data-blocks='{"w":560,"h":150,"alt":"Smyčka rozdělená na statickou nelinearitu f(e) a lineární část F(p)","nodes":{"w":{"x":16,"y":56,"t":"io","label":"u"},"s":{"x":90,"y":56,"t":"sum"},"N":{"x":210,"y":56,"label":"f(e)"},"F":{"x":370,"y":56,"label":"F(p)"},"b":{"x":470,"y":56,"t":"pt"},"y":{"x":540,"y":56,"t":"io","label":"y","side":"right"}},"edges":[["w","s"],["s","N",{"label":"e"}],["N","F",{"label":"x"}],["F","b"],["b","y"],["b","s",{"via":[[470,122],[90,122]],"sign":"−"}]]}'></div>
+</div></details>
+<ul class="take">
+<li>Nelineární = neplatí superpozice. Odezva závisí na velikosti vstupu i na počátečním stavu.</li>
+<li>Paměť poznáš podle dvou různých cest v charakteristice.</li>
+<li>Nasycení má každá skutečná smyčka, i ta, které říkáš lineární.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="stav" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 3.3 a 4.3.3 (trajektorie systémů druhého řádu, fázová rovina), cvičení 1. Ukázka vlastní.</span></div>
+<h2>Stav systému je bod v rovině a systém s ním hýbe</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Stav je všechno, co musíš o systému vědět teď, abys věděl, co udělá potom.</p>
+<dl>
+<dt>Příklad</dt><dd>Kyvadlo: poloha nestačí. Dole může zrovna viset, nebo tudy prolétat. Potřebuješ úhel <b>a</b> rychlost, tedy dvě čísla.</dd>
+<dt>Obrázek</dt><dd>Dvě čísla = bod v rovině. Vodorovně \( x_1 \) (úhel), svisle \( x_2 \) (rychlost).</dd>
+<dt>Pohyb</dt><dd>Rovnice systému řekne pro každý bod, kterým směrem a jak rychle se odtud pohne. Stopa toho pohybu je <b>trajektorie</b>.</dd>
+<dt>Výhoda</dt><dd>Nemusíš rovnici umět vyřešit. Stačí se dívat, kam šipky vedou.</dd>
+</dl></div>
+
+<h3 id="cist-diagram">Kyvadlo třemi pohledy: skutečnost, stavová rovina, čas</h3>
+<p>\( x_1 \) je výchylka v radiánech (0 = visí dolů, \( \pm\pi \) = stojí na hlavě), \( x_2 \) úhlová rychlost. <b>Přetáhni barevný bod</b> kamkoli a tím nastav počáteční výchylku a rychlost. Pak spusť čas.</p>
+<div id="w-stav"></div>
+<ol class="steps">
+<li><b>Bod dej na vodorovnou osu</b> (nulová rychlost, puštěné kyvadlo). Trajektorie se smotává do středu: kývání se utlumí.</li>
+<li><b>Bod dej vysoko nad osu</b> (velká rychlost). Kyvadlo přejde přes vršek a trajektorie uteče o \( 2\pi \) vedle. Je to stejná poloha, jen o otáčku dál.</li>
+<li><b>Tlumení dej na nulu.</b> Trajektorie se uzavře: kývá pořád stejně.</li>
+<li><b>Bod dej těsně k červenému křížku.</b> Kyvadlo stojí na hlavě. Nejmenší posun rozhodne, na kterou stranu spadne.</li>
+</ol>
+<div class="g2">
+<div class="card"><h4>Jak číst šipky</h4><ul>
+<li><b>Nad osou</b> (\( x_2 \gt 0 \)) jde trajektorie <b>doprava</b>, pod osou doleva. Kladná rychlost = poloha roste.</li>
+<li>Osu \( x_1 \) protíná <b>kolmo</b>: rychlost je tam nula, poloha se na okamžik nemění.</li>
+<li>Uzavřená křivka = periodické kmity.</li>
+<li>Spirála dovnitř = tlumené kmity.</li></ul></div>
+<div class="card"><h4>Co z roviny nevidíš</h4><ul>
+<li><b>Čas.</b> Na trajektorii není napsané, jak dlouho to trvá (dopočítat jde, viz <a href="#cas-trajektorie">čas na trajektorii</a>).</li>
+<li>Trajektorie se <b>nikdy neprotnou</b>. Z jednoho stavu vede jen jedna budoucnost. (Výjimka: relé s hysterezí, tam ke stavu patří ještě poloha relé.)</li></ul></div>
+</div>
+
+<h3 id="stavove-rovnice">Jak z diferenciální rovnice udělat stavové</h3>
+<p>Rovnici <i>n</i>-tého řádu rozepíšeš na <i>n</i> rovnic prvního řádu. Každá říká, jak rychle se mění jeden stav.</p>
+<ol class="steps">
+<li><b>Osamostatni nejvyšší derivaci.</b> Kyvadlo: \( \ddot\varphi = -\dfrac{g}{l}\sin\varphi - b\dot\varphi + u \).</li>
+<li><b>Pojmenuj stavy</b>: výstup a jeho derivace, \( x_1 = \varphi,\ x_2 = \dot\varphi \).</li>
+<li><b>Zapiš jejich derivace</b> jen pomocí stavů a vstupu:
+\[ \begin{aligned}\dot x_1 &= x_2\\ \dot x_2 &= -\tfrac{g}{l}\sin x_1 - b\,x_2 + u\end{aligned} \]</li>
+</ol>
+<p><b>Z blokového schématu</b> je to ještě snazší: stav je <b>výstup každého integrátoru</b> a jeho derivace je to, co do integrátoru vchází.</p>
+
+<h3 id="fazova-rovina">Fázová rovina: druhá osa je rychlost té první</h3>
+<p>Když platí \( \dot x_1 = x_2 \), říká se jí <b>fázová rovina</b> a trajektorii <b>fázová</b>. Právě tehdy funguje čtení „nad osou doprava“ a jde dopočítat čas. V regulačním obvodu se na osy dává <b>odchylka a její rychlost</b>:</p>
+\[ e = u - x_1,\qquad \omega = \dot e = -\dot x_1 \quad (u = \text{konst}) \]
+<p><b>Proč zrovna tyhle:</b> cílem regulace je \( e = 0 \) a klid. Cíl tak leží vždycky v <b>počátku</b>, ať je žádaná hodnota jakákoli, a vstup <i>u</i> z rovnic zmizí.</p>
+<div class="box example" data-t="převod smyčky na fázové rovnice"><p>Soustava \( \dot x_1 = x_2,\ \dot x_2 = f(u-x_1) - x_2 \), žádaná hodnota <i>u</i> je konstantní.</p>
+<ol class="steps">
+<li>Odchylka \( e = u - x_1 \), tedy \( \dot e = -\dot x_1 = -x_2 \). Označ \( \omega = -x_2 \).</li>
+<li>Derivuj \( \omega \): \( \dot\omega = -\dot x_2 = -f(e) + x_2 = -f(e) - \omega \).</li>
+<li>Výsledek: \( \dot e = \omega,\quad \dot\omega = -f(e) - \omega \). Vstup <i>u</i> zmizel.</li>
+<li><b>Nezapomeň přepočítat i počáteční podmínky:</b> pro \( u = 2,\ x_1(0) = 0{,}5,\ x_2(0) = -1 \) je \( e(0) = 1{,}5,\ \omega(0) = 1 \).</li>
+</ol></div>
+<ul class="take">
+<li>Bod v rovině = celý stav v jednom okamžiku. Trajektorie = co se s ním děje.</li>
+<li>Stavové proměnné jsou výstupy integrátorů.</li>
+<li>Ve fázové rovině (e, ω) chceme skončit v počátku.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="rovnovaha" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.1.3 (rovnovážné stavy) a 4.3.2 (trajektorie systémů prvního řádu), cvičení 1, státnicový okruh 2. Ukázky vlastní.</span></div>
+<h2>Rovnovážný stav je místo, kde jsou všechny derivace nula</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Když systém postavíš přesně do rovnovážného stavu a nic do něj nestrčí, zůstane tam navždy.</p>
+<dl>
+<dt>Výpočet</dt><dd>Polož \( \dot x_1 = 0,\ \dot x_2 = 0 \) a vyřeš. Nic jiného v tom není.</dd>
+<dt>Rozdíl proti RR1</dt><dd>Lineární systém má jeden rovnovážný stav (nebo celou přímku). Nelineární jich může mít dva, tři, nekonečně mnoho, nebo žádný.</dd>
+<dt>Pozor</dt><dd>Rovnovážný stav nemusí být stabilní. Tužka na špičce je v rovnováze taky.</dd>
+</dl></div>
+
+<h3 id="prvni-rad">Jeden stav: rovnovážné stavy jsou tam, kde graf protne nulu</h3>
+<p>Systém prvního řádu \( \dot x = f(x) \) má jediný stav, takže se „stavová rovina“ smrskne na přímku. Nakresli si \( f(x) \): kde je <b>nad osou</b>, tam <i>x</i> roste (šipka doprava), kde je <b>pod osou</b>, klesá. Přetáhni bod.</p>
+<div id="w-1d"></div>
+<ul>
+<li><b>Graf klesá přes nulu</b> → šipky míří k sobě → <b>stabilní</b>.</li>
+<li><b>Graf přes nulu stoupá</b> → šipky míří od sebe → <b>nestabilní</b>. Leží mezi dvěma stabilními jako hřeben mezi údolími.</li>
+<li><b>Posouvej vstupem <i>u</i>:</b> dva rovnovážné stavy se přiblíží, splynou a zmizí. Systém pak přeskočí daleko jinam.</li>
+</ul>
+<div class="box tip" data-t="proč systém prvního řádu nemůže kmitat"><p>Aby kmital, musel by bodem <i>x</i> projet jednou doprava a podruhé doleva. Jenže v jednom bodě má \( f(x) \) jen jednu hodnotu. Spojitý systém 1. řádu se proto k rovnováze blíží vždy z jedné strany, bez překmitu. (Relé s hysterezí kmitat může: má paměť.)</p></div>
+
+<h3 id="dva-stavy">Dva stavy: rovnovážné stavy jsou průsečíky dvou čar</h3>
+<p>Oranžová čára spojuje body, kde se nemění \( x_1 \), tyrkysová body, kde se nemění \( x_2 \). Rovnováha je tam, kde se <b>protnou</b>. Systém: \( \dot x_1 = x_2,\ \dot x_2 = -2x_2 + a\,x_1 - x_1^3 \) (pružina, která je pro malé výchylky měkká a pro \( a \gt 0 \) dokonce odtlačuje).</p>
+<div id="w-rov"></div>
+<ul>
+<li><b>Táhni <i>a</i> z minusu do plusu:</b> z jednoho stabilního stavu se stanou tři. Prostřední je sedlo, krajní jsou stabilní. Tomu se říká <b>větvení (bifurkace)</b>.</li>
+<li><b>Přetahuj bod:</b> kam systém dojede, závisí na tom, odkud vyrazil.</li>
+</ul>
+<div class="box example" data-t="rovnovážné stavy výpočtem"><p>\( \dot x_1 = x_2,\quad \dot x_2 = -2x_2 + 2x_1 - x_1^2 + u \) pro \( u = 0 \).</p>
+<ol class="steps">
+<li>Z první rovnice hned \( x_2 = 0 \).</li>
+<li>Dosaď do druhé: \( 2x_1 - x_1^2 = x_1(2 - x_1) = 0 \).</li>
+<li>Rovnovážné stavy: \( (0;\,0) \) a \( (2;\,0) \). <b>Vždy je zapiš jako celý stav</b>, ne jen \( x_1 \).</li>
+<li>S nenulovým vstupem řeš \( x_1^2 - 2x_1 - u = 0 \), tedy \( x_1 = 1 \pm \sqrt{1+u} \). Pro \( u \lt -1 \) rovnováha neexistuje.</li>
+</ol></div>
+
+<h3 id="izolovane">Izolovaný, nebo ne: má kolem sebe volno?</h3>
+<p><b>Izolovaný</b> rovnovážný stav má kolem sebe okolí bez dalšího rovnovážného stavu. <b>Neizolované</b> tvoří souvislou čáru nebo plochu.</p>
+<div class="g2">
+<div class="card"><h4>Izolované</h4><p>Kyvadlo: \( (k\pi;\,0) \). Je jich nekonečně mnoho, ale mezi sousedními je mezera, takže jsou <b>izolované</b>. Oblíbený chyták.</p></div>
+<div class="card"><h4>Neizolované</h4><p>Vozík na rovině: může stát kdekoli, rovnováhou je celá osa polohy. Smyčka s <b>necitlivostí</b>: uvnitř pásma \( |e| \le e_1 \) motor stojí, rovnováhou je celá úsečka.</p></div>
+</div>
+<details id="podminka-existence"><summary>Když rovnovážný stav existuje jen pro některý vstup</summary><div>
+<p>Vozík s kyvadlem řízený zrychlením <i>u</i>: jedna z rovnic je \( \dot x_4 = u \). V rovnováze musí být nula, takže rovnováha existuje <b>jen pro \( u = 0 \)</b>. Podmínku vždycky napiš jako součást výsledku. Poloha vozíku se v rovnicích neobjeví vůbec, může být libovolná, a stavy jsou proto neizolované.</p>
+</div></details>
+<ul class="take">
+<li>Rovnovážný stav: všechny derivace nula. V 1D průsečík s osou, ve 2D průsečík dvou čar.</li>
+<li>Nekonečně mnoho ještě neznamená neizolované.</li>
+<li>O stabilitě samotný výpočet rovnováhy nic neříká.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="linearizace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.2 (linearizace rozvojem do Taylorovy řady), cvičení 1, státnicový okruh 5. Příklady a ukázky vlastní.</span></div>
+<h2>Linearizace nahradí systém v okolí jednoho bodu jeho tečnou</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Zblízka vypadá každá hladká křivka jako přímka. Zblízka tedy vypadá každý hladký systém jako lineární.</p>
+<dl>
+<dt>K čemu</dt><dd>V malém okolí bodu zase platí všechno z RR1: póly, přenos, návrh PID.</dd>
+<dt>Jak</dt><dd>Křivku nahradíš tečnou. Sklon tečny je derivace, u více stavů tabulka derivací (<b>Jacobiho matice</b>).</dd>
+<dt>Cena</dt><dd>Platí jen blízko. Jak blízko, to linearizace sama neřekne.</dd>
+</dl></div>
+
+<h3 id="tecna">Tečna v pracovním bodě: posuň bod a sleduj sklon</h3>
+<p>Odtok z nádrže \( q = c\sqrt h \): čím vyšší hladina, tím rychleji teče, ale pořád méně přidává. Pracovní bod \( h_0 \) je hladina, na které nádrž provozuješ.</p>
+<div id="w-tecna"></div>
+<p>Místo celých veličin se počítá s <b>odchylkami od pracovního bodu</b>: \( \Delta h = h - h_0 \). V pracovním bodě jsou nulové, a proto z rovnic zmizí konstanty.</p>
+
+<h3 id="postup-linearizace">Postup pro celý systém</h3>
+<ol class="steps">
+<li><b>Najdi pracovní bod</b>, obvykle <a href="#rovnovaha">rovnovážný stav</a> pro daný vstup \( u_0 \).</li>
+<li><b>Zderivuj</b> každou pravou stranu podle každého stavu a podle vstupu:
+\[ \begin{array}{rcrc}
+\mathbf A =\mkern-10mu & \begin{bmatrix}\dfrac{\partial f_1}{\partial x_1} & \dfrac{\partial f_1}{\partial x_2}\\[16pt] \dfrac{\partial f_2}{\partial x_1} & \dfrac{\partial f_2}{\partial x_2}\end{bmatrix} & \quad\mathbf B =\mkern-10mu & \begin{bmatrix}\dfrac{\partial f_1}{\partial u}\\[16pt] \dfrac{\partial f_2}{\partial u}\end{bmatrix}\\[38pt]
+\mathbf C =\mkern-10mu & \begin{bmatrix}\dfrac{\partial g}{\partial x_1} & \dfrac{\partial g}{\partial x_2}\end{bmatrix} & \quad\mathbf D =\mkern-10mu & \begin{bmatrix}\,\dfrac{\partial g}{\partial u}\,\end{bmatrix}
+\end{array} \]
+Řádek = která rovnice, sloupec = podle čeho derivuješ.</li>
+<li><b>Dosaď čísla pracovního bodu</b> až po derivování.</li>
+<li><b>Vlastní čísla A</b> řeknou, <a href="#typy">jak se systém v okolí chová</a>: \( \det(p\mathbf I - \mathbf A) = 0 \).</li>
+<li><b>Přenos</b> v pracovním bodě: \( F(p) = \mathbf C(p\mathbf I - \mathbf A)^{-1}\mathbf B + \mathbf D \).</li>
+</ol>
+<div class="box example" data-t="jeden systém, dva pracovní body, dva různé přenosy"><p>\( \dot x_1 = x_2,\quad \dot x_2 = -2x_2 + 2x_1 - x_1^2 + u,\quad y = x_1 \). Rovnovážné stavy pro \( u_0 = 0 \) už známe: \( (0;0) \) a \( (2;0) \).</p>
+\[ \begin{array}{rcrc}
+\mathbf A =\mkern-10mu & \begin{bmatrix}0 & \phantom{-}1\phantom{-}\\ 2-2x_1 & -2\phantom{-}\end{bmatrix} & \quad\mathbf B =\mkern-10mu & \begin{bmatrix}0\\1\end{bmatrix}\\[16pt]
+\mathbf C =\mkern-10mu & \begin{bmatrix}\hphantom{2-2x_1}\mathllap{1\hspace{1.35em}} & \phantom{-}0\phantom{-}\end{bmatrix} & \quad\mathbf D =\mkern-10mu & \begin{bmatrix}0\end{bmatrix}
+\end{array} \]
+<ul>
+<li>V \( (0;0) \): \( p^2+2p-2 = 0 \), póly \( 0{,}73 \) a \( -2{,}73 \) → <b>sedlo</b>, \( F(p) = \dfrac{1}{p^2+2p-2} \).</li>
+<li>V \( (2;0) \): \( p^2+2p+2 = 0 \), póly \( -1\pm \mathrm j \) → <b>stabilní ohnisko</b>, \( F(p) = \dfrac{1}{p^2+2p+2} \).</li>
+</ul>
+<p>Tentýž stroj je v jednom bodě nestabilní a ve druhém klidný. Přenos patří k <b>pracovnímu bodu</b>, ne k systému.</p></div>
+<div class="box tip" data-t="rychlá inverze matice 2 × 2"><p>\( \begin{bmatrix}a & b\\ c & d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}\phantom{-}d\phantom{-} & -b\phantom{-}\\ -c\phantom{-} & \phantom{-}a\phantom{-}\end{bmatrix} \): diagonálu prohoď, zbytku otoč znaménka, vyděl determinantem. U jednoho vstupu do poslední rovnice je často rychlejší nakreslit si integrátory a přenos složit z bloků.</p></div>
+
+<h3 id="kde-plati">Jak daleko linearizace platí</h3>
+<p>Kyvadlo (plná čára) a jeho linearizace v dolní poloze (čárkovaně) ze stejného bodu. Táhni bod dál od středu.</p>
+<div id="w-linz"></div>
+<ul>
+<li><b>Do zhruba 0,5 rad</b> čáry skoro splývají.</li>
+<li><b>Kolem 2 rad</b> má skutečné kyvadlo delší periodu. Lineární systém má periodu vždy stejnou.</li>
+<li><b>Za ±π</b> se liší úplně: skutečné přepadne jinam, linearizace o jiné rovnováze neví.</li>
+</ul>
+<div class="box warning" data-t="kdy linearizovat nejde"><p><b>Funkce nemá v bodě derivaci:</b> relé v nule, \( \operatorname{sign} x \), \( |x| \), hrana nasycení. <b>Linearizace vyjde na mezi</b> (pól na imaginární ose): model máš, ale o stabilitě skutečného systému z něj nerozhodneš, viz <a href="#prvni-metoda">I. Ljapunovova metoda</a>.</p></div>
+<ul class="take">
+<li>Rovnovážný stav → Jacobiho matice → dosadit → vlastní čísla nebo přenos.</li>
+<li>Nejdřív derivuj, pak dosazuj.</li>
+<li>Jiný pracovní bod = jiný lineární model.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="typy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.3.4 (trajektorie lineárních systémů druhého řádu, obr. 4.26–4.28), cvičení 1. Ukázka vlastní.</span></div>
+<h2>Tvar trajektorií u rovnovážného stavu určí dvě vlastní čísla</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Vlastní čísla matice <b>A</b> jsou totéž co póly v RR1. Teď uvidíš, jak vypadají ve stavové rovině.</p>
+<dl>
+<dt>Znaménko</dt><dd>Reálná část vlevo = přitahuje, vpravo = odpuzuje.</dd>
+<dt>Imaginární část</dt><dd>Je-li nenulová, trajektorie se <b>točí</b>. Bez ní jde rovnou.</dd>
+<dt>Nic víc</dt><dd>Kombinací je jen šest a každá má jméno.</dd>
+</dl></div>
+
+<h3 id="vlastni-cisla">Táhni vlastní čísla a sleduj, co udělají s trajektoriemi</h3>
+<p>Vpravo nahoře je rovina vlastních čísel, křížky jde přetáhnout (z reálné osy je zvedni do páru). Vlevo stavový portrét soustavy, která je má, dole časový průběh z barevného bodu.</p>
+<div id="w-typy"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Vlastní čísla</th><th>Název</th><th>Jak to vypadá</th><th>Stabilita</th></tr></thead><tbody>
+<tr><td>dvě reálná, obě záporná</td><td><b>stabilní uzel</b></td><td>rovnou do středu, na konci podél „pomalého“ směru</td><td>asymptoticky stabilní</td></tr>
+<tr><td>dvě reálná, obě kladná</td><td><b>nestabilní uzel</b></td><td>totéž pozpátku</td><td>nestabilní</td></tr>
+<tr><td>komplexní, \( \operatorname{Re} \lt 0 \)</td><td><b>stabilní ohnisko</b></td><td>spirála dovnitř</td><td>asymptoticky stabilní</td></tr>
+<tr><td>komplexní, \( \operatorname{Re} \gt 0 \)</td><td><b>nestabilní ohnisko</b></td><td>spirála ven</td><td>nestabilní</td></tr>
+<tr><td>ryze imaginární</td><td><b>střed</b></td><td>uzavřené křivky kolem dokola</td><td>stabilní, ne asymptoticky</td></tr>
+<tr><td>reálná s opačnými znaménky</td><td><b>sedlo</b></td><td>přiletí po jednom směru, odletí po druhém</td><td>nestabilní</td></tr>
+<tr><td>jedno nulové</td><td>neizolované stavy</td><td>rovnovážná je celá přímka</td><td>–</td></tr>
+</tbody></table></div>
+<p>Dvě stejná reálná čísla (a dva nezávislé směry) dají <b>dikritický uzel</b>: všechny trajektorie jsou polopřímky do středu.</p>
+<h3 id="znamenka">Typ poznáš bez počítání kořenů</h3>
+<p>Charakteristická rovnice druhého řádu je \( p^2 - (\underbrace{a_{11}+a_{22}}_{\text{stopa}})\,p + \underbrace{\det\mathbf A}_{\text{součin vl. čísel}} = 0 \).</p>
+<ol class="steps">
+<li><b>Determinant záporný?</b> Vlastní čísla mají opačná znaménka → <b>sedlo</b>, hotovo.</li>
+<li><b>Determinant kladný:</b> stopa záporná → stabilní, kladná → nestabilní, nulová → střed.</li>
+<li><b>Uzel, nebo ohnisko:</b> diskriminant \( \text{stopa}^2 - 4\det\mathbf A \) kladný → uzel, záporný → ohnisko.</li>
+</ol>
+<div class="box warning" data-t="střed z linearizace ještě neznamená střed"><p>Když linearizace vyjde jako střed, skutečný nelineární systém může mít kolem bodu střed, stabilní i nestabilní spirálu. Rozhodnou až členy, které jsi linearizací zahodil. U všech ostatních typů portrét skutečného systému v malém okolí odpovídá.</p></div>
+<h3 id="skladani">Celý nelineární portrét se skládá z těchhle dílků</h3>
+<p>Kolem každého rovnovážného stavu nakresli jeho typ a pak trajektorie spoj. Zvlášť důležité jsou čáry, které vcházejí do <b>sedla</b>: oddělují oblasti, ze kterých systém dojede do různých cílů. Říká se jim <b>separatrisy</b>.</p>
+<div id="w-separatrisa"></div>
+<p>Zelená plocha je <b>oblast přitažlivosti</b> dolní polohy \( (0;0) \): odkud kyvadlo dojede bez přetočení. Hranici tvoří právě trajektorie do sedel.</p>
+<ul class="take">
+<li>Reálná část = přitahuje / odpuzuje, imaginární = točí.</li>
+<li>Záporný determinant = sedlo, a sedlo je vždy nestabilní.</li>
+<li>Separatrisy sedel dělí rovinu na oblasti s různým osudem.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="izokliny" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.3.2–4.3.3 (izokliny, čas na fázové trajektorii, obvod s nasycením, př. 4.21–4.22), cvičení 1. Příklady a ukázky vlastní.</span></div>
+<h2>Izokliny: jak nakreslit stavový portrét rukou</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Rovnice řekne sklon trajektorie v každém bodě. Najdi místa se stejným sklonem, nakresli tam čárky a trajektorii mezi nimi protáhni.</p>
+<dl>
+<dt>Sklon</dt><dd>\( \kappa = \dfrac{\mathrm dx_2}{\mathrm dx_1} = \dfrac{\dot x_2}{\dot x_1} \): o kolik nahoru na kousek doprava.</dd>
+<dt>Izoklina</dt><dd>Čára, na které mají <b>všechny</b> trajektorie stejný sklon \( \kappa \) (jako vrstevnice, jen pro sklon).</dd>
+<dt>Pozor</dt><dd>Izoklina <b>není</b> trajektorie. Trajektorie ji jen protíná, a to pod daným sklonem.</dd>
+</dl></div>
+
+<h3 id="postup-izokliny">Přidávej izokliny a sleduj, jak se z čárek složí trajektorie</h3>
+<div id="w-izo"></div>
+<ol class="steps">
+<li><b>Napiš sklon</b> \( \kappa = \dfrac{f_2(x_1,x_2)}{f_1(x_1,x_2)} \).</li>
+<li><b>Vyjádři \( x_2 \)</b> pro konstantní \( \kappa \). To je rovnice izokliny.</li>
+<li><b>Zvol pár hodnot</b> \( \kappa \): vždy \( 0 \) a \( \infty \), pak \( \pm1,\ \pm2 \).</li>
+<li><b>Nakresli izokliny</b> a na každou krátké čárky se sklonem \( \kappa \).</li>
+<li><b>Směr:</b> ve fázové rovině nad osou doprava, pod osou doleva.</li>
+<li><b>Začni v počátečním bodě</b> a kresli tak, abys každou izoklinu protnul rovnoběžně s jejími čárkami.</li>
+</ol>
+<div class="box example" data-t="izokliny tlumeného oscilátoru"><p>\( \dot x_1 = x_2,\ \dot x_2 = -x_1 - x_2 \).</p>
+<ol class="steps">
+<li>\( \kappa = \dfrac{-x_1-x_2}{x_2} \), po vynásobení \( (\kappa+1)\,x_2 = -x_1 \).</li>
+<li>Vyjádři \( x_2 = \dfrac{-1}{\kappa+1}\,x_1 \).</li>
+<li>Izokliny jsou přímky počátkem se směrnicí \( K = \dfrac{-1}{\kappa+1} \).</li>
+<li>\( \kappa = 0 \): \( K = -1 \), čárky vodorovné. \( \kappa = -1 \): svislá osa, čárky klesají pod 45°. \( \kappa = \infty \): vodorovná osa, čárky svislé.</li>
+</ol></div>
+
+<h3 id="izoklina-trajektorie">Může být izoklina zároveň trajektorií?</h3>
+<p>Ano, když <b>sama vede tím směrem</b>, který na ní mají trajektorie: směrnice izokliny \( K \) se rovná \( \kappa \). Dosaď \( K = \kappa \) do vztahu pro izoklinu a vyřeš.</p>
+<ul>
+<li>Vyjdou <b>reálné</b> kořeny: tolik existuje přímých trajektorií. Kreslení si jimi začni, ostatní trajektorie je nemohou protnout.</li>
+<li>Vyjdou <b>komplexní</b>: žádná taková není a trajektorie se točí.</li>
+</ul>
+<p>Pro oscilátor z příkladu: \( K = \dfrac{-1}{K+1} \Rightarrow K^2+K+1 = 0 \), komplexní kořeny. Všimni si, že je to <b>charakteristická rovnice</b> systému. Přímé trajektorie jsou přesně směry vlastních vektorů.</p>
+
+<h3 id="po-castech">Systém po částech lineární: rovinu rozřež na pásma</h3>
+<p>Nasycení, relé, absolutní hodnota: v každém pásmu platí jiná, ale lineární rovnice. Vyřeš pásma <b>zvlášť</b> a na hranicích trajektorie naváž. Polohová smyčka s omezením:</p>
+\[ \dot e = \omega,\qquad \dot\omega = -f(e) - \omega,\qquad f(e) = \begin{cases} M & e \gt e_1\\ \tfrac{M}{e_1}\,e & |e| \le e_1\\ -M & e \lt -e_1\end{cases} \]
+<div id="w-pasma"></div>
+<ul>
+<li><b>Uprostřed</b> (lineární pásmo) jsou izokliny přímky počátkem.</li>
+<li><b>Krajní pásma</b> (nasyceno): sklon \( \kappa = -\dfrac{\omega \pm M}{\omega} \) nezávisí na <i>e</i>. Izokliny jsou proto <b>vodorovné</b> přímky.</li>
+<li><b>Největší rychlost:</b> v nasycení se trajektorie blíží k \( \omega = \mp M \) a dál nezrychlí. Pohon jede „na doraz“.</li>
+</ul>
+<div class="box warning" data-t="na čem se v pásmech nejčastěji ztrácí body"><p>Izokliny v krajním pásmu mohou procházet jiným bodem, než je počátek. Pro \( \dot\omega = -(e-1)-\omega \) procházejí všechny bodem \( (1;0) \), i když ten do pásma třeba vůbec nepatří. Hranici pásem si vždycky nakresli čárkovaně jako první.</p></div>
+
+<h3 id="cas-trajektorie">Čas na trajektorii: plocha pod 1/x₂</h3>
+<p>Ve fázové rovině je \( x_2 = \dfrac{\mathrm dx_1}{\mathrm dt} \), a tedy \( \mathrm dt = \dfrac{\mathrm dx_1}{x_2} \):</p>
+\[ t_f - t_0 = \int_{x_1(t_0)}^{x_1(t_f)} \frac{\mathrm dx_1}{x_2} \]
+<p><b>Lidsky:</b> čas = dráha / rychlost, jen se sčítá po malých kouscích. Čím výš nad osou trajektorie jde, tím je to rychlejší. Tečky jsou po stejných časech.</p>
+<div id="w-cas"></div>
+<ul>
+<li>Řídké tečky = rychle, husté = pomalu. Do rovnovážného stavu se systém blíží nekonečně dlouho.</li>
+<li>Mění-li \( x_2 \) znaménko, rozděl cestu v průsečíku s osou a časy sečti.</li>
+<li>Ručně: úsek \( \Delta x_1 \) vyděl průměrnou rychlostí, \( \Delta t \approx \dfrac{\Delta x_1}{\bar x_2} \).</li>
+</ul>
+<details id="rychlostni-skok"><summary>Když žádaná hodnota roste (rampa u = kt)</summary><div>
+<p>Rovnice pak obsahují čas a jeden pevný portrét neexistuje. Pomůže substituce, která čas schová do nové proměnné. Pro \( e = kt - x_1 \) je \( \dot e = k - x_2 \); zvol \( \omega = k - x_2 \). Rovnice zase čas neobsahují, jen se <b>posune rovnovážný stav</b>: místo \( e = 0 \) vyjde trvalá odchylka, při které smyčka stíhá sledovat rampu. U nasycení může vyjít, že rovnováha neexistuje: pohon na tak rychlou rampu nestačí a odchylka roste pořád.</p>
+</div></details>
+<ul class="take">
+<li>κ = f₂/f₁ = konst → izoklina. Sklon čárek je κ, sklon izokliny je něco jiného.</li>
+<li>K = κ dá přímé trajektorie.</li>
+<li>Po částech lineární systém řeš po pásmech.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="cykly" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.1.4 (mezní cyklus) a 4.3.5 (Bendixson, Poincaré–Bendixson, indexové teorémy), státnicový okruh 2. Příklady a ukázky vlastní.</span></div>
+<h2>Mezní cyklus: kmity, které si samy drží svou velikost</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Mezní cyklus je osamocená uzavřená trajektorie. Okolní trajektorie se na ni namotávají, nebo se od ní odmotávají.</p>
+<dl>
+<dt>Příklad</dt><dd>Srdce, smyčec na struně, termostat, pískající brzdy. Kmitají stále stejně, ať je rozhoupeš málo, nebo hodně.</dd>
+<dt>Rozdíl proti lineárním kmitům</dt><dd>Lineární systém na mezi stability kmitá <b>tak velce, jak ho rozhoupeš</b>, a sebemenší změna parametru kmity zruší. Mezní cyklus má amplitudu danou systémem a poruchu přežije.</dd>
+<dt>Otázka kapitoly</dt><dd>Jak bez počítače poznat, že cyklus existuje, nebo že existovat nemůže.</dd>
+</dl></div>
+
+<h3 id="druhy-cyklu">Stabilní, nestabilní, polostabilní</h3>
+<p>Přetáhni oba body dovnitř i ven a sleduj, kam se trajektorie namotají.</p>
+<div id="w-mc"></div>
+<div class="g2">
+<div class="card"><h4>Stabilní</h4><p>Namotává se zevnitř i zvenku. <b>Jen tenhle v praxi uvidíš.</b></p></div>
+<div class="card"><h4>Nestabilní</h4><p>Trajektorie se odmotávají na obě strany. Uvidíš ho nepřímo jako <b>hranici</b>: malé vychýlení se utlumí, velké uteče.</p></div>
+<div class="card"><h4>Polostabilní</h4><p>Z jedné strany přitahuje, z druhé odpuzuje.</p></div>
+<div class="card"><h4>Střed není mezní cyklus</h4><p>Kolem středu je uzavřených křivek nekonečně mnoho těsně vedle sebe. Mezní cyklus je <b>osamocený</b>.</p></div>
+</div>
+
+<h3 id="bendixson">Bendixson: kdy cyklus určitě neexistuje</h3>
+<p><b>Lidsky:</b> představ si, že šipky ve stavové rovině jsou proud vody. <b>Divergence</b> říká, jestli se voda v daném místě rozpíná (plus), nebo stlačuje (minus). Kdyby existovala uzavřená trajektorie, voda uvnitř by ji nikdy nepřekročila a její plocha by se nesměla měnit. Když se ale všude uvnitř jen stlačuje, plocha se zmenšovat musí. To je spor, takže cyklus neexistuje.</p>
+\[ \operatorname{div}\mathbf f = \frac{\partial f_1}{\partial x_1} + \frac{\partial f_2}{\partial x_2} \]
+<p>Pokud divergence v oblasti bez děr <b>nemění znaménko</b> a není identicky nulová, žádná uzavřená trajektorie v ní neleží.</p>
+<div id="w-bend"></div>
+<div class="box example" data-t="Bendixson ve třech krocích"><p>\( \dot x_1 = \sin x_2,\quad \dot x_2 = \cos x_1 - 3x_2 \).</p>
+<ol class="steps">
+<li>\( \dfrac{\partial(\sin x_2)}{\partial x_1} = 0,\quad \dfrac{\partial(\cos x_1 - 3x_2)}{\partial x_2} = -3 \).</li>
+<li>Divergence je \( -3 \) v celé rovině, znaménko nemění.</li>
+<li>Mezní cyklus <b>neexistuje nikde</b>.</li>
+</ol>
+<p>Pro \( \dot x_1 = x_2 + x_1^3 - x_1,\ \dot x_2 = x_2^3 - x_1 \) je divergence \( 3x_1^2 + 3x_2^2 - 1 \). Záporná je uvnitř kruhu o poloměru \( 1/\sqrt3 \), takže cyklus <b>celý uvnitř</b> toho kruhu ležet nemůže. Větší ano.</p></div>
+<div class="box warning" data-t="funguje jen jedním směrem"><p>Když divergence znaménko mění, Bendixson <b>neříká nic</b>. Neznamená to, že cyklus existuje.</p></div>
+
+<h3 id="poincare-bendixson">Poincaré–Bendixson: kdy cyklus určitě existuje</h3>
+<p><b>Lidsky:</b> postav ohradu, do které trajektorie vejdou, ale nevyjdou, a uvnitř není žádné místo, kde by se zastavily. Trajektorie se nesmějí protnout, takže jim nezbývá nic jiného než kroužit.</p>
+<p>Najdi uzavřenou ohraničenou oblast <b>bez rovnovážných stavů</b>, na jejíž hranici všechny šipky míří <b>dovnitř</b>. Uvnitř pak leží aspoň jeden mezní cyklus. Obvykle je to mezikruží: rovnovážný stav uprostřed vyřízneš menší kružnicí.</p>
+<div id="w-pb"></div>
+
+<h3 id="index">Index: kolikrát se šipka otočí, když obejdeš křivku</h3>
+<p><b>Lidsky:</b> jdi po uzavřené křivce proti směru hodin a sleduj, kam ukazují šipky. Index je počet celých otoček šipky (proti směru hodin plus, po směru minus). Přetáhni <span data-no-gloss>střed</span> kružnice a změň poloměr:</p>
+<div id="w-index"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Co je uvnitř křivky</th><th>Index</th></tr></thead><tbody>
+<tr><td>nic (žádný rovnovážný stav)</td><td><b>0</b></td></tr>
+<tr><td>uzel, ohnisko, střed (stabilní i nestabilní)</td><td><b>+1</b></td></tr>
+<tr><td>sedlo</td><td><b>−1</b></td></tr>
+<tr><td>víc rovnovážných stavů</td><td><b>součet</b> jejich indexů</td></tr>
+<tr><td>mezní cyklus sám</td><td>vždy <b>+1</b></td></tr>
+</tbody></table></div>
+<p><b>K čemu to je:</b> šipky na mezním cyklu jsou jeho tečny, a ty se při jednom oběhu otočí právě jednou. Uvnitř tedy musí být součet indexů přesně 1. Když není, křivka cyklem být nemůže.</p>
+<ul>
+<li>Systém <b>bez rovnovážného stavu</b> nemá žádný mezní cyklus.</li>
+<li>Cyklus <b>jen kolem sedla</b> neexistuje.</li>
+<li>Kolem jednoho ohniska a jednoho sedla \( (1-1=0) \) také ne. Kolem dvou uzlů a sedla \( (1+1-1=1) \) index cyklus nevyloučí.</li>
+</ul>
+<div class="box example" data-t="rozhodni o křivce, kterou někdo nakreslil"><p>Kyvadlo bez tlumení má středy v \( 2k\pi \) a sedla v \( (2k+1)\pi \). Kružnice o poloměru 2 kolem počátku obepíná jen střed: index 1, vyloučit nejde. Kružnice o poloměru 4 obepíná střed a dvě sedla: \( 1-1-1 = -1 \), mezním cyklem být <b>nemůže</b>.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Věta</th><th>Umí dokázat</th><th>Co k ní potřebuješ</th></tr></thead><tbody>
+<tr><td>Bendixson</td><td>cyklus v oblasti <b>není</b></td><td>divergenci</td></tr>
+<tr><td>indexový teorém</td><td>daná křivka cyklem <b>není</b></td><td>rovnovážné stavy a jejich typ</td></tr>
+<tr><td>Poincaré–Bendixson</td><td>cyklus v oblasti <b>je</b></td><td>„ohradu“ s šipkami dovnitř</td></tr>
+<tr><td><a href="#harmonicka">harmonická rovnováha</a></td><td>přibližnou <b>amplitudu a frekvenci</b></td><td>\( N_e(A) \) a frekvenční charakteristiku</td></tr>
+</tbody></table></div>
+<p>První tři věty platí <b>jen ve dvou rozměrech</b>. Ve třech se trajektorie mohou vyhnout nad sebou a argumenty přestanou fungovat.</p>
+<details id="bodove-transformace"><summary>Metoda bodových transformací (Poincarého zobrazení)</summary><div>
+<p>Zvol polopřímku, kterou trajektorie opakovaně protínají, třeba kladnou osu \( x_2 \). Trajektorie vyjde z bodu \( s \) a po jednom oběhu se vrátí do bodu \( P(s) \). <b>Mezní cyklus = pevný bod \( P(s) = s \).</b> Je stabilní, když je v něm sklon \( |P'(s)| \lt 1 \): každý oběh pak vzdálenost od cyklu zmenší. U relé a jiných po částech lineárních systémů jde \( P(s) \) spočítat přesně.</p>
+</div></details>
+<ul class="take">
+<li>Mezní cyklus = izolovaná uzavřená trajektorie s vlastní amplitudou.</li>
+<li>Bendixson a index cyklus vylučují, Poincaré–Bendixson ho dokazuje.</li>
+<li>„Nelze vyloučit“ není „existuje“.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="ekvivalentni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.4.1–4.4.2 (harmonická linearizace, ekvivalentní přenos, tab. 4.2), cvičení 2, vzorový materiál k ekvivalentním přenosům. Ukázka vlastní.</span></div>
+<h2>Ekvivalentní přenos: zesílení nelinearity pro sinusovku o dané amplitudě</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Z výstupu nelinearity si necháme jen sinusovku se stejnou frekvencí jako vstup a zbytek zahodíme.</p>
+<dl>
+<dt>Proč to projde</dt><dd>Za nelinearitou je soustava, která rychlé složky stejně utlumí. Dál se dostane skoro jen ta základní.</dd>
+<dt>Co dostaneš</dt><dd>Číslo „kolikrát je výstupní sinusovka větší“. Závisí na <b>amplitudě</b> vstupu, proto se píše \( N_e(A) \).</dd>
+<dt>Proti RR1</dt><dd>Přenos \( F(\mathrm j\omega) \) závisí na frekvenci a ne na amplitudě. \( N_e(A) \) je to přesně naopak.</dd>
+</dl></div>
+
+<h3 id="prvni-harmonicka">Vstup, výstup a jeho první harmonická</h3>
+<div id="w-ekv"></div>
+<ul>
+<li><b>Relé:</b> čím větší vstup, tím menší \( N_e \). Výstup je pořád stejný, poměr klesá. Pro malé <i>A</i> naopak roste bez omezení.</li>
+<li><b>Nasycení:</b> do meze je \( N_e = 1 \), pak klesá k nule.</li>
+<li><b>Necitlivost:</b> pro malé <i>A</i> nula, pro velké se blíží k 1.</li>
+<li><b>Hystereze:</b> oranžová sinusovka je <b>zpožděná</b> za vstupem. \( N_e \) je pak komplexní číslo se zápornou fází. Pod mezí se relé vůbec nepřepne, proto křivka v bodě <i>A</i> = mez skočí na nulu.</li>
+</ul>
+
+<h3 id="vypocet-ne">Výpočet: dva koeficienty Fourierovy řady</h3>
+<p>Na vstup dáš \( e(t) = A\sin\omega t \). Výstup \( y(t) \) má první harmonickou \( a_1\sin\omega t + b_1\cos\omega t \):</p>
+\[ a_1 = \frac{1}{\pi}\int_0^{2\pi} y(\alpha)\sin\alpha\,\mathrm d\alpha,\qquad b_1 = \frac{1}{\pi}\int_0^{2\pi} y(\alpha)\cos\alpha\,\mathrm d\alpha,\qquad N_e(A) = \frac{a_1 + \mathrm j\,b_1}{A} \]
+<p><b>Lidsky:</b> integrál měří, „kolik sinu“ a „kolik cosinu“ ve výstupu je. Sinus je ve fázi se vstupem (reálná část), cosinus je posunutý o čtvrt periody (imaginární část).</p>
+<div class="box example" data-t="ideální relé s výškou M"><p>Výstup je \( +M \) půl periody, pak \( -M \).</p>
+<ol class="steps">
+<li>Funkce je lichá, takže \( b_1 = 0 \). Žádný posun fáze.</li>
+<li>Obě půlperiody přispějí stejně: \( a_1 = \dfrac{2}{\pi}\displaystyle\int_0^{\pi} M\sin\alpha\,\mathrm d\alpha = \dfrac{2M}{\pi}\cdot 2 = \dfrac{4M}{\pi} \).</li>
+<li>\( N_e(A) = \dfrac{4M}{\pi A} \).</li>
+</ol></div>
+<div class="scroll"><table class="stack" id="tab-ne"><thead><tr><th>Nelinearita</th><th data-l="ekvivalentní přenos">\( N_e(A) \)</th><th data-l="křivka v komplexní rovině">\( -\dfrac{1}{N_e(A)} \) v komplexní rovině</th></tr></thead><tbody>
+<tr><td>ideální relé, výška <i>M</i></td><td>\( \dfrac{4M}{\pi A} \)</td><td>celá záporná reálná osa, s rostoucím <i>A</i> doleva</td></tr>
+<tr><td>třístavové relé, necitlivost <i>a</i></td><td>\( \dfrac{4M}{\pi A}\sqrt{1-\left(\tfrac aA\right)^2} \)</td><td>záporná reálná osa jen od \( -\dfrac{\pi a}{2M} \) doleva; každý bod dvakrát</td></tr>
+<tr><td>relé s hysterezí \( \pm a \)</td><td>\( \dfrac{4M}{\pi A}\,\e^{-\mathrm j\vartheta},\ \vartheta=\arcsin\tfrac aA \)</td><td>vodorovná přímka \( \operatorname{Im} = -\dfrac{\pi a}{4M} \)</td></tr>
+<tr><td>nasycení se sklonem <i>K</i>, mez vstupu <i>a</i></td><td>\( \dfrac{2K}{\pi}\left[\arcsin\tfrac aA + \tfrac aA\sqrt{1-\left(\tfrac aA\right)^2}\right] \)</td><td>záporná reálná osa od \( -\dfrac1K \) doleva</td></tr>
+<tr><td>necitlivost <i>a</i>, sklon <i>K</i></td><td><i>K</i> minus výraz pro nasycení</td><td>záporná reálná osa zleva, končí v \( -\dfrac1K \)</td></tr>
+</tbody></table></div>
+<p>Vzorce s <i>a</i> platí pro \( A \gt a \). Menší amplituda relé vůbec nepřepne.</p>
+<ul class="take">
+<li>\( N_e(A) \) = první harmonická výstupu / amplituda vstupu.</li>
+<li>Nelinearita bez paměti má \( N_e \) reálné, s pamětí komplexní.</li>
+<li>Ideální relé: \( 4M/(\pi A) \). Tohle si pamatuj.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="harmonicka" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.4.3–4.4.4 (metoda harmonické rovnováhy, stabilita mezních cyklů, řízené systémy), cvičení 2, zadání projektu 2 (relé s hysterezí a třístavové relé). Příklady a ukázky vlastní.</span></div>
+<h2>Harmonická rovnováha odhadne amplitudu a frekvenci kmitů</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Ustálené kmity vzniknou, když se sinusovka po oběhu smyčkou vrátí stejně velká a ve správné fázi.</p>
+<dl>
+<dt>Totéž z RR1</dt><dd>Smyčka kmitá na mezi stability, když \( F_0(\mathrm j\omega) = -1 \).</dd>
+<dt>Teď navíc</dt><dd>Jedním z bloků je nelinearita se zesílením \( N_e(A) \). Smyčka si <b>sama najde</b> amplitudu, při které zesílení přesně vyjde.</dd>
+<dt>Výsledek</dt><dd>Dvě čísla: amplituda <i>A</i> a frekvence \( \omega \).</dd>
+</dl></div>
+\[ N_e(A)\,F(\mathrm j\omega) = -1 \quad\Longleftrightarrow\quad F(\mathrm j\omega) = -\frac{1}{N_e(A)} \]
+<p>Nalevo je frekvenční charakteristika soustavy, napravo křivka nelinearity. <b>Mezní cyklus = průsečík</b>: na jedné křivce přečteš \( \omega \), na druhé <i>A</i>.</p>
+
+<h3 id="harmonicka-ukazka">Průsečík proti skutečné simulaci</h3>
+<p>Vlevo výpočet, vpravo simulace téže smyčky. Čárkované vodorovné čáry jsou vypočítaná amplituda.</p>
+<div id="w-har"></div>
+<ul>
+<li><b>Ideální relé:</b> kmitá vždy. Větší <i>M</i> = větší amplituda, frekvence se nezmění.</li>
+<li><b>Třístavové relé:</b> zvětši <i>a</i>, až průsečík zmizí. Kmity přestanou.</li>
+<li><b>Třístavové relé s dvěma průsečíky:</b> začni z malé výchylky (kmity zaniknou) a z velké (rozběhnou se).</li>
+<li><b>Hystereze:</b> větší <i>a</i> posune průsečík k nižší frekvenci a kmity zvětší.</li>
+<li><b>Soustava 2. řádu s ideálním relé:</b> charakteristika osu neprotne, metoda kmity nenajde.</li>
+</ul>
+
+<h3 id="postup-harmonicka">Postup</h3>
+<ol class="steps">
+<li><b>Ověř předpoklady:</b> nelinearita je symetrická (žádná stejnosměrná složka) a soustava je <b>dolní propust</b>.</li>
+<li><b>Napiš</b> \( -1/N_e(A) \). Je reálné, nebo komplexní?</li>
+<li><b>Rozděl na dvě rovnice</b>, reálnou a imaginární.</li>
+<li><b>Z imaginární \( \omega \), z reálné <i>A</i></b> (u ideálního relé a nasycení).</li>
+<li><b>Rozhodni o stabilitě cyklu</b> a ověř simulací.</li>
+</ol>
+<div class="box example" data-t="relé a soustava se třemi setrvačnostmi"><p>\( F(p) = \dfrac{2}{(p+1)^3} \), ideální relé s výškou <i>M</i>.</p>
+<ol class="steps">
+<li>\( F(\mathrm j\omega) = \dfrac{2}{(1-3\omega^2) + \mathrm j\,\omega(3-\omega^2)} \).</li>
+<li>\( -1/N_e \) je reálné, takže imaginární část musí být nula: \( \omega(3-\omega^2) = 0 \Rightarrow \omega = \sqrt3 \) rad/s.</li>
+<li>Reálná část tam: \( \dfrac{2}{1-3\cdot3} = -\dfrac14 \).</li>
+<li>\( -\dfrac{\pi A}{4M} = -\dfrac14 \Rightarrow A = \dfrac{M}{\pi} \).</li>
+<li>Perioda \( T = \dfrac{2\pi}{\sqrt3} \doteq 3{,}63 \) s.</li>
+</ol></div>
+
+<h3 id="stabilita-cyklu">Je nalezený cyklus stabilní?</h3>
+<p>Postav se na průsečík a zkus, co udělá náhodná změna amplitudy. Bod \( -1/N_e(A) \) hraje roli bodu −1 v Nyquistově kritériu.</p>
+<ol class="steps">
+<li><b>Zvětši <i>A</i></b> a podívej se, kam se bod na křivce \( -1/N_e \) posune.</li>
+<li><b>Jdi po \( F(\mathrm j\omega) \) směrem rostoucí \( \omega \).</b> Leží-li posunutý bod <b>vlevo</b> od tebe, smyčka je pro tuhle amplitudu stabilní a kmity se zase zmenší.</li>
+<li>Zmenšení <i>A</i> má dopadnout opačně. Pak je cyklus <b>stabilní</b>.</li>
+</ol>
+<p><b>Pomůcka</b> pro běžné soustavy: míří-li křivka \( -1/N_e \) s rostoucím <i>A</i> <b>ven</b> z oblasti obepnuté frekvenční charakteristikou, je cyklus stabilní. Míří-li dovnitř, nestabilní.</p>
+
+<h3 id="podminka-vzniku">Kdy kmity nevzniknou</h3>
+<div class="g2">
+<div class="card"><h4>Třístavové relé</h4><p>Křivka \( -1/N_e \) sahá nejblíž k nule do bodu \( -\dfrac{\pi a}{2M} \) (pro \( A = a\sqrt2 \)). Protíná-li soustava reálnou osu v \( -R \), kmity <b>nevzniknou</b> pro \( a \gt \dfrac{2MR}{\pi} \). Tak se navrhuje necitlivost.</p></div>
+<div class="card"><h4>Relé s hysterezí</h4><p>\( F(\mathrm j\omega) \) končí v nule, takže přímku \( \operatorname{Im} = -\dfrac{\pi a}{4M} \) pro malé <i>a</i> vždy protne: <b>malá hystereze kmity způsobí</b>. Nevzniknou až pro velké <i>a</i>, kdy přímka leží níž, než kam charakteristika ve třetím kvadrantu sahá. Výstup pak k hraně hystereze vůbec nedojede.</p></div>
+</div>
+<details id="zn-rele"><summary>Souvislost se Ziegler–Nicholsem: relé místo zvyšování zesílení</summary><div>
+<p>V RR1 se kritické zesílení hledalo tak, že jsi zvyšoval \( K_R \), až se smyčka rozkmitala. Nebezpečné a pomalé. S relé se rozkmitá <b>sama</b> a s <b>omezenou</b> amplitudou:</p>
+\[ K_{krit} = N_e(A) = \frac{4M}{\pi A},\qquad T_{krit} = \text{změřená perioda} \]
+<p><i>M</i> znáš (nastavil jsi ho), <i>A</i> a periodu odečteš z grafu. Potom použiješ běžnou tabulku. Takhle funguje automatické ladění průmyslových regulátorů. Příklad výše: \( K_{krit} = 4M/(\pi\cdot M/\pi) = 4 \), a to je přesně zásoba v zesílení soustavy (\( 1/\tfrac14 \)).</p>
+</div></details>
+
+<h3 id="kdy-selze">Kdy metoda selže</h3>
+<div class="box warning" data-t="integrátor sám o sobě není dost dobrá dolní propust"><p>Relé s hysterezí a za ním jen \( \dfrac{K}{p} \): výstup jsou <b>trojúhelníkové</b> kmity, ne sinus. Metodu použít nejde. Ale není proč: spočítáš to přesně. Výstup jede mezi \( \pm a \) stálou rychlostí <i>KM</i>, takže amplituda je <i>a</i> a perioda \( T = \dfrac{4a}{KM} \).</p></div>
+<ul>
+<li>Soustava 1. a 2. řádu s ideálním relé: metoda žádné kmity nenajde, ve skutečnosti relé přepíná „nekonečně rychle“.</li>
+<li>Soustava s rezonancí na násobku \( \omega \): vyšší harmonické se nezahodí, ale zesílí.</li>
+<li>Nesymetrie: termostat, který umí jen topit, má na výstupu stejnosměrnou složku.</li>
+</ul>
+<details id="rizene-systemy"><summary>Smyčka se žádanou hodnotou u ≠ 0 (jen základ)</summary><div>
+<p>Kmity pak nejsou kolem nuly: \( e = e_0 + A\sin\omega t \). K podmínce pro první harmonickou (<b>střídavá rovnováha</b>) přibude podmínka pro střední hodnoty (<b>stejnosměrná rovnováha</b>) a neznámé jsou tři: \( e_0, A, \omega \). Dva případy stojí za zapamatování:</p>
+<ul>
+<li><b>Soustava s integrátorem a konstantní <i>u</i>:</b> střední hodnota výstupu relé musí být nulová, jinak by integrátor utekl. U symetrické nelinearity tedy \( e_0 = 0 \) a kmity jsou <b>stejné jako pro \( u = 0 \)</b>.</li>
+<li><b>Soustava bez integrátoru a velké <i>u</i>:</b> relé zůstane trvale sepnuté, kmity zaniknou a zbyde velká trvalá odchylka. Kmity tu paradoxně znamenaly, že regulace <b>ještě funguje</b>.</li>
+</ul>
+</div></details>
+<ul class="take">
+<li>Cyklus = průsečík \( F(\mathrm j\omega) \) a \( -1/N_e(A) \).</li>
+<li>Je to odhad. Podmínkou je dolní propust, výsledek ověř simulací.</li>
+<li>Zvětši A: vyjde-li stabilní smyčka, cyklus je stabilní.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="stabilita" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.1–4.5.2 (motivace, Ljapunovovy definice stability), státnicový okruh 3. Ukázka vlastní.</span></div>
+<h2>Stabilní může být rovnovážný stav, ne celý systém</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>U nelineárního systému se ptáš zvlášť na každý rovnovážný stav: když od něj kousek uhnu, zůstanu poblízku? A vrátím se?</p>
+<dl>
+<dt>Zůstanu blízko</dt><dd><b>Stabilní.</b> Kulička v hladkém dolíku bez tření: kutálí se sem tam, ale neuteče.</dd>
+<dt>Vrátím se</dt><dd><b>Asymptoticky stabilní.</b> Stejný dolík s třením.</dd>
+<dt>Vrátím se odkudkoli</dt><dd><b>Globálně</b> asymptoticky stabilní. Dolík je jediný široko daleko a svahy nikde nekončí.</dd>
+</dl></div>
+
+<h3 id="definice">Epsilon a delta: hra na dvě kružnice</h3>
+<p>Protihráč nakreslí libovolně malou kružnici <b>ε</b>: „odtud nesmíš utéct“. Ty nakreslíš kružnici <b>δ</b>: „odtud budu začínat“. Když na <b>každé</b> ε najdeš nějaké δ, je rovnovážný stav stabilní.</p>
+<div id="w-defs"></div>
+<ul>
+<li><b>Střed:</b> dráhy jsou elipsy. Kdo začne v δ velkém jako ε, vyjede ven. S polovičním δ už ne. Stačí, že nějaké δ existuje.</li>
+<li><b>Nestabilní s mezním cyklem:</b> stav neuteče do nekonečna, zastaví ho cyklus. Přesto je rovnovážný stav <b>nestabilní</b>: z malé ε vyjede, ať je δ sebemenší.</li>
+<li><b>Lokálně:</b> zevnitř se vrací, z větší dálky utíká.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Druh stability</th><th>Přesně</th><th>Příklad</th></tr></thead><tbody>
+<tr><td><b>lokální</b></td><td>ke každému \( \varepsilon \gt 0 \) existuje \( \delta \gt 0 \): z \( \|\mathbf x(0)\| \lt \delta \) plyne \( \|\mathbf x(t)\| \lt \varepsilon \) pořád</td><td>kyvadlo bez tření dole</td></tr>
+<tr><td><b>lokální asymptotická</b></td><td>lokálně stabilní a navíc \( \mathbf x(t) \to 0 \) pro počáteční stavy z nějakého okolí</td><td>kyvadlo s třením dole</td></tr>
+<tr><td><b>globální asymptotická</b></td><td>totéž z <b>libovolného</b> počátečního stavu</td><td>závaží na pružině s tlumičem</td></tr>
+<tr><td><b>praktická</b></td><td>stav zůstane v pásmu, které aplikaci stačí</td><td>termostat: kmitá ±0,5 °C a nikomu to nevadí</td></tr>
+</tbody></table></div>
+<div class="box tip" data-t="rychlá úvaha, která šetří počítání"><p><b>Globálně asymptoticky stabilní může být jen jediný rovnovážný stav.</b> Kdyby existoval druhý, systém by v něm mohl stát a do prvního by nikdy nedojel. Dva rovnovážné stavy → globální stabilitu škrtni hned. Naopak to neplatí: jediný rovnovážný stav globální stabilitu nezaručí.</p></div>
+<details id="posun-pocatku"><summary>Proč všechny věty mluví o počátku</summary><div>
+<p>Jen kvůli pohodlí. Rovnovážný stav \( \mathbf x_0 \) přesuneš do nuly substitucí \( \mathbf z = \mathbf x - \mathbf x_0 \) a vyšetřuješ \( \dot{\mathbf z} = \mathbf f(\mathbf z + \mathbf x_0) \).</p>
+</div></details>
+<ul class="take">
+<li>Stabilita patří rovnovážnému stavu.</li>
+<li>Stabilní = neuteče. Asymptoticky = vrátí se. Globálně = odkudkoli.</li>
+<li>Víc rovnovážných stavů → žádný není globálně asymptoticky stabilní.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="ljapunov" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.3–4.5.4 a dodatek C (definitnost), cvičení 3, zápisky ke státnicím. Invarianční princip (LaSalle) je doplněný podle Khalila. Příklady a ukázky vlastní.</span></div>
+<h2>Ljapunov: najdi „energii“, která jen klesá, a máš stabilitu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Když z systému pořád ubývá energie a v rovnováze je jí nejmíň, musí tam nakonec dojet. Rovnice řešit nemusíš.</p>
+<dl>
+<dt>Funkce V</dt><dd>„Energie“ nebo „výška“: nula v rovnovážném stavu, všude kolem kladná. Miska.</dd>
+<dt>Její derivace W</dt><dd>Jak rychle se <i>V</i> mění, když systém jede po trajektorii. Záporná = sjíždí z kopce.</dd>
+<dt>Kde je háček</dt><dd>Vhodnou <i>V</i> musíš uhodnout. Když se nepovede, <b>nevíš nic</b>, stabilní to být může.</dd>
+</dl></div>
+
+<h3 id="prvni-metoda">I. Ljapunovova metoda: linearizuj a podívej se na kořeny</h3>
+<p>Nejrychlejší cesta, zkus ji vždycky první. Vlastní čísla linearizace v rovnovážném stavu:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Vlastní čísla</th><th>Závěr o skutečném systému</th></tr></thead><tbody>
+<tr><td>všechna vlevo</td><td><b style="color:var(--ok)">lokálně asymptoticky stabilní</b></td></tr>
+<tr><td>aspoň jedno vpravo</td><td><b style="color:var(--no)">nestabilní</b></td></tr>
+<tr><td>žádné vpravo, ale některé na imaginární ose</td><td><b style="color:var(--warn)">nelze rozhodnout</b>, použij II. metodu</td></tr>
+</tbody></table></div>
+<p><b>Proč na imaginární ose nejde rozhodnout:</b> lineární část tam ani nepřitahuje, ani neodpuzuje. Rozhodnou zahozené členy. \( \dot x = -x^3 \) i \( \dot x = +x^3 \) mají stejnou linearizaci \( \dot x = 0 \), první je stabilní, druhý ne.</p>
+<p>Globální stabilitu tahle metoda nedokáže nikdy, vidí jen malé okolí.</p>
+
+<h3 id="definitnost">Slovník: pozitivně definitní, semidefinitní, indefinitní</h3>
+<p>Je to jen popis tvaru plochy \( V(x_1, x_2) \) kolem počátku. Nejjednodušší plocha, na které jdou všechny tvary ukázat, je <b>kvadratická forma</b>:</p>
+\[ V = a\,x_1^2 + 2b\,x_1x_2 + c\,x_2^2 \]
+<ul>
+<li><b>a</b>: jak se plocha ohýbá, když jdeš jen po ose \( x_1 \). Tam je \( x_2 = 0 \) a zbyde \( V = a\,x_1^2 \). Kladné <i>a</i> = nahoru, záporné = dolů.</li>
+<li><b>c</b>: totéž po ose \( x_2 \).</li>
+<li><b>b</b>: zkroucení mezi osami. Na osách samotných není vidět, ale na jedné úhlopříčce plochu zvedá a na druhé o stejně moc snižuje. Dost velké <i>b</i> tak i z misky udělá <b>sedlo</b>.</li>
+</ul>
+<div id="w-def"></div>
+<p>Vlevo je plocha shora jako mapa, vpravo tatáž plocha ve 3D se stejnými vrstevnicemi. Rámeček ve 3D je rovina \( V = 0 \). Zkus <b>miska</b> a pak táhni jen za <i>b</i>: u \( |b| = 1 \) se miska změní ve žlab a hned za ním v sedlo.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Název</th><th>Znamená</th><th>Tvar</th><th>Příklad</th></tr></thead><tbody>
+<tr><td><b>pozitivně definitní</b> (PD)</td><td>\( V \gt 0 \) všude kromě počátku</td><td>miska</td><td>\( x_1^2 + 3x_2^2 \)</td></tr>
+<tr><td><b>pozitivně semidefinitní</b> (PSD)</td><td>\( V \ge 0 \), nula i jinde</td><td>žlab</td><td>\( x_1^2 \), \( (x_1-x_2)^2 \)</td></tr>
+<tr><td><b>negativně definitní</b> (ND)</td><td>\( V \lt 0 \) kromě počátku</td><td>kopec</td><td>\( -x_1^2 - x_2^4 \)</td></tr>
+<tr><td><b>negativně semidefinitní</b> (NSD)</td><td>\( V \le 0 \), nula i jinde</td><td>převrácený žlab</td><td>\( -2x_2^2 \)</td></tr>
+<tr><td><b>indefinitní</b></td><td>někde plus, někde minus</td><td>sedlo</td><td>\( x_1^2 - x_2^2 \), \( x_1x_2 \)</td></tr>
+</tbody></table></div>
+<div class="box warning" data-t="chybí-li proměnná, není to definitní"><p>\( V = x_1^2 \) ve dvou proměnných <b>není</b> pozitivně definitní: na celé ose \( x_2 \) je nulová. Stejně tak \( W = -2x_1^4 \) je jen NSD.</p></div>
+<p><b>Kvadratickou formu</b> poznáš bez kreslení. Tatáž tři čísla napiš do matice, \( V = \mathbf x^{\mathsf T}\mathbf Q\,\mathbf x \), a použij Sylvestrovo pravidlo: \( \mathbf Q = \begin{bmatrix}a & b\\ b & c\end{bmatrix} \) je PD, když \( a \gt 0 \) a \( ac - b^2 \gt 0 \). ND, když \( a \lt 0 \) a \( ac - b^2 \gt 0 \). Člen \( x_1x_2 \) se rozdělí napůl: \( 4x_1x_2 \Rightarrow b = 2 \).</p>
+
+<h3 id="druha-metoda">II. Ljapunovova metoda: sleduj, jak V klesá</h3>
+<p>Barevné křivky jsou <b>vrstevnice V</b>. <b>Červená plocha</b> je tam, kde by <i>V</i> rostla. Vpravo nahoře totéž jako miska ve 3D (přední stěna je průhledná, ať je vidět dovnitř), pod tím \( V(t) \) podél trajektorie.</p>
+<div id="w-ljap"></div>
+\[ W(\mathbf x) = \dot V = \frac{\partial V}{\partial x_1}\,\dot x_1 + \frac{\partial V}{\partial x_2}\,\dot x_2 \]
+<ol class="steps">
+<li><b>Zvol V</b>, která je pozitivně definitní. První pokus: \( V = \tfrac12(x_1^2+x_2^2) \).</li>
+<li><b>Spočítej W</b>: zderivuj <i>V</i> podle stavů a za \( \dot x_1, \dot x_2 \) <b>dosaď rovnice systému</b>.</li>
+<li><b>Uprav</b>, zkrať křížové členy \( x_1x_2 \).</li>
+<li><b>Urči definitnost W</b> a přečti závěr:</li>
+</ol>
+<div class="scroll"><table class="stack" id="tab-ljap"><thead><tr><th>V je PD a W je…</th><th>Závěr</th></tr></thead><tbody>
+<tr><td>negativně semidefinitní</td><td><b style="color:var(--ok)">lokálně stabilní</b></td></tr>
+<tr><td>negativně definitní</td><td><b style="color:var(--ok)">lokálně asymptoticky stabilní</b></td></tr>
+<tr><td>negativně definitní všude a \( V\to\infty \) pro \( \|\mathbf x\|\to\infty \)</td><td><b style="color:var(--ok)">globálně asymptoticky stabilní</b></td></tr>
+<tr><td>indefinitní</td><td><b style="color:var(--warn)">nelze rozhodnout</b>, zkus jinou V</td></tr>
+<tr><td>pozitivně definitní</td><td><b style="color:var(--no)">nestabilní</b> (<a href="#nestabilita">první věta o nestabilitě</a>)</td></tr>
+</tbody></table></div>
+<div class="box example" data-t="W vyjde negativně definitní"><p>\( \dot x_1 = -x_1 + 2x_2,\quad \dot x_2 = -2x_1 - x_2^3 \).</p>
+<ol class="steps">
+<li>\( V = \tfrac12(x_1^2+x_2^2) \): PD a s rostoucí vzdáleností roste do nekonečna.</li>
+<li>\( W = x_1\dot x_1 + x_2\dot x_2 = -x_1^2 + 2x_1x_2 - 2x_1x_2 - x_2^4 = -x_1^2 - x_2^4 \).</li>
+<li>Záporné všude kromě počátku → ND v celé rovině → počátek je <b>globálně asymptoticky stabilní</b>.</li>
+</ol></div>
+
+<h3 id="lasalle">W jen semidefinitní: může se tam systém zastavit?</h3>
+<p>Kyvadlo s třením: energie \( V = \tfrac12x_2^2 + (1-\cos x_1) \) dá \( W = -b\,x_2^2 \). To je jen NSD: v krajní poloze je rychlost nula a energie se na okamžik neztrácí. Podle tabulky tedy „lokálně stabilní“, ale každý ví, že kyvadlo se zastaví.</p>
+<p><b>Doplňující úvaha (LaSalleův princip):</b> podívej se na místa, kde \( W = 0 \), tedy na osu \( x_2 = 0 \). Může tam trajektorie <b>zůstat</b>? Aby zůstala, muselo by být \( \dot x_2 = -\sin x_1 = 0 \), a to v okolí splní jen počátek. Všude jinde osu okamžitě opustí a energie klesá dál. Závěr: <b>asymptoticky stabilní</b>.</p>
+<div class="box tip" data-t="jak to napsat do zkoušky"><p>„Podle Ljapunovovy věty je počátek lokálně stabilní, protože W je jen NSD. Protože na množině W = 0 neleží kromě počátku žádná celá trajektorie, je navíc asymptoticky stabilní.“ Obě věty, v tomhle pořadí.</p></div>
+
+<h3 id="globalni">Globální: miska musí mít nekonečně vysoké stěny</h3>
+<p>Podmínka \( V\to\infty \) ve <b>všech</b> směrech není formalita. Když \( V = \dfrac{x_1^2}{1+x_1^2} + x_2^2 \), pak je ve směru \( x_1 \) nejvýš 1. Vrstevnice \( V = 2 \) už není uzavřená, a trajektorie může klesat z vrstevnice na vrstevnici a přitom utéct podél údolí do nekonečna.</p>
+<details id="odhad-oblasti"><summary>Odhad oblasti přitažlivosti</summary><div>
+<p>Když je <i>W</i> záporná jen v části roviny, vezmi <b>největší uzavřenou vrstevnici V</b>, která se do té části celá vejde. Odtud se trajektorie do počátku určitě vrátí: vrstevnici nesmí překročit směrem ven. V ukázce vyber „jen lokálně“: červené pásy začínají na \( |x_1| = 1 \), odhad je kruh o poloměru 1. Skutečná oblast bývá větší.</p>
+<p>Častá chyba: „všude, kde je W záporná“ oblast přitažlivosti <b>není</b>. Trajektorie z ní může vyjet dřív, než dojede.</p>
+</div></details>
+<ul class="take">
+<li>I. metoda: kořeny linearizace. Rychlá, jen lokální, na ose mlčí.</li>
+<li>II. metoda: V PD, W podle tabulky.</li>
+<li>Neúspěch s jednou V o systému neříká nic.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="volba-v" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.5 (energetická analogie, Krasovského metoda, metoda variabilního gradientu), cvičení 3, zápisky ke státnicím. Příklady vlastní.</span></div>
+<h2>Kde vzít funkci V: součet čtverců, energie, Krasovskij</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Obecný návod na V neexistuje. Existují čtyři pokusy, které stojí za to zkusit v tomhle pořadí.</p>
+<dl>
+<dt>1. Čtverce</dt><dd>\( V = x_1^2 + c\,x_2^2 \) a konstantu <i>c</i> dopočítej tak, aby se zkrátily křížové členy.</dd>
+<dt>2. Energie</dt><dd>Kinetická + potenciální. U mechaniky a elektrických obvodů skoro vždy vyjde.</dd>
+<dt>3. Krasovskij</dt><dd>\( V = \mathbf f^{\mathsf T}\mathbf f \): místo stavu měříš rychlost. Mechanický výpočet, žádné hádání.</dd>
+<dt>4. Variabilní gradient</dt><dd>Zvolíš gradient s neznámými koeficienty a V z něj zintegruješ.</dd>
+</dl></div>
+
+<h3 id="ctverce">Čtverce s volnou konstantou</h3>
+<div class="box example" data-t="konstanta zařídí zkrácení křížového členu"><p>\( \dot x_1 = 3x_2 - x_1^3,\quad \dot x_2 = -x_1 - 2x_2 \).</p>
+<ol class="steps">
+<li>\( V = \tfrac12(x_1^2 + c\,x_2^2) \), \( c \gt 0 \).</li>
+<li>\( W = 3x_1x_2 - x_1^4 - c\,x_1x_2 - 2c\,x_2^2 = -x_1^4 - 2c\,x_2^2 + (3-c)\,x_1x_2 \).</li>
+<li>Zvol \( c = 3 \): křížový člen zmizí, \( W = -x_1^4 - 6x_2^2 \) je ND → <b>globálně asymptoticky stabilní</b>.</li>
+</ol>
+<p>S \( c = 1 \) by zbylo \( +2x_1x_2 \) a závěr by nevyšel. Přitom systém je pořád stejný.</p></div>
+<p><b>Křížový člen někdy nevadí.</b> \( W = -6x_1^2 + 4x_1x_2 - 6x_2^2 \) vypadá neurčitě, ale matice \( \begin{bmatrix}-6\phantom{-} & \phantom{-}2\phantom{-}\\ \phantom{-}2\phantom{-} & -6\phantom{-}\end{bmatrix} \) má \( a = -6 \lt 0 \) a determinant \( 32 \gt 0 \): je <b>ND</b>. Sylvestra vyzkoušej, než řekneš „indefinitní“.</p>
+
+<h3 id="parametr">Úloha s parametrem: najdi podmínku stability</h3>
+<div class="box example" data-t="pro jaké k je počátek globálně asymptoticky stabilní"><p>\( \dot x_1 = x_2 - k\,x_1(x_1^2+x_2^2),\quad \dot x_2 = -x_1 - k\,x_2(x_1^2+x_2^2) \).</p>
+<ol class="steps">
+<li>Linearizace má vlastní čísla \( \pm\mathrm j \), I. metoda nerozhodne.</li>
+<li>\( V = \tfrac12(x_1^2+x_2^2) \): \( W = -k(x_1^2+x_2^2)^2 \), členy \( \pm x_1x_2 \) se zruší.</li>
+<li>\( k \gt 0 \): ND a V roste do nekonečna → globálně asymptoticky stabilní.</li>
+<li>\( k = 0 \): \( W \equiv 0 \) → jen stabilní (střed). \( k \lt 0 \): W je PD → nestabilní.</li>
+</ol></div>
+
+<h3 id="energie">Energie</h3>
+<p>Hmota na nelineární pružině s tlumičem: \( \dot x_1 = x_2,\ \dot x_2 = -g(x_1) - a\,x_2 \). Kinetická energie plus energie napjaté pružiny:</p>
+\[ V = \frac{x_2^2}{2} + \int_0^{x_1} g(s)\,\mathrm ds,\qquad W = x_2(-g - a x_2) + g\,x_2 = -a\,x_2^2 \]
+<p>Pružina se z výpočtu zkrátila úplně, zbylo jen tření. <i>V</i> je PD, když pružina vždy <b>táhne zpátky</b>: \( x_1\,g(x_1) \gt 0 \). <i>W</i> je NSD, asymptotickou stabilitu přidá <a href="#lasalle">LaSalleova úvaha</a>.</p>
+
+<h3 id="krasovskij">Krasovského metoda: V z rychlosti stavu</h3>
+<p><b>Lidsky:</b> v rovnovážném stavu je rychlost \( \dot{\mathbf x} = \mathbf f = 0 \). Měř tedy, jak daleko jsi od „stání“: \( V = f_1^2 + f_2^2 \). Když rychlost pořád klesá, systém se musí zastavit.</p>
+\[ V = \mathbf f^{\mathsf T}\mathbf L\,\mathbf f,\qquad W = \mathbf f^{\mathsf T}\mathbf T\,\mathbf f,\qquad \mathbf T = \mathbf J^{\mathsf T}\mathbf L + \mathbf L\,\mathbf J \]
+<p><b>J</b> je Jacobiho matice (závisí na <b>x</b>, nic se nedosazuje), <b>L</b> je symetrická PD matice. Nejjednodušší volba \( \mathbf L = \mathbf I \) dá \( \mathbf T = \mathbf J^{\mathsf T} + \mathbf J \).</p>
+<ol class="steps">
+<li>Spočítej <b>J</b> a sečti s transponovanou: na diagonále dvojnásobky, mimo ni součet \( J_{12}+J_{21} \).</li>
+<li>Ověř, že <b>T</b> je <b>ND pro všechna x</b>.</li>
+<li>Ověř \( V\to\infty \). Pak je rovnovážný stav <b>globálně asymptoticky stabilní</b>.</li>
+</ol>
+<div class="box example" data-t="Krasovskij krok za krokem"><p>\( \dot x_1 = -3x_1 + x_2,\quad \dot x_2 = x_1 - 2x_2 - x_2^3 \).</p>
+\[ \begin{array}{rc}
+\mathbf J =\mkern-10mu & \begin{bmatrix}-3\phantom{-} & \phantom{-}1\phantom{-}\\ \phantom{-}1\phantom{-} & -2-3x_2^2\phantom{-}\end{bmatrix}\\[16pt]
+\mathbf T =\mkern-10mu & \begin{bmatrix}-6\phantom{-} & \phantom{-}2\phantom{-}\\ \phantom{-}2\phantom{-} & -4-6x_2^2\phantom{-}\end{bmatrix}
+\end{array} \]
+<p>\( T_{11} = -6 \lt 0 \), \( \det\mathbf T = 24 + 36x_2^2 - 4 = 20 + 36x_2^2 \gt 0 \) → ND všude. \( V = (-3x_1+x_2)^2 + (x_1-2x_2-x_2^3)^2 \) roste do nekonečna → <b>globálně asymptoticky stabilní</b>.</p></div>
+<div class="box warning" data-t="podmínka je jen postačující a dost přísná"><p>Když <b>T</b> není ND, nic nevíš. U systémů s \( \dot x_1 = x_2 \) je \( J_{11} = 0 \), a s \( \mathbf L = \mathbf I \) tedy ND nevyjde nikdy. Zkus jinou <b>L</b> nebo energii.</p></div>
+<details id="variabilni-gradient"><summary>Metoda variabilního gradientu (jen princip)</summary><div>
+<p>Zvol gradient \( \nabla V = \begin{bmatrix}\alpha_{11}x_1 + \alpha_{12}x_2\\ \alpha_{21}x_1 + x_2\end{bmatrix} \), kde \( \alpha \) smějí záviset na stavu. Koeficienty zvol tak, aby 1) \( W = \nabla V\cdot\mathbf f \) bylo aspoň NSD a 2) gradient opravdu patřil nějaké funkci: \( \dfrac{\partial(\nabla V)_1}{\partial x_2} = \dfrac{\partial(\nabla V)_2}{\partial x_1} \). Potom V získáš integrací podél os. Pro pružinu s tlumičem takhle vyjde přesně energie.</p>
+</div></details>
+<ul class="take">
+<li>Začni čtverci a nech si volnou konstantu.</li>
+<li>U mechaniky vezmi energii, W pak obsahuje jen tření.</li>
+<li>Krasovskij: \( \mathbf T = \mathbf J^{\mathsf T}\mathbf L + \mathbf L\mathbf J \) musí být ND pro všechna <b>x</b>.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="popov" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.6 (Popovovo kritérium, transformace pólů a nelinearity), cvičení 4. Příklady a ukázky vlastní.</span></div>
+<h2>Popovovo kritérium: stabilita pro celou třídu nelinearit najednou</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nemusíš přesně znát nelinearitu. Stačí vědět, že se vejde do výseče pod přímkou <i>kx</i>, a mít frekvenční charakteristiku soustavy.</p>
+<dl>
+<dt>Pro koho</dt><dd>Smyčka složená ze statické nelinearity \( f(e) \) a lineární části \( F(p) \), vstup nulový.</dd>
+<dt>Co řekne</dt><dd>Když vyjde, je počátek <b>globálně asymptoticky stabilní</b>. Pro všechny nelinearity z výseče, i pro ty, které neznáš.</dd>
+<dt>Co neřekne</dt><dd>Když nevyjde, <b>nic</b>. Podmínka je jen postačující.</dd>
+</dl></div>
+
+<h3 id="sektor">Podmínka na nelinearitu: musí se vejít do výseče</h3>
+\[ f(0) = 0,\qquad 0 \le \frac{f(e)}{e} \le k \quad (e \ne 0) \]
+<p><b>Lidsky:</b> \( f(e)/e \) je sklon spojnice počátku s bodem na křivce. Nakresli z počátku přímku tak, aby křivka nikde nešla <b>nad</b> ni. Její sklon je nejmenší použitelné <i>k</i>.</p>
+<ul>
+<li><b>Nasycení</b> se sklonem \( K_n \): \( k = K_n \).</li>
+<li><b>Třístavové relé</b> výšky <i>M</i> s necitlivostí <i>a</i>: nejstrmější spojnice vede do rohu, \( k = M/a \).</li>
+<li><b>Ideální relé:</b> žádné konečné <i>k</i> nestačí, u nuly je sklon nekonečný.</li>
+<li>Má-li lineární část <b>pól na imaginární ose</b> (integrátor), musí být výseč ostrá i zdola, \( f(e)/e \gt 0 \): necitlivost pak nevyhoví.</li>
+</ul>
+
+<h3 id="popov-ukazka">Upravená charakteristika a Popovova přímka</h3>
+<p>Imaginární část vynásobíš frekvencí. Reálná zůstane:</p>
+\[ F^*(\mathrm j\omega) = \operatorname{Re}F(\mathrm j\omega) + \mathrm j\,\omega\operatorname{Im}F(\mathrm j\omega) \]
+<p>Bodem \( -1/k \) na reálné ose veď přímku s libovolným sklonem \( 1/q \). <b>Když najdeš sklon, při kterém leží celá \( F^* \) vpravo od přímky, je smyčka globálně asymptoticky stabilní.</b></p>
+<div id="w-popov"></div>
+<ul>
+<li><b>Zvětšuj <i>k</i>:</b> bod se blíží k nule. V jednu chvíli už přímku protáhnout nejde.</li>
+<li><b>Nezapomeň otáčet přímkou.</b> Jeden špatný sklon nic neznamená.</li>
+<li><b>Soustava 2. řádu:</b> \( F^* \) zůstává pod reálnou osou, přímka jde vést vždy a <i>k</i> může být jakkoli velké.</li>
+</ul>
+
+<h3 id="postup-popov">Postup</h3>
+<ol class="steps">
+<li><b>Ověř předpoklady:</b> \( F(p) \) nemá póly vpravo (póly na ose jen v „kritickém případě“, viz níže), \( f(0) = 0 \).</li>
+<li><b>Urči <i>k</i></b> z charakteristiky nelinearity.</li>
+<li><b>Spočítej \( F(\mathrm j\omega) \)</b> a rozděl na reálnou a imaginární část.</li>
+<li><b>Průsečík s reálnou osou:</b> \( \operatorname{Im}F = 0 \). Násobení \( \omega \) ho neposune, takže je stejný jako u obyčejné frekvenční charakteristiky.</li>
+<li><b>Porovnej</b> s bodem \( -1/k \) a načrtni přímku.</li>
+</ol>
+<div class="box example" data-t="největší dovolená výseč"><p>\( F(p) = \dfrac{4}{(p+1)^3} \), za jakých podmínek je smyčka s nasycením \( f(e) \) o sklonu \( K_n \) stabilní?</p>
+<ol class="steps">
+<li>\( \operatorname{Im}F = 0 \) pro \( \omega = \sqrt3 \), tam \( \operatorname{Re}F = \dfrac{4}{1-9} = -0{,}5 \).</li>
+<li>Kolem průsečíku leží celá \( F^* \) na jedné straně své tečny, takže přímku tím bodem vést jde. Mezní \( -1/k = -0{,}5 \), tedy \( k = 2 \).</li>
+<li>Pro \( K_n \lt 2 \) je smyčka globálně asymptoticky stabilní.</li>
+</ol>
+<p>Totéž číslo dá Hurwitz pro lineární zesílení. Popov ale navíc zaručuje, že to platí pro <b>každou</b> křivku ve výseči.</p></div>
+<div class="box warning" data-t="proč jde jen o krajní zesílení, a přece ne vždy"><p>Láká to říct: „lineární smyčka je stabilní pro všechna zesílení od 0 do <i>k</i>, takže i s nelinearitou z té výseče“. To <b>obecně neplatí</b>, jsou známé protipříklady. Popov je důvod, proč to v konkrétním případě tvrdit smíš.</p></div>
+
+<h3 id="kriticky-pripad">Integrátor v soustavě (kritický případ)</h3>
+<p>Póly na imaginární ose jsou dovolené, když 1) nelinearita splňuje ostrou podmínku \( 0 \lt f(e)/e \le k \) a 2) smyčka s <b>velmi malým</b> lineárním zesílením je stabilní. Pro \( F(p) = \dfrac{K}{p(Tp+1)} \):</p>
+\[ \operatorname{Re}F = \frac{-KT}{1+\omega^2T^2},\qquad \omega\operatorname{Im}F = \frac{-K}{1+\omega^2T^2} \]
+<p>Obě části mají stejný tvar, \( F^* \) je tedy <b>úsečka</b> z bodu \( (-KT;\,-K) \) do počátku. Přímka se sklonem \( 1/T \) vedená kterýmkoli bodem záporné osy nechá úsečku celou vpravo. Smyčka je stabilní pro každé konečné <i>k</i>.</p>
+
+<h3 id="transformace-polu">Nestabilní soustava: přesuň kousek nelinearity do lineární části</h3>
+<p>Popov nedovolí pól vpravo. Pomůže trik: k soustavě přidej zpětnou vazbu <i>a</i> a od nelinearity totéž <b>odečti</b>. Smyčka se jako celek nezmění.</p>
+\[ F_a(p) = \frac{F(p)}{1+a\,F(p)},\qquad f_a(e) = f(e) - a\,e \]
+<p>Byla-li původní nelinearita ve výseči \( k_1 \) až \( k_2 \), je nová ve výseči \( k_1-a \) až \( k_2-a \).</p>
+<div class="box example" data-t="stabilizace posunem pólů"><p>\( F(p) = \dfrac{1}{(p-1)(p+2)(p+3)} \) má pól v +1.</p>
+<ol class="steps">
+<li>Jmenovatel \( p^3+4p^2+p-6 \). Po transformaci \( p^3+4p^2+p-6+a \).</li>
+<li>Hurwitz: \( a \gt 6 \) a \( 4\cdot1 \gt a-6 \), tedy \( 6 \lt a \lt 10 \). Zvol \( a = 7 \).</li>
+<li>\( F_a = \dfrac{1}{p^3+4p^2+p+1} \).</li>
+<li>Průsečík s reálnou osou: \( \omega^2 = 1 \), \( \operatorname{Re}F_a = \dfrac{1}{1-4} = -\dfrac13 \Rightarrow k_a = 3 \).</li>
+<li>Zpátky: \( 0 \le \dfrac{f(e)}{e} - 7 \lt 3 \), tedy \( 7 \le \dfrac{f(e)}{e} \lt 10 \).</li>
+</ol>
+<p>Dolní mez dává smysl: nestabilní soustavu musí regulátor <b>aspoň trochu držet</b>. Nasycení proto nevyhoví nikdy, pro velké <i>e</i> jeho sklon klesne k nule.</p></div>
+<ul class="take">
+<li>Výseč [0, k] + přímka bodem −1/k + F* celá vpravo = globálně asymptoticky stabilní.</li>
+<li>Průsečík s reálnou osou má F* stejný jako F.</li>
+<li>Nestabilní soustavu nejdřív uprav transformací pólů.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="nestabilita" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 4.5.7 (Četajevova věta, první a druhá Ljapunovova věta o nestabilitě), cvičení 3. Příklady a ukázka vlastní.</span></div>
+<h2>Věty o nestabilitě: jak dokázat, že systém uteče</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>„Stabilitu se mi nepovedlo dokázat“ není důkaz nestability. Na nestabilitu jsou samostatné věty.</p>
+<dl>
+<dt>Všude do kopce</dt><dd>Když „energie“ roste ve všech směrech, systém určitě odejde. To je první věta.</dd>
+<dt>Stačí jeden směr</dt><dd>K nestabilitě stačí <b>jediná úniková cesta</b>. To je Četajev, a proto se používá nejvíc.</dd>
+</dl></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Věta</th><th>Co musí platit v okolí počátku</th></tr></thead><tbody>
+<tr><td><b>první Ljapunovova</b></td><td>\( V(0)=0 \), <i>V</i> je pozitivně definitní a \( \dot V \) taky</td></tr>
+<tr><td><b>druhá Ljapunovova</b></td><td>\( \dot V = \lambda V + V_1 \), kde \( \lambda \gt 0 \), \( V_1 \ge 0 \), a libovolně blízko počátku je \( V \gt 0 \)</td></tr>
+<tr><td><b>Četajevova</b></td><td>libovolně blízko počátku jsou body s \( V \gt 0 \), a <b>všude, kde je \( V \gt 0 \), je i \( \dot V \gt 0 \)</b></td></tr>
+</tbody></table></div>
+<h3 id="cetajev">Četajev v obrázku</h3>
+<p>Zelená plocha je tam, kde \( V = \tfrac12(x_1^2 - x_2^2) \gt 0 \). Kdo v ní začne, nemůže přes hranici ven (tam je \( V = 0 \), jenže <i>V</i> uvnitř jen roste), takže se od počátku vzdaluje.</p>
+<div id="w-cet"></div>
+<div class="box example" data-t="první věta"><p>\( \dot x_1 = x_1^3 + 3x_1x_2^2,\quad \dot x_2 = 2x_2^3 - x_1^2x_2 \).</p>
+<ol class="steps">
+<li>Linearizace je nulová matice, I. metoda mlčí.</li>
+<li>\( V = \tfrac12(x_1^2+x_2^2) \), \( W = x_1^4 + 3x_1^2x_2^2 + 2x_2^4 - x_1^2x_2^2 = x_1^4 + 2x_1^2x_2^2 + 2x_2^4 \).</li>
+<li>W je PD, V je PD → počátek je <b>nestabilní</b>.</li>
+</ol></div>
+<div class="box example" data-t="Četajevova věta"><p>\( \dot x_1 = x_1 + x_2^2,\quad \dot x_2 = -x_2 \) s \( V = \tfrac12(x_1^2-x_2^2) \): \( W = x_1^2 + x_2^2 + x_1x_2^2 \). Blízko počátku je kubický člen zanedbatelný proti kvadratickým, W je kladné, a body s \( V \gt 0 \) leží třeba na ose \( x_1 \) libovolně blízko. Nestabilní. (Stejně tak rychle by to řekla I. metoda: vlastní čísla +1 a −1.)</p></div>
+<ul class="take">
+<li>V PD a W PD → nestabilní, ne „nelze rozhodnout“.</li>
+<li>Četajev: stačí jedna výseč, kudy se dá utéct.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="prehled" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: shrnutí kapitol výše, uspořádané podle ručně psaného přehledu metod stability v podkladech (opravené a rozšířené). Zpracování vlastní.</span></div>
+<h2>Přehled: kterou metodou co o stabilitě zjistíš</h2>
+<p>Klikni na to, co ti vyšlo. Barva závěru: <b style="color:var(--ok)">zelená</b> stabilní, <b style="color:var(--no)">červená</b> nestabilní, <b style="color:var(--warn)">oranžová</b> nelze rozhodnout.</p>
+<div id="w-prehled"></div>
+<h3 id="poradi-metod">V jakém pořadí je zkoušet</h3>
+<ol class="steps">
+<li><b>Spočítej rovnovážné stavy.</b> Víc než jeden? Globální stabilita odpadá.</li>
+<li><b>I. Ljapunovova metoda</b> pro každý z nich. Ve většině úloh tím skončíš.</li>
+<li><b>Kořeny na imaginární ose, nebo chce úloha globální stabilitu:</b> II. metoda, začni součtem čtverců.</li>
+<li><b>Křížové členy nejdou zkrátit:</b> volná konstanta, energie, Krasovskij.</li>
+<li><b>V zadání je blokové schéma</b> s nelinearitou a přenosem: Popov.</li>
+<li><b>Vyšlo W pozitivně definitní:</b> první věta o nestabilitě.</li>
+</ol>
+<div class="g2">
+<div class="card"><h4>Co která metoda umí nejvíc</h4><ul>
+<li><b>I. Ljapunov:</b> lokálně asymptoticky, nebo nestabilní</li>
+<li><b>II. Ljapunov:</b> až globálně asymptoticky</li>
+<li><b>Krasovskij:</b> globálně asymptoticky</li>
+<li><b>Popov:</b> globálně asymptoticky, pro celou třídu nelinearit</li>
+<li><b>Věty o nestabilitě:</b> jen nestabilitu</li></ul></div>
+<div class="card"><h4>Tři věty, které zachrání body</h4><ul>
+<li>Nesplněná postačující podmínka <b>nedokazuje opak</b>.</li>
+<li>W jen NSD → napiš „lokálně stabilní“ a přidej <a href="#lasalle">úvahu o množině W = 0</a>.</li>
+<li>„Globálně“ jen s podmínkou \( V\to\infty \).</li></ul></div>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="windup" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 5.1.3 (anti wind-up), cvičení a počítačové cvičení k wind-upu. Ukázka vlastní.</span></div>
+<h2>Wind-up: integrátor počítá dál, i když ventil už víc otevřít nejde</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Akční člen je na doraz. Odchylka trvá, integrátor ji pilně sčítá a „dluží“ si obrovský zásah, který pak musí zase odečíst.</p>
+<dl>
+<dt>Kdy vznikne</dt><dd>Potřebuješ <b>obojí</b>: omezený zásah <b>a</b> integrační složku. P a <span data-no-gloss>PD</span> regulátor wind-up nemá.</dd>
+<dt>Jak se projeví</dt><dd>Žádaná hodnota klesne, ale regulátor ještě dlouho drží plný výkon. Velký překmit, dlouhé ustálení.</dd>
+<dt>Lék</dt><dd>Řekni integrátoru, že zásah narazil na mez, a zastav ho.</dd>
+</dl></div>
+<h3 id="windup-ukazka">Vypni a zapni ochranu</h3>
+<p>PI regulátor, žádaná hodnota skočí na 1 a v čase 12 s zpátky na 0. Spodní graf: čárkovaně, co regulátor <b>chce</b>, plně, co akční člen <b>opravdu dá</b>.</p>
+<div id="w-wind"></div>
+<ul>
+<li><b>Bez ochrany a s malou mezí:</b> čárkovaná čára roste daleko nad mez. Po poklesu žádané hodnoty se nastřádaný integrál „odintegrovává“ několik sekund a výstup se zatím nehne.</li>
+<li><b>S ochranou:</b> čárkovaná čára zůstane u meze a na změnu zareaguje hned.</li>
+<li><b>Mez zvětši nad 3:</b> nasycení nenastane a oba průběhy jsou totožné. Ochrana v lineárním režimu nic nemění.</li>
+</ul>
+<h3 id="anti-windup">Dvě zapojení, která fungují</h3>
+<div class="g2">
+<div class="card"><h4>Měřím skutečný zásah</h4>
+<div data-blocks='{"w":470,"h":210,"alt":"Anti wind-up s měřením skutečné akční veličiny","nodes":{"e":{"x":14,"y":60,"t":"io","label":"e"},"s":{"x":80,"y":60,"t":"sum"},"R":{"x":180,"y":60,"label":"F_R(p)"},"b":{"x":258,"y":60,"t":"pt"},"N":{"x":328,"y":60,"t":"sat"},"c":{"x":402,"y":60,"t":"pt"},"o":{"x":456,"y":60,"t":"io","label":"x_m","side":"right"},"d":{"x":258,"y":160,"t":"sum"},"K":{"x":150,"y":160,"t":"gain","k":"K_a"}},"edges":[["e","s"],["s","R"],["R","b",{"label":"x"}],["b","N"],["N","c"],["c","o"],["b","d"],["c","d",{"via":[[402,160]],"sign":"−"}],["d","K"],["K","s",{"via":[[80,160]],"sign":"−"}]]}'></div>
+<p>Rozdíl „co chci“ − „co mám“ se vrací na vstup regulátoru. Bez nasycení je nula a nic nedělá. Potřebuješ čidlo skutečné akční veličiny.</p></div>
+<div class="card"><h4>Zásah neměřím, znám jen mez</h4>
+<div data-blocks='{"w":470,"h":210,"alt":"Anti wind-up s modelem omezení – necitlivost ve zpětné vazbě","nodes":{"e":{"x":14,"y":60,"t":"io","label":"e"},"s":{"x":80,"y":60,"t":"sum"},"R":{"x":180,"y":60,"label":"F_R(p)"},"b":{"x":268,"y":60,"t":"pt"},"N":{"x":350,"y":60,"t":"sat"},"o":{"x":456,"y":60,"t":"io","label":"x_m","side":"right"},"D":{"x":220,"y":160,"t":"dz"},"K":{"x":136,"y":160,"t":"gain","k":"K_a"}},"edges":[["e","s"],["s","R"],["R","b",{"label":"x"}],["b","N"],["N","o"],["b","D",{"via":[[268,160]]}],["D","K"],["K","s",{"via":[[80,160]],"sign":"−"}]]}'></div>
+<p>Rozdíl spočítá model: <b>necitlivost</b> s hranou v mezi nasycení a se stejným sklonem. Do meze dá nulu, za mezí přesně přebytek.</p></div>
+</div>
+<div class="box tip" data-t="přebytek = vstup − nasycení = necitlivost"><p>\( x - \operatorname{sat}(x) \) je pro \( |x| \le m \) nula a pak roste se sklonem 1. To je přesně charakteristika necitlivosti s pásmem \( \pm m \). Má-li nasycení sklon 2 a mez vstupu 1, musí mít necitlivost hranu v 1 a zisk 2.</p></div>
+<p><b>V programu</b> to jde ještě jednodušeji: když je zásah na mezi a odchylka by ho tlačila dál za mez, krok integrace přeskoč (podmíněná integrace). U přírůstkového (rychlostního) tvaru regulátoru stačí omezit samotný výstup.</p>
+<ul class="take">
+<li>Wind-up = integrátor + nasycení.</li>
+<li>Ochrana vrací na vstup regulátoru přebytek zásahu.</li>
+<li>Neměřitelný zásah nahradí necitlivost se známou mezí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section id="gain" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 5.1.1–5.1.2 (lineární řízení v okolí pracovního bodu, gain scheduling), počítačové cvičení 6. Ukázka vlastní.</span></div>
+<h2>Gain scheduling: jiný pracovní bod, jiné konstanty regulátoru</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Na jednu soustavu navrhni několik lineárních regulátorů a přepínej mezi nimi podle toho, kde zrovna jsi.</p>
+<dl>
+<dt>Příklad</dt><dd>Řazení v autě. Každý převod je dobrý pro jeden rozsah rychlostí.</dd>
+<dt>Proč nestačí jeden PID</dt><dd>Je naladěný na tečnu v jednom bodě. Jinde má soustava jiné zesílení a časovou konstantu, smyčka je líná, nebo kmitá.</dd>
+</dl></div>
+<h3 id="gain-ukazka">Nádrž, která se nahoru rozšiřuje</h3>
+<p>Plocha hladiny je \( S(h) = 0{,}4 + h^2 \), odtok \( c\sqrt{2h} \). Nahoře stejný přítok zvedne hladinu mnohem pomaleji. <b>Pevný</b> regulátor je naladěný na \( h = 1 \), <b>přepínaný</b> přepočítává konstanty podle žádané hladiny.</p>
+<div id="w-gain"></div>
+<h3 id="gain-postup">Návrh krok za krokem</h3>
+<ol class="steps">
+<li><b>Linearizuj</b> v obecném pracovním bodě \( \alpha \). Pro nádrž \( \dot h = \dfrac{1}{S(h)}\left(u - c\sqrt{2h}\right) \) vyjde
+\[ \Delta\dot h = a(\alpha)\Delta h + b(\alpha)\Delta u,\qquad a = \frac{-c}{S(\alpha)\sqrt{2\alpha}},\quad b = \frac{1}{S(\alpha)} \]</li>
+<li><b>Navrhni regulátor</b> s \( \alpha \) jako parametrem. PI: \( \Delta u = k_1 e + k_2\!\int\! e\,\mathrm dt \), charakteristický polynom \( p^2 + (k_1b - a)\,p + k_2b \).</li>
+<li><b>Porovnej</b> s požadovaným \( p^2 + 2\xi\omega_0p + \omega_0^2 \):
+\[ k_1(\alpha) = \frac{2\xi\omega_0 + a(\alpha)}{b(\alpha)},\qquad k_2(\alpha) = \frac{\omega_0^2}{b(\alpha)} \]</li>
+<li><b>Přepínej</b> konstanty podle \( \alpha \) (žádané hodnoty, nebo měřeného stavu).</li>
+<li><b>Ověř simulací</b> velké a rychlé změny. Z návrhu nic nezaručuje, že přejezd mezi body bude stabilní.</li>
+</ol>
+<div class="box tip" data-t="jak se vyloučí člen, který by se derivací vypařil"><p>Proč při odvození \( a \) zmizí derivace \( S(h) \)? V pracovním bodě je závorka \( u_0 - c\sqrt{2\alpha} = 0 \), takže její násobek derivací \( 1/S \) je nula. Tohle zjednodušení platí jen v <b>rovnovážném</b> bodě.</p></div>
+<details id="gain-hacek"><summary>Háček: proměnné zesílení uvnitř smyčky</summary><div>
+<p>Zesílení \( k_2(\alpha) \) dej <b>před</b> integrátor, ne za něj. Kdyby bylo za ním, změna \( \alpha \) by skokem přenásobila všechno, co je v integrátoru nastřádané, a akční zásah by poskočil. Se zesílením na vstupu integrátoru se změna projeví plynule a linearizace celé smyčky odpovídá tomu, co jsi navrhoval.</p>
+</div></details>
+<div class="box warning" data-t="omezení metody"><p>Pracovní bod se smí měnit <b>pomalu</b> proti dynamice smyčky. Při rychlých změnách systém většinu času není poblízku žádného bodu, pro který jsi navrhoval.</p></div>
+<ul class="take">
+<li>Linearizace s parametrem α → regulátor s parametrem α.</li>
+<li>Vhodné pro pomalé změny pracovního bodu.</li>
+<li>Stabilitu při přejezdech ověřuje až simulace.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 18 -->
+<section id="zpetnovazebni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 5.2 (linearizace vstup–stav a vstup–výstup), cvičení 4, státnicový okruh 5. Příklady a ukázka vlastní.</span></div>
+<h2>Zpětnovazební linearizace: nelinearitu spočítej a odečti</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Když přesně víš, co nelinearita dělá, přidej do vstupu totéž s opačným znaménkem. Zbude lineární systém, a to <b>všude</b>, ne jen v okolí bodu.</p>
+<dl>
+<dt>Nejjednodušší případ</dt><dd>\( \dot x = x^2 + u \). Zvol \( u = -x^2 + v \) a zbude \( \dot x = v \). Hotovo.</dd>
+<dt>Proti Taylorovi</dt><dd>Taylor nelinearitu <b>zanedbá</b>, tahle metoda ji <b>vyruší</b>. Je přesná (proto „exaktní“).</dd>
+<dt>Cena</dt><dd>Potřebuješ přesný model a měřit všechny stavy, které v nelinearitě vystupují.</dd>
+</dl></div>
+<h3 id="fbl-ukazka">Lineární regulátor proti zpětnovazební linearizaci</h3>
+<p>Soustava \( \dot x_1 = x_2,\ \dot x_2 = x_1 + x_1^2 + u \). Oba regulátory dají v okolí počátku stejné póly. Plně zpětnovazební linearizace, čárkovaně lineární regulátor navržený z Taylora.</p>
+<div id="w-fbl"></div>
+<ul>
+<li><b>Blízko počátku</b> skoro žádný rozdíl.</li>
+<li><b>Vpravo za \( x_1 = 1 \)</b> lineární regulátor nezvládne kvadratický člen a stav uteče. Portrét zpětnovazební linearizace je v celé rovině stejný stabilní uzel.</li>
+<li><b>Chyba modelu:</b> když člen \( x_1^2 \) odečteš špatně velký, zbytek zůstane a záruka „všude“ padá.</li>
+</ul>
+
+<h3 id="vstup-stav">Linearizace vstup–stav: lineární mají být všechny stavy</h3>
+<p>Funguje hned, když je nelinearita <b>v téže rovnici jako vstup</b>: \( \dot x_n = \alpha(\mathbf x) + \beta(\mathbf x)\,u \).</p>
+\[ u = \frac{v - \alpha(\mathbf x)}{\beta(\mathbf x)}\qquad\text{podmínka: } \beta(\mathbf x) \ne 0 \]
+<p>Když je nelinearita v rovnici <b>bez vstupu</b>, vstupem na ni nedosáhneš. Schovej ji do nového stavu.</p>
+<div class="box example" data-t="nejdřív transformace stavu, pak vstupu"><p>\( \dot x_1 = -x_1 + 2x_2 + \sin x_1,\quad \dot x_2 = x_1x_2 + u\,\cos x_1 \).</p>
+<ol class="steps">
+<li>První rovnice je nelineární a vstup v ní není. Zvol \( z_1 = x_1 \) a <b>do \( z_2 \) dej celý nepříjemný zbytek</b>: \( z_2 = 2x_2 + \sin x_1 \).</li>
+<li>\( \dot z_1 = -z_1 + z_2 \). Lineární.</li>
+<li>\( \dot z_2 = 2\dot x_2 + \dot x_1\cos x_1 = 2x_1x_2 + 2u\cos x_1 + (-z_1+z_2)\cos x_1 \).</li>
+<li>Vstup zvol tak, aby pravá strana byla \( v \):
+\[ u = \frac{v - 2x_1x_2 - (z_2 - z_1)\cos x_1}{2\cos x_1},\qquad \cos x_1 \ne 0 \]</li>
+<li>Zbyl lineární systém \( \dot z_1 = -z_1+z_2,\ \dot z_2 = v \), na který navrhneš cokoli z RR1.</li>
+</ol></div>
+
+<h3 id="vstup-vystup">Linearizace vstup–výstup: derivuj výstup, dokud nenarazíš na u</h3>
+<p>Zajímá tě jen, jak <i>u</i> působí na <i>y</i>. Tohle je nejčastější verze ve zkoušce a je úplně mechanická.</p>
+<ol class="steps">
+<li><b>Derivuj \( y \)</b> podle času a za \( \dot x_i \) dosazuj ze stavových rovnic. Každá proměnná stavu je funkce času, takže \( \dfrac{\mathrm d}{\mathrm dt}x_1^2 = 2x_1\dot x_1 \).</li>
+<li><b>Přestaň</b>, jakmile se objeví <i>u</i>. Počet derivací je <b>relativní řád</b> <i>r</i>.</li>
+<li><b>Nové stavy</b>: \( z_1 = y,\ z_2 = \dot y, \dots, z_r = y^{(r-1)} \).</li>
+<li><b>Poslední derivaci polož rovnu <i>v</i></b> a vyjádři <i>u</i>.</li>
+<li><b>Napiš podmínku:</b> to, čím dělíš, nesmí být nula.</li>
+</ol>
+<div class="box example" data-t="vstup–výstup se skrytou dynamikou"><p>\( \dot x_1 = x_2,\quad \dot x_2 = 3x_3 + x_1^2,\quad \dot x_3 = x_1x_3 + u,\quad y = x_2 \).</p>
+<ol class="steps">
+<li>\( \dot y = \dot x_2 = 3x_3 + x_1^2 \). Vstup nikde.</li>
+<li>\( \ddot y = 3\dot x_3 + 2x_1\dot x_1 = 3x_1x_3 + 3u + 2x_1x_2 \). Vstup se objevil, \( r = 2 \).</li>
+<li>\( z_1 = x_2,\quad z_2 = 3x_3 + x_1^2,\quad v = 3x_1x_3 + 2x_1x_2 + 3u \).</li>
+<li>\( u = \tfrac13\left(v - 3x_1x_3 - 2x_1x_2\right) \). Dělíš číslem 3, platí tedy <b>všude</b>.</li>
+<li>Systém je 3. řádu, náhrada jen 2. řádu → <b>existuje skrytá dynamika</b>.</li>
+</ol></div>
+<h3 id="skryta-dynamika">Skrytá (vnitřní) dynamika</h3>
+<p>Když je relativní řád <i>r</i> menší než řád systému <i>n</i>, zůstane \( n - r \) stavů, které na výstupu <b>nevidíš</b>. Výstup se chová vzorně, a uvnitř zatím může něco utíkat do nekonečna. Proto ji ověř zvlášť: drž \( y \equiv 0 \) a zkontroluj, že zbylé stavy jsou stabilní (<b>nulová dynamika</b>).</p>
+<p><b>Známe to z RR1:</b> u lineárního systému jsou póly nulové dynamiky přesně <b>nuly přenosu</b>. Nula vpravo (neminimální fáze) znamená nestabilní skrytou dynamiku.</p>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th data-l="Taylor">Taylor (kap. <a href="#linearizace">Linearizace</a>)</th><th data-l="zpětnovazební">Zpětnovazební linearizace</th></tr></thead><tbody>
+<tr><td><b>platí</b></td><td>v okolí pracovního bodu</td><td>všude, kde je splněná podmínka</td></tr>
+<tr><td><b>potřebuje</b></td><td>derivace v bodě</td><td>přesný model a měření stavů</td></tr>
+<tr><td><b>výsledek</b></td><td>přibližný model</td><td>přesně lineární chování</td></tr>
+<tr><td><b>citlivost na chybu modelu</b></td><td>malá</td><td>velká; pomůže <a href="#klouzavy">klouzavý režim</a></td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Vstup–stav: všechno, i za cenu transformace stavu.</li>
+<li>Vstup–výstup: derivuj y, dokud se neobjeví u.</li>
+<li>Vždy uveď podmínku platnosti a zkontroluj skrytou dynamiku.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 19 -->
+<section id="rele" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 5.3 (reléové systémy, polohový servomechanismus, systémy s proměnnou strukturou, návrh podle Ljapunova), cvičení 5, státnicový okruh 4. Ukázky vlastní.</span></div>
+<h2>Reléové řízení: jen zapnuto a vypnuto, a přesto to reguluje</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Relé je nejlevnější výkonový prvek. Plynulý zásah nahradí tím, <b>kdy</b> spíná.</p>
+<dl>
+<dt>On-off</dt><dd>Zásah je naplno, nebo nic. Termostat, kompresor.</dd>
+<dt>Bang-bang</dt><dd>Zásah je naplno jedním, nebo druhým směrem. Servopohon, raketové trysky.</dd>
+<dt>Problém</dt><dd>Kmity. Úkolem je udělat je dost malé, nebo je odstranit úplně.</dd>
+</dl></div>
+
+<h3 id="on-off">Termostat: hystereze rozhoduje, jak často spíná</h3>
+<div id="w-onoff"></div>
+<ul>
+<li><b>Menší hystereze</b> = přesnější teplota, ale relé cvaká častěji a dřív odejde.</li>
+<li><b>Bez hystereze</b> by u žádané hodnoty drnčelo od každého šumu.</li>
+<li><b>Topí kratší dobu, než chladne?</b> Záleží na rezervě výkonu: čím dál je maximální teplota, tím strměji topí.</li>
+</ul>
+<div class="box example" data-t="perioda spínání nádrže: dráha / rychlost"><p>Nádrž s plochou <i>S</i>, hladina se drží v pásmu \( \Delta h \). Trvale odtéká \( q_2 \), čerpadlo dává \( q_1 \gt q_2 \).</p>
+<ol class="steps">
+<li>Plní se rychlostí \( \dfrac{q_1-q_2}{S} \), doba \( T_1 = \dfrac{S\,\Delta h}{q_1-q_2} \).</li>
+<li>Vyprazdňuje se rychlostí \( \dfrac{q_2}{S} \), doba \( T_2 = \dfrac{S\,\Delta h}{q_2} \).</li>
+<li>\( T = T_1+T_2 = \dfrac{S\,\Delta h\,q_1}{q_2(q_1-q_2)} \).</li>
+</ol></div>
+<h4 id="zmenseni-hystereze">Zmenšení hystereze bez zásahu do relé</h4>
+<p>Relé sepne v \( e_1 \), vypne v \( e_0 \), výška výstupu <i>M</i>. Obepni ho zápornou zpětnou vazbou s rychlým setrvačným článkem \( \dfrac{K}{Tp+1} \). Jakmile relé sepne, vazba od vstupu odečte <i>KM</i>, takže k vypnutí stačí menší pokles:</p>
+\[ \text{sepne při } u = e_1,\qquad \text{vypne při } u = e_0 + KM,\qquad \text{nová šířka} = (e_1 - e_0) - KM \]
+<p>Musí platit \( 0 \lt KM \lt e_1-e_0 \) a <i>T</i> musí být malé proti ostatním dějům. U bimetalových termostatů to dělá malé topné tělísko u kontaktu: přihřeje bimetal, aby vypnul dřív.</p>
+
+<h3 id="servo">Polohový servomechanismus: třístavové relé a motor</h3>
+<p>Motor běží vpřed, stojí, nebo běží vzad. Osy: odchylka polohy <i>e</i> a její rychlost \( \omega \). V pásmu necitlivosti je motor zkratovaný a brzdí sám sebe.</p>
+<div id="w-servo"></div>
+<ol class="steps">
+<li><b>Výchozí stav:</b> motor dojede do pásma necitlivosti a zastaví někde na úsečce \( |e| \le e_1 \). Zbude malá odchylka.</li>
+<li><b>Zmenši necitlivost \( e_1 \)</b> pod 0,3: motor pásmo projede dřív, než zastaví, a musí se vracet. Skutečné servo má navíc zpoždění a z přejíždění bývají trvalé kmity.</li>
+<li><b>Přidej rychlostní vazbu <i>K</i>:</b> přepínací čáry se <b>nakloní</b>. Relé vypíná s předstihem podle toho, jak rychle jede. Přejíždění zmizí.</li>
+<li><b>Přežeň to (\( K \gt T \)):</b> trajektorie se o přepínací čáru „zasekne“ a klouže po ní dolů. To je <a href="#klouzavy">klouzavý režim</a>.</li>
+</ol>
+<div class="box example" data-t="kdy servo zastaví napoprvé"><p>Nejhorší případ: motor vjede do pásma plnou rychlostí \( \omega_{max} \). Brzdí exponenciálně s časovou konstantou <i>T</i>, takže dojede o \( \omega_{max}T \) dál.</p>
+<ul><li>Bez rychlostní vazby je na to šířka \( 2e_1 \): \( \;2e_1 \gt \omega_{max}T \).</li>
+<li>S vazbou začne brzdit o \( K\omega_{max} \) dřív: \( \;2e_1 + K\omega_{max} \gt \omega_{max}T \).</li></ul></div>
+
+<h3 id="promenna-struktura">Proměnná struktura: ze dvou špatných regulátorů jeden dobrý</h3>
+<p>Dvojitý integrátor s P regulátorem kmitá netlumeně pro <b>každé</b> zesílení. Velké dá elipsy na výšku, malé na šířku. Když mezi nimi ve správnou chvíli přepínáš, energie při každém čtvrtoběhu klesne.</p>
+<div id="w-vss"></div>
+<p>Pravidlo: když se odchylka <b>zvětšuje</b> (\( e\,\omega \gt 0 \)), táhni zpátky silně (\( k_1 \)). Když se <b>zmenšuje</b>, povol (\( k_2 \)), ať soustava zbytečně nezrychlí. Prohoď je a máš zaručeně nestabilní systém.</p>
+<details id="rele-ljapunov"><summary>Reléový regulátor navržený přímo z Ljapunovovy funkce</summary><div>
+<p>Stabilní soustava \( \dot{\mathbf x} = \mathbf A\mathbf x + \mathbf b\,m \), zásah omezený na \( |m| \le M \). Najdi \( V = \mathbf x^{\mathsf T}\mathbf Q\mathbf x \) pro \( m = 0 \) (řešením \( \mathbf A^{\mathsf T}\mathbf Q + \mathbf Q\mathbf A = -\mathbf P \) s PD maticí <b>P</b>). S řízením přibude do <i>W</i> člen \( 2m\,\mathbf b^{\mathsf T}\mathbf Q\mathbf x \). Aby byl co nejzápornější, dej mu vždy opačné znaménko a plnou velikost:</p>
+\[ m = -M\operatorname{sign}\left(\mathbf b^{\mathsf T}\mathbf Q\,\mathbf x\right) \]
+<p>Relé tedy vyjde z návrhu samo. Kombinace stavů v závorce je přepínací přímka.</p>
+</div></details>
+<details id="casove-optimalni"><summary>Navíc: časově optimální řízení, naplno vpřed a naplno brzda</summary><div>
+<p>V osnově ani v dostupných starších zkouškách není, ve skriptech je jen krátce. Hodí se, když jde čistě o čas a model znáš přesně, třeba u přejezdu jeřábu.</p>
+<p>Vozík má dojet k cíli a zastavit tam, co nejrychleji to jde. Motor má omezenou sílu. Řešení zná každý řidič na závodech: <b>plný plyn a pak v poslední chvíli plná brzda</b>. Celá úloha je jen v tom, kdy přesně začít brzdit.</p>
+<p>Dole jedou dva stejné vozíky. První brzdí podle spočítané <b>brzdné dráhy</b>, druhý řídí obyčejný <span data-no-gloss>PD</span> regulátor seřízený na cestu dlouhou 2 m. Měň, jak daleko je cíl, a pusť to.</p>
+<div id="w-opt" data-no-gloss></div>
+<ul>
+<li><b>2 m:</b> oba dojedou stejně. Na tuhle vzdálenost je <span data-no-gloss>PD</span> seřízený.</li>
+<li><b>8 m:</b> <span data-no-gloss>PD</span> brzdí <b>pozdě</b>, cíl přejede o víc než 3 m a musí se vracet.</li>
+<li><b>0,5 m:</b> <span data-no-gloss>PD</span> brzdí <b>moc brzo</b> a k cíli se doplazí.</li>
+</ul>
+<p><b>Proč se <span data-no-gloss>PD</span> netrefí:</b> při dvojnásobné rychlosti začne brzdit dvakrát dřív. Jenže brzdná dráha je při dvojnásobné rychlosti <b>čtyřnásobná</b>. Sedne to proto jen na jednu vzdálenost.</p>
+<h4>Kdy začít brzdit</h4>
+<p>Z rychlosti <i>v</i> zastaví plná brzda \( a_{max} \) na dráze \( v^2/(2a_{max}) \). Brzdit se tedy začne, když do cíle zbývá přesně tolik. Pro oba směry jízdy (<i>e</i> = poloha vůči cíli):</p>
+\[ e = -\frac{v\,|v|}{2a_{max}} \]
+<p>To je <b>přepínací křivka</b>, v grafu čárkovaně oranžově. Přepíná se jen jednou, a to v polovině cesty. Na vzdálenost \( e_0 \) trvá jízda \( T_{min} = 2\sqrt{e_0/a_{max}} \).</p>
+<div class="box tip" data-t="na co si dát pozor"><p>Regulátor musí znát skutečné \( a_{max} \). Když si myslí, že brzdy jsou silnější, začne brzdit pozdě a přejede. Radši proto počítej s o něco menším.</p></div>
+<p id="smc-optimalni"><b>Rozdíl proti klouzavému režimu:</b> oba přepínají podle čáry ve stavové rovině. Tady je čára <b>brzdná dráha</b>, přepne se jednou a potřebuješ přesný model. V <a href="#klouzavy">klouzavém režimu</a> si čáru <b>zvolíš sám</b> a zásah na ní stav drží, i když model nesedí.</p>
+</div></details>
+<ul class="take">
+<li>Hystereze: méně spínání za cenu větší chyby.</li>
+<li>Rychlostní vazba nakloní přepínací čáry a kmity potlačí.</li>
+<li>Proměnná struktura: přepínáním ve správnou chvíli jde ustálit i to, co by samo kmitalo.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 20 -->
+<section id="klouzavy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 5.3.2 a 5.4 (řízení v klouzavém režimu, postup návrhu, příklad 5.11), cvičení 6, státnicový okruh 4. Příklady a ukázka vlastní.</span></div>
+<h2>Klouzavý režim: dotlač stav na přímku a po ní ho svez do cíle</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nakresli si ve stavové rovině čáru, po které chceš do cíle dojet. Z obou stran na ni tlač dost velkou silou. Stav se k ní přilepí a sklouzne po ní.</p>
+<dl>
+<dt>Přirovnání</dt><dd>Svodidla. Je jedno, jaký fouká vítr, dokud je tlak svodidel silnější.</dd>
+<dt>Proč je to tak oblíbené</dt><dd>Nepotřebuješ přesný model. Stačí znát <b>meze</b>, v jakých se neznámé parametry pohybují. Říká se tomu <b>robustní</b> řízení.</dd>
+<dt>Kde se používá</dt><dd>Elektrické pohony, měniče, roboty, drony. Tranzistory v měniči spínají tak jako tak, přepínání tam proto nevadí.</dd>
+<dt>Cena</dt><dd>Rychlé přepínání zásahu (drnčení) a potřebná rezerva výkonu na přetlačení nejistoty.</dd>
+<dt>Ke zkoušce</dt><dd>Z řízení nejdůležitější kapitola. V dostupných starších zkouškách je návrh klouzavého regulátoru nejčastější úlohou o řízení. Nauč se hlavně <a href="#smc-postup">postup</a> a <a href="#drnceni">jak odstranit drnčení</a>.</dd>
+</dl></div>
+
+<h3 id="smc-ukazka">Tři fáze: dojezd, dotyk, klouzání</h3>
+<p>Soustava \( \dot x_1 = 2x_1 + x_2,\ \dot x_2 = x_1^2 + a\sin x_2 + u \) je sama nestabilní a parametr <i>a</i> regulátor <b>nezná</b>, ví jen \( |a| \le 3 \).</p>
+<div id="w-smc"></div>
+<ul>
+<li><b>Měň skutečné <i>a</i>:</b> cesta k přímce se změní, pohyb po ní ne. Tomu se říká robustnost.</li>
+<li><b>Sklon <i>K</i>:</b> strmější přímka = rychlejší klouzání, ale větší zásahy. Pro \( K \le 2 \) by se po přímce klouzalo <b>pryč</b> od cíle.</li>
+<li><b>Rezerva \( b_0 \):</b> větší = přímky dosáhne dřív, v zásahu jsou ale větší skoky.</li>
+<li><b>Co dosadit za sign:</b> se skokem zásah drnčí. Zkus <b>nasycení</b>: zásah se uklidní, <i>z</i> se drží blízko nuly místo přesně v nule. Všechny možnosti porovnává <a href="#drnceni">tabulka níž</a>.</li>
+</ul>
+
+<h3 id="smc-taylor">Kdy porazí Taylora: rameno s neznámým nákladem</h3>
+<p>Robot drží rameno s krabicí svisle nahoru. Tíha ho chce převrátit, a to tím víc, čím je krabice těžší a čím víc je rameno nakloněné:</p>
+\[ \ddot\varphi = a\sin\varphi + u + d \]
+<p><i>a</i> je tíha nákladu, <i>u</i> motor a <i>d</i> stálé rušení. (Setrvačnost určuje hlavně motor s převodovkou, náklad proto mění jen tíhu.) Oba regulátory jsou navržené pro \( a = 3 \). Kolik krabice váží doopravdy, žádný z nich <b>neví</b>.</p>
+<div id="w-smct"></div>
+<ul>
+<li><b>Model sedí</b> (\( a = 3,\ d = 0 \)): oba dojedou. Taylor je tu dokonce příjemnější, má klidnější zásah.</li>
+<li><b>Fouká</b> (\( d \ne 0 \)): Taylor zůstane <b>nakloněný</b>. Aby motor vítr vyrovnal, potřebuje nenulovou odchylku. Klouzavé řízení drží u svislice.</li>
+<li><b>Těžší krabice:</b> Taylor dojíždí čím dál pomaleji. Od \( a = 7 \) je tíha silnější než jeho zesílení a rameno se ke svislici nevrátí vůbec.</li>
+</ul>
+<p><b>Proč:</b> Taylor má jedno pevné zesílení spočítané z jedné hodnoty <i>a</i>. Klouzavé řízení místo toho počítá s <b>nejhorším</b> nákladem (\( a \le 9 \)) a rušením (\( |d| \le 2 \)) a tlačí tak, aby je na přímce vždy přetlačilo. Mimo tyhle meze už nezaručuje nic.</p>
+<div class="box tip" data-t="kdy naopak stačí Taylor"><p>Když model znáš dobře a držíš se u pracovního bodu. Je jednodušší a motor nedrnčí. Stálou odchylku od větru spraví i přidaný integrátor, neznámou tíhu v celém rozsahu ale ne zadarmo: musel bys zesílení zvednout podle nejhoršího případu, a to už je myšlenka klouzavého řízení.</p></div>
+<details id="smc-taylor-vypocet"><summary>Jak jsou oba regulátory spočítané</summary><div>
+<p><b>Taylor:</b> kolem svislice je \( \sin\varphi \approx \varphi \), tedy \( \ddot\varphi = 3\varphi + u \). Pro dvojitý pól \( -2 \) má vyjít \( p^2 + 4p + 4 \):</p>
+\[ u = -7\varphi - 4\omega \]
+<p>Se skutečným <i>a</i> je charakteristický polynom \( p^2 + 4p + (7 - a) \), pro \( a \gt 7 \) nestabilní.</p>
+<p><b>Klouzavé:</b> \( z = 2\varphi + \omega \), takže po přímce se jede taky s pólem \( -2 \). Známou část vyruš, neznámou \( (a-3)\sin\varphi + d \) přetlač s rezervou 2:</p>
+\[ u = -2\omega - 3\sin\varphi - \left(6|\sin\varphi| + 2 + 2\right)\operatorname{sat}\frac{z}{0{,}05} \]
+<p>Místo skoku \( \operatorname{sign} z \) je tu <a href="#drnceni">hraniční vrstva</a>, proto zbude nepatrná odchylka místo přesné nuly.</p>
+</div></details>
+
+<h3 id="smc-postup">Návrh v sedmi krocích</h3>
+<p>Systém má být ve <b>standardním tvaru</b>: vstup jen v poslední rovnici. Postup je pro příklad z <a href="#smc-ukazka">první ukázky</a>.</p>
+<ol class="steps">
+<li><b>První rovnici stabilizuj „vstupem“ \( x_2 \).</b> \( V_1 = \tfrac12x_1^2 \), \( W_1 = x_1(2x_1+x_2) \). Se \( x_2 = -Kx_1 \) je \( W_1 = (2-K)x_1^2 \), záporné pro \( K \gt 2 \).</li>
+<li><b>Přepínací rozhraní</b> je tahle podmínka přepsaná na nulu:
+\[ z = Kx_1 + x_2 = 0 \]</li>
+<li><b>Zderivuj z</b> a dosaď systém:
+\[ \dot z = K(2x_1+x_2) + x_1^2 + a\sin x_2 + u \]</li>
+<li><b>Ekvivalentní řízení</b> vyruší všechno, co znáš:
+\[ u_{eq} = -K(2x_1+x_2) - x_1^2 \]</li>
+<li><b>Dosaď \( u = u_{eq} + v \).</b> Zbylo \( \dot z = v + \Delta \), kde \( \Delta = a\sin x_2 \) je neznámá část.</li>
+<li><b>Najdi její mez</b> pro nejhorší parametr: \( |\Delta| \le 3|\sin x_2| = \rho \).</li>
+<li><b>Přetlač ji</b> s rezervou \( b_0 \gt 0 \):
+\[ \begin{aligned} v &= -(\rho + b_0)\operatorname{sign} z\\ u &= u_{eq} - (3|\sin x_2| + b_0)\operatorname{sign} z \end{aligned} \]</li>
+</ol>
+<p><b>Proč to funguje:</b> pro \( V = \tfrac12z^2 \) je \( \dot V = z\dot z \le |z|\,(|\Delta| - \rho - b_0) \le -b_0|z| \). Vzdálenost od rozhraní klesá aspoň rychlostí \( b_0 \), takže ho stav dosáhne v <b>konečném čase</b> \( t \le |z(0)|/b_0 \) a už neopustí.</p>
+<p><b>Na rozhraní</b> platí \( x_2 = -Kx_1 \), tedy \( \dot x_1 = (2-K)x_1 \). Ze systému 2. řádu je systém <b>1. řádu</b>, jehož rychlost sis zvolil a na <i>a</i> nezávisí.</p>
+
+<h3 id="smc-varianty">Na co si dát pozor</h3>
+<div class="g2">
+<div class="card"><h4>Neznámý parametr v první rovnici</h4><p>\( \dot x_1 = (1+a)x_1 + x_2,\ |a| \le 2 \): <i>K</i> musí vyhovět <b>nejhoršímu</b> případu, \( K \gt 3 \). Člen \( K a x_1 \) v \( \dot z \) je pak neznámý a patří do \( \Delta \): \( \rho = 2K|x_1| + \dots \)</p></div>
+<div class="card"><h4>Neznámé zesílení u řídicího členu</h4><p>\( \dot x_1 = (1+a)x_2,\ -0{,}5 \le a \le 1 \): nejhorší je <b>nejmenší</b> \( 1+a = 0{,}5 \). Tam nejméně pomáháš, a <i>K</i> proto musí být větší.</p></div>
+<div class="card"><h4>Vstup vynásobený konstantou</h4><p>\( \dot x_2 = \dots + 5u \): celé řízení vyděl pěti, \( u = \tfrac15(\dots) \). Zapomenutá konstanta je častá chyba.</p></div>
+<div class="card"><h4>Křivka místo přímky</h4><p>\( \dot x_1 = x_1^2 + x_2 \): zvol \( x_2 = -x_1^2 - Kx_1 \), rozhraní je parabola. V \( \dot z \) nezapomeň zderivovat i \( x_1^2 \) (vyjde \( 2x_1\dot x_1 \)).</p></div>
+</div>
+<div class="box example" data-t="když je nejisté i zesílení vstupu"><p>\( \dot x_2 = f(\mathbf x) + (1+\delta)\,u \), \( |\delta| \le 0{,}2 \). Pak \( \Delta = \delta(u_{eq}+v) \), závisí na samotném <i>v</i>: \( |\Delta| \le 0{,}2|u_{eq}| + 0{,}2|v| \). Tedy \( \rho = 0{,}2|u_{eq}| \), \( k = 0{,}2 \) a</p>
+\[ v = -\frac{\rho + b_0}{1-k}\operatorname{sign} z \]
+<p>Musí být \( k \lt 1 \). Jinak si nejsi jistý ani tím, kterým směrem vstup působí.</p></div>
+
+<h3 id="drnceni">Drnčení a jak ho odstranit</h3>
+<p>Skutečné relé má zpoždění a výpočet krok. Stav proto přímku vždy kousek přejede a zásah se přepíná sem tam. Opotřebovává to pohon a budí vibrace. Pomůže nahradit funkci sign něčím mírnějším, vyzkoušet to jde v <a href="#smc-ukazka">první ukázce</a>:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Místo sign z</th><th>Co udělá</th><th>Cena</th></tr></thead><tbody>
+<tr><td><b>nasycení</b> \( \operatorname{sat}(z/\varphi) \)</td><td>v pásmu \( |z| \lt \varphi \) (hraniční vrstva) rampa místo skoku, zásah je spojitý</td><td>poblízku nuly místo přesně v nule. <b>Nejčastější odpověď ve zkoušce.</b></td></tr>
+<tr><td><b>hladká funkce</b> \( \tanh(z/\varphi) \) nebo \( z/(|z|+\varphi) \)</td><td>totéž bez zlomů</td><td>stejná; zlomek navíc tlačí slaběji i daleko od rozhraní</td></tr>
+<tr><td><b>hystereze</b></td><td>přepne až za pásmem, takže přepíná <b>pomaleji</b>. Hodí se, když akční člen umí jen zapnuto a vypnuto.</td><td>nepřestane kmitat, jen řidčeji a s větším rozkmitem</td></tr>
+<tr><td><b>klouzání vyššího řádu</b> (super-twisting)</td><td>skok schová za integrátor, do pohonu jde spojitý zásah</td><td>složitější návrh, nad rámec předmětu</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Menší \( \beta \):</b> čím líp znáš model, tím menší \( \rho \) stačí.</li>
+<li><b>Šířka \( \varphi \)</b> je kompromis: širší pásmo = klidnější zásah, ale větší odchylka od rozhraní.</li>
+</ul>
+<h3 id="ktery-regulator">Který regulátor kdy</h3>
+<p>Rozhoduje hlavně to, <b>jak dobře znáš model</b> a jak daleko od pracovního bodu jezdíš.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Řízení</th><th>Kdy po něm sáhnout</th><th>Jak funguje</th><th>Slabina</th></tr></thead><tbody>
+<tr><td><b><a href="#linearizace">Taylor</a> + lineární regulátor</b></td><td>držíš se u jednoho pracovního bodu</td><td>linearizuješ a navrhneš jako v RR1</td><td>dál od bodu přestane platit</td></tr>
+<tr><td><b><a href="#gain">Gain scheduling</a></b></td><td>pracovní bod se mění, ale pomalu</td><td>víc sad konstant, přepínáš podle bodu</td><td>rychlé změny bodu</td></tr>
+<tr><td><b><a href="#zpetnovazebni">Zpětnovazební linearizace</a></b></td><td>model znáš přesně a měříš stavy</td><td>nelinearitu spočítáš a odečteš</td><td>chyba modelu, omezený zásah</td></tr>
+<tr><td><b><a href="#rele">Relé</a></b></td><td>levný akční člen, malé kmity nevadí</td><td>zapneš a vypneš podle odchylky</td><td>kmitání</td></tr>
+<tr><td><b>Klouzavý režim</b></td><td>model znáš jen v mezích, působí rušení</td><td>stav přitlačíš na zvolenou čáru</td><td>drnčení, rezerva výkonu</td></tr>
+</tbody></table></div>
+<p>K tomu <a href="#windup">ochrana proti wind-upu</a>, kdykoli má regulátor integrátor a zásah narazí na omezení.</p>
+<ul class="take">
+<li>Rozhraní z = 0 určuje, jak systém dojede. Zásah jen zajistí, že na něm zůstane.</li>
+<li>u = u<sub>eq</sub> (vyruší známé) + v (přetlačí neznámé).</li>
+<li>Vždy počítej s nejhorším parametrem.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 21 -->
+<section id="resitelnost" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 6.1 (řešitelnost, problém dvojité chyby). Probrané jen v základech, tak jak je téma v osnově. Ukázka vlastní.</span></div>
+<h2>Řešitelnost: simulace vždycky něco nakreslí, i když řešení neexistuje</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nelineární rovnice řešení mít nemusí. Počítač ti to neřekne, prostě nakreslí čáru.</p>
+<dl>
+<dt>Kdy hrozí</dt><dd>Hlavně u skoků v rovnicích: ideální relé, suché tření.</dd>
+<dt>Jak to poznáš</dt><dd>Změníš krok výpočtu a výsledek se změní.</dd>
+</dl></div>
+<h3 id="dvojita-chyba">Ideální relé: co vidíš, je krok simulace</h3>
+<p>\( \dot x = -\operatorname{sign}x + 0{,}3 \). Pro \( x \gt 0 \) klesá, pro \( x \lt 0 \) roste, v nule má být rychlost \( +0{,}3 \), takže tam zůstat nesmí. Klasické řešení přes nulu neexistuje.</p>
+<div id="w-solv"></div>
+<p><b>Dvojitá chyba:</b> 1) z modelu jsi vypustil rychlou dynamiku relé, takže rovnice nemá řešení, 2) a tu pak řešíš numericky. Kmity v grafu nejsou vlastnost systému, jejich velikost je úměrná <b>kroku</b>.</p>
+<details id="cauchy"><summary>Kdy je řešení zaručené</summary><div>
+<p>Stačí, aby pravá strana <b>f</b> byla v okolí počátečního bodu <b>spojitá</b>: pak řešení aspoň na krátký čas existuje. Aby bylo i <b>jediné</b>, chce to o něco víc: omezený sklon (Lipschitzova podmínka). Příklad bez jednoznačnosti: \( \dot x = \sqrt{|x|} \) z nuly smí stát, nebo se kdykoli rozjet. Podmínky jsou jen postačující, řešení může existovat i bez nich.</p>
+<p>A existuje-li, nemusí trvat věčně: \( \dot x = x^2 \) z \( x(0) = 1 \) uteče do nekonečna už v čase 1.</p>
+</div></details>
+<ul class="take">
+<li>Výsledek ověř s polovičním krokem.</li>
+<li>Rychlou dynamiku nezanedbávej tam, kde rozhoduje: relé, dotyk, tření.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ 22 -->
+<section id="identifikace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: skripta kap. 7 (metoda nejmenších čtverců, rekurzivní varianta, zapomínání, identifikace nelineárních systémů). Příklad a ukázka vlastní.</span></div>
+<h2>Identifikace: model z naměřených dat</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Pusť do soustavy vstup, změř výstup a najdi parametry, se kterými model nejlíp sedí.</p>
+<dl>
+<dt>Bílá skříňka</dt><dd>Všechno známe z fyziky, nic se neměří.</dd>
+<dt>Šedá skříňka</dt><dd>Známe tvar rovnic, hledáme čísla. U <b>nelineárních</b> systémů skoro vždy.</dd>
+<dt>Černá skříňka</dt><dd>Nevíme nic. U lineárních systémů to jde: struktura je vždycky přenos.</dd>
+</dl></div>
+<h3 id="mnc">Metoda nejmenších čtverců: proložení přímkou, jen ve víc rozměrech</h3>
+<p>Přepiš model tak, aby byl <b>lineární v neznámých parametrech</b>, výstup = známá čísla krát parametry:</p>
+\[ \begin{aligned} y(k) &= -a_1\,y(k-1) + b_1\,u(k-1)\\[6pt] &= \underbrace{\begin{bmatrix}-y(k-1) & u(k-1)\end{bmatrix}}_{\boldsymbol\varphi^{\mathsf T}(k)}\;\underbrace{\begin{bmatrix}a_1\\ b_1\end{bmatrix}}_{\boldsymbol\theta} \end{aligned} \]
+<p>\( \boldsymbol\varphi(k) \) se říká <b>regresor</b>: všechno, co v okamžiku <i>k</i> znáš. \( \boldsymbol\theta \) jsou neznámé parametry. Každé měření je jeden řádek, takže se regresory naskládají pod sebe do matice \( \boldsymbol\Phi \) a výstupy do vektoru \( \mathbf y \):</p>
+\[ \mathbf y = \boldsymbol\Phi\,\boldsymbol\theta,\qquad \boldsymbol\Phi = \begin{bmatrix}\boldsymbol\varphi^{\mathsf T}(1)\\ \boldsymbol\varphi^{\mathsf T}(2)\\ \vdots\\ \boldsymbol\varphi^{\mathsf T}(N)\end{bmatrix} \]
+<p>Rovnic je víc než neznámých a kvůli šumu nejdou splnit všechny. Nejmenší součet čtverců chyb má</p>
+\[ \hat{\boldsymbol\theta} = \left(\boldsymbol\Phi^{\mathsf T}\boldsymbol\Phi\right)^{-1}\boldsymbol\Phi^{\mathsf T}\mathbf y \]
+<ul>
+<li><b>Kolik měření:</b> přenos <i>n</i>-tého řádu má \( 2n \) neznámých, potřebuješ aspoň \( 2n \) řádků, prakticky mnohem víc.</li>
+<li><b>Vstup se musí dost hýbat.</b> Z konstantního vstupu zjistíš jen statické zesílení, matice \( \boldsymbol\Phi^{\mathsf T}\boldsymbol\Phi \) pak nejde invertovat.</li>
+<li><b>Nelineární může být klidně signál</b>, jen ne parametry: \( \dot h = \tfrac1S u - \tfrac cS\sqrt h \) je lineární v \( \tfrac1S \) a \( \tfrac cS \), stačí jako „vstup“ dosadit \( \sqrt h \).</li>
+</ul>
+<h3 id="rmnc">Průběžná metoda a zapomínání</h3>
+<p>Místo přepočítávání všeho se odhad po každém vzorku jen <b>opraví podle chyby předpovědi</b>: nový odhad = starý + váha · (měření − předpověď). Přesné vzorce jsou <a href="#rmnc-vzorce">níž</a>. Soustava se v polovině změní (\( a_1 \) skočí z −0,8 na −0,6). Koeficient zapomínání \( \lambda \) říká, jak rychle stará data ztrácejí váhu.</p>
+<div id="w-ident"></div>
+<ul>
+<li><b>\( \lambda = 1 \):</b> všechna data stejně. Klidný odhad, ale změnu zachytí strašně pomalu.</li>
+<li><b>\( \lambda = 0{,}9 \):</b> změnu chytí hned, odhad ale kolísá se šumem.</li>
+<li>Obvyklý kompromis je kolem 0,95.</li>
+</ul>
+<details id="rmnc-vzorce"><summary>Vzorce průběžné (rekurzivní) metody</summary><div>
+<p>Z minula si pamatuješ jen odhad \( \hat{\boldsymbol\theta} \) a matici \( \mathbf P \), která říká, <b>jak moc si odhadem nejsi jistý</b>. S každým novým vzorkem uděláš čtyři kroky:</p>
+<ol class="steps">
+<li><b>Chyba předpovědi:</b> o kolik se starý odhad netrefil.
+\[ \varepsilon(k) = y(k) - \boldsymbol\varphi^{\mathsf T}(k)\,\hat{\boldsymbol\theta}(k-1) \]</li>
+<li><b>Zisk:</b> jak silně chybě věřit. Velká nejistota <b>P</b> = velká oprava.
+\[ \mathbf K(k) = \frac{\mathbf P(k-1)\,\boldsymbol\varphi(k)}{\lambda + \boldsymbol\varphi^{\mathsf T}(k)\,\mathbf P(k-1)\,\boldsymbol\varphi(k)} \]</li>
+<li><b>Oprava odhadu:</b>
+\[ \hat{\boldsymbol\theta}(k) = \hat{\boldsymbol\theta}(k-1) + \mathbf K(k)\,\varepsilon(k) \]</li>
+<li><b>Oprava nejistoty:</b> měření ji zmenší, dělení \( \lambda \) ji zase trochu nafoukne.
+\[ \mathbf P(k) = \frac{1}{\lambda}\left[\mathbf I - \mathbf K(k)\,\boldsymbol\varphi^{\mathsf T}(k)\right]\mathbf P(k-1) \]</li>
+</ol>
+<ul>
+<li><b>Start:</b> \( \hat{\boldsymbol\theta}(0) = \mathbf 0 \), \( \mathbf P(0) = 1000\,\mathbf I \). Velké číslo znamená „zatím nevím nic“, první vzorky proto odhad změní hodně.</li>
+<li><b>Nic se neinvertuje.</b> Ve jmenovateli zisku je obyčejné číslo, takže metodu zvládne i malý procesor.</li>
+<li><b>Paměť</b> je zhruba \( 1/(1-\lambda) \) vzorků: pro 0,95 asi 20, pro 0,99 asi 100.</li>
+<li><b>Při \( \lambda = 1 \)</b> je \( \mathbf P(k) \approx (\boldsymbol\Phi^{\mathsf T}\boldsymbol\Phi)^{-1} \) a vyjde prakticky totéž co z jednorázového vzorce.</li>
+<li><b>Pozor na \( \lambda \lt 1 \) s nudným vstupem:</b> staré se zapomíná a nic nového nepřichází, <b>P</b> proto roste a odhad se pak při prvním šumu rozskáče.</li>
+</ul>
+</div></details>
+<details id="ident-nelin"><summary>Když je model nelineární i v parametrech</summary><div>
+<p>Vzorec už neexistuje. Zvolíš parametry, <b>odsimuluješ</b> model, porovnáš s měřením (součet čtverců odchylek) a numerickou optimalizací parametry posouváš, dokud chyba klesá. Používá se Gauss–Newton, Levenberg–Marquardt, nebo Nelder–Mead, který nepotřebuje derivace: po ploše chyby „překlápí“ trojúhelník směrem dolů. Pozor na lokální minima, vyplatí se zkusit víc startů.</p>
+</div></details>
+<div class="box warning" data-t="kdy nejmenší čtverce lžou"><p>Regresor obsahuje <b>staré naměřené výstupy</b>, a s nimi i jejich šum. Odhad pak vychází <b>systematicky vedle</b> a delší měření to nespraví. Podobně při měření v uzavřené smyčce, kde vstup závisí na výstupu.</p>
+<p>V praxi je to tak skoro vždycky. Když je šum proti signálu <b>malý</b>, je malá i chyba a nejmenší čtverce stačí. Jinak se sahá po chytřejších metodách, třeba po <b>pomocných proměnných</b>: část vzorce s regresorem nahradí signálem, který se mu podobá, ale stejný šum v sobě nemá (například výstupem odsimulovaného modelu). Podrobně je bere navazující MPC-MID.</p>
+<p>A model vždycky ověř na <b>jiných datech</b>, než ze kterých vznikl.</p></div>
+<ul class="take">
+<li>Model musí být lineární v parametrech, ne v signálech.</li>
+<li>\( \hat{\boldsymbol\theta} = (\boldsymbol\Phi^{\mathsf T}\boldsymbol\Phi)^{-1}\boldsymbol\Phi^{\mathsf T}\mathbf y \) a dost pestrý vstup.</li>
+<li>Zapomínání: rychlost sledování proti klidu odhadu.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="otazky" class="band">
+<div class="in">
+<h2>Typické úlohy ke zkoušce a kde najdeš postup</h2>
+<p>Zkouška je písemná, počítá se a kreslí na papíře. Seznam typů úloh je sestavený vlastními slovy podle témat přednášek, cvičení a zadání z minulých let; každá položka odkazuje na postup v této příručce.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards) -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět BPC-RR2 vytvořená ze skript (Šolc, Václavek, Vavřín), řešených cvičení, projektů a zápisků. Při rozporu mají přednost oficiální podklady a pokyny vyučujících.</p></div></footer>
 
 <script src="../../engine/content.js"></script>
 <script src="../../engine/plot.js"></script>
+<script src="../../engine/lti.js"></script>
 <script src="../../engine/sim.js"></script>
+<script src="../../engine/phase.js"></script>
 <script src="guide.js"></script>
 <script src="../../engine/guide.js"></script>
 <script src="../../engine/search.js"></script>
