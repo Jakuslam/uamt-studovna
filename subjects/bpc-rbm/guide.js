@@ -525,6 +525,26 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    if(s.done>=0){const P=[];let i=s.done;while(i>=0){P.push(s.N[i].p);i=s.N[i].par}g.path(P,{c:'acc',w:3.5})}
    g.circle(...ST,.15,{fill:'c3',c:'c3'});g.circle(...GO,.35,{c:'acc',w:2});g.dot(...GO,{c:'acc',size:4});g.text(.2,4.75,`uzlů: ${s.N.length}${s.done>=0?' · cesta nalezena (není nejkratší)':''}`,{c:'ink',size:13})}})}}
 
+/* ===== tabular Q-learning in a grid world ===== */
+{const host=$('#qlW');if(host){const W=9,H=6,ST=[0,0],GO=[8,5],K=(x,y)=>y*W+x,WALL=new Set([[2,1],[2,2],[2,3],[5,2],[5,3],[5,4],[7,3]].map(q=>K(...q))),PIT=new Set([[4,2],[7,1]].map(q=>K(...q))),DIR=[[1,0],[0,1],[-1,0],[0,-1]],AL=.5,GA=.9;let st=null;
+ const fresh=()=>({Q:Array.from({length:W*H},()=>[0,0,0,0]),x:ST[0],y:ST[1],n:0,ep:0,last:null,how:'',tr:[[...ST]],q:0});
+ const best=q=>{const m=Math.max(...q),c=[0,1,2,3].filter(i=>q[i]>m-1e-9);return c[Math.floor(Math.random()*c.length)]};
+ const end=(s,how)=>{s.ep++;s.last=s.n;s.how=how;s.n=0;s.x=ST[0];s.y=ST[1];s.tr=[[...ST]]};
+ function move(s,eps){const k=K(s.x,s.y),a=Math.random()<eps?Math.floor(4*Math.random()):best(s.Q[k]);let x=s.x+DIR[a][0],y=s.y+DIR[a][1];if(x<0||y<0||x>=W||y>=H||WALL.has(K(x,y))){x=s.x;y=s.y}
+  const j=K(x,y),g=x===GO[0]&&y===GO[1],p=PIT.has(j),r=g?1:p?-1:0;s.Q[k][a]+=AL*(r+(g||p?0:GA*Math.max(...s.Q[j]))-s.Q[k][a]);s.x=x;s.y=y;s.n++;s.tr.push([x,y]);if(s.tr.length>14)s.tr.shift();if(g||p||s.n>=400)end(s,g?'cíl':p?'díra':'vzdal to')}
+ /* length of the path when only the best known actions are used */
+ const greedy=s=>{let x=ST[0],y=ST[1];for(let i=1;i<=60;i++){const q=s.Q[K(x,y)];if(Math.max(...q)<=1e-12)return null;const a=q.indexOf(Math.max(...q));x+=DIR[a][0];y+=DIR[a][1];if(x<0||y<0||x>=W||y>=H||WALL.has(K(x,y)))return null;if(x===GO[0]&&y===GO[1])return i}return null};
+ const say=s=>{if(!st)return;const L=greedy(s);st.innerHTML=`Epizod: ${nv(s.ep,0,{w:4})}<br>Poslední: ${s.last==null?S.nvNone(3):nv(s.last,0,{w:3})} kroků, konec: <b style="display:inline-block;min-width:4.6em">${s.how||'–'}</b><br>Naučená cesta: ${S.verdict(L==null?false:L===13?true:null,L==null?'ještě ji nezná':L===13?'13 kroků, nejkratší':L+' kroků')}`};
+ const A=S.sim(host,{world:[0,W,0,H],h:330,side:true,dt:.05,controls:[{id:'e',label:'průzkum ε (podíl náhodných akcí)',min:0,max:1,step:.05,value:.2,digits:2}],init:fresh,
+  step(s,dt,p){s.q+=dt;while(s.q>=.06){s.q-=.06;move(s,p.e)}},
+  draw(g,s){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=K(x,y);if(WALL.has(k)){g.rect(x,y,1,1,{fill:'ink',c:'ink',w:.5});continue}const q=s.Q[k],m=Math.max(...q),goal=x===GO[0]&&y===GO[1];
+    if(goal)g.rect(x,y,1,1,{fill:'c3',c:'c3',w:.5,alpha:.75});else if(PIT.has(k))g.rect(x,y,1,1,{fill:'c2',c:'c2',w:.5,alpha:.4});else if(m>0)g.rect(x,y,1,1,{fill:'c3',stroke:false,alpha:.06+.62*m});g.rect(x,y,1,1,{c:'line',w:1});
+    if(goal||PIT.has(k))g.text(x+.5,y+.5,goal?'cíl':'díra',{c:'ink',bold:true,size:12,align:'center'});else if(m>1e-6){const d=DIR[q.indexOf(m)];g.arrow(x+.5-d[0]*.26,y+.5-d[1]*.26,x+.5+d[0]*.26,y+.5+d[1]*.26,{c:'ink',w:2,head:7})}}
+   g.text(.5,.13,'start',{c:'mut',size:11,align:'center'});g.path(s.tr.map(q=>[q[0]+.5,q[1]+.5]),{c:'acc',w:2,alpha:.45});g.circle(s.x+.5,s.y+.5,.24,{fill:'acc',c:'ink',w:1.5});say(s)}});
+ const row=document.createElement('div');row.className='btns';row.innerHTML='<button type="button" data-n="1">+1 epizoda</button><button type="button" data-n="10">+10 epizod</button><button type="button" data-n="100">+100 epizod</button><button type="button" data-n="0">Zapomenout vše</button>';A.side.append(row);
+ row.onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(!n){A.stop();A.reset();return}const s=A.st,to=s.ep+n;while(s.ep<to)move(s,A.p.e);A.paint()};
+ st=document.createElement('div');st.className='res';st.setAttribute('aria-live','polite');A.side.append(st);A.paint()}}
+
 /* ===== pure pursuit ===== */
 {const host=$('#ppW');if(host){
  const PATH=[];for(let i=0;i<=200;i++){const x=i*.05;PATH.push([x,1.2*Math.sin(x*.7)+.4*Math.sin(x*1.9)])}

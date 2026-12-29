@@ -1255,6 +1255,23 @@ ros2 doctor</code></pre>
 <p class="box warning" data-t="Pozor"><b>On/off-policy neříká, jestli algoritmus má politiku</b> – politiku má každý. Říká, <b>z jakých dat se učí</b>: on-policy jen z dat, která nasbírala <b>aktuální</b> verze politiky (po každé úpravě se stará data zahodí), off-policy i ze starších dat z <b>replay bufferu</b>, nasbíraných dřívějšími verzemi. SAC politiku (actor) používá ke sběru dat i k akcím, ale učí se z replay bufferu – proto je off-policy.</p></div>
 <div class="card"><h4>Model-based</h4><ul><li>naučit se model dynamiky (další stav ze stavu a akce) a použít ho s MPC; efektivnější, ale zatížené chybou modelu (MBMF),</li><li>AlphaZero – model jsou pravidla hry, Monte Carlo tree search,</li><li>MBVE – „představené“ přechody z modelu,</li><li><b>world models</b> – model predikuje další pozorování a úplně nahradí simulaci.</li></ul></div>
 </div>
+<h3 id="uceni-bludiste">Q-learning v bludišti: hodnota se rozlévá od cíle zpátky</h3>
+<p>Robot nezná mapu. Ví jen, kde stojí, a za cíl dostane odměnu +1, za díru −1. Pro každé políčko a směr si pamatuje číslo Q. <b>Nech ho chvíli bloudit, pak přidej desítky epizod najednou:</b></p>
+<div id="qlW"></div>
+<ul>
+<li><b>Začátek:</b> všechna Q jsou nula, robot bloudí náhodně. První odměna obarví jen políčko před cílem.</li>
+<li><b>Pak</b> se barva s každou epizodou posune o kus dál od cíle. Šipky ukazují nejlepší známou akci, tedy politiku.</li>
+<li><b>Průzkum ε:</b> s nulou jede jen po tom, co zná, a může zůstat u první nalezené cesty. S velkým ε se učí spolehlivě, ale častěji spadne do díry.</li>
+</ul>
+<details id="uceni-pravidlo"><summary>Co se v každém kroku počítá</summary><div>
+<p>Robot byl ve stavu <i>s</i>, udělal akci <i>a</i>, dostal odměnu <i>r</i> a skončil v \( s' \). Starý odhad posune kousek k tomu, co právě zjistil:</p>
+\[ \begin{aligned} Q(s,a) &\leftarrow Q(s,a) + \alpha\,\delta\\ \delta &= r + \gamma\max_{a'}Q(s',a') - Q(s,a) \end{aligned} \]
+<ul>
+<li>\( \gamma\max Q(s',a') \): hodnota nejlepší akce z dalšího políčka, zmenšená slevou. Proto barva s každým krokem od cíle slábne a robot si vybere <b>kratší</b> cestu.</li>
+<li>\( \alpha \): jak moc věří novému zážitku. V ukázce \( \alpha = 0{,}5 \) a \( \gamma = 0{,}9 \).</li>
+<li>Je to <b>off-policy</b>: počítá s nejlepší další akcí, i když robot ve skutečnosti udělá náhodnou.</li>
+</ul>
+<p>Tabulka stačí na pár desítek políček. Skutečný robot má stavů nekonečně mnoho, tabulku proto nahradí neuronová síť (Deep Q-Learning). Pravidlo je doplněné mimo přednášku.</p></div></details>
 <div class="g2" id="uceni-sim2real">
 <div class="card"><h4>Ze simulace do reality</h4><p>Ve skutečnosti robot nezná celý stav, jen částečná pozorování (POMDP). <b>Domain randomization</b> – trénink v mnoha náhodně pozměněných simulacích, aby byl skutečný svět „jen další variantou“. <b>Teacher–student</b>: učitel trénovaný s plným stavem, student napodobuje z hlučných pozorování (behavior cloning, inverse RL). <b>Imitační učení</b> – supervizované učení z demonstrací (i lidských, teleoperace).</p></div>
 <div class="fun"><b class="k">Pro zajímavost.</b> ANYmal (ETH) naučený parkour jen v simulaci, Mobile ALOHA (Stanford) autonomně z desítek demonstrací, modely <b>VLA</b> (vision-language-action: „polož červenou krabici na paletu“ → pohyb ramene – SmolVLA, π0, GR00T, Gemini Robotics). Hugging Face LeRobot nabízí datasety, modely i levné rameno SO-101. A rada na konec přednášky: věci nebudou jednoduché ani fungovat podle očekávání – problémy budeš muset najít a opravit.</div>
