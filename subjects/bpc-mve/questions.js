@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení' });
 sections({
+  'urovne-decibel': 'Decibel', 'urovne-absolutni': 'dBm, dBµ, dBV, dBmV', 'urovne-napeti': 'Z napětí na dBm', 'urovne-zpet': 'Z dBm na napětí', 'spektrum-rozliseni': 'Rozlišení FFT', 'spektrum-am': 'Amplitudová modulace', 'spektrum-fm': 'Kmitočtová modulace', 'spektrum-heterodyn': 'Heterodynní analyzátor', 'spektrum-fft': 'FFT analyzátor', 'spektrum-typy': 'Typy spektrálních analyzátorů', 'spektrum-nastaveni': 'Nastavení a parametry', 'spektrum-zkresleni': 'Zkreslení THD', 'spektrum-zkreslomer': 'Zkresloměr',
   'osciloskop-schema': 'Blokové schéma osciloskopu', 'osciloskop-odecitani': 'Odečítání z obrazovky', 'osciloskop-pasmo': 'Šířka pásma', 'osciloskop-vzorkovani': 'Vzorkování a paměť', 'osciloskop-typy-vzorkovani': 'Reálný a ekvivalentní čas', 'osciloskop-sber': 'Režimy sběru dat', 'osciloskop-spousteni': 'Spouštění', 'osciloskop-druhy': 'DSO, DPO a MSO', 'sonda-schema': 'Schéma sondy', 'sonda-vypocet': 'Výpočet sondy', 'sonda-kompenzace': 'Kompenzace sondy', 'sonda-typy': 'Typy sond',
   'napeti-voltmetr': 'Číslicový voltmetr', 'napeti-odpor': 'Vnitřní odpor voltmetru', 'napeti-rozsah': 'Předřadný odpor', 'napeti-mtn': 'Měřicí transformátor napětí', 'napeti-ac': 'Střídavé napětí a True RMS', 'napeti-ruseni': 'Sériové a souhlasné rušení', 'napeti-integrace': 'Integrační doba', 'napeti-guard': 'Plovoucí část přístroje', 'napeti-multimetr': 'Multimetr',
   'ad-prevod-kroky': 'Kroky A/D převodu', 'ad-prevod-vzorkovani': 'Vzorkování a aliasing', 'ad-prevod-kvantovani': 'Kvantování', 'ad-prevod-parametry': 'SNR, SINAD a ENOB', 'ad-prevod-chyby': 'Chyby A/D převodníku', 'ad-prevod-typy': 'Typy A/D převodníků', 'ad-prevod-flash': 'Paralelní převodník', 'ad-prevod-sar': 'Postupná aproximace', 'ad-prevod-dvoji': 'Dvojí integrace', 'ad-prevod-sigma': 'Sigma-delta', 'ad-prevod-da': 'D/A převodník',
@@ -840,5 +841,112 @@ add('sonda', 0, 2, 'sonda-typy', () => cls([
 
 add('sonda', 0, 2, 'sonda-schema', () => M('Proč se místo přímého kabelu používá pasivní sonda 1 : 10?', ['zvětší vstupní odpor', 'zmenší kapacitu, která zatěžuje obvod', 'dovolí měřit větší napětí'],
   ['zesílí malý signál', 'zvětší citlivost osciloskopu', 'odstraní potřebu kompenzace', 'galvanicky oddělí osciloskop od obvodu', 'umožní měřit proud'], 'Sonda je dělič: obvod zatěžuje 10 MΩ a menší kapacitou. Signál ale desetkrát zmenší a zem osciloskopu zůstává spojená s obvodem.', { n: 5 }));
+
+
+/* ================= levels in dB ================= */
+const lg = Math.log10, rms = Math.SQRT1_2;
+add('urovne', 0, 3, 'urovne-decibel', () => {
+  const p = Math.random() < 0.5, k = pick(p ? [2, 4, 5, 20, 50, 200, 0.5, 0.25, 0.05] : [2, 4, 5, 20, 50, 0.5, 0.2, 0.05]), a = pick([2, 3, 5, 8]), b = +(a * k).toFixed(2), A = (p ? 10 : 20) * lg(k), u = p ? 'mW' : 'mV', q = p ? 'P' : 'U';
+  return NU(`${p ? 'Výkon' : 'Napětí'} se na odporu 50 Ω změní z ${a} ${u} na ${fmt(b, 2)} ${u}. O kolik decibelů?`, A, 0.06, 'dB', al(`A &= ${p ? 10 : 20}\\log\\frac{${q}_2}{${q}_1} = ${p ? 10 : 20}\\log\\frac{${tx(b, 2)}}{${a}} = ${tx(A, 2)}\\unit{dB}`) + (p ? 'Pro výkon je před logaritmem 10.' : 'Pro napětí je před logaritmem 20.'));
+});
+add('urovne', 0, 2, 'urovne-decibel', () => {
+  const [d, p, u] = pick([[3, '2×', '1,41×'], [6, '4×', '2×'], [10, '10×', '3,16×'], [20, '100×', '10×'], [40, '10 000×', '100×']]), v = Math.random() < 0.5;
+  return SA(`Kolikrát se zvětší ${v ? 'napětí' : 'výkon'} při zvětšení úrovně o ${d} dB?`, v ? u : p, [...new Set([p, u, `${d}×`, '1000×', '5×'])].slice(0, 5), `Pro ${v ? 'napětí' : 'výkon'} platí poměr 10 na ${d}/${v ? 20 : 10}, tedy ${v ? u : p}. ${v ? 'Výkon' : 'Napětí'} by vzrostl${v ? '' : 'o'} ${v ? p : u}.`);
+});
+add('urovne', 0, 3, 'urovne-decibel', () => {
+  const g = pick([20, 26, 30, 34, 40]), a = -pick([3, 6, 10, 14]), h = pick([6, 10, 12]), A = g + a + h, U = pick([1, 2, 5]), V = U * 10 ** (A / 20);
+  return NU(`Signál ${U} mV projde zesilovačem ${g} dB, útlumovým článkem ${neg(a, 0).replace(/[()]/g, '').replace('-', '−')} dB a zesilovačem ${h} dB. Jaké je napětí na výstupu?`, V, V * 0.015, 'mV', al(`A &= ${g} + (${a}) + ${h} = ${A}\\unit{dB}`, `U_2 &= ${U}\\cdot10^{${A}/20} = ${tx(V, V < 100 ? 1 : 0)}\\unit{mV}`));
+});
+add('urovne', 0, 4, 'urovne-napeti', () => {
+  const Upp = pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2, 3]), U = Upp / 2 * rms, P = U * U / 50 * 1000, m = 10 * lg(P), d = P < 1 ? 3 : 2;
+  return TB(`Sinus s U<sub>pp</sub> = ${fmt(Upp, 1)} V je na odporu 50 Ω. Vypočítej úrovně.`, ['Úroveň', 'Hodnota'], [['dBm', { v: m, tol: 0.1 }], ['dBµ', { v: m + 30, tol: 0.1 }], ['dBmV', { v: 20 * lg(U * 1000), tol: 0.1 }]],
+    al(`U &= \\frac{U_{pp}}{2\\sqrt2} = ${tx(U, 3)}\\unit{V}`, `P &= \\frac{U^2}{R} = ${tx(P, d)}\\unit{mW}`, `L &= 10\\log\\frac{${tx(P, d)}}{1} = ${tx(m, 2)}\\unit{dBm}`, `L &= ${tx(m, 2)} + 30 = ${tx(m + 30, 2)}\\unit{dB\\mu}`, `L &= 20\\log\\frac{${tx(U * 1000, 1)}}{1} = ${tx(20 * lg(U * 1000), 2)}\\unit{dBmV}`));
+});
+add('urovne', 0, 4, 'urovne-zpet', () => {
+  const L = pick([-30, -26, -20, -16, -13, -7, -3, 3, 7, 10, 13]), P = 10 ** (L / 10), U = Math.sqrt(P * 0.05) * 1000, pp = Math.random() < 0.4, r = pp ? U * 2 * Math.SQRT2 : U;
+  return NU(`Spektrální analyzátor se vstupem 50 Ω ukazuje sinusovou složku ${sgn(L, 0)} dBm. Jaká je ${pp ? 'mezivrcholová' : 'efektivní'} hodnota napětí?`, r, r * 0.015, 'mV', al(`P &= 10^{${L}/10}\\cdot1 = ${tx(P, P < 0.1 ? 4 : 3)}\\unit{mW}`, `U &= \\sqrt{P\\cdot R} = ${tx(U, 1)}\\unit{mV}`, ...(pp ? [`U_{pp} &= 2\\sqrt2\\cdot U = ${tx(r, 1)}\\unit{mV}`] : [])) + 'dBm je výkonová úroveň, proto nejde převést přímo přes 10<sup>L/20</sup>.');
+});
+add('urovne', 0, 2, 'urovne-absolutni', () => cls([['dBm', 'výkon vůči 1 mW'], ['dBµ', 'výkon vůči 1 µW'], ['dBV', 'napětí vůči 1 V'], ['dBmV', 'napětí vůči 1 mV'], ['dB', 'jen poměr dvou hodnot']],
+  ['výkon vůči 1 mW', 'výkon vůči 1 µW', 'napětí vůči 1 V', 'napětí vůči 1 mV', 'jen poměr dvou hodnot'], x => `Co udává jednotka <b>${x}</b>?`, p => `${p[0]}: ${p[1]}`, { mq: 'Přiřaď jednotce význam.' }));
+add('urovne', 0, 2, 'urovne-absolutni', () => {
+  const [a, b, k] = pick([['dBm', 'dBµ', 30], ['dBµ', 'dBm', -30], ['dBV', 'dBmV', 60], ['dBmV', 'dBV', -60]]), L = k > 0 ? pick([-25, -12, -5, 4, 10]) : pick([8, 15, 27, 42]);
+  return NU(`Převeď ${sgn(L, 0)} ${a} na ${b}.`, L + k, 0.01, b, `Vztažná hodnota je tisíckrát ${k > 0 ? 'menší' : 'větší'}, ${Math.abs(k) === 30 ? 'u výkonu to je 10 · log 1000 = 30 dB' : 'u napětí to je 20 · log 1000 = 60 dB'}: ${sgn(L, 0)} ${k > 0 ? '+' : '−'} ${Math.abs(k)} = ${sgn(L + k, 0)} ${b}.`);
+});
+
+/* ================= spectrum ================= */
+/* line spectrum [[f, y]] with labelled axes */
+const spc = (L, fs, y0, y1, dy, yl, xl) => { const X = f => 46 + (f - fs[0]) / (fs[1] - fs[0]) * 300, Y = v => 200 - (v - y0) / (y1 - y0) * 180, T = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" font-size="12" fill="var(--ink)" text-anchor="${a}">${s}</text>`; let g = '', t = '';
+  for (let v = y0; v <= y1 + 1e-9; v += dy) { g += `M46 ${Y(v)}H346`; t += T(40, Y(v) + 4, sgn(v, dy < 1 ? 1 : 0), 'end') }
+  for (let f = fs[0]; f <= fs[1] + 1e-9; f += fs[2]) t += T(X(f), 217, fmt(f, 0));
+  return `<svg viewBox="0 0 370 240" width="370" style="max-width:100%" role="img" aria-label="Čárové spektrum"><path d="${g}M46 20V200" fill="none" stroke="var(--line)"/>${t}${T(46, 12, yl)}${T(196, 235, xl)}<path d="${L.map(([f, v]) => `M${X(f)} 200V${Y(v)}`).join('')}" stroke="var(--c1)" stroke-width="4" fill="none"/></svg>` };
+/* RF signal on the oscilloscope screen: envelope e(x), x in divisions, only between a and b */
+const rf = (e, a = 0, b = 10) => scr(x => (Math.round(x * 40) % 2 ? -1 : 1) * e(x)).replace(/<path d="M0\.0 [^"]*" fill="none" stroke="var\(--c1\)"/, () => { let p = ''; for (let i = a * 40; i <= b * 40; i++) p += (p ? 'L' : 'M') + (i * 0.65).toFixed(1) + ' ' + (104 - (i % 2 ? -1 : 1) * e(i / 40) * 26).toFixed(1); return `<path d="${p}" fill="none" stroke="var(--c1)"` }).replace('stroke-width="2.2"', 'stroke-width="1"');
+
+const amRow = (A, B, s) => al(`m &= \\frac{U_{max} - U_{min}}{U_{max} + U_{min}}\\cdot100 = \\frac{${tx(A * s, 2)} - ${tx(B * s, 2)}}{${tx(A * s, 2)} + ${tx(B * s, 2)}}\\cdot100 = ${tx((A - B) / (A + B) * 100, 1)}\\unit{\\%}`, `U_n &= \\frac{U_{max} + U_{min}}{2} = ${tx((A + B) / 2 * s, 2)}\\unit{V}`);
+const AMP = [[3, 1], [3.5, 1.5], [3, 1.5], [3.5, 0.5], [2.5, 0.5], [3.5, 1], [3, 2]];
+add('spektrum', 0, 4, 'spektrum-am', () => {
+  const [A, B] = pick(AMP), s = pick([0.5, 1, 2]), m = (A - B) / (A + B) * 100, Un = (A + B) / 2 * s, trap = Math.random() < 0.5;
+  return TB(`Na obrazovce je signál AM ${trap ? 'v režimu XY (lichoběžník)' : 'v čase'}, citlivost ${fmt(s, 1)} V/dílek. Urči hloubku modulace a amplitudu nosného signálu.<br>${trap ? rf(x => B + (A - B) * (x - 2) / 6, 2, 8) : rf(x => (A + B) / 2 + (A - B) / 2 * Math.sin(2 * Math.PI * x / 5))}`, ['Veličina', 'Hodnota'], [['hloubka modulace [%]', { v: m, tol: 2 }], ['amplituda nosné [V]', { v: Un, tol: Un * 0.03 }]], amRow(A, B, s));
+});
+add('spektrum', 0, 3, 'spektrum-am', () => {
+  const fn = pick([100, 200, 500]), fm = pick([2, 3, 5, 10]), Un = pick([2, 4, 5, 10]), m = pick([20, 30, 40, 50, 60, 80]), U = m / 100 * Un / 2;
+  return TB(`Signál AM má nosnou ${Un} V na ${fn} kHz, modulační kmitočet ${fm} kHz a hloubku modulace ${m} %. Popiš jeho spektrum.`, ['Čára', 'Hodnota'], [['nižší postranní kmitočet [kHz]', { v: fn - fm, tol: 0.01 }], ['vyšší postranní kmitočet [kHz]', { v: fn + fm, tol: 0.01 }], ['amplituda postranní čáry [V]', { v: U, tol: U * 0.015 }]],
+    al(`f_n \\pm f_m &= ${fn} \\pm ${fm}\\unit{kHz}`, `U_{post} &= \\frac{m\\cdot U_n}{2} = \\frac{${tx(m / 100, 1)}\\cdot${Un}}{2} = ${tx(U, 2)}\\unit{V}`));
+});
+add('spektrum', 0, 3, 'spektrum-am', () => {
+  const Un = pick([2, 4]), m = pick([0.4, 0.5, 0.6, 0.8]), fm = pick([2, 4, 5]), U = m * Un / 2;
+  return TB(`Ve spektru jsou tři čáry s amplitudami ${fmt(U, 1)} V, ${Un} V a ${fmt(U, 1)} V. Urči hloubku modulace a modulační kmitočet.<br>${spc([[100 - fm, U], [100, Un], [100 + fm, U]], [90, 110, 2], 0, Un, Un / 4, 'U [V]', 'f [kHz]')}`, ['Veličina', 'Hodnota'], [['hloubka modulace [%]', { v: m * 100, tol: 1 }], ['modulační kmitočet [kHz]', { v: fm, tol: 0.3 }]],
+    al(`m &= \\frac{2\\,U_{post}}{U_n}\\cdot100 = \\frac{2\\cdot${tx(U, 1)}}{${Un}}\\cdot100 = ${tx(m * 100, 0)}\\unit{\\%}`) + `Modulační kmitočet je vzdálenost postranní čáry od nosné, tedy ${fm} kHz.`);
+});
+add('spektrum', 0, 2, 'spektrum-fm', () => {
+  const f = pick([1, 2, 3, 5, 15]), k = pick([2, 4, 5, 10]), D = f * k, n = pick([88, 95, 101]);
+  return NU(`Signál FM má nosnou ${n} MHz, kmitočtový zdvih ${D} kHz a modulační kmitočet ${f} kHz. Jaký je modulační index?`, k, 0.02, '', al(`m_f &= \\frac{\\Delta F}{f_m} = \\frac{${D}}{${f}} = ${k}`) + 'Kmitočet nosné se nepoužije.');
+});
+add('spektrum', 0, 2, 'spektrum-fm', () => cls([['mění se amplituda nosného signálu', 'AM'], ['spektrum tvoří nosná a dvě postranní čáry', 'AM'], ['popisuje ji hloubka modulace v procentech', 'AM'], ['amplituda nosného signálu je stálá', 'FM'], ['mění se kmitočet nosného signálu', 'FM'], ['popisuje ji kmitočtový zdvih', 'FM']], ['AM', 'FM'], x => `Pro harmonický modulační signál platí: <i>${x}</i>. O kterou modulaci jde?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď vlastnost modulaci.' }));
+
+add('spektrum', 0, 3, 'spektrum-rozliseni', () => {
+  const f = pick([10, 20, 50, 100, 200]), N = pick([1000, 2000, 4000, 5000, 10000]), d = f * 1000 / N;
+  return TB(`FFT analyzátor vzorkuje ${f} kHz a počítá z ${N} vzorků.`, ['Veličina', 'Hodnota'], [['krok kmitočtu [Hz]', { v: d, tol: d * 0.01 }], ['délka záznamu [ms]', { v: N / f, tol: N / f * 0.01 }], ['největší kmitočet [kHz]', { v: f / 2, tol: 0.01 }]],
+    al(`\\Delta f &= \\frac{f_{vz}}{N} = \\frac{${f * 1000}}{${N}} = ${tx(d, d < 10 ? 1 : 0)}\\unit{Hz}`, `T_z &= \\frac{N}{f_{vz}} = ${tx(N / f, 0)}\\unit{ms}`, `f_{max} &= \\frac{f_{vz}}{2} = ${tx(f / 2, 0)}\\unit{kHz}`));
+});
+add('spektrum', 0, 2, 'spektrum-rozliseni', () => S('Co zlepší kmitočtové rozlišení FFT?', ['větší počet vzorků při stejném vzorkovacím kmitočtu', 'delší záznam signálu'], ['vyšší vzorkovací kmitočet při stejném počtu vzorků', 'více bitů A/D převodníku', 'větší amplituda signálu', 'kratší záznam signálu'], 'Rozlišení je f<sub>vz</sub>/N, tedy převrácená hodnota délky záznamu.'));
+
+const HET = ['vstupní filtr', 'směšovač', 'mezifrekvenční filtr', 'detektor obálky', 'video filtr', 'displej'], FFA = ['antialiasing filtr', 'A/D převodník', 'paměť', 'výpočet FFT', 'displej'];
+add('spektrum', 0, 3, 'spektrum-heterodyn', () => { const h = Math.random() < 0.6, C = h ? HET : FFA, i = R(C.length - 1);
+  return S(`Který blok ${h ? 'heterodynního' : 'FFT'} spektrálního analyzátoru chybí? ${C.map((b, j) => j === i ? '<b>?</b>' : b).join(' → ')}`, C[i], ['D/A převodník', 'pásmová zádrž', 'čítač', 'fázový detektor', 'měřicí transformátor'], `Celý řetězec: ${C.join(' → ')}.${h ? ' Do směšovače vede i laditelný oscilátor.' : ''}`) });
+add('spektrum', 0, 2, 'spektrum-heterodyn', () => OR('Seřaď bloky heterodynního spektrálního analyzátoru podle cesty signálu.', HET, 'Směšovač posune signál na mezifrekvenci, filtr vybere úzké pásmo, detektor určí velikost a video filtr ji vyhladí.'));
+add('spektrum', 0, 3, 'spektrum-heterodyn', () => cls([['násobí vstup se signálem oscilátoru', 'směšovač'], ['vytváří součty a rozdíly kmitočtů', 'směšovač'], ['určuje šířku pásma RBW', 'mezifrekvenční filtr'], ['propouští jen úzké pásmo na pevném kmitočtu', 'mezifrekvenční filtr'], ['je dolní propust, která vyhladí šum na displeji', 'video filtr'], ['zjišťuje velikost složky', 'detektor obálky'], ['současně přelaďuje oscilátor a posouvá bod na displeji', 'generátor pily']],
+  ['směšovač', 'mezifrekvenční filtr', 'video filtr', 'detektor obálky', 'generátor pily'], x => `Který blok heterodynního analyzátoru: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď činnost bloku heterodynního analyzátoru.' }));
+add('spektrum', 0, 2, 'spektrum-heterodyn', () => {
+  const m = pick([10.7, 21.4, 70]), f = pick([80, 100, 150, 200, 433]), img = Math.random() < 0.4, r = f + m * (img ? 2 : 1);
+  return NU(`Heterodynní analyzátor má mezifrekvenci ${fmt(m, 1)} MHz a oscilátor nad měřeným kmitočtem. Zobrazuje složku ${f} MHz. ${img ? 'Který vyšší vstupní kmitočet by dal stejnou mezifrekvenci?' : 'Na jaký kmitočet je naladěný oscilátor?'}`, r, 0.06, 'MHz', al(`f_{LO} &= f_{sig} + f_{MF} = ${tx(f + m, 1)}\\unit{MHz}`, ...(img ? [`f &= f_{LO} + f_{MF} = ${tx(r, 1)}\\unit{MHz}`] : [])) + (img ? 'Tento kmitočet musí odstranit vstupní filtr.' : ''));
+});
+add('spektrum', 0, 2, 'spektrum-heterodyn', () => tfPool([
+  ['Zmenšení RBW desetkrát sníží šumové pozadí o 10 dB.', 1, 'Filtrem projde desetkrát menší výkon šumu.'], ['Menší RBW měření zrychlí.', 0, 'Užší filtr se déle ustaluje, měření trvá déle.'], ['Menší RBW lépe oddělí dvě blízké složky.', 1, 'RBW je kmitočtové rozlišení.'],
+  ['Heterodynní analyzátor měří amplitudu i fázi složek.', 0, 'Fázi neměří, umí ji FFT analyzátor.'], ['Heterodynní analyzátor může přehlédnout krátký jednorázový děj.', 1, 'Kmitočty prochází postupně.'], ['Video filtr určuje kmitočtové rozlišení.', 0, 'Rozlišení určuje mezifrekvenční filtr, video filtr jen vyhlazuje.'], ['Antialiasingový filtr patří za A/D převodník.', 0, 'Musí být před ním, po vzorkování už chybu odstranit nejde.']]));
+add('spektrum', 0, 3, 'spektrum-typy', () => cls([['měření do desítek GHz', 'heterodynní'], ['používá směšovač a pevný filtr', 'heterodynní'], ['prochází kmitočty postupně', 'heterodynní'], ['měří i fázi složek', 'FFT'], ['zachytí jednorázový děj', 'FFT'], ['největší kmitočet je polovina vzorkovacího', 'FFT'], ['laditelná pásmová propust bez směšovače', 'bez přeměny kmitočtu'], ['selektivní voltmetr do 100 kHz', 'bez přeměny kmitočtu']],
+  ['heterodynní', 'FFT', 'bez přeměny kmitočtu'], x => `Který spektrální analyzátor: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď vlastnost analyzátoru.' }));
+add('spektrum', 0, 2, 'spektrum-nastaveni', () => {
+  const c = pick([10, 50, 100, 433]), s = pick([1, 2, 4, 6]);
+  return TB(`Analyzátor má CENTER ${c} MHz, SPAN ${s} MHz a RBW 10 kHz. Jaké kmitočty jsou na okrajích obrazu?`, ['Okraj', 'Hodnota'], [['START [MHz]', { v: c - s / 2, tol: 0.01 }], ['STOP [MHz]', { v: c + s / 2, tol: 0.01 }]], `Od středu je na každou stranu polovina SPAN: ${c} ± ${fmt(s / 2, 1)} MHz. RBW okraje neovlivní.`);
+});
+add('spektrum', 0, 2, 'spektrum-nastaveni', () => {
+  const a = pick([0, -10]), h = [[2, a - pick([50, 60])], [3, a - pick([40, 45, 55, 65])], [5, a - pick([70, 75])]], w = Math.max(...h.map(x => x[1])), r = a - w;
+  return NU(`Na vstupu je čistý sinus 1 MHz, ostatní čáry jsou rušivé. Odečti SFDR. Čáry mají úrovně ${sgn(a, 0)}, ${h.map(x => sgn(x[1], 0)).join(', ')} dBm.<br>${spc([[1, a], ...h], [0, 6, 1], -90, 0, 10, 'L [dBm]', 'f [MHz]')}`, r, 0.5, 'dB', `Nejvyšší rušivá složka má ${sgn(w, 0)} dBm: SFDR = ${sgn(a, 0)} − (${sgn(w, 0)}) = ${r} dB.`);
+});
+add('spektrum', 0, 4, 'spektrum-zkresleni', () => {
+  const m = Math.random() < 0.5, a = m ? pick([-10, -6, 0, 4]) : pick([-6, 0, 6]), b = a - pick([20, 24, 26, 30]), c = a - pick([26, 30, 34, 40]), x = 10 ** ((b - a) / 20), y = 10 ** ((c - a) / 20), r = Math.hypot(x, y) * 100, u = m ? 'dBm' : 'dBV';
+  return NU(`Spektrum signálu obsahuje 1. harmonickou ${sgn(a, 0)} ${u}, 2. harmonickou ${sgn(b, 0)} ${u} a 3. harmonickou ${sgn(c, 0)} ${u}. Vypočítej THD.`, r, r * 0.02, '%', al(`\\frac{U_2}{U_1} &= 10^{(${b} - ${a < 0 ? `(${a})` : a})/20} = ${tx(x, 4)}`, `\\frac{U_3}{U_1} &= 10^{(${c} - ${a < 0 ? `(${a})` : a})/20} = ${tx(y, 4)}`, `THD &= \\sqrt{${tx(x, 4)}^2 + ${tx(y, 4)}^2}\\cdot100`, `&= ${tx(r, 2)}\\unit{\\%}`) + 'Decibely se nesmí sčítat přímo, nejdřív se převedou na poměr napětí.');
+});
+add('spektrum', 0, 3, 'spektrum-zkresleni', () => {
+  const U = pick([2, 5, 10]), a = +(U * pick([0.1, 0.2, 0.3])).toFixed(1), b = +(U * pick([0.1, 0.15, 0.4])).toFixed(2), h = Math.hypot(a, b), k1 = h / U * 100, k2 = h / Math.hypot(U, h) * 100;
+  return TB(`Efektivní hodnoty harmonických jsou U<sub>1</sub> = ${U} V, U<sub>2</sub> = ${fmt(a, 2)} V, U<sub>3</sub> = ${fmt(b, 2)} V.`, ['Činitel', 'Hodnota'], [['k<sub>1</sub> = THD [%]', { v: k1, tol: k1 * 0.015 }], ['k<sub>2</sub> [%]', { v: k2, tol: k2 * 0.015 }]],
+    al(`\\sqrt{U_2^2 + U_3^2} &= ${tx(h, 3)}\\unit{V}`, `k_1 &= \\frac{${tx(h, 3)}}{${U}}\\cdot100 = ${tx(k1, 1)}\\unit{\\%}`, `k_2 &= \\frac{${tx(h, 3)}}{\\sqrt{${U}^2 + ${tx(h, 3)}^2}}\\cdot100 = ${tx(k2, 1)}\\unit{\\%}`));
+});
+add('spektrum', 0, 2, 'spektrum-zkreslomer', () => S('Který blok je v zkresloměru mezi předzesilovačem a TRMS voltmetrem a co dělá?', 'pásmová zádrž, odstraní základní harmonickou', ['pásmová propust, vybere základní harmonickou', 'pásmová zádrž, odstraní vyšší harmonické', 'směšovač, posune signál na mezifrekvenci', 'dolní propust, odstraní vyšší harmonické'], 'Po odstranění základní harmonické zůstanou jen vyšší harmonické, které voltmetr porovná s celým signálem.'));
+add('spektrum', 0, 2, 'spektrum-zkreslomer', () => {
+  const a = pick([2, 5, 10]), k = pick([1.5, 2, 3.5, 5, 8]), b = a * k * 10;
+  return NU(`Zkresloměr bez zádrže naměřil ${a} V, se zařazenou a naladěnou zádrží ${fmt(b, 0)} mV. Jaké zkreslení ukáže?`, k, k * 0.01, '%', al(`k_2 &= \\frac{${tx(b / 1000, 3)}}{${a}}\\cdot100 = ${tx(k, 1)}\\unit{\\%}`) + 'Bez zádrže měří celý signál, proto jde o k<sub>2</sub>. Pro takto malé zkreslení je prakticky rovný THD.');
+});
 
 }

@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -58,7 +58,19 @@ Studovna.guide = {
     ['sonda', 0, "Jaká je podmínka kompenzace sondy?", "\\( R_1 C_1 = R_i(C_i + C_K) \\)."],
     ['sonda', 0, "Jaký odpor má sonda 1 : 10?", "\\( R_1 = 9R_i \\), pro vstup 1 MΩ tedy 9 MΩ."],
     ['sonda', 0, "Jak se pozná překompenzovaná a podkompenzovaná sonda?", "Na obdélníku 1 kHz: překmit znamená velkou kapacitu (překompenzovaná), zaoblená hrana malou (podkompenzovaná)."],
-    ['sonda', 0, "Která proudová sonda měří stejnosměrný proud?", "Aktivní s Hallovou sondou, nebo kombinovaná. Pasivní s transformátorem proudu ne."]
+    ['sonda', 0, "Která proudová sonda měří stejnosměrný proud?", "Aktivní s Hallovou sondou, nebo kombinovaná. Pasivní s transformátorem proudu ne."],
+    ['urovne', 0, "Kdy je v decibelech 10 log a kdy 20 log?", "10 log pro poměr výkonů, 20 log pro poměr napětí nebo proudů."],
+    ['urovne', 0, "Kolik je +3 dB a +6 dB?", "+3 dB je dvojnásobný výkon, +6 dB dvojnásobné napětí."],
+    ['urovne', 0, "Jaká je vztažná hodnota dBm, dBµ, dBV a dBmV?", "1 mW, 1 µW, 1 V a 1 mV. První dvě jsou výkonové, druhé dvě napěťové úrovně."],
+    ['urovne', 0, "Jak převést dBm na napětí?", "Přes výkon: \\( U = \\sqrt{10^{L/10}\\cdot10^{-3}\\cdot R} \\)."],
+    ['spektrum', 0, "Na čem závisí rozlišení FFT?", "\\( \\Delta f = f_{vz}/N \\), tedy na délce záznamu."],
+    ['spektrum', 0, "Jaké bloky má heterodynní analyzátor?", "Vstupní filtr, směšovač s laditelným oscilátorem, mezifrekvenční filtr, detektor obálky, video filtr, displej."],
+    ['spektrum', 0, "Čím se liší RBW a VBW?", "RBW je šířka mezifrekvenčního filtru a určuje rozlišení. VBW je šířka video filtru a jen vyhlazuje."],
+    ['spektrum', 0, "Co umí FFT analyzátor navíc proti heterodynnímu?", "Měří i fázi a zachytí jednorázový děj. Má ale menší kmitočtový rozsah."],
+    ['spektrum', 0, "Jak se určí hloubka AM z průběhu?", "\\( m = \\frac{U_{max}-U_{min}}{U_{max}+U_{min}}\\cdot100 \\) %."],
+    ['spektrum', 0, "Jak vypadá spektrum AM?", "Nosná \\( U_n \\) na \\( f_n \\) a dvě postranní čáry \\( mU_n/2 \\) na \\( f_n \\pm f_m \\)."],
+    ['spektrum', 0, "Co je THD?", "\\( \\sqrt{U_2^2+U_3^2+\\dots}/U_1 \\) v procentech. Napětí ve voltech, ne v dB."],
+    ['spektrum', 0, "Jak pracuje zkresloměr?", "Změří celý signál, pak pásmovou zádrží odstraní základní harmonickou a změří zbytek."]
   ]
 };
 
@@ -364,6 +376,74 @@ if ($('#acS')) {
       $('#soOut').innerHTML = `amplituda sinusu 1 MHz: ${nv(100 * kh, 0, { w: 3 })} % skutečné hodnoty`;
     };
     const v = S.ui.controls(c, [{ id: 'c', label: 'Kapacita v sondě', min: 4, max: 13, step: 0.1, value: 11, unit: 'pF' }], draw);
+    draw();
+  }
+}
+
+
+/* level in dBm on 50 Ω */
+{ const c = $('#dbCtl');
+  if (c) {
+    const U = l => Math.sqrt(10 ** (l / 10) * 50 / 1000) * 1000;
+    const draw = () => {
+      S.plot($('#dbPlot'), { h: 240, tip: false, x: { label: 'úroveň [dBm]', min: -20, max: 20, step: 5 }, y: { label: 'U [mV]', log: true, min: 10, max: 10000 }, series: [{ data: [[-20, U(-20)], [20, U(20)]], c: 1 }], marks: [{ x: v.l, y: U(v.l), shape: 'dot', c: 2 }] });
+      $('#dbOut').innerHTML = `P = ${nv(10 ** (v.l / 10), 2, { w: 6 })} mW, U = ${nv(U(v.l), 0, { w: 4 })} mV`;
+    };
+    const v = S.ui.controls(c, [{ id: 'l', label: 'Úroveň', min: -20, max: 20, step: 1, value: 0, unit: 'dBm' }], draw);
+    draw();
+  }
+}
+
+/* line spectrum: one vertical line per component [f, value], drawn from the bottom of the axis */
+const lineSpec = (el, L, x, y, o = {}) => S.plot(el, { h: 240, tip: false, x, y, series: L.map(([f, a, c = 1]) => ({ data: [[f, y.min], [f, Math.max(a, y.min)]], c })), ...o });
+if ($('#spT')) {
+  S.plot($('#spT'), { h: 240, tip: false, x: { label: 't [ms]', min: 0, max: 2, step: 0.5 }, y: { label: 'u [V]', min: -1.5, max: 1.5, step: 0.5 }, series: [{ data: S.linspace(0, 2, 801).map(t => [t, Math.sin(2 * Math.PI * t) + 0.01 * Math.sin(10 * Math.PI * t)]), c: 1 }] });
+  lineSpec($('#spF'), [[1, 0], [5, 20 * Math.log10(0.01), 2]], { label: 'f [kHz]', min: 0, max: 6, step: 1 }, { label: 'vůči 1 V [dB]', min: -60, max: 10, step: 10 });
+}
+
+/* amplitude modulation: time, trapezoid, spectrum */
+{ const c = $('#amCtl');
+  if (c) {
+    const Un = 2, y = { label: 'u [V]', min: -4, max: 4, step: 2 };
+    const draw = () => {
+      const m = v.m / 100, tr = [];
+      for (let i = 0; i <= 240; i++) { const s = i / 120 - 1; tr.push([s, (i % 2 ? -1 : 1) * Un * (1 + m * s)]) }
+      S.plot($('#amT'), { h: 240, tip: false, x: { label: 't [µs]', min: 0, max: 400, step: 100 }, y, series: [{ data: S.linspace(0, 400, 1601).map(t => [t, Un * (1 + m * Math.sin(2 * Math.PI * t / 200)) * Math.sin(2 * Math.PI * t / 10)]), c: 1, thin: true }] });
+      S.plot($('#amX'), { h: 240, tip: false, x: { label: 'modulační signál [-]', min: -1.5, max: 1.5, step: 0.5 }, y, series: [{ data: tr, c: 1 }] });
+      lineSpec($('#amF'), [[95, m * Un / 2, 2], [100, Un], [105, m * Un / 2, 2]], { label: 'f [kHz]', min: 90, max: 110, step: 5 }, { label: 'U [V]', min: 0, max: 2.5, step: 0.5 });
+      $('#amOut').innerHTML = `U<sub>max</sub> = ${nv(Un * (1 + m), 2)} V, U<sub>min</sub> = ${nv(Un * (1 - m), 2)} V, postranní čáry: ${nv(m * Un / 2, 2)} V`;
+    };
+    const v = S.ui.controls(c, [{ id: 'm', label: 'Hloubka modulace', min: 0, max: 100, step: 1, value: 50, unit: '%', int: true }], draw);
+    draw();
+  }
+}
+if ($('#fmT')) S.plot($('#fmT'), { h: 200, tip: false, x: { label: 't [µs]', min: 0, max: 400, step: 100 }, y: { label: 'u [V]', min: -1.5, max: 1.5, step: 0.5 }, series: [{ data: S.linspace(0, 400, 2401).map(t => [t, Math.sin(2 * Math.PI * t / 12 - 7 * Math.cos(2 * Math.PI * t / 200))]), c: 1, thin: true }] });
+
+/* swept analyser: Gaussian IF filter of width RBW (−3 dB), noise floor −60 dBm at 1 kHz */
+{ const c = $('#rbCtl');
+  if (c) {
+    const draw = () => {
+      const g = (f, f0) => Math.exp(-Math.LN2 * (2 * (f - f0) / v.b) ** 2), n = 10 ** -6 * v.b;
+      const lv = f => 10 * Math.log10(g(f, 1000) + 0.01 * g(f, 1030) + n), X = S.linspace(900, 1100, 801), D = X.map(f => [f, lv(f)]);
+      const p = lv(1030), dip = Math.min(...S.linspace(1000, 1030, 121).map(lv)), ok = p - dip > 3;
+      S.plot($('#rbPlot'), { h: 280, tip: false, x: { label: 'f [kHz]', min: 900, max: 1100, step: 50 }, y: { label: 'úroveň [dBm]', min: -70, max: 10, step: 10 }, series: [{ data: D, c: 1 }] });
+      $('#rbOut').innerHTML = `šumové pozadí: ${nv(10 * Math.log10(n), 0, { w: 3 })} dBm, složky: ${S.verdict(ok, ok ? 'rozlišené' : 'splynuly')}`;
+    };
+    const v = S.ui.controls(c, [{ id: 'b', label: 'RBW', min: 1, max: 60, step: 1, value: 40, unit: 'kHz', int: true }], draw);
+    draw();
+  }
+}
+
+/* harmonics: waveform, spectrum, k1 and k2 */
+{ const c = $('#thCtl');
+  if (c) {
+    const draw = () => {
+      const a = v.a / 100, b = v.b / 100, h = a * a + b * b, u = t => Math.sin(2 * Math.PI * t) + a * Math.sin(4 * Math.PI * t) + b * Math.sin(6 * Math.PI * t);
+      S.plot($('#thT'), { h: 240, tip: false, x: { label: 'čas [perioda]', min: 0, max: 2, step: 0.5 }, y: { label: 'u [V]', min: -2, max: 2, step: 1 }, series: [{ data: S.linspace(0, 2, 601).map(t => [t, u(t)]), c: 1 }] });
+      lineSpec($('#thF'), [[1, 1], [2, a, 2], [3, b, 2]], { label: 'harmonická [-]', min: 0, max: 4, step: 1 }, { label: 'U [V]', min: 0, max: 1.2, step: 0.2 });
+      $('#thOut').innerHTML = `THD = k<sub>1</sub> = ${nv(100 * Math.sqrt(h), 1, { w: 4 })} %, k<sub>2</sub> = ${nv(100 * Math.sqrt(h / (1 + h)), 1, { w: 4 })} %`;
+    };
+    const v = S.ui.controls(c, [{ id: 'a', label: '2. harmonická', min: 0, max: 50, step: 1, value: 0, unit: '%', int: true }, { id: 'b', label: '3. harmonická', min: 0, max: 50, step: 1, value: 30, unit: '%', int: true }], draw);
     draw();
   }
 }

@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a> a <a href="#sonda">Osciloskopická sonda</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a> a <a href="#spektrum">Spektrum a zkreslení</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -1029,6 +1029,199 @@
 <li>Kompenzace: \( R_1 C_1 = R_i(C_i + C_K) \).</li>
 <li>Velká kapacita dá překmit, malá zaoblenou hranu.</li>
 <li>Napětí z obrazovky se násobí deseti.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 9. ÚROVNĚ ===================== -->
+<section id="urovne" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 6 (decibel, absolutní úrovně). Příklady vlastní, doplněn převod z úrovně zpět na napětí.</span></div>
+<h2>Decibel vyjadřuje poměr, teprve vztažná hodnota z něj udělá napětí nebo výkon</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Decibel je logaritmus poměru dvou veličin. Velmi rozdílné hodnoty se tak vejdou do jednoho grafu.
+<dl><dt>dB</dt><dd>Poměr dvou hodnot, například zesílení.</dd>
+<dt>dBm, dBV…</dt><dd>Poměr k pevné hodnotě (1 mW, 1 V), tedy skutečná velikost.</dd></dl></div>
+
+<h3 id="urovne-decibel">Výkon má před logaritmem 10, napětí 20</h3>
+\[ A = 10\log\frac{P_2}{P_1} \qquad A = 20\log\frac{U_2}{U_1} \]
+<p>\( A \) vyjde v decibelech, logaritmus je dekadický. \( P_1 \) a \( P_2 \) dosaď ve stejné jednotce, \( U_1 \) a \( U_2 \) také. Dvacítka plyne z toho, že výkon na odporu roste s druhou mocninou napětí:</p>
+\[ 10\log\frac{U_2^2/R}{U_1^2/R} = 20\log\frac{U_2}{U_1} \]
+<div class="scroll"><table class="stack"><thead><tr><th>Úroveň</th><th>Poměr výkonů</th><th>Poměr napětí</th></tr></thead><tbody>
+<tr><td>−20 dB</td><td>0,01</td><td>0,1</td></tr>
+<tr><td>−3 dB</td><td>0,5</td><td>0,707</td></tr>
+<tr><td>0 dB</td><td>1</td><td>1</td></tr>
+<tr><td>3 dB</td><td>2</td><td>1,41</td></tr>
+<tr><td>6 dB</td><td>4</td><td>2</td></tr>
+<tr><td>10 dB</td><td>10</td><td>3,16</td></tr>
+<tr><td>20 dB</td><td>100</td><td>10</td></tr>
+</tbody></table></div>
+<p>Zpět na poměr:</p>
+\[ \frac{P_2}{P_1} = 10^{A/10} \qquad \frac{U_2}{U_1} = 10^{A/20} \]
+<div class="box example"><p>Za zesilovačem 26 dB je útlumový článek −6 dB. Zesílení v řadě se v decibelech <b>sčítají</b>. Na vstupu je 10 mV:</p>
+\[ \begin{aligned} A &= 26 + (-6) = 20\unit{dB} \\[10pt] U_2 &= U_1\cdot10^{A/20} \\[10pt] &= 10\cdot10^{20/20} = 100\unit{mV} \end{aligned} \]</div>
+
+<h3 id="urovne-absolutni">Písmeno za dB určuje vztažnou hodnotu</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Jednotka</th><th>Vztažná hodnota</th><th>Výpočet</th></tr></thead><tbody>
+<tr><td><b>dBm</b></td><td>výkon 1 mW</td><td>\( 10\log\frac{P}{1\unit{mW}} \)</td></tr>
+<tr><td><b>dBµ</b></td><td>výkon 1 µW</td><td>\( 10\log\frac{P}{1\unit{\mu W}} \)</td></tr>
+<tr><td><b>dBV</b></td><td>napětí 1 V</td><td>\( 20\log\frac{U}{1\unit{V}} \)</td></tr>
+<tr><td><b>dBmV</b></td><td>napětí 1 mV</td><td>\( 20\log\frac{U}{1\unit{mV}} \)</td></tr>
+</tbody></table></div>
+<p>\( U \) je vždy <b>efektivní hodnota</b>. Mezi jednotkami stejné veličiny se přičítá konstanta:</p>
+\[ \begin{aligned} L\,[\mathrm{dB\mu}] &= L\,[\mathrm{dBm}] + 30 \\[10pt] L\,[\mathrm{dBmV}] &= L\,[\mathrm{dBV}] + 60 \end{aligned} \]
+<div class="box warning"><p>dBm a dBµ jsou <b>výkonové</b> úrovně, dBV a dBmV <b>napěťové</b>. Mezi nimi jde převádět jen přes odpor, na kterém se výkon měří. Ve vysokofrekvenční technice to bývá 50 Ω. Jednotka dBµV je napěťová (vztažená k 1 µV) a s dBµ nesouvisí.</p></div>
+
+<h3 id="urovne-napeti">Z napětí na dBm vede cesta přes výkon</h3>
+<div class="box example"><p>Sinus má \( U_{pp} = 1{,}2\unit{V} \) na odporu \( R = 50\unit{Ω} \).</p>
+<ol class="steps">
+<li>Efektivní hodnota:
+\[ U = \frac{U_{pp}}{2\sqrt2} = \frac{1{,}2}{2\sqrt2} = 0{,}424\unit{V} \]</li>
+<li>Výkon:
+\[ P = \frac{U^2}{R} = \frac{0{,}424^2}{50} = 3{,}60\unit{mW} \]</li>
+<li>Výkonové úrovně:
+\[ \begin{aligned} L &= 10\log\frac{3{,}60}{1} = 5{,}56\unit{dBm} \\[10pt] L &= 5{,}56 + 30 = 35{,}56\unit{dB\mu} \end{aligned} \]</li>
+<li>Napěťové úrovně:
+\[ \begin{aligned} L &= 20\log\frac{0{,}424}{1} = -7{,}45\unit{dBV} \\[10pt] L &= -7{,}45 + 60 = 52{,}55\unit{dBmV} \end{aligned} \]</li>
+</ol></div>
+
+<h3 id="urovne-zpet">Z dBm na napětí opět přes výkon</h3>
+\[ U = \sqrt{P\cdot R} = \sqrt{10^{L/10}\cdot10^{-3}\cdot R} \]
+<p>\( L \) dosaď v dBm a \( R \) v ohmech, \( U \) vyjde ve voltech jako efektivní hodnota.</p>
+<div class="box example"><p>Analyzátor se vstupem 50 Ω ukazuje −10 dBm:</p>
+\[ \begin{aligned} P &= 10^{-10/10}\cdot1 = 0{,}1\unit{mW} \\[10pt] U &= \sqrt{0{,}1\cdot10^{-3}\cdot50} = 70{,}7\unit{mV} \\[10pt] U_{pp} &= 2\sqrt2\cdot70{,}7 = 200\unit{mV} \end{aligned} \]</div>
+<div class="box warning"><p>Častá chyba je počítat dBm jako dBV. Vyšlo by \( 10^{-10/20} = 0{,}316\unit{V} \), tedy víc než čtyřikrát více.</p></div>
+<div class="card"><h4>Interaktivně: dBm na odporu 50 Ω</h4>
+<p>Zvětši úroveň o 10 dB a sleduj, že výkon vzroste desetkrát, napětí jen 3,16krát.</p>
+<div id="dbCtl"></div><div id="dbPlot"></div><p class="out" id="dbOut" aria-live="polite"></p></div>
+<ul class="take">
+<li>Výkon: \( 10\log \), napětí: \( 20\log \).</li>
+<li>3 dB je dvojnásobný výkon, 6 dB dvojnásobné napětí.</li>
+<li>dBm je výkon vůči 1 mW, na napětí se převádí přes odpor.</li>
+<li>Do úrovní se dosazuje efektivní hodnota.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 10. SPEKTRUM ===================== -->
+<section id="spektrum" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 6 (spektrum, spektrální analyzátory, modulace, zkreslení). Příklady a ukázky vlastní, doplněn výpočet hloubky modulace z obálky a vztah mezi činiteli zkreslení.</span></div>
+<h2>Spektrum ukazuje, z jakých kmitočtů se signál skládá</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Každý periodický signál je součtem sinusových složek. Spektrální analyzátor ukáže velikost každé z nich.
+<dl><dt>Heterodynní</dt><dd>Přeladí každý kmitočet na jeden pevný filtr. Rozsah do desítek GHz, neměří fázi.</dd>
+<dt>FFT</dt><dd>Navzorkuje signál a spektrum vypočítá. Umí i fázi, rozsah omezuje vzorkování.</dd></dl></div>
+
+<h3 id="spektrum-slozky">V časovém průběhu se malé složky ztratí, ve spektru jsou vidět</h3>
+<p>Signál obsahuje sinus 1 kHz s amplitudou 1 V a slabou složku 5 kHz s amplitudou 0,01 V. V čase vypadá jako čistý sinus, ve spektru je druhá složka zřetelná:</p>
+<div class="g2"><div id="spT"></div><div id="spF"></div></div>
+<p>Převod mezi časovým a kmitočtovým popisem se nazývá <b>Fourierova transformace</b>. Ze vzorků se počítá diskrétní Fourierova transformace (<b>DFT</b>), její rychlý algoritmus je <b>FFT</b>. Osa velikosti je obvykle v decibelech.</p>
+<p>Spektrum se používá k hledání rušení a zkreslení, při zkouškách elektromagnetické kompatibility, u modulací, vibrací a šumu.</p>
+
+<h3 id="spektrum-rozliseni">Rozlišení FFT určuje délka záznamu</h3>
+\[ \Delta f = \frac{f_{vz}}{N} = \frac{1}{T_z} \]
+<p>\( \Delta f \) je krok kmitočtu v Hz, \( f_{vz} \) vzorkovací kmitočet, \( N \) počet vzorků a \( T_z \) délka záznamu v sekundách. Složky bližší než \( \Delta f \) splynou v jednu. Největší kmitočet ve spektru je \( f_{vz}/2 \).</p>
+<div class="box example"><p>Mají se rozlišit složky 50 Hz a 52 Hz, \( f_{vz} = 10\unit{kHz} \). Zvolíme \( \Delta f = 1\unit{Hz} \):</p>
+\[ \begin{aligned} N &= \frac{f_{vz}}{\Delta f} = \frac{10\,000}{1} = 10\,000 \\[10pt] T_z &= \frac{N}{f_{vz}} = \frac{10\,000}{10\,000} = 1\unit{s} \\[10pt] f_{max} &= \frac{f_{vz}}{2} = 5\unit{kHz} \end{aligned} \]</div>
+<p>Kmitočty nad \( f_{vz}/2 \) by se ve spektru objevily na špatném místě (<a href="#ad-prevod-vzorkovani">aliasing</a>). Proto je před A/D převodníkem vždy antialiasingový filtr.</p>
+<details><summary>Navíc: únik ve spektru a okna</summary><div>
+<p>Podle přednášky není součástí zkoušky. Když záznam neobsahuje celý počet period, rozloží se jedna složka do více sousedních čar. Tomu se říká <b>únik</b> (leakage).</p>
+<p>Únik zmenší delší záznam nebo <b>okno</b>: vzorky se před výpočtem vynásobí křivkou, která na okrajích klesá k nule. Hannovo okno se hodí pro obecné signály, okno flat-top pro přesné měření amplitudy.</p></div></details>
+
+<h3 id="spektrum-am">Amplitudová modulace vytvoří dvě postranní čáry</h3>
+<p>Při <b>amplitudové modulaci</b> (AM) se amplituda <b>nosného signálu</b> \( U_n \) s kmitočtem \( f_n \) mění podle pomalého modulačního signálu s amplitudou \( U_m \) a kmitočtem \( f_m \). Poměr amplitud je <b>hloubka modulace</b>:</p>
+\[ m = \frac{U_m}{U_n}\cdot100 = \frac{U_{max} - U_{min}}{U_{max} + U_{min}}\cdot100\ [\%] \]
+<p>\( U_{max} \) a \( U_{min} \) je největší a nejmenší amplituda modulovaného signálu. Obě dosaď jako amplitudy, nebo obě jako mezivrcholové hodnoty.</p>
+<div class="card"><h4>Interaktivně: hloubka modulace</h4>
+<p>První graf je průběh v čase, druhý <b>lichoběžník</b> (osciloskop v režimu XY, na vodorovné ose je modulační signál), třetí spektrum. \( U_n = 2\unit{V} \), \( f_n = 100\unit{kHz} \), \( f_m = 5\unit{kHz} \).</p>
+<div id="amCtl"></div><div class="g3"><div id="amT"></div><div id="amX"></div><div id="amF"></div></div><p class="out" id="amOut" aria-live="polite"></p></div>
+<p>Ve spektru jsou tři čáry: nosná \( f_n \) s amplitudou \( U_n \) a postranní čáry \( f_n - f_m \) a \( f_n + f_m \), každá s amplitudou \( m\,U_n/2 \) (\( m \) jako číslo, ne v procentech). Čára na samotném \( f_m \) tam není.</p>
+<div class="box example"><p>Z průběhu: \( U_{max} = 4{,}5\unit{V} \), \( U_{min} = 1{,}5\unit{V} \), \( f_n = 200\unit{kHz} \), \( f_m = 4\unit{kHz} \).</p>
+\[ \begin{aligned} m &= \frac{4{,}5 - 1{,}5}{4{,}5 + 1{,}5}\cdot100 = 50\unit{\%} \\[10pt] U_n &= \frac{U_{max} + U_{min}}{2} = 3\unit{V} \\[10pt] U_{post} &= \frac{m\cdot U_n}{2} = \frac{0{,}5\cdot3}{2} = 0{,}75\unit{V} \end{aligned} \]
+<p>Spektrum: 196 kHz (0,75 V), 200 kHz (3 V), 204 kHz (0,75 V).</p></div>
+<h4 id="spektrum-fm">Kmitočtová modulace</h4>
+<p>Při <b>kmitočtové modulaci</b> (FM) zůstává amplituda stálá a mění se kmitočet nosného signálu:</p>
+<div id="fmT"></div>
+<p>Největší odchylka od \( f_n \) je <b>kmitočtový zdvih</b> \( \Delta F \). Závisí jen na amplitudě modulačního signálu. <b>Modulační index</b> je</p>
+\[ m_f = \frac{\Delta F}{f_m} \]
+<p>Oba kmitočty dosaď ve stejné jednotce, index je bez jednotky. Pro \( \Delta F = 75\unit{kHz} \) a \( f_m = 15\unit{kHz} \) je \( m_f = 5 \). Spektrum FM má více postranních čar s rozestupem \( f_m \).</p>
+
+<h3 id="spektrum-heterodyn">Heterodynní analyzátor posouvá signál na pevný filtr</h3>
+<p>Přelaďovat úzký filtr v širokém rozsahu je obtížné. Heterodynní analyzátor má proto filtr pevný a přelaďuje oscilátor:</p>
+<div class="dg-wide" data-blocks='{"w":960,"h":290,"alt":"Blokové schéma heterodynního spektrálního analyzátoru","nodes":{"x":{"x":16,"y":60,"t":"io","label":"f_{sig}"},"v":{"x":180,"y":60,"label":"vstupní filtr"},"m":{"x":400,"y":60,"label":"směšovač","hot":true},"f":{"x":620,"y":60,"label":"mezifrekvenční filtr"},"e":{"x":840,"y":60,"label":"detektor obálky"},"o":{"x":400,"y":165,"label":"laditelný oscilátor"},"p":{"x":180,"y":165,"label":"generátor pily"},"w":{"x":840,"y":165,"label":"video filtr"},"d":{"x":620,"y":165,"label":"displej"}},"edges":[["x","v"],["v","m"],["m","f"],["f","e"],["e","w"],["w","d"],["p","o"],["o","m",{"label":"f_{LO}"}],["p","d",{"via":[[180,250],[620,250]]}]]}'></div>
+<ol class="steps">
+<li><b>Vstupní filtr</b> odstraní kmitočty, které by směšovač převedl na stejné místo jako měřený signál.</li>
+<li><b>Směšovač</b> vynásobí vstup se signálem oscilátoru. Vzniknou součty a rozdíly kmitočtů.</li>
+<li><b>Mezifrekvenční filtr</b> propustí jen pevný kmitočet \( f_{MF} \). Jeho šířka je <b>RBW</b> (Resolution Bandwidth), tedy kmitočtové rozlišení.</li>
+<li><b>Detektor obálky</b> určí velikost složky.</li>
+<li><b>Video filtr</b> je dolní propust, která vyhladí šum na displeji. Jeho šířka je <b>VBW</b>.</li>
+<li><b>Generátor pily</b> přelaďuje oscilátor a současně posouvá bod na vodorovné ose displeje.</li>
+</ol>
+\[ f_{MF} = |f_{sig} - f_{LO}| \]
+<div class="box example"><p>Filtr má \( f_{MF} = 10{,}7\unit{MHz} \), oscilátor je nad měřeným kmitočtem. Pro zobrazení složky 100 MHz se naladí na</p>
+\[ \begin{aligned} f_{LO} &= f_{sig} + f_{MF} \\[10pt] &= 100 + 10{,}7 = 110{,}7\unit{MHz} \end{aligned} \]
+<p>Stejný rozdíl dá i signál \( 110{,}7 + 10{,}7 = 121{,}4\unit{MHz} \). Ten musí odstranit vstupní filtr.</p></div>
+<div class="card"><h4>Interaktivně: šířka filtru RBW</h4>
+<p>Na vstupu jsou dvě složky: 1000 kHz (0 dBm) a 1030 kHz (−20 dBm). Zmenšuj RBW, dokud se slabší složka neoddělí. Sleduj i šumové pozadí.</p>
+<div id="rbCtl"></div><div id="rbPlot"></div><p class="out" id="rbOut" aria-live="polite"></p></div>
+<p>Užší filtr lépe rozlišuje a sníží šumové pozadí, desetkrát menší RBW o 10 dB. Déle se ale ustaluje, proto měření trvá déle.</p>
+<div class="g2">
+<div class="card"><h4>Výhody</h4><ul><li>rozsah od jednotek Hz do desítek GHz</li><li>velký dynamický rozsah a citlivost</li></ul></div>
+<div class="card"><h4>Nevýhody</h4><ul><li>neměří fázi</li><li>nezachytí jednorázový děj, kmitočty prochází postupně</li><li>na nízkých kmitočtech je pomalý</li><li>rušivé složky ze směšovače</li></ul></div>
+</div>
+
+<h3 id="spektrum-fft">FFT analyzátor spektrum vypočítá</h3>
+<div class="dg-wide" data-blocks='{"w":1000,"h":120,"alt":"Blokové schéma FFT analyzátoru","nodes":{"x":{"x":16,"y":60,"t":"io","label":"u(t)"},"v":{"x":165,"y":60,"label":"antialiasing filtr"},"a":{"x":365,"y":60,"label":"A/D převodník"},"m":{"x":565,"y":60,"label":"paměť"},"f":{"x":765,"y":60,"label":"výpočet FFT","hot":true},"d":{"x":920,"y":60,"t":"io","side":"right","label":"displej"}},"edges":[["x","v"],["v","a"],["a","m"],["m","f"],["f","d"]]}'></div>
+<p>Všechny kmitočty vypočítá z jednoho záznamu, proto zachytí i jednorázový děj a dá amplitudu i fázi. A/D převodník má 16 až 24 bitů, obvykle sigma-delta.</p>
+<h4 id="spektrum-typy">Srovnání analyzátorů</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Typ</th><th>Princip</th><th>Rozsah</th><th>Použití</th></tr></thead><tbody>
+<tr><td><b>bez přeměny kmitočtu</b></td><td>laditelná pásmová propust, nebo sada propustí</td><td>10 Hz až 100 kHz</td><td>jednoduchá nízkofrekvenční měření</td></tr>
+<tr><td><b>heterodynní</b></td><td>směšování na pevnou mezifrekvenci</td><td>do desítek až stovek GHz</td><td>telekomunikace, elektromagnetická kompatibilita</td></tr>
+<tr><td><b>FFT</b></td><td>vzorkování a výpočet DFT</td><td>0 až desítky MHz</td><td>zvuk, vibrace, číslicové signály</td></tr>
+<tr><td><b>kombinovaný</b></td><td>směšovač posune pásmo dolů, zbytek spočítá FFT</td><td>jako heterodynní</td><td>dnešní vysokofrekvenční analyzátory</td></tr>
+</tbody></table></div>
+
+<h3 id="spektrum-nastaveni">Nastavení a parametry analyzátoru</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Nastavení</th><th>Význam</th></tr></thead><tbody>
+<tr><td><b>START, STOP</b></td><td>první a poslední zobrazený kmitočet</td></tr>
+<tr><td><b>CENTER</b></td><td>střed obrazu, (START + STOP) / 2</td></tr>
+<tr><td><b>SPAN</b></td><td>zobrazený rozsah, STOP − START</td></tr>
+<tr><td><b>REFERENCE LEVEL</b></td><td>úroveň horního okraje obrazu</td></tr>
+<tr><td><b>RBW</b></td><td>šířka mezifrekvenčního filtru, tedy rozlišení</td></tr>
+<tr><td><b>VBW</b></td><td>šířka video filtru, tedy vyhlazení</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Dynamický rozsah</b> \( DR = 20\log(U_{max}/U_{min}) \) v dB: od šumu po největší nezkreslený signál, obvykle nad 100 dB.</li>
+<li><b>SFDR</b> (Spurious Free Dynamic Range): rozdíl mezi největším signálem a nejvyšší rušivou složkou, 80 až 140 dB.</li>
+</ul>
+
+<h3 id="spektrum-zkresleni">Zkreslení udává velikost vyšších harmonických</h3>
+<p>Zkreslený sinus obsahuje kromě <b>základní harmonické</b> \( U_1 \) i složky na násobcích jejího kmitočtu \( U_2, U_3\dots \) <b>Činitel harmonického zkreslení</b> THD (také \( k_1 \)) je</p>
+\[ THD = k_1 = \frac{\sqrt{U_2^2 + U_3^2 + U_4^2 + \dots}}{U_1}\cdot100\ [\%] \]
+<p>Všechna napětí dosaď ve voltech (ne v decibelech), všechna jako efektivní hodnoty, nebo všechna jako amplitudy. Druhý činitel má ve jmenovateli celý signál:</p>
+\[ k_2 = \frac{\sqrt{U_2^2 + U_3^2 + \dots}}{\sqrt{U_1^2 + U_2^2 + U_3^2 + \dots}}\cdot100\ [\%] \]
+<div class="card"><h4>Interaktivně: skládání harmonických</h4>
+<p>Základní harmonická má 1 V. Přidávej 2. a 3. harmonickou a sleduj průběh, spektrum a oba činitele.</p>
+<div id="thCtl"></div><div class="g2"><div id="thT"></div><div id="thF"></div></div><p class="out" id="thOut" aria-live="polite"></p></div>
+<div class="box example"><p>Spektrum ukazuje 1. harmonickou 0 dBV, 2. harmonickou −30 dBV a 3. harmonickou −40 dBV.</p>
+<ol class="steps">
+<li>Převod na napětí \( U = 10^{L/20} \):
+\[ \begin{aligned} U_1 &= 10^{0} = 1\unit{V} \\[10pt] U_2 &= 10^{-30/20} = 0{,}0316\unit{V} \\[10pt] U_3 &= 10^{-40/20} = 0{,}0100\unit{V} \end{aligned} \]</li>
+<li>Dosazení:
+\[ \begin{aligned} THD &= \frac{\sqrt{0{,}0316^2 + 0{,}0100^2}}{1}\cdot100 \\[10pt] &= 3{,}3\unit{\%} \end{aligned} \]</li>
+</ol>
+<p>Pro THD stačí poměry, proto jde stejně počítat i z hodnot v dBm: \( U_k/U_1 = 10^{(L_k - L_1)/20} \).</p></div>
+<h4 id="spektrum-zkreslomer">Zkresloměr odfiltruje základní harmonickou</h4>
+<div class="dg-wide" data-blocks='{"w":800,"h":120,"alt":"Blokové schéma zkresloměru","nodes":{"x":{"x":16,"y":60,"t":"io","label":"u(t)"},"v":{"x":175,"y":60,"label":"dělič, předzesilovač"},"z":{"x":400,"y":60,"label":"pásmová zádrž","hot":true},"m":{"x":625,"y":60,"label":"TRMS voltmetr"}},"edges":[["x","v"],["v","z"],["z","m"]]}'></div>
+<ol class="steps">
+<li>Zádrž je přemostěná. Voltmetr měří celý signál a jeho údaj se nastaví na 100 %.</li>
+<li>Zádrž se zařadí a naladí na nejmenší údaj. Tím zmizí základní harmonická a voltmetr ukáže zkreslení v procentech.</li>
+</ol>
+<p>Přístroj tedy porovnává vyšší harmonické s <b>celým</b> signálem, což je \( k_2 \). Pro malé zkreslení je rozdíl zanedbatelný: pro \( k_1 = 10\unit{\%} \) je \( k_2 = 9{,}95\unit{\%} \).</p>
+<ul class="take">
+<li>FFT: \( \Delta f = f_{vz}/N \), největší kmitočet \( f_{vz}/2 \).</li>
+<li>Heterodynní: směšovač, mezifrekvenční filtr (RBW), detektor, video filtr. Neměří fázi.</li>
+<li>AM: nosná \( U_n \) a dvě postranní čáry \( mU_n/2 \) ve vzdálenosti \( f_m \).</li>
+<li>THD: decibely nejdřív převést na napětí, pak dosadit.</li>
 </ul>
 </div>
 </section>

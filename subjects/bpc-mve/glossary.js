@@ -72,5 +72,20 @@ Studovna.glossary = {
   'šířka pásma': 'Kmitočet, při kterém přenos klesne o 3 dB, tedy na 70,7 %.',
   'Šířka pásma': 'Kmitočet, při kterém přenos klesne o 3 dB, tedy na 70,7 %.',
   'Hallova sonda': 'Snímač, jehož výstupní napětí je úměrné magnetickému poli, i stejnosměrnému.',
-  'Hallovou sondou': 'Snímač, jehož výstupní napětí je úměrné magnetickému poli, i stejnosměrnému.'
+  'Hallovou sondou': 'Snímač, jehož výstupní napětí je úměrné magnetickému poli, i stejnosměrnému.',
+  'dBm': 'Výkonová úroveň vztažená k 1 mW.',
+  'dBµ': 'Výkonová úroveň vztažená k 1 µW.',
+  'dBV': 'Napěťová úroveň vztažená k 1 V, počítá se z efektivní hodnoty.',
+  'dBmV': 'Napěťová úroveň vztažená k 1 mV, počítá se z efektivní hodnoty.',
+  'DFT': 'Diskrétní Fourierova transformace, výpočet spektra ze vzorků.',
+  'THD': 'Činitel harmonického zkreslení: vyšší harmonické vůči základní.',
+  'RBW': 'Šířka mezifrekvenčního filtru analyzátoru, kmitočtové rozlišení.',
+  'VBW': 'Šířka video filtru analyzátoru, vyhlazení šumu.',
+  'SFDR': 'Odstup největšího signálu od nejvyšší rušivé složky v dB.',
+  'směšovač': 'Obvod, který násobí dva signály a vytvoří součty a rozdíly jejich kmitočtů.',
+  'Směšovač': 'Obvod, který násobí dva signály a vytvoří součty a rozdíly jejich kmitočtů.',
+  'mezifrekvenci': 'Pevný kmitočet, na který směšovač převádí měřený signál.',
+  'TRMS': 'Skutečná efektivní hodnota, platí pro každý průběh.',
+  'AM': 'Amplitudová modulace: mění se amplituda nosného signálu.',
+  'FM': 'Kmitočtová modulace: mění se kmitočet nosného signálu.'
 };
