@@ -58,5 +58,19 @@ Studovna.glossary = {
   'Zemní smyčka': 'Spojení dvou uzemněných míst s různým potenciálem, teče jím rušivý proud.',
   'galvanické oddělení': 'Přenos signálu nebo energie bez vodivého spojení, například transformátorem nebo optočlenem.',
   'optočleny': 'Součástky, které přenesou signál světlem bez vodivého spojení.',
-  'Pt100': 'Platinový odporový snímač teploty, 100 Ω při 0 °C.'
+  'Pt100': 'Platinový odporový snímač teploty, 100 Ω při 0 °C.',
+  'glitch': 'Krátký nežádoucí impulz v signálu.',
+  'V/dílek': 'Citlivost osciloskopu: kolik voltů odpovídá jednomu dílku na výšku.',
+  's/dílek': 'Časová základna: kolik sekund odpovídá jednomu dílku na šířku.',
+  'DSO': 'Základní číslicový (paměťový) osciloskop.',
+  'DPO': 'Číslicový osciloskop se souběžným zpracováním a řízeným jasem.',
+  'MSO': 'Osciloskop s analogovými i číslicovými vstupy.',
+  'SRS': 'Sekvenční vzorkování v ekvivalentním čase.',
+  'RRS': 'Náhodné vzorkování v ekvivalentním čase.',
+  'Hold-off': 'Doba po spuštění, kdy osciloskop další spouštěcí podmínku ignoruje.',
+  'FFT': 'Rychlý výpočet spektra ze vzorků signálu.',
+  'šířka pásma': 'Kmitočet, při kterém přenos klesne o 3 dB, tedy na 70,7 %.',
+  'Šířka pásma': 'Kmitočet, při kterém přenos klesne o 3 dB, tedy na 70,7 %.',
+  'Hallova sonda': 'Snímač, jehož výstupní napětí je úměrné magnetickému poli, i stejnosměrnému.',
+  'Hallovou sondou': 'Snímač, jehož výstupní napětí je úměrné magnetickému poli, i stejnosměrnému.'
 };

@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a> a <a href="#napeti">Voltmetry a multimetry</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a> a <a href="#sonda">Osciloskopická sonda</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -851,6 +851,184 @@
 <li>Levný přístroj násobí střední hodnotu 1,111, správně měří jen sinus. True RMS měří každý průběh.</li>
 <li>Sériové rušení 50 Hz potlačí integrační doba v násobcích 20 ms.</li>
 <li>Souhlasné rušení potlačí přerušení zemní smyčky: baterie, GUARD, galvanické oddělení.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 7. OSCILOSKOP ===================== -->
+<section id="osciloskop" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 5 (číslicové osciloskopy). Příklady a ukázky vlastní, doplněn vztah mezi dobou náběhu a šířkou pásma.</span></div>
+<h2>Osciloskop kreslí průběh napětí v čase, správný obraz závisí na nastavení</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Číslicový osciloskop napětí vzorkuje, ukládá do paměti a zobrazí jako graf \( u(t) \).
+<dl><dt>Velikost</dt><dd>Počet dílků na výšku krát citlivost [V/dílek].</dd>
+<dt>Čas</dt><dd>Počet dílků na šířku krát časová základna [s/dílek].</dd>
+<dt>Klid</dt><dd>Obraz stojí, jen když spouštění začíná vždy ve stejném místě průběhu.</dd></dl></div>
+
+<h3 id="osciloskop-schema">Signál projde zesilovačem, A/D převodníkem a pamětí na displej</h3>
+<div class="dg-wide" data-blocks='{"w":840,"h":220,"alt":"Blokové schéma číslicového osciloskopu","nodes":{"x":{"x":16,"y":60,"t":"io","label":"u(t)"},"v":{"x":165,"y":60,"label":"vstupní obvody"},"a":{"x":360,"y":60,"label":"A/D převodník","hot":true},"p":{"x":555,"y":60,"label":"předzpracování"},"m":{"x":750,"y":60,"label":"paměť"},"s":{"x":165,"y":165,"label":"spouštění"},"c":{"x":360,"y":165,"label":"časová základna"},"d":{"x":555,"y":165,"label":"displej"},"z":{"x":750,"y":165,"label":"zpracování"}},"edges":[["x","v"],["v","a"],["a","p"],["p","m"],["m","z"],["z","d"],["v","s"],["s","c"],["c","a"]]}'></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Blok</th><th>Co dělá</th></tr></thead><tbody>
+<tr><td><b>vstupní obvody</b> (vertikální systém)</td><td>upraví velikost signálu, nastavuje se citlivost, posun a vazba</td></tr>
+<tr><td><b>A/D převodník</b></td><td>obvykle 8 bitů, paralelní, protože je nejrychlejší</td></tr>
+<tr><td><b>předzpracování</b></td><td>vybere, které vzorky se uloží (režim sběru dat)</td></tr>
+<tr><td><b>paměť</b></td><td>ukládá vzorky stále dokola, proto jde zobrazit i děj před spuštěním</td></tr>
+<tr><td><b>spouštění</b> (trigger)</td><td>určí okamžik, ke kterému se obraz vztahuje</td></tr>
+<tr><td><b>časová základna</b> (horizontální systém)</td><td>určí délku záznamu a vzorkovací kmitočet</td></tr>
+<tr><td><b>zpracování</b></td><td>spojí vzorky čarou, spočítá parametry, FFT, součet kanálů</td></tr>
+</tbody></table></div>
+<p><b>Vazba vstupu:</b> DC propustí celý signál, AC odstraní stejnosměrnou složku, GND ukáže polohu nuly. <b>Vstupní impedance</b> je 1 MΩ paralelně s 5 až 50 pF. Pro kmitočty v GHz se přepíná na 50 Ω, aby odpovídala koaxiálnímu kabelu.</p>
+
+<h3 id="osciloskop-odecitani">Údaj je počet dílků krát nastavení</h3>
+<p>Obrazovka má obvykle 8 dílků na výšku a 10 na šířku. Citlivost je 2 V/dílek a časová základna 50 µs/dílek:</p>
+<div id="osRead"></div>
+<div class="box example"><p>Od nejnižšího po nejvyšší bod je 6 dílků, jedna perioda zabírá 4 dílky:</p>
+\[ \begin{aligned} U_{pp} &= 6\cdot2 = 12\unit{V} \\[10pt] U_m &= \frac{U_{pp}}{2} = 6\unit{V} \\[10pt] T &= 4\cdot50 = 200\unit{\mu s} \\[10pt] f &= \frac{1}{T} = \frac{1}{200\cdot10^{-6}} = 5\unit{kHz} \end{aligned} \]</div>
+<div class="card"><h4>Interaktivně: nastavení citlivosti a časové základny</h4>
+<p>Vstupní sinus má \( U_{pp} = 8\unit{V} \) a kmitočet 1 kHz. Nastav obraz tak, aby zabíral většinu výšky a byly vidět 2 až 4 periody.</p>
+<div id="osCtl"></div><div id="osPlot"></div><p class="out" id="osOut" aria-live="polite"></p></div>
+<p>Při malé citlivosti (velké V/dílek) je průběh nízký a využije se jen část úrovní A/D převodníku. Při příliš velké citlivosti se průběh ořízne.</p>
+<p>Další možnosti odečtu jsou <b>kurzory</b>, které se ručně přiloží k průběhu, a <b>automatické měření</b>, které hodnotu vypočítá ze vzorků.</p>
+
+<h3 id="osciloskop-pasmo">Šířka pásma určuje, jak rychlý signál se zobrazí správně</h3>
+<p><b>Šířka pásma</b> \( BW \) je kmitočet, při kterém se sinus zobrazí jen se 70,7 % skutečné velikosti, tedy s poklesem o 3 dB. Osciloskop se chová jako dolní propust.</p>
+<div class="box tip"><p>Pravidlo: šířka pásma má být aspoň <b>pětkrát větší</b> než nejvyšší harmonická složka signálu.</p></div>
+<div class="card"><h4>Interaktivně: obdélník 10 MHz</h4>
+<p>Zmenšuj šířku pásma a sleduj, jak se hrany zpomalují. Ukázka počítá s dolní propustí 1. řádu.</p>
+<div id="bwCtl"></div><div id="bwPlot"></div><p class="out" id="bwOut" aria-live="polite"></p></div>
+<p><b>Doba náběhu</b> \( t_r \) je čas, za který hrana vzroste z 10 % na 90 %. Pro dolní propust 1. řádu platí</p>
+\[ t_r = \frac{0{,}35}{BW} \]
+<p>\( BW \) se dosazuje v hertzech a \( t_r \) vyjde v sekundách. Osciloskop s \( BW = 100\unit{MHz} \) má \( t_r = 0{,}35/10^8 = 3{,}5\unit{ns} \), kratší hranu věrně neukáže.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Další parametr</th><th>Obvyklá hodnota</th></tr></thead><tbody>
+<tr><td>počet kanálů</td><td>2 nebo 4 analogové</td></tr>
+<tr><td>vzorkovací kmitočet</td><td>jednotky až stovky GSa/s</td></tr>
+<tr><td>citlivost</td><td>od 1 mV/dílek do desítek V/dílek</td></tr>
+<tr><td>chyba napětí</td><td>1 až 3 %</td></tr>
+<tr><td>chyba času</td><td>0,01 až 0,1 %</td></tr>
+</tbody></table></div>
+<p>Čas a kmitočet tedy osciloskop měří mnohem přesněji než napětí.</p>
+
+<h3 id="osciloskop-vzorkovani">Délka záznamu a paměť omezují vzorkovací kmitočet</h3>
+\[ N = f_{vz}\cdot t\cdot a \qquad f_{vz} = \frac{N}{t\cdot a} \]
+<p>\( N \) je počet vzorků v paměti, \( f_{vz} \) vzorkovací kmitočet v Sa/s, \( t \) časová základna v s/dílek a \( a \) počet dílků na šířku.</p>
+<div class="box example"><p>Paměť \( N = 1\unit{MSa} \), časová základna 2 ms/dílek, 10 dílků:</p>
+\[ f_{vz} = \frac{N}{t\cdot a} = \frac{10^6}{2\cdot10^{-3}\cdot10} = 50\unit{MSa/s} \]
+<p>I když přístroj umí 1 GSa/s, při tomto nastavení vzorkuje dvacetkrát pomaleji. Signál nad 25 MHz způsobí aliasing.</p></div>
+<h4 id="osciloskop-typy-vzorkovani">Vzorkování v reálném a ekvivalentním čase</h4>
+<p>Periodický signál jde poskládat z více period. Stačí pak vzorkovat pomaleji, než žádá vzorkovací teorém. Nahoře je <b>sekvenční vzorkování</b>: v každé periodě jeden vzorek, pokaždé o kousek později. Dole je průběh z nich složený.</p>
+<div id="eqTop"></div><div id="eqBot"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Způsob</th><th>Princip</th><th>Výhody</th><th>Nevýhody</th></tr></thead><tbody>
+<tr><td><b>v reálném čase</b></td><td>všechny vzorky z jednoho průběhu</td><td>jediný zachytí jednorázový děj, ukáže i děj před spuštěním</td><td>potřebuje rychlý převodník a velkou paměť</td></tr>
+<tr><td><b>ekvivalentní sekvenční</b> (SRS)</td><td>po každém spuštění jeden vzorek s rostoucím zpožděním</td><td>stačí nízký vzorkovací kmitočet, přesné časové intervaly</td><td>jen periodický signál, neukáže děj před spuštěním, pomalé</td></tr>
+<tr><td><b>ekvivalentní náhodné</b> (RRS)</td><td>vzorky v náhodných okamžicích, měří se jejich poloha vůči spuštění</td><td>ukáže i děj před spuštěním, rychlejší než sekvenční</td><td>jen periodický signál, vadí kolísání periody</td></tr>
+</tbody></table></div>
+
+<h3 id="osciloskop-sber">Režim sběru určuje, co se ze vzorků uloží</h3>
+<p>Při pomalé časové základně osciloskop vzorkuje rychleji, než je potřeba. Na jeden bod obrazu připadá mnoho vzorků. Všechny grafy ukazují stejný pomalý sinus se šumem, který mezi záznamy trochu kolísá nahoru a dolů. V prvním záznamu je krátký impulz v čase 6,3 dílku:</p>
+<div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,max(260px,30%)),1fr))">
+<div class="card"><h4>Standardní (sample)</h4><div id="acS"></div><p>Uloží jeden vzorek z každého intervalu. <b>Krátký impulz se může ztratit.</b></p></div>
+<div class="card"><h4>Detekce špiček (peak detect)</h4><div id="acP"></div><p>Uloží minimum a maximum. Impulz zachytí, zobrazí ale i všechen šum.</p></div>
+<div class="card"><h4>Vysoké rozlišení (hi-res)</h4><div id="acH"></div><p>Uloží průměr sousedních vzorků. Zmenší šum i u jednorázového děje, omezí šířku pásma.</p></div>
+<div class="card"><h4>Průměrování (average)</h4><div id="acA"></div><p>Průměr z 16 průběhů po sobě. Jen pro periodický signál, šířku pásma nemění.</p></div>
+<div class="card"><h4>Obálka (envelope)</h4><div id="acE"></div><p>Minimum a maximum z 16 průběhů. Ukáže kolísání signálu, ne jeho tvar.</p></div>
+</div>
+
+<h3 id="osciloskop-spousteni">Spouštění zastaví obraz</h3>
+<p>Osciloskop čeká na <b>spouštěcí podmínku</b>. Nejčastěji je to průchod signálu zvolenou <b>úrovní</b> zvoleným směrem (<b>hranou</b>). Tento okamžik leží u číslicového osciloskopu uprostřed obrazovky.</p>
+<div class="card"><h4>Interaktivně: úroveň a hrana</h4>
+<p>Posouvej úroveň (čárkovaně) a přepni hranu. Sleduj, kde průběh prochází středem. Vyjeď s úrovní nad průběh.</p>
+<div id="trCtl"></div><div id="trPlot"></div><p class="out" id="trOut" aria-live="polite"></p></div>
+<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Způsob spouštění</th><th>Chování</th></tr></thead><tbody>
+<tr><td><b>normální</b></td><td>zobrazí průběh jen po splnění podmínky, jinak čeká</td></tr>
+<tr><td><b>automatické</b></td><td>zobrazuje stále, i bez splněné podmínky</td></tr>
+<tr><td><b>jednorázové</b> (single)</td><td>počká na podmínku, zobrazí jeden průběh a zastaví se</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Zdroj</b> spouštění je měřený signál (interní), nebo signál na vstupu EXT (externí).</li>
+<li><b>Podmínka</b> může být i délka pulzu, kombinace logických stavů nebo maska.</li>
+<li><b>Hold-off</b> po spuštění na zvolenou dobu zablokuje další spuštění. Hodí se pro skupiny pulzů, například číslicová data.</li>
+</ul>
+
+<h3 id="osciloskop-druhy">DSO, DPO a MSO</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Druh</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td><b>DSO</b> (Digital Storage)</td><td>základní číslicový osciloskop, zpracovává data postupně</td></tr>
+<tr><td><b>DPO</b> (Digital Phosphor)</td><td>zpracovává data souběžně, jas ukazuje četnost, větší šance zachytit krátký impulz</td></tr>
+<tr><td><b>MSO</b> (Mixed Signal)</td><td>osciloskop s logickým analyzátorem, 2 až 4 analogové a typicky 16 číslicových vstupů</td></tr>
+</tbody></table></div>
+<p>Vzorky se na displeji spojují <b>lineárně</b> (úsečkami, potřebuje hodně vzorků) nebo funkcí <b>sin(x)/x</b>. Ta je správná jen při dodržení vzorkovacího teorému, jinak vytvoří umělé překmity.</p>
+<p>Proti analogovému osciloskopu číslicový ukáže i děj před spuštěním, zachytí jednorázový děj a data uloží. Nevýhodou je aliasing a omezené rozlišení A/D převodníku.</p>
+<ul class="take">
+<li>Napětí = dílky × V/dílek, čas = dílky × s/dílek.</li>
+<li>Šířka pásma: pokles na 70,7 % (−3 dB), volí se aspoň 5× větší než nejvyšší harmonická.</li>
+<li>Vzorkovací kmitočet omezuje paměť: \( f_{vz} = N/(t\cdot a) \).</li>
+<li>Jednorázový děj zachytí jen vzorkování v reálném čase.</li>
+<li>Krátký impulz najde detekce špiček, šum periodického signálu zmenší průměrování.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 8. SONDA ===================== -->
+<section id="sonda" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 5 (sondy a jejich kompenzace). Příklady vlastní, doplněn výpočet vstupní kapacity sondy.</span></div>
+<h2>Sonda 1 : 10 zmenší zatížení obvodu, musí ale být kompenzovaná</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Vstup osciloskopu s kabelem zatěžuje měřený obvod hlavně kapacitou. Pasivní sonda je dělič, který zátěž zmenší desetkrát.
+<dl><dt>Dělicí poměr</dt><dd>Na vstupu osciloskopu je desetina napětí, údaj se násobí deseti.</dd>
+<dt>Kompenzace</dt><dd>Kondenzátor v sondě nastaví stejný dělicí poměr pro všechny kmitočty.</dd></dl></div>
+
+<h3 id="sonda-schema">Sonda je odporový a kapacitní dělič</h3>
+<div class="scroll"><svg class="sch" viewBox="0 0 480 215" style="width:100%;min-width:460px;max-width:600px" role="img" aria-label="Pasivní sonda s R1 a C1, kapacita kabelu a vstupní odpor a kapacita osciloskopu"><path class="sch-w" d="M40 80H90V50H120M160 50H190V80M90 80V110H120M160 110H190V80H410V95M250 80V95M330 80V95M410 135V170H40M250 135V170M330 135V170"/><use href="#sch-term" x="40" y="80"/><use href="#sch-term" x="40" y="170"/><use href="#sch-res" x="120" y="50" transform="rotate(-90 120 50)"/><use href="#sch-cap" class="hot" x="120" y="110" transform="rotate(-90 120 110)"/><use href="#sch-cap" x="250" y="95"/><use href="#sch-res" x="330" y="95"/><use href="#sch-cap" x="410" y="95"/>
+<g class="sch-n"><circle cx="90" cy="80" r="2.6"/><circle cx="190" cy="80" r="2.6"/><circle cx="250" cy="80" r="2.6"/><circle cx="330" cy="80" r="2.6"/><circle cx="250" cy="170" r="2.6"/><circle cx="330" cy="170" r="2.6"/><path d="M40 158L36 148H44Z"/><path d="M450 158L446 148H454Z"/></g><path class="sch-w" d="M40 94V148M450 88V148"/>
+<text class="sch-tag" x="140" y="35" text-anchor="middle">R<tspan dy="3" font-size="11">1</tspan></text><text class="sch-tag" x="140" y="142" text-anchor="middle">C<tspan dy="3" font-size="11">1</tspan></text><text class="sch-tag" x="266" y="119">C<tspan dy="3" font-size="11">K</tspan></text><text class="sch-tag" x="342" y="119">R<tspan dy="3" font-size="11">i</tspan></text><text class="sch-tag" x="426" y="119" >C<tspan dy="3" font-size="11">i</tspan></text><text x="48" y="126">u<tspan dy="3" font-size="11">1</tspan></text><text x="457" y="126">u<tspan dy="3" font-size="11">2</tspan></text><text class="sch-note" x="140" y="196" text-anchor="middle">sonda</text><text class="sch-note" x="250" y="196" text-anchor="middle">kabel</text><text class="sch-note" x="370" y="196" text-anchor="middle">osciloskop</text></svg></div>
+<ul>
+<li>\( R_1 \), \( C_1 \) jsou v sondě, \( C_1 \) je nastavitelný.</li>
+<li>\( C_K \) je kapacita kabelu.</li>
+<li>\( R_i \), \( C_i \) jsou vstupní odpor a kapacita osciloskopu.</li>
+</ul>
+<p>Pro stejnosměrné napětí a nízké kmitočty rozhodují odpory, pro vysoké kmitočty kapacity:</p>
+\[ \frac{u_2}{u_1} = \frac{R_i}{R_1 + R_i} \qquad \frac{u_2}{u_1} = \frac{C_1}{C_1 + C_i + C_K} \]
+<p>Aby byly oba poměry stejné, musí platit <b>podmínka kompenzace</b>:</p>
+\[ R_1\cdot C_1 = R_i\,(C_i + C_K) \]
+<p>Odpory dosaď ve stejné jednotce, kapacity také. Dělicí poměr pak nezávisí na kmitočtu.</p>
+
+<h3 id="sonda-vypocet">Výpočet sondy 1 : 10</h3>
+<div class="box example"><p>Osciloskop má \( R_i = 1\unit{MΩ} \) a \( C_i = 15\unit{pF} \), kabel \( C_K = 60\unit{pF} \).</p>
+<ol class="steps">
+<li>Odpor sondy z dělicího poměru 1 : 10:
+\[ \begin{aligned} \frac{R_i}{R_1 + R_i} &= \frac{1}{10} \\[10pt] R_1 &= 9\cdot R_i = 9\unit{MΩ} \end{aligned} \]</li>
+<li>Kapacita sondy z podmínky kompenzace:
+\[ \begin{aligned} C_1 &= \frac{R_i\,(C_i + C_K)}{R_1} \\[10pt] &= \frac{1\cdot(15 + 60)}{9} = 8{,}33\unit{pF} \end{aligned} \]</li>
+<li>Vstupní odpor a kapacita, které vidí měřený obvod:
+\[ \begin{aligned} R_{vst} &= R_1 + R_i = 10\unit{MΩ} \\[10pt] C_{vst} &= \frac{C_1\,(C_i + C_K)}{C_1 + C_i + C_K} \\[10pt] &= \frac{8{,}33\cdot75}{8{,}33 + 75} = 7{,}5\unit{pF} \end{aligned} \]</li>
+</ol>
+<p>Bez sondy by obvod zatěžoval 1 MΩ a 75 pF. Se sondou je zátěž desetkrát menší.</p></div>
+<div class="box warning"><p>Odpor sondy je <b>devítinásobek</b> \( R_i \), ne desetinásobek ani desetina. Napětí na obrazovce se násobí deseti: 0,5 V na obrazovce je 5 V v obvodu. Některé osciloskopy to po zadání typu sondy přepočítají samy.</p></div>
+
+<h3 id="sonda-kompenzace">Nekompenzovaná sonda zkreslí tvar i velikost</h3>
+<p>Sonda se připojí na vestavěný generátor obdélníkového signálu, obvykle 1 kHz. Kondenzátorem se otáčí, dokud není obdélník rovný.</p>
+<div class="card"><h4>Interaktivně: kompenzace sondy</h4>
+<p>Vstup je obdélník ±1 V, 1 kHz. Údaj je přepočítaný na vstup sondy. Správná kapacita je 8,33 pF.</p>
+<div id="soCtl"></div><div id="soPlot"></div><p class="out" id="soOut" aria-live="polite"></p></div>
+<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Stav</th><th>Kapacita v sondě</th><th>Obdélník 1 kHz</th><th>Sinus 1 MHz</th></tr></thead><tbody>
+<tr><td><b>překompenzovaná</b></td><td>příliš velká</td><td>překmit za hranou</td><td>větší amplituda než skutečná</td></tr>
+<tr><td><b>správně</b></td><td>podle podmínky</td><td>rovný</td><td>správná amplituda</td></tr>
+<tr><td><b>podkompenzovaná</b></td><td>příliš malá</td><td>zaoblená hrana</td><td>menší amplituda než skutečná</td></tr>
+</tbody></table></div>
+<p>Kapacita kabelu i vstupu se liší, proto se sonda znovu kompenzuje po každém připojení k jinému osciloskopu nebo kanálu.</p>
+
+<h3 id="sonda-typy">Další typy sond</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Sonda</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td><b>pasivní napěťová</b></td><td>kompenzovaný dělič, nepotřebuje napájení</td></tr>
+<tr><td><b>aktivní napěťová</b></td><td>obsahuje zesilovač, kapacita jen asi 2 pF a širší pásmo, potřebuje napájení a je dražší</td></tr>
+<tr><td><b>diferenciální</b></td><td>měří rozdíl dvou bodů, vhodná pro neuzemněný zdroj signálu</td></tr>
+<tr><td><b>pasivní proudová</b></td><td>malý transformátor proudu, 100 Hz až 100 MHz, neměří stejnosměrný proud</td></tr>
+<tr><td><b>aktivní proudová</b></td><td>s Hallovou sondou, 0 Hz až 100 kHz, měří i stejnosměrný proud</td></tr>
+<tr><td><b>kombinovaná proudová</b></td><td>transformátor proudu i Hallova sonda, spojuje obě pásma</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Sonda 1 : 10 má \( R_1 = 9R_i \).</li>
+<li>Kompenzace: \( R_1 C_1 = R_i(C_i + C_K) \).</li>
+<li>Velká kapacita dá překmit, malá zaoblenou hranu.</li>
+<li>Napětí z obrazovky se násobí deseti.</li>
 </ul>
 </div>
 </section>

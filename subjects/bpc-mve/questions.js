@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda' });
 sections({
+  'osciloskop-schema': 'Blokové schéma osciloskopu', 'osciloskop-odecitani': 'Odečítání z obrazovky', 'osciloskop-pasmo': 'Šířka pásma', 'osciloskop-vzorkovani': 'Vzorkování a paměť', 'osciloskop-typy-vzorkovani': 'Reálný a ekvivalentní čas', 'osciloskop-sber': 'Režimy sběru dat', 'osciloskop-spousteni': 'Spouštění', 'osciloskop-druhy': 'DSO, DPO a MSO', 'sonda-schema': 'Schéma sondy', 'sonda-vypocet': 'Výpočet sondy', 'sonda-kompenzace': 'Kompenzace sondy', 'sonda-typy': 'Typy sond',
   'napeti-voltmetr': 'Číslicový voltmetr', 'napeti-odpor': 'Vnitřní odpor voltmetru', 'napeti-rozsah': 'Předřadný odpor', 'napeti-mtn': 'Měřicí transformátor napětí', 'napeti-ac': 'Střídavé napětí a True RMS', 'napeti-ruseni': 'Sériové a souhlasné rušení', 'napeti-integrace': 'Integrační doba', 'napeti-guard': 'Plovoucí část přístroje', 'napeti-multimetr': 'Multimetr',
   'ad-prevod-kroky': 'Kroky A/D převodu', 'ad-prevod-vzorkovani': 'Vzorkování a aliasing', 'ad-prevod-kvantovani': 'Kvantování', 'ad-prevod-parametry': 'SNR, SINAD a ENOB', 'ad-prevod-chyby': 'Chyby A/D převodníku', 'ad-prevod-typy': 'Typy A/D převodníků', 'ad-prevod-flash': 'Paralelní převodník', 'ad-prevod-sar': 'Postupná aproximace', 'ad-prevod-dvoji': 'Dvojí integrace', 'ad-prevod-sigma': 'Sigma-delta', 'ad-prevod-da': 'D/A převodník',
   'chyba-metody-odpory': 'Vnitřní odpor voltmetru a ampérmetru', 'chyba-metody-zapojeni': 'Dvě zapojení', 'chyba-metody-odpor': 'Chyba metody u odporu', 'chyba-metody-volba': 'Volba zapojení', 'chyba-metody-vykon': 'Chyba metody u výkonu',
@@ -707,4 +708,137 @@ add('napeti', 0, 2, 'napeti-rozsah', () => {
   return SA(hi ? 'Voltmetrem s rozsahem 100 V se má trvale měřit síť 22 kV, 50 Hz. Co použiješ?' : 'Voltmetrem s rozsahem 10 V se má měřit stejnosměrné napětí do 60 V. Co použiješ?', hi ? 'měřicí transformátor napětí' : 'předřadný odpor', ['měřicí transformátor napětí', 'předřadný odpor', 'bočník', 'měřicí transformátor proudu'],
     hi ? 'Transformátor má malé ztráty a oddělí přístroj od vysokého napětí. Předřadník by měl velké ztráty a přístroj by neoddělil.' : 'Transformátor stejnosměrné napětí nepřenese. Bočník a transformátor proudu slouží k měření proudu.', { keep: true });
 });
+
+/* ================= oscilloscope ================= */
+const dil = n => Math.abs(n) === 1 ? 'dílek' : Math.abs(n) < 5 ? 'dílky' : 'dílků';
+/* screen 10 × 8 divisions with the trace fn(x in divisions) → y in divisions */
+const scr = fn => { const k = 26; let g = '', p = '';
+  for (let i = 0; i <= 10; i++) g += `M${i * k} 0V${8 * k}`; for (let i = 0; i <= 8; i++) g += `M0 ${i * k}H${10 * k}`;
+  for (let i = 0; i <= 400; i++) p += (i ? 'L' : 'M') + (i / 40 * k).toFixed(1) + ' ' + ((4 - fn(i / 40)) * k).toFixed(1);
+  return `<svg viewBox="-2 -2 ${10 * k + 4} ${8 * k + 4}" width="${10 * k + 4}" style="max-width:100%" role="img" aria-label="Obrazovka osciloskopu, 10 krát 8 dílků"><path d="${g}" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M0 ${4 * k}H${10 * k}M${5 * k} 0V${8 * k}" fill="none" stroke="var(--mut)" stroke-width="1.4"/><path d="${p}" fill="none" stroke="var(--c1)" stroke-width="2.2" stroke-linejoin="round"/></svg>` };
+
+add('osciloskop', 0, 4, 'osciloskop-odecitani', () => {
+  const a = pick([1, 1.5, 2, 2.5, 3]), T = pick([2, 2.5, 4, 5]), s = pick([0.1, 0.2, 0.5, 1, 2, 5]), [t, un, m] = pick([[10, 'µs', 1000], [20, 'µs', 1000], [50, 'µs', 1000], [0.1, 'ms', 1], [0.2, 'ms', 1], [0.5, 'ms', 1], [2, 'ms', 1]]);
+  const Upp = 2 * a * s, per = T * t, f = m / per;
+  return TB(`Citlivost je ${fmt(s, 1)} V/dílek, časová základna ${fmt(t, t < 1 ? 1 : 0)} ${un}/dílek. Odečti z obrazovky.<br>${scr(x => a * Math.sin(2 * Math.PI * x / T))}`, ['Veličina', 'Hodnota'],
+    [['mezivrcholová hodnota [V]', { v: Upp, tol: Upp * 0.04 }], [`perioda [${un}]`, { v: per, tol: per * 0.04 }], ['kmitočet [kHz]', { v: f, tol: f * 0.04 }]],
+    al(`U_{pp} &= ${tx(2 * a, 0)}\\cdot${tx(s, 1)} = ${tx(Upp, 1)}\\unit{V}`, `T &= ${tx(T, 1)}\\cdot${tx(t, t < 1 ? 1 : 0)} = ${tx(per, per < 10 ? 2 : 0)}\\unit{${un === 'µs' ? '\\mu s' : 'ms'}}`, `f &= \\frac{1}{T} = ${tx(f, f < 1 ? 3 : 2)}\\unit{kHz}`));
+});
+
+add('osciloskop', 0, 3, 'osciloskop-odecitani', () => {
+  const on = pick([1, 2, 3]), T = pick([4, 5]), h = pick([2, 3]), s = pick([0.5, 1, 2, 5]), z = pick([0, -1]), U = h * s, d = on / T * 100;
+  return TB(`Vazba je DC, nula je ${z ? 'jeden dílek pod středem' : 'uprostřed'} obrazovky, citlivost ${fmt(s, 1)} V/dílek. Průběh má spodní úroveň v nule. Odečti horní úroveň a střídu a dopočítej střední hodnotu.<br>${scr(x => z + (x % T < on ? h : 0))}`, ['Veličina', 'Hodnota'],
+    [['horní úroveň [V]', { v: U, tol: U * 0.04 }], ['střída [%]', { v: d, tol: 2 }], ['střední hodnota [V]', { v: U * on / T, tol: U * on / T * 0.05 }]],
+    al(`U_m &= ${h}\\cdot${tx(s, 1)} = ${tx(U, 1)}\\unit{V}`, `s &= \\frac{${on}}{${T}} = ${tx(on / T, 2)}`, `U_S &= s\\cdot U_m = ${tx(U * on / T, 2)}\\unit{V}`));
+});
+
+add('osciloskop', 0, 2, 'osciloskop-odecitani', () => {
+  const o = [1, 2, 5, 10, 20, 50, 100, 200, 500], i = 2 + R(5), s = o[i], U = +(s * (5 + 2.4 * Math.random())).toFixed(0);
+  return SA(`Sinus má mezivrcholovou hodnotu ${U} mV, obrazovka má 8 dílků na výšku. Která citlivost je nejvhodnější?`, `${s} mV/dílek`, [o[i - 2], o[i - 1], s, o[i + 1]].map(x => `${x} mV/dílek`),
+    `Průběh má vyplnit co největší část obrazovky a neořezat se. Při ${s} mV/dílek má výšku ${fmt(U / s, 1)} dílku, při ${o[i - 1]} mV/dílek by potřeboval ${fmt(U / o[i - 1], 1)} dílku.`, { keep: true });
+});
+
+add('osciloskop', 0, 3, 'osciloskop-vzorkovani', () => {
+  const [N, nt] = pick([[1e4, '10 kSa'], [1e5, '100 kSa'], [1e6, '1 MSa'], [1e7, '10 MSa']]), t = pick([0.1, 0.5, 1, 2, 5, 10]), f = N / (t / 1000 * 10) / 1e6;
+  return NU(`Osciloskop vzorkuje nejvýš 2 GSa/s, má paměť ${nt} a 10 dílků na šířku. Časová základna je ${fmt(t, 1)} ms/dílek. Jakým kmitočtem skutečně vzorkuje, má-li zaplnit paměť jedním záznamem?`, f, f * 0.01, 'MSa/s',
+    al(`f_{vz} &= \\frac{N}{t\\cdot a} = \\frac{10^{${Math.log10(N)}}}{${tx(t, 1)}\\cdot10^{-3}\\cdot10} = ${tx(f, f < 1 ? 2 : 0)}\\unit{MSa/s}`) + 'Největší udávaný kmitočet by paměť zaplnil dřív, než skončí záznam.');
+});
+
+add('osciloskop', 0, 3, 'osciloskop-pasmo', () => {
+  const f = pick([5, 10, 20, 50]), h = pick([3, 5, 7]), m = f * h, B = 5 * m, all = [f, m, 2 * m, B].map(x => `${x} MHz`);
+  return SA(`Obdélníkový signál ${f} MHz se má zobrazit včetně ${h}. harmonické. Jakou nejmenší šířku pásma zvolíš podle pravidla pětinásobku?`, `${B} MHz`, all, `Nejvyšší harmonická má ${h} · ${f} = ${m} MHz, pětinásobek je ${B} MHz.`, { keep: true });
+});
+
+add('osciloskop', 0, 2, 'osciloskop-pasmo', () => {
+  const B = pick([50, 100, 200, 500]), U = pick([1, 2, 5, 10]);
+  return NU(`Sinus s amplitudou ${U} V má kmitočet ${B} MHz. Osciloskop má šířku pásma ${B} MHz. Jakou amplitudu přibližně ukáže?`, U * Math.SQRT1_2, U * 0.012, 'V', al(`U_M &= 0{,}707\\cdot${U} = ${tx(U * Math.SQRT1_2, 2)}\\unit{V}`) + 'Na hranici šířky pásma je pokles o 3 dB, tedy na 70,7 %.');
+});
+
+add('osciloskop', 0, 2, 'osciloskop-pasmo', () => {
+  const B = pick([20, 50, 70, 100, 200, 350, 500]), t = 350 / B;
+  return NU(`Jakou dobu náběhu má osciloskop se šířkou pásma ${B} MHz a vzorkováním 5 GSa/s?`, t, t * 0.02, 'ns', al(`t_r &= \\frac{0{,}35}{BW} = \\frac{0{,}35}{${B}\\cdot10^6} = ${tx(t, 2)}\\unit{ns}`));
+});
+
+add('osciloskop', 0, 3, 'osciloskop-typy-vzorkovani', () => cls([
+  ['zachytí jednorázový děj', 'reálný čas'], ['všechny vzorky pocházejí z jednoho průběhu', 'reálný čas'], ['musí splnit vzorkovací teorém', 'reálný čas'],
+  ['po každém spuštění jeden vzorek s rostoucím zpožděním', 'sekvenční'], ['vyžaduje periodický signál a neukáže děj před spuštěním', 'sekvenční'],
+  ['vzorky jsou vůči spuštění náhodné a ukládá se i jejich poloha', 'náhodné'], ['ekvivalentní vzorkování, které ukáže i děj před spuštěním', 'náhodné']
+], ['reálný čas', 'sekvenční', 'náhodné'], x => `O které vzorkování jde: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis způsobu vzorkování.' }));
+
+add('osciloskop', 0, 4, 'osciloskop-sber', () => cls([
+  ['ukládá jeden vzorek z každého intervalu, krátký impulz může ztratit', 'standardní'], ['má nejmenší výpočetní nároky', 'standardní'],
+  ['ukládá minimum a maximum intervalu z jednoho záznamu', 'detekce špiček'], ['hledáš úzký impulz při pomalé časové základně', 'detekce špiček'],
+  ['průměruje sousední vzorky jednoho záznamu', 'vysoké rozlišení'], ['má zmenšit šum jednorázového děje', 'vysoké rozlišení'], ['zmenší šum, ale omezí šířku pásma', 'vysoké rozlišení'],
+  ['průměruje několik záznamů po sobě', 'průměrování'], ['má zmenšit šum periodického signálu bez omezení šířky pásma', 'průměrování'],
+  ['ukazuje hranice, ve kterých se signál pohyboval během mnoha záznamů', 'obálka'], ['má ukázat dlouhodobé kolísání signálu', 'obálka']
+], ['standardní', 'detekce špiček', 'vysoké rozlišení', 'průměrování', 'obálka'], x => `Který režim sběru dat: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis režimu sběru dat.' }));
+
+add('osciloskop', 0, 3, 'osciloskop-spousteni', () => cls([
+  ['jednou za několik minut přijde pulz, má se zachytit a zůstat na obrazovce', 'jednorázové'], ['po prvním průběhu se měření zastaví', 'jednorázové'],
+  ['čára má být vidět i bez signálu', 'automatické'], ['zobrazuje i bez splněné podmínky', 'automatické'],
+  ['překresluje jen po každém splnění podmínky', 'normální'], ['bez splněné podmínky nechá poslední průběh a čeká dál', 'normální']
+], ['normální', 'automatické', 'jednorázové'], x => `Který způsob spouštění: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis způsobu spouštění.' }));
+
+add('osciloskop', 0, 2, 'osciloskop-spousteni', () => {
+  const l = pick([-2, -1, 1, 2]), up = Math.random() < 0.5, A = 3, a = Math.asin(l / A), f = (L, u) => { const b = Math.asin(L / A); return `úroveň ${L > 0 ? '+' : '−'}${Math.abs(L)} ${dil(L)}, ${u ? 'vzestupná' : 'sestupná'} hrana` };
+  const ph = up ? a : Math.PI - a;
+  return SA(`Spouštěcí okamžik je uprostřed obrazovky a nula také. Jak je nastavené spouštění?<br>${scr(x => A * Math.sin(2 * Math.PI * (x - 5) / 6 + ph))}`, f(l, up), [f(l, true), f(l, false), f(-l, true), f(-l, false)],
+    `Uprostřed obrazovky má průběh hodnotu ${l > 0 ? '+' : '−'}${Math.abs(l)} ${dil(l)} a ${up ? 'roste' : 'klesá'}.`, { keep: true });
+});
+
+const OSC = ['vstupní obvody', 'A/D převodník', 'předzpracování', 'paměť', 'zpracování', 'displej'];
+add('osciloskop', 0, 2, 'osciloskop-schema', () => OR('Seřaď bloky číslicového osciloskopu podle cesty signálu.', OSC, 'Signál se upraví, převede na čísla, vyberou se vzorky, uloží se, zpracují a zobrazí. Spouštění a časová základna tento řetězec řídí.'));
+add('osciloskop', 0, 2, 'osciloskop-schema', () => { const i = R(5);
+  return S(`Který blok číslicového osciloskopu chybí? ${OSC.map((b, j) => j === i ? '<b>?</b>' : b).join(' → ')}`, OSC[i], shuf(['D/A převodník', 'měřicí transformátor', 'usměrňovač', 'napěťově řízený oscilátor', 'směšovač']).slice(0, 3), `Celý řetězec: ${OSC.join(' → ')}.`) });
+
+add('osciloskop', 0, 2, 'osciloskop-druhy', () => tfPool([
+  ['Vazba AC odstraní stejnosměrnou složku signálu.', 1, 'Na vstupu se zařadí kondenzátor.'],
+  ['Osciloskop měří napětí přesněji než čas.', 0, 'Napětí měří s chybou 1 až 3 %, čas s chybou 0,01 až 0,1 %.'],
+  ['MSO má kromě analogových vstupů i číslicové.', 1, 'Spojuje osciloskop a logický analyzátor.'],
+  ['DPO zpracovává data postupně, proto spíš přehlédne krátký impulz.', 0, 'DPO zpracovává data souběžně, postupně pracuje DSO.'],
+  ['Interpolace sin(x)/x je správná i při nedodržení vzorkovacího teorému.', 0, 'Bez dodržení teorému vytvoří umělé překmity.'],
+  ['Číslicový osciloskop dokáže ukázat děj před spuštěním.', 1, 'Vzorky ukládá do paměti stále, ne až po spuštění.'],
+  ['Hold-off prodlouží dobu, po kterou osciloskop nereaguje na další spouštěcí podmínku.', 1, 'Hodí se pro skupiny pulzů.'],
+  ['Osciloskop používá A/D převodník s dvojí integrací.', 0, 'Ten je příliš pomalý, používá se paralelní převodník.']
+]));
+
+/* ================= probe ================= */
+add('sonda', 0, 4, 'sonda-vypocet', () => {
+  const Ci = pick([10, 12, 15, 20, 25]), CK = pick([40, 50, 60, 80, 100]), n = pick([10, 10, 10, 100]), Ri = 1, R1 = n - 1, C1 = (Ci + CK) / R1;
+  return TB(`Osciloskop má vstup 1 MΩ a ${Ci} pF, kabel sondy má kapacitu ${CK} pF. Navrhni kompenzovanou sondu 1 : ${n}.`, ['Prvek v sondě', 'Hodnota'],
+    [['odpor [MΩ]', { v: R1, tol: 0.01 }], ['kapacita [pF]', { v: C1, tol: C1 * 0.015 }]],
+    al(`R_1 &= (${n} - 1)\\cdot R_i = ${R1}\\unit{MΩ}`, `C_1 &= \\frac{R_i\\,(C_i + C_K)}{R_1} = \\frac{1\\cdot(${Ci} + ${CK})}{${R1}} = ${tx(C1, 2)}\\unit{pF}`));
+});
+
+add('sonda', 0, 3, 'sonda-schema', () => {
+  const R1 = pick([4, 9, 9, 19]), C2 = pick([60, 80, 90, 100]), k = pick([0.6, 0.8, 1, 1.25, 1.5]), C1 = +(C2 / R1 * k).toFixed(1), r = C1 * R1 / C2, st = Math.abs(r - 1) < 0.02 ? 'správně kompenzovaná' : r > 1 ? 'překompenzovaná' : 'podkompenzovaná';
+  return SA(`Sonda má R₁ = ${R1} MΩ a C₁ = ${fmt(C1, 1)} pF. Osciloskop má vstupní odpor 1 MΩ, kapacita kabelu a vstupu je dohromady ${C2} pF. V jakém je stavu?`.replace(/R₁/g, 'R<sub>1</sub>').replace(/C₁/g, 'C<sub>1</sub>'), st, ['podkompenzovaná', 'správně kompenzovaná', 'překompenzovaná'],
+    `Porovnej obě strany podmínky:` + al(`R_1 C_1 &= ${R1}\\cdot${tx(C1, 1)} = ${tx(R1 * C1, 0)}\\unit{\\mu s}`, `R_i(C_i + C_K) &= 1\\cdot${C2} = ${C2}\\unit{\\mu s}`) + 'Větší levá strana znamená příliš velkou kapacitu v sondě, tedy překompenzovanou sondu.', { keep: true });
+});
+
+add('sonda', 0, 3, 'sonda-kompenzace', () => {
+  const i = R(3), st = ['překompenzovaná', 'správně kompenzovaná', 'podkompenzovaná'], A = [0.7, 0, -0.8][i] * (0.8 + 0.4 * Math.random());
+  return SA(`Sonda je připojená na kalibrační obdélník 1 kHz. V jakém je stavu?<br>${scr(x => (Math.floor(x / 2.5) % 2 ? -1 : 1) * (2 + 1.4 * A * Math.exp(-(x % 2.5) / 0.5)))}`, st[i], st,
+    ['Za hranou je překmit, kapacita v sondě je příliš velká.', 'Obdélník je rovný, dělicí poměr je stejný pro všechny kmitočty.', 'Hrana je zaoblená, kapacita v sondě je příliš malá.'][i], { keep: true });
+});
+
+add('sonda', 0, 2, 'sonda-vypocet', () => {
+  const s = pick([10, 20, 50, 100, 200, 500]), h = pick([2, 3, 4, 5, 6]), U = s * h * 10 / 1000;
+  return NU(`Osciloskop je nastavený na sondu 1 : 1, připojená je ale sonda 1 : 10. Průběh má na obrazovce výšku ${h} ${dil(h)} při ${s} mV/dílek. Jaká je skutečná mezivrcholová hodnota?`, U, U * 0.01, 'V', al(`U_{pp} &= 10\\cdot${h}\\cdot${s} = ${tx(U * 1000, 0)}\\unit{mV} = ${tx(U, 2)}\\unit{V}`));
+});
+
+add('sonda', 0, 2, 'sonda-kompenzace', () => cls([
+  ['překmit za hranou obdélníku', 'překompenzovaná'], ['kapacita v sondě je příliš velká', 'překompenzovaná'], ['sinus 1 MHz má větší amplitudu než skutečnou', 'překompenzovaná'],
+  ['zaoblená hrana obdélníku', 'podkompenzovaná'], ['kapacita v sondě je příliš malá', 'podkompenzovaná'], ['sinus 1 MHz má menší amplitudu než skutečnou', 'podkompenzovaná']
+], ['překompenzovaná', 'podkompenzovaná'], x => `Která sonda: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď projev stavu sondy.' }));
+
+add('sonda', 0, 2, 'sonda-typy', () => cls([
+  ['měří stejnosměrný proud do 100 kHz', 'aktivní proudová'], ['obsahuje Hallovu sondu ve zpětné vazbě', 'aktivní proudová'],
+  ['malý transformátor proudu bez napájení', 'pasivní proudová'], ['měří proud 1 MHz, ale ne stejnosměrnou složku', 'pasivní proudová'],
+  ['měří napětí mezi dvěma neuzemněnými body', 'diferenciální'], ['má vstupní kapacitu asi 2 pF a potřebuje napájení', 'aktivní napěťová'], ['kompenzovaný dělič bez napájení', 'pasivní napěťová']
+], ['pasivní napěťová', 'aktivní napěťová', 'diferenciální', 'pasivní proudová', 'aktivní proudová'], x => `Kterou sondu popisuje: <i>${x}</i>?`, p => `${p[0]} → ${p[1]} sonda`, { keep: true, mq: 'Přiřaď popis sondě.' }));
+
+add('sonda', 0, 2, 'sonda-schema', () => M('Proč se místo přímého kabelu používá pasivní sonda 1 : 10?', ['zvětší vstupní odpor', 'zmenší kapacitu, která zatěžuje obvod', 'dovolí měřit větší napětí'],
+  ['zesílí malý signál', 'zvětší citlivost osciloskopu', 'odstraní potřebu kompenzace', 'galvanicky oddělí osciloskop od obvodu', 'umožní měřit proud'], 'Sonda je dělič: obvod zatěžuje 10 MΩ a menší kapacitou. Signál ale desetkrát zmenší a zem osciloskopu zůstává spojená s obvodem.', { n: 5 }));
+
 }

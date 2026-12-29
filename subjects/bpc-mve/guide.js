@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -47,7 +47,18 @@ Studovna.guide = {
     ['napeti', 0, "Jaký je rozdíl mezi sériovým a souhlasným rušením?", "Sériové se přičítá k signálu mezi vodiči. Souhlasné působí na oba vodiče stejně proti zemi."],
     ['napeti', 0, "Jak se vyjadřuje potlačení rušení?", "\\( \\mathrm{SMRR} = 20\\log(U_{SM}/\\Delta U) \\), \\( \\mathrm{CMRR} = 20\\log(U_{CM}/\\Delta U) \\), v decibelech."],
     ['napeti', 0, "Proč je integrační doba násobkem 20 ms?", "Průměr rušení 50 Hz za celý počet period je nula."],
-    ['napeti', 0, "K čemu je svorka GUARD?", "Vyvádí vnitřní stínění plovoucí části přístroje, potlačuje souhlasné rušení."]
+    ['napeti', 0, "K čemu je svorka GUARD?", "Vyvádí vnitřní stínění plovoucí části přístroje, potlačuje souhlasné rušení."],
+    ['osciloskop', 0, "Co je šířka pásma osciloskopu?", "Kmitočet, při kterém se sinus zobrazí se 70,7 % velikosti (pokles o 3 dB). Volí se aspoň 5× větší než nejvyšší harmonická."],
+    ['osciloskop', 0, "Jak souvisí paměť a vzorkovací kmitočet?", "\\( f_{vz} = N/(t\\cdot a) \\): počet vzorků dělený délkou záznamu."],
+    ['osciloskop', 0, "Které vzorkování zachytí jednorázový děj?", "Jen vzorkování v reálném čase. Ekvivalentní vyžaduje periodický signál."],
+    ['osciloskop', 0, "Jaký je rozdíl mezi SRS a RRS?", "SRS bere po každém spuštění jeden vzorek s rostoucím zpožděním a neukáže děj před spuštěním. RRS bere vzorky náhodně a ukáže ho."],
+    ['osciloskop', 0, "Jaké jsou režimy sběru dat?", "Standardní, detekce špiček, vysoké rozlišení, průměrování, obálka."],
+    ['osciloskop', 0, "Jaké jsou způsoby spouštění?", "Normální, automatické a jednorázové."],
+    ['osciloskop', 0, "Jaký je rozdíl mezi DSO, DPO a MSO?", "DSO zpracovává data postupně, DPO souběžně a ukazuje četnost jasem, MSO má navíc číslicové vstupy."],
+    ['sonda', 0, "Jaká je podmínka kompenzace sondy?", "\\( R_1 C_1 = R_i(C_i + C_K) \\)."],
+    ['sonda', 0, "Jaký odpor má sonda 1 : 10?", "\\( R_1 = 9R_i \\), pro vstup 1 MΩ tedy 9 MΩ."],
+    ['sonda', 0, "Jak se pozná překompenzovaná a podkompenzovaná sonda?", "Na obdélníku 1 kHz: překmit znamená velkou kapacitu (překompenzovaná), zaoblená hrana malou (podkompenzovaná)."],
+    ['sonda', 0, "Která proudová sonda měří stejnosměrný proud?", "Aktivní s Hallovou sondou, nebo kombinovaná. Pasivní s transformátorem proudu ne."]
   ]
 };
 
@@ -279,4 +290,82 @@ console.assert(Math.abs(sigDel(0.5, 4000).reduce((a, b) => a + b, 0) / 4000 - 0.
     draw();
   }
 }
+
+/* ---- oscilloscope screen 10 × 8 divisions; o.lab = axis labels ---- */
+const screen = (el, series, o = {}) => S.plot(el, { h: 300, tip: false, x: { label: 'čas [dílek]', min: 0, max: 10, step: 1 }, y: { label: 'napětí [dílek]', min: -4, max: 4, step: 1 }, series, ...o });
+if ($('#osRead')) screen($('#osRead'), [{ data: S.linspace(0, 10, 501).map(x => [x, 3 * Math.sin(2 * Math.PI * x / 4)]), c: 1 }]);
+{ const c = $('#osCtl');
+  if (c) {
+    const draw = () => {
+      const h = 8 / v.v, T = 1 / v.t, y = x => Math.max(-4, Math.min(4, h / 2 * Math.sin(2 * Math.PI * x / T)));
+      screen($('#osPlot'), [{ data: S.linspace(0, 10, 1601).map(x => [x, y(x)]), c: 1 }]);
+      $('#osOut').innerHTML = `výška průběhu: ${nv(h, 1, { w: 4 })} dílku, perioda: ${nv(T, 1, { w: 4 })} dílku`;
+    };
+    const v = S.ui.controls(c, [{ id: 'v', label: 'Citlivost', options: [[0.5, '0,5 V/dílek'], [1, '1 V/dílek'], [2, '2 V/dílek'], [5, '5 V/dílek']], value: 5 }, { id: 't', label: 'Časová základna', options: [[0.05, '50 µs/dílek'], [0.1, '100 µs/dílek'], [0.2, '200 µs/dílek'], [0.5, '500 µs/dílek'], [1, '1 ms/dílek'], [2, '2 ms/dílek']], value: 2 }], draw);
+    draw();
+  }
+}
+
+/* bandwidth: steady 10 MHz square wave behind a first-order low-pass */
+{ const c = $('#bwCtl');
+  if (c) {
+    const H = 50, half = (t, tau) => 1 - 2 * Math.exp(-t / tau) / (1 + Math.exp(-H / tau));
+    const draw = () => {
+      const tau = 1000 / (2 * Math.PI * v.b), y = t => (Math.floor(t / H) % 2 ? -1 : 1) * half(t % H, tau);
+      S.plot($('#bwPlot'), { h: 260, legend: true, tip: false, x: { label: 't [ns]', min: 0, max: 200, step: 50 }, y: { label: 'u [V]', min: -1.2, max: 1.2, step: 0.4 },
+        series: [{ data: [[0, 1], [50, 1], [50, -1], [100, -1], [100, 1], [150, 1], [150, -1], [200, -1]], c: 3, dash: 'dash', label: 'skutečný signál' }, { data: S.linspace(0, 199.99, 1200).map(t => [t, y(t)]), c: 1, label: 'na obrazovce' }] });
+      $('#bwOut').innerHTML = `doba náběhu osciloskopu: ${nv(350 / v.b, 1, { w: 4 })} ns`;
+    };
+    const v = S.ui.controls(c, [{ id: 'b', label: 'Šířka pásma', min: 10, max: 300, step: 10, value: 50, unit: 'MHz', int: true }], draw);
+    draw();
+  }
+}
+
+/* sequential equivalent-time sampling: one sample per period, each 1/12 of the period later */
+if ($('#eqTop')) {
+  const u = t => Math.sin(2 * Math.PI * t) + 0.4 * Math.sin(4 * Math.PI * t), P = Array.from({ length: 13 }, (_, k) => k), y = { label: 'u [V]', min: -1.5, max: 1.5, step: 0.5 };
+  S.plot($('#eqTop'), { h: 200, tip: false, left: 60, x: { label: 'čas [perioda]', min: 0, max: 14, step: 1 }, y, series: [{ data: S.linspace(0, 14, 1401).map(t => [t, u(t)]), c: 1, thin: true }], marks: P.map(k => ({ x: k + k / 12, y: u(k / 12), shape: 'dot', c: 2 })) });
+  S.plot($('#eqBot'), { h: 200, tip: false, left: 60, x: { label: 'čas od začátku periody [perioda]', min: 0, max: 1, step: 0.25 }, y, series: [{ data: P.map(k => [k / 12, u(k / 12)]), c: 2, thin: true }], marks: P.map(k => ({ x: k / 12, y: u(k / 12), shape: 'dot', c: 2 })) });
+}
+
+/* acquisition modes: 60 screen points, 40 samples behind each; a glitch only in the first record */
+if ($('#acS')) {
+  let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, M = 60, K = 40;
+  const rec = (g, off) => Array.from({ length: M * K }, (_, i) => off + 2 * Math.sin(2 * Math.PI * i / (M * K)) + 1.1 * (rnd() - 0.5) + (g && i >= 1512 && i < 1518 ? 4.2 : 0));
+  const R16 = Array.from({ length: 16 }, (_, j) => rec(j === 0, 0.8 * Math.sin(2 * Math.PI * j / 16))), X = Array.from({ length: M }, (_, i) => (i + 0.5) * 10 / M), bin = (r, i) => r.slice(i * K, (i + 1) * K), avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const band = f => X.flatMap((x, i) => { const [a, b] = f(i); return i % 2 ? [[x, b], [x, a]] : [[x, a], [x, b]] });
+  const raw = R16[0], one = f => X.map((x, i) => [x, f(i)]), ext = a => [Math.min(...a), Math.max(...a)];
+  for (const [id, d] of [['acS', one(i => raw[i * K])], ['acP', band(i => ext(bin(raw, i)))], ['acH', one(i => avg(bin(raw, i)))], ['acA', one(i => avg(R16.map(r => r[i * K])))], ['acE', band(i => ext(R16.flatMap(r => bin(r, i))))]])
+    screen($('#' + id), [{ data: d, c: 1, thin: true }], { h: 220, x: { label: 'čas [dílek]', min: 0, max: 10, step: 2 }, y: { label: 'napětí [dílek]', min: -4, max: 4, step: 2 } });
+}
+
+/* trigger: the crossing of the level lies in the middle of the screen */
+{ const c = $('#trCtl');
+  if (c) {
+    const A = 3, T = 4, X = S.linspace(0, 10, 501);
+    const draw = () => {
+      const ok = Math.abs(v.l) < A, a = Math.asin(Math.max(-1, Math.min(1, v.l / A))), ph = v.e === 'up' ? a : Math.PI - a;
+      screen($('#trPlot'), (ok ? [ph] : [0.3, 1.7, 2.9, 4.4]).map(p => ({ data: X.map(x => [x, A * Math.sin(2 * Math.PI * (x - 5) / T + p)]), c: 1, thin: !ok })), { lines: [{ y: v.l, c: 2 }], marks: ok ? [{ x: 5, y: v.l, shape: 'dot', c: 2 }] : [] });
+      $('#trOut').innerHTML = `obraz: ${S.verdict(ok, ok ? 'stojí' : 'běží, úroveň je mimo průběh')}`;
+    };
+    const v = S.ui.controls(c, [{ id: 'l', label: 'Spouštěcí úroveň', min: -3.8, max: 3.8, step: 0.2, value: 1, unit: 'dílku' }, { id: 'e', label: 'Hrana', options: [['up', 'vzestupná'], ['down', 'sestupná']], value: 'up' }], draw);
+    draw();
+  }
+}
+
+/* probe 1:10, R1 = 9 MΩ, Ri = 1 MΩ, Ci + CK = 75 pF; square ±1 V, 1 kHz, steady state */
+{ const c = $('#soCtl');
+  if (c) {
+    const draw = () => {
+      const kh = 10 * v.c / (v.c + 75), tau = 0.9 * (v.c + 75) / 1000 /* ms */, q = Math.exp(-0.5 / tau), A = 2 * (kh - 1) / (1 + q), D = [];
+      for (let h = 0; h < 4; h++) for (const t of S.linspace(0, 0.5, 80)) D.push([h * 0.5 + t, (h % 2 ? -1 : 1) * (1 + A * Math.exp(-t / tau))]);
+      S.plot($('#soPlot'), { h: 260, legend: true, tip: false, x: { label: 't [ms]', min: 0, max: 2, step: 0.5 }, y: { label: 'u [V]', min: -2, max: 2, step: 0.5 },
+        series: [{ data: [[0, 1], [0.5, 1], [0.5, -1], [1, -1], [1, 1], [1.5, 1], [1.5, -1], [2, -1]], c: 3, dash: 'dash', label: 'skutečný signál' }, { data: D, c: 1, label: 'na obrazovce' }] });
+      $('#soOut').innerHTML = `amplituda sinusu 1 MHz: ${nv(100 * kh, 0, { w: 3 })} % skutečné hodnoty`;
+    };
+    const v = S.ui.controls(c, [{ id: 'c', label: 'Kapacita v sondě', min: 4, max: 13, step: 0.1, value: 11, unit: 'pF' }], draw);
+    draw();
+  }
+}
+
 }
