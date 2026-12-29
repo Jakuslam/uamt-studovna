@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a> a <a href="#vykon">Výkon</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a> a <a href="#trifazovy-vykon">Trojfázový výkon</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -1587,6 +1587,129 @@
 <li>Wattmetr: úprava signálů, násobička, střední hodnota.</li>
 <li>Vždy připojit i ampérmetr a voltmetr, přetížení z údaje wattmetru není vidět.</li>
 <li>Rozsah wattmetru je \( U_R\cdot I_R \), procenta se počítají z údaje.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 15. TROJFÁZOVÝ VÝKON ===================== -->
+<section id="trifazovy-vykon" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 9 (výkon v trojfázové síti, výpočet nejistoty). Příklady vlastní, doplněny vztahy pro údaje wattmetrů v Aronově zapojení při souměrné zátěži.</span></div>
+<h2>Trojfázový výkon je součet výkonů všech fází</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Počet wattmetrů závisí na počtu vodičů a na tom, jestli je zátěž souměrná.
+<dl><dt>1 wattmetr</dt><dd>Souměrná síť i zátěž, údaj se násobí třemi.</dd>
+<dt>2 wattmetry</dt><dd>Tři vodiče, libovolná zátěž (Aronovo zapojení).</dd>
+<dt>3 wattmetry</dt><dd>Čtyři vodiče, libovolná zátěž.</dd></dl></div>
+
+<h3 id="trifazovy-vykon-soustava">Sdružené napětí je √3krát větší než fázové</h3>
+<ul>
+<li><b>Fázové napětí</b> \( U_f \) je mezi fázovým a nulovým vodičem.</li>
+<li><b>Sdružené napětí</b> \( U_s \) je mezi dvěma fázovými vodiči.</li>
+</ul>
+<svg class="sch" viewBox="0 0 300 215" style="width:100%;max-width:380px" role="img" aria-label="Fázorový diagram fázových a sdružených napětí"><path class="sch-w" style="stroke:var(--ink)" d="M150 130L150 41"/><path style="fill:var(--ink)" d="M150 30L154.5 41L145.5 41Z"/><path class="sch-w" style="stroke:var(--ink)" d="M150 130L227.1 174.5"/><path style="fill:var(--ink)" d="M236.6 180L224.8 178.4L229.3 170.6Z"/><path class="sch-w" style="stroke:var(--ink)" d="M150 130L72.9 174.5"/><path style="fill:var(--ink)" d="M63.4 180L70.7 170.6L75.2 178.4Z"/><path class="sch-w" style="stroke:var(--acc)" d="M236.6 180L155.5 39.5"/><path style="fill:var(--acc)" d="M150 30L159.4 37.3L151.6 41.8Z"/><path class="sch-w" style="stroke:var(--acc)" d="M63.4 180L225.6 180"/><path style="fill:var(--acc)" d="M236.6 180L225.6 184.5L225.6 175.5Z"/><path class="sch-w" style="stroke:var(--acc)" d="M150 30L68.9 170.5"/><path style="fill:var(--acc)" d="M63.4 180L65 168.2L72.8 172.7Z"/><text x="156" y="72">U<tspan dy="3" font-size="11">1</tspan></text><text x="182" y="166" text-anchor="middle">U<tspan dy="3" font-size="11">2</tspan></text><text x="116" y="166" text-anchor="middle">U<tspan dy="3" font-size="11">3</tspan></text><text x="208" y="96">U<tspan dy="3" font-size="11">12</tspan></text><text x="150" y="202" text-anchor="middle">U<tspan dy="3" font-size="11">23</tspan></text><text x="92" y="96" text-anchor="end">U<tspan dy="3" font-size="11">31</tspan></text></svg>
+\[ U_s = \sqrt{3}\cdot U_f \]
+<p>Pro \( U_f = 230\unit{V} \) vyjde \( U_s = 400\unit{V} \). \( U_{12} = U_1 - U_2 \) je napětí mezi vodiči L1 a L2, ostatní obdobně. Napětí \( U_{23} \) je <b>kolmé</b> na \( U_1 \), toho využívá měření jalového výkonu.</p>
+<div class="g2">
+<div class="card"><h4>Souměrná soustava a zátěž</h4><ul><li>napětí jsou stejně velká a posunutá o 120°</li><li>každou fází teče stejně velký proud se stejným posuvem</li><li>příklad: trojfázový motor</li></ul></div>
+<div class="card"><h4>Nesouměrná zátěž</h4><ul><li>proudy fází se liší</li><li>příklad: jednofázové spotřebiče na různých fázích, oblouková pec</li></ul></div>
+</div>
+<p>Čtyřvodičová síť má nulový vodič N, třívodičová ho nemá. Před měřením je potřeba ověřit <b>sled fází</b>, tedy pořadí, ve kterém napětí procházejí maximem.</p>
+
+<h3 id="trifazovy-vykon-vztahy">Při souměrné zátěži stačí jedna fáze</h3>
+<p>Obecně se výkony fází sečtou:</p>
+\[ P = P_1 + P_2 + P_3 \]
+<p>Při souměrné zátěži jsou stejné:</p>
+\[ \begin{aligned} P &= 3\,U_f I_f\cos\varphi = \sqrt{3}\,U_s I\cos\varphi \\[10pt] Q &= \sqrt{3}\,U_s I\sin\varphi \\[10pt] S &= \sqrt{3}\,U_s I \end{aligned} \]
+<p>\( U_f \) a \( I_f \) jsou napětí a proud jedné fáze zátěže, \( U_s \) sdružené napětí a \( I \) proud ve vodiči. Napětí dosaď ve voltech, proud v ampérech. \( \varphi \) je posuv mezi <b>fázovým</b> napětím a proudem.</p>
+<div class="box example"><p>Motor na síti 400 V odebírá 6 A, \( \cos\varphi = 0{,}8 \):</p>
+\[ \begin{aligned} S &= \sqrt{3}\cdot400\cdot6 = 4157\unit{VA} \\[10pt] P &= S\cdot\cos\varphi = 4157\cdot0{,}8 = 3326\unit{W} \\[10pt] Q &= S\cdot\sin\varphi = 4157\cdot0{,}6 = 2494\unit{var} \end{aligned} \]</div>
+
+<h3 id="trifazovy-vykon-blondel">Blondelův teorém určí počet wattmetrů</h3>
+<p>V síti s \( n \) vodiči změří činný výkon správně nejméně \( n - 1 \) wattmetrů. Nulový vodič se počítá. Výjimkou je souměrná síť se souměrnou zátěží, kde stačí jeden.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Síť</th><th>Zátěž</th><th>Wattmetrů</th><th>Celkový výkon</th></tr></thead><tbody>
+<tr><td><b>čtyřvodičová</b></td><td>souměrná</td><td>1</td><td>\( P = 3N_1 \)</td></tr>
+<tr><td><b>třívodičová</b></td><td>souměrná</td><td>1 a umělá nula</td><td>\( P = 3N_1 \)</td></tr>
+<tr><td><b>čtyřvodičová</b></td><td>nesouměrná</td><td>3</td><td>\( P = N_1 + N_2 + N_3 \)</td></tr>
+<tr><td><b>třívodičová</b></td><td>nesouměrná</td><td>2 (Aron)</td><td>\( P = N_1 + N_2 \)</td></tr>
+<tr><td><b>třívodičová</b></td><td>nesouměrná</td><td>3 a umělá nula</td><td>\( P = N_1 + N_2 + N_3 \)</td></tr>
+</tbody></table></div>
+<p>\( N_i \) je údaj i-tého wattmetru ve wattech.</p>
+
+<h3 id="trifazovy-vykon-jeden">Jeden wattmetr: souměrná zátěž</h3>
+<div class="g2">
+<div class="card"><h4>S nulovým vodičem</h4><svg class="sch" viewBox="0 0 400 270" style="width:100%;max-width:480px" role="img" aria-label="Jeden wattmetr v souměrné čtyřvodičové síti"><path class="sch-w" d="M40 50H75M115 50H140M180 50H310M40 100H310M40 150H310M40 220H310M160 30V18H192V50M160 70V220M240 50V165M240 205V220"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="100"/><text x="30" y="105" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="150"/><text x="30" y="155" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-term" x="40" y="220"/><text x="30" y="225" text-anchor="end">N</text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="140" y="50"/><text x="160" y="55" text-anchor="middle">W</text><use href="#sch-meter" x="240" y="165"/><text x="240" y="190" text-anchor="middle">V</text><rect class="sch-w" x="310" y="32" width="70" height="206" fill="none"/><text x="345" y="140" text-anchor="middle">zátěž</text><g class="sch-n"><circle cx="192" cy="50" r="2.6"/><circle cx="240" cy="50" r="2.6"/><circle cx="160" cy="220" r="2.6"/><circle cx="240" cy="220" r="2.6"/></g></svg><p>Napěťová část je mezi L1 a N.</p></div>
+<div class="card"><h4>Bez nulového vodiče</h4><svg class="sch" viewBox="0 0 400 265" style="width:100%;max-width:480px" role="img" aria-label="Jeden wattmetr s umělou nulou v souměrné třívodičové síti"><path class="sch-w" d="M40 50H75M115 50H140M180 50H310M40 100H310M40 150H310M160 30V18H192V50M160 70V230H280M225 100V175M225 215V230M280 150V175M280 215V230"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="100"/><text x="30" y="105" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="150"/><text x="30" y="155" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="140" y="50"/><text x="160" y="55" text-anchor="middle">W</text><rect class="sch-w" x="310" y="32" width="70" height="136" fill="none"/><text x="345" y="105" text-anchor="middle">zátěž</text><use href="#sch-res" x="225" y="175"/><use href="#sch-res" x="280" y="175"/><text x="236" y="200">R</text><text x="291" y="200">R</text><text x="150" y="234" text-anchor="end">0′</text><g class="sch-n"><circle cx="192" cy="50" r="2.6"/><circle cx="225" cy="100" r="2.6"/><circle cx="280" cy="150" r="2.6"/><circle cx="160" cy="230" r="2.6"/><circle cx="225" cy="230" r="2.6"/></g></svg><p>Nulový bod 0′ vytvoří dva rezistory. Každý má stejný odpor jako napěťová část wattmetru, \( R = R_{WU} \).</p></div>
+</div>
+<p><b>Umělá nula</b> je bod, který má při stejných odporech ke všem fázím stejné napětí jako nulový vodič. Wattmetr pak měří výkon jedné fáze.</p>
+
+<h3 id="trifazovy-vykon-tri">Tři wattmetry: nesouměrná zátěž se čtyřmi vodiči</h3>
+<div class="scroll"><svg class="sch" viewBox="0 0 590 330" style="width:100%;max-width:708px;min-width:460px" role="img" aria-label="Tři wattmetry ve čtyřvodičové síti"><path class="sch-w" d="M40 50H75M115 50H150M190 50H490M40 130H75M115 130H255M295 130H490M40 210H75M115 210H360M400 210H490M40 300H490M170 30V18H202V50M170 70V300M228 50V240M228 280V300M275 110V98H307V130M275 150V300M333 130V240M333 280V300M380 190V178H412V210M380 230V300M438 210V240M438 280V300"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="130"/><text x="30" y="135" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="210"/><text x="30" y="215" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-term" x="40" y="300"/><text x="30" y="305" text-anchor="end">N</text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="150" y="50"/><text x="170" y="55" text-anchor="middle">W<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-meter" x="228" y="240"/><text x="228" y="265" text-anchor="middle">V</text><use href="#sch-meter" x="75" y="130" transform="rotate(-90 75 130)"/><text x="95" y="135" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="255" y="130"/><text x="275" y="135" text-anchor="middle">W<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-meter" x="333" y="240"/><text x="333" y="265" text-anchor="middle">V</text><use href="#sch-meter" x="75" y="210" transform="rotate(-90 75 210)"/><text x="95" y="215" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="360" y="210"/><text x="380" y="215" text-anchor="middle">W<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-meter" x="438" y="240"/><text x="438" y="265" text-anchor="middle">V</text><rect class="sch-w" x="490" y="32" width="70" height="286" fill="none"/><text x="525" y="180" text-anchor="middle">zátěž</text><g class="sch-n"><circle cx="202" cy="50" r="2.6"/><circle cx="228" cy="50" r="2.6"/><circle cx="170" cy="300" r="2.6"/><circle cx="228" cy="300" r="2.6"/><circle cx="307" cy="130" r="2.6"/><circle cx="333" cy="130" r="2.6"/><circle cx="275" cy="300" r="2.6"/><circle cx="333" cy="300" r="2.6"/><circle cx="412" cy="210" r="2.6"/><circle cx="438" cy="210" r="2.6"/><circle cx="380" cy="300" r="2.6"/><circle cx="438" cy="300" r="2.6"/></g></svg></div>
+\[ P = N_1 + N_2 + N_3 \]
+<p>Napěťové části jsou u zátěže. Od součtu se odečte jejich spotřeba i spotřeba voltmetrů, při stejných přístrojích ve všech fázích</p>
+\[ P_X = P - \sum_{i=1}^{3}\left( \frac{U_i^2}{R_{WU}} + \frac{U_i^2}{R_V} \right) \]
+<p>\( U_i \) je fázové napětí [V], \( R_{WU} \) odpor napěťové části wattmetru a \( R_V \) odpor voltmetru, oba v ohmech.</p>
+<p>V <b>třívodičové</b> síti se konce tří napěťových částí spojí do jednoho bodu a vznikne umělá nula. Jejich odpory musí být stejné.</p>
+
+<h3 id="trifazovy-vykon-aron">Aronovo zapojení: dva wattmetry pro tři vodiče</h3>
+<svg class="sch" viewBox="0 0 480 260" style="width:100%;max-width:576px" role="img" aria-label="Aronovo zapojení dvou wattmetrů"><path class="sch-w" d="M40 50H75M115 50H150M190 50H390M40 130H390M40 210H75M115 210H255M295 210H390M170 30V18H202V50M170 70V130M275 190V178H307V210M275 230V242H235V130M345 50V70M345 110V150M345 190V210"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="130"/><text x="30" y="135" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="210"/><text x="30" y="215" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-meter" x="75" y="210" transform="rotate(-90 75 210)"/><text x="95" y="215" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="150" y="50"/><text x="170" y="55" text-anchor="middle">W<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-watt" class="hot" x="255" y="210"/><text x="275" y="215" text-anchor="middle">W<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-meter" x="345" y="70"/><text x="345" y="95" text-anchor="middle">V</text><use href="#sch-meter" x="345" y="150"/><text x="345" y="175" text-anchor="middle">V</text><rect class="sch-w" x="390" y="32" width="70" height="196" fill="none"/><text x="425" y="135" text-anchor="middle">zátěž</text><g class="sch-n"><circle cx="202" cy="50" r="2.6"/><circle cx="170" cy="130" r="2.6"/><circle cx="307" cy="210" r="2.6"/><circle cx="235" cy="130" r="2.6"/><circle cx="345" cy="50" r="2.6"/><circle cx="345" cy="130" r="2.6"/><circle cx="345" cy="210" r="2.6"/></g></svg>
+\[ P = N_1 + N_2 \]
+<p>Proudové části jsou ve dvou vodičích. Napěťové části jsou připojené na <b>sdružená napětí</b>, obě proti třetímu vodiči. Zapojení platí pro souměrnou i nesouměrnou síť a zátěž. Podmínkou je, že chybí nulový vodič.</p>
+<details><summary>Proč stačí dva wattmetry</summary><div>
+<p>Bez nulového vodiče je součet proudů nulový, proto \( i_2 = -i_1 - i_3 \). Dosazením do součtu okamžitých výkonů:</p>
+\[ \begin{aligned} p &= u_1 i_1 + u_2 i_2 + u_3 i_3 \\[10pt] &= (u_1 - u_2)\,i_1 + (u_3 - u_2)\,i_3 \\[10pt] &= u_{12}\,i_1 + u_{32}\,i_3 \end{aligned} \]
+<p>První člen měří wattmetr W<sub>1</sub>, druhý W<sub>2</sub>. Jednotlivý údaj není výkonem žádné fáze, význam má jen součet.</p></div></details>
+<h4 id="trifazovy-vykon-aron-udaje">Údaje wattmetrů při souměrné zátěži</h4>
+\[ \begin{aligned} N_1 &= U_s I\cos(\varphi + 30^\circ) \\[10pt] N_2 &= U_s I\cos(\varphi - 30^\circ) \end{aligned} \]
+<div class="card"><h4>Interaktivně: Aronovo zapojení</h4>
+<p>\( U_s = 400\unit{V} \), \( I = 5\unit{A} \), souměrná zátěž. Sleduj, kdy je jeden údaj záporný. Svislá čára označuje nastavený posuv.</p>
+<div id="arCtl"></div><div id="arPlot"></div><p class="out" id="arOut" aria-live="polite"></p></div>
+<ul>
+<li>Pro \( \varphi = 0 \) jsou oba údaje stejné.</li>
+<li>Pro \( |\varphi| = 60^\circ \), tedy \( \cos\varphi = 0{,}5 \), je jeden údaj nulový.</li>
+<li>Pro \( |\varphi| > 60^\circ \) je jeden údaj <b>záporný</b> a musí se odečíst.</li>
+</ul>
+<div class="box warning"><p>Ručka analogového wattmetru se při záporném výkonu vychýlí pod nulu. Prohodí se proto svorky jeho napěťové části a odečtená hodnota se zapíše se znaménkem minus.</p></div>
+<p>Při souměrné zátěži jde z obou údajů určit i jalový výkon:</p>
+\[ \begin{aligned} Q &= \sqrt{3}\,(N_2 - N_1) \\[10pt] \tan\varphi &= \frac{Q}{P} \end{aligned} \]
+
+<h3 id="trifazovy-vykon-nejistota">Nejistoty wattmetrů se sčítají geometricky</h3>
+<div class="box example"><p>Aronovo zapojení, oba wattmetry na rozsazích 600 V a 5 A, chyba ±⁠(0,4 % z hodnoty + 0,1 % z rozsahu). Údaje \( N_1 = -310\unit{W} \) a \( N_2 = 1240\unit{W} \). Urči výkon a rozšířenou nejistotu pro 95 %.</p>
+<ol class="steps">
+<li>Výkon, údaje se sčítají se znaménkem:
+\[ P = N_1 + N_2 = -310 + 1240 = 930\unit{W} \]</li>
+<li>Rozsah wattmetru:
+\[ P_R = U_R\cdot I_R = 600\cdot5 = 3000\unit{W} \]</li>
+<li>Největší chyby, z údaje se bere absolutní hodnota:
+\[ \begin{aligned} \Delta_1 &= \frac{0{,}4}{100}\cdot310 + \frac{0{,}1}{100}\cdot3000 \\[10pt] &= 1{,}24 + 3 = 4{,}24\unit{W} \\[10pt] \Delta_2 &= \frac{0{,}4}{100}\cdot1240 + \frac{0{,}1}{100}\cdot3000 \\[10pt] &= 4{,}96 + 3 = 7{,}96\unit{W} \end{aligned} \]</li>
+<li>Nejistoty typu B (rovnoměrné rozdělení):
+\[ \begin{aligned} u_B(N_1) &= \frac{\Delta_1}{\sqrt{3}} = \frac{4{,}24}{\sqrt{3}} = 2{,}448\unit{W} \\[10pt] u_B(N_2) &= \frac{\Delta_2}{\sqrt{3}} = \frac{7{,}96}{\sqrt{3}} = 4{,}596\unit{W} \end{aligned} \]</li>
+<li>Kombinovaná nejistota. Každý údaj se měřil jednou, nejistota typu A se proto neurčuje. Derivace \( P \) podle obou údajů jsou 1:
+\[ \begin{aligned} u_C(P) &= \sqrt{u_B(N_1)^2 + u_B(N_2)^2} \\[10pt] &= \sqrt{2{,}448^2 + 4{,}596^2} = 5{,}207\unit{W} \end{aligned} \]</li>
+<li>Rozšířená nejistota, \( k_r = 2 \), zaokrouhlená nahoru:
+\[ U(P) = 2\cdot5{,}207 = 10{,}4 \rightarrow 11\unit{W} \]</li>
+<li>Výsledek:
+\[ P = (930 \pm 11)\unit{W} \qquad k_r = 2 \]</li>
+</ol></div>
+<p>Pro tři wattmetry přibude pod odmocninou třetí člen. Pro jeden wattmetr je \( P = 3N_1 \), proto</p>
+\[ u_C(P) = 3\cdot u_C(N_1) \]
+
+<h3 id="trifazovy-vykon-jalovy">Jalový výkon: na napěťovou část přijde sdružené napětí</h3>
+<p>Wattmetr ukáže <a href="#vykon-jalovy">jalový výkon</a>, když je jeho napětí zpožděné o 90°. V souměrné soustavě má tuto vlastnost sdružené napětí zbylých dvou fází: k proudu \( I_1 \) patří \( U_{23} \).</p>
+<svg class="sch" viewBox="0 0 400 200" style="width:100%;max-width:480px" role="img" aria-label="Wattmetr pro jalový výkon: proud fáze 1, napětí mezi fázemi 2 a 3"><path class="sch-w" d="M40 50H75M115 50H140M180 50H310M40 110H310M40 170H310M160 30V18H205V110M160 70V170"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="110"/><text x="30" y="115" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="170"/><text x="30" y="175" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="140" y="50"/><text x="160" y="55" text-anchor="middle">W</text><rect class="sch-w" x="310" y="32" width="70" height="156" fill="none"/><text x="345" y="115" text-anchor="middle">zátěž</text><g class="sch-n"><circle cx="205" cy="110" r="2.6"/><circle cx="160" cy="170" r="2.6"/></g></svg>
+<p>Sdružené napětí je √3krát větší než fázové, proto se údaj dělí √3:</p>
+\[ Q_1 = \frac{N_1}{\sqrt{3}} \]
+<div class="scroll"><table class="stack"><thead><tr><th>Zátěž</th><th>Wattmetrů</th><th>Celkový jalový výkon</th></tr></thead><tbody>
+<tr><td><b>souměrná</b></td><td>1</td><td>\( Q = 3Q_1 = \sqrt{3}\,N_1 \)</td></tr>
+<tr><td><b>nesouměrná, čtyři vodiče</b></td><td>3</td><td>\( Q = (N_1 + N_2 + N_3)/\sqrt{3} \)</td></tr>
+<tr><td><b>nesouměrná, tři vodiče</b></td><td>2 (Aron) a umělá nula</td><td>\( Q = \sqrt{3}\,(N_1 + N_2) \)</td></tr>
+</tbody></table></div>
+<p>V posledním řádku jsou na wattmetrech naopak <b>fázová</b> napětí z umělé nuly, protože jsou kolmá na sdružená. Jsou √3krát menší, součet se proto √3 násobí. Všechna tři zapojení potřebují souměrná napětí a správný sled fází.</p>
+<ul class="take">
+<li>\( U_s = \sqrt{3}\,U_f \), při souměrné zátěži \( P = \sqrt{3}\,U_s I\cos\varphi \).</li>
+<li>Blondelův teorém: \( n \) vodičů, nejméně \( n - 1 \) wattmetrů.</li>
+<li>Aronovo zapojení: tři vodiče, dva wattmetry, sdružená napětí, součet se znaménkem.</li>
+<li>Bez nulového vodiče se fázové napětí získá umělou nulou ze stejných odporů.</li>
+<li>Jalový výkon: k proudu \( I_1 \) se připojí napětí \( U_{23} \).</li>
 </ul>
 </div>
 </section>

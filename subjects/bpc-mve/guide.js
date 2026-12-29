@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -93,7 +93,13 @@ Studovna.guide = {
     ['vykon', 0, "Které zapojení wattmetru patří k malé impedanci zátěže?", "Napěťová část u zátěže. Odečítá se spotřeba napěťové části a voltmetru."],
     ['vykon', 0, "Jak se určí rozsah wattmetru?", "\\( P_R = U_R\\cdot I_R \\), u analogového krát jmenovitý \\( \\cos\\varphi_R \\)."],
     ['vykon', 0, "Jak měří jalový výkon wattmetr?", "Napěťová část dostane napětí posunuté o 90°."],
-    ['vykon', 0, "Kdy použít tři voltmetry a kdy tři ampérmetry?", "Tři voltmetry pro malou, tři ampérmetry pro velkou impedanci zátěže, vždy pro malé výkony."]
+    ['vykon', 0, "Kdy použít tři voltmetry a kdy tři ampérmetry?", "Tři voltmetry pro malou, tři ampérmetry pro velkou impedanci zátěže, vždy pro malé výkony."],
+    ['trojfaz', 0, "Co říká Blondelův teorém?", "V síti s \\( n \\) vodiči změří činný výkon správně nejméně \\( n - 1 \\) wattmetrů."],
+    ['trojfaz', 0, "Kdy stačí jeden wattmetr?", "Při souměrné síti i zátěži, \\( P = 3N_1 \\). Bez nulového vodiče je potřeba umělá nula."],
+    ['trojfaz', 0, "Jak se vypočítá výkon souměrné trojfázové zátěže?", "\\( P = \\sqrt{3}\\,U_s I\\cos\\varphi = 3\\,U_f I_f\\cos\\varphi \\)."],
+    ['trojfaz', 0, "Jak je zapojené Aronovo zapojení?", "Dva wattmetry s proudovými částmi ve dvou vodičích, napěťové části na sdružená napětí proti třetímu vodiči."],
+    ['trojfaz', 0, "Kdy je jeden údaj v Aronově zapojení záporný?", "Při souměrné zátěži pro \\( |\\varphi| > 60^\\circ \\), tedy \\( \\cos\\varphi < 0{,}5 \\). Údaj se odečte."],
+    ['trojfaz', 0, "Jaké napětí patří k proudu první fáze při měření jalového výkonu?", "Sdružené napětí \\( U_{23} \\), je zpožděné o 90° za \\( U_1 \\)."]
   ]
 };
 
@@ -527,4 +533,20 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
   }
 }
 
+
+/* three-phase power: readings of the two wattmeters in the Aron circuit */
+{ const c = $('#arCtl');
+  if (c) {
+    const cos = x => 2000 * Math.cos(x * Math.PI / 180), n1 = f => cos(f + 30), n2 = f => cos(f - 30), X = S.linspace(-90, 90, 181), ln = (fn, c, label) => ({ data: X.map(f => [f, fn(f)]), c, label });
+    const draw = () => {
+      const f = v.f, a = n1(f), b = n2(f);
+      S.plot($('#arPlot'), { h: 300, left: 62, legend: true, tip: false, x: { label: 'φ [°]', min: -90, max: 90, step: 30 }, y: { label: 'N, P [W]', min: -2000, max: 4000, step: 1000 },
+        series: [ln(n1, 1, 'údaj N_1'), ln(n2, 2, 'údaj N_2'), ln(x => n1(x) + n2(x), 3, 'součet P')], lines: [{ x: f, c: 4 }], marks: [[a, 1], [b, 2], [a + b, 3]].map(([y, c]) => ({ x: f, y, shape: 'dot', c })) });
+      const o = x => nv(x, 0, { sign: true, w: 5 });
+      $('#arOut').innerHTML = `N<sub>1</sub> = ${o(a)} W, N<sub>2</sub> = ${o(b)} W, P = N<sub>1</sub> + N<sub>2</sub> = ${o(a + b)} W`;
+    };
+    const v = S.ui.controls(c, [{ id: 'f', label: 'Fázový posuv φ', min: -90, max: 90, step: 5, value: 70, unit: '°', int: true }], draw);
+    draw();
+  }
+}
 }

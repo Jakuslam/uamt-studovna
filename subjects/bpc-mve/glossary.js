@@ -102,5 +102,13 @@ Studovna.glossary = {
   'Účiník': 'Podíl činného a zdánlivého výkonu, pro sinus cos φ.',
   'účiníku': 'Podíl činného a zdánlivého výkonu, pro sinus cos φ.',
   'var': 'Jednotka jalového výkonu.',
-  'VA': 'Voltampér, jednotka zdánlivého výkonu.'
+  'VA': 'Voltampér, jednotka zdánlivého výkonu.',
+  'umělá nula': 'Bod vytvořený stejnými odpory ze všech fází, nahrazuje nulový vodič.',
+  'Umělá nula': 'Bod vytvořený stejnými odpory ze všech fází, nahrazuje nulový vodič.',
+  'umělou nulou': 'Bod vytvořený stejnými odpory ze všech fází, nahrazuje nulový vodič.',
+  'umělé nuly': 'Bod vytvořený stejnými odpory ze všech fází, nahrazuje nulový vodič.',
+  'Aronovo zapojení': 'Měření výkonu třívodičové sítě dvěma wattmetry.',
+  'Aronově zapojení': 'Měření výkonu třívodičové sítě dvěma wattmetry.',
+  'Blondelův teorém': 'V síti s n vodiči je potřeba nejméně n − 1 wattmetrů.',
+  'sled fází': 'Pořadí, ve kterém napětí fází procházejí maximem.'
 };

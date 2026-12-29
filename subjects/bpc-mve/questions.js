@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon' });
 sections({
+  'trifazovy-vykon-soustava': 'Fázové a sdružené napětí', 'trifazovy-vykon-vztahy': 'Výkon trojfázové zátěže', 'trifazovy-vykon-blondel': 'Blondelův teorém', 'trifazovy-vykon-jeden': 'Jeden wattmetr a umělá nula', 'trifazovy-vykon-tri': 'Tři wattmetry', 'trifazovy-vykon-aron': 'Aronovo zapojení', 'trifazovy-vykon-aron-udaje': 'Údaje v Aronově zapojení', 'trifazovy-vykon-nejistota': 'Nejistota trojfázového výkonu', 'trifazovy-vykon-jalovy': 'Jalový výkon v trojfázové síti',
   'proud-prehled': 'Způsoby měření proudu', 'proud-bocnik': 'Bočník', 'proud-mtp': 'Měřicí transformátor proudu', 'proud-kleste': 'Klešťový ampérmetr', 'proud-maly': 'Malé proudy', 'vykon-stridavy': 'Činný, jalový a zdánlivý výkon', 'vykon-ucinik': 'Účiník', 'vykon-nesinus': 'Výkon nesinusových průběhů', 'vykon-wattmetr': 'Princip wattmetru', 'vykon-zapojeni': 'Zapojení wattmetru', 'vykon-oprava': 'Oprava o spotřebu přístrojů', 'vykon-chyba': 'Rozsah a chyba wattmetru', 'vykon-jalovy': 'Jalový výkon', 'vykon-tri': 'Tři voltmetry a tři ampérmetry',
   'kmitocet-schema': 'Univerzální čítač', 'kmitocet-citani': 'Měření kmitočtu čítačem', 'kmitocet-perioda': 'Měření periody čítačem', 'kmitocet-interval': 'Časový interval', 'kmitocet-kvantovani': 'Kvantovací chyba čítače', 'kmitocet-chyby': 'Chyby čítače', 'kmitocet-metody': 'Metody měření kmitočtu', 'kmitocet-lissajous': 'Lissajousovy obrazce', 'faze-cas': 'Fázový posuv z času', 'faze-lissajous': 'Fázový posuv z elipsy', 'faze-citac': 'Fázový posuv čítačem', 'faze-metody': 'Metody měření fáze',
   'urovne-decibel': 'Decibel', 'urovne-absolutni': 'dBm, dBµ, dBV, dBmV', 'urovne-napeti': 'Z napětí na dBm', 'urovne-zpet': 'Z dBm na napětí', 'spektrum-rozliseni': 'Rozlišení FFT', 'spektrum-am': 'Amplitudová modulace', 'spektrum-fm': 'Kmitočtová modulace', 'spektrum-heterodyn': 'Heterodynní analyzátor', 'spektrum-fft': 'FFT analyzátor', 'spektrum-typy': 'Typy spektrálních analyzátorů', 'spektrum-nastaveni': 'Nastavení a parametry', 'spektrum-zkresleni': 'Zkreslení THD', 'spektrum-zkreslomer': 'Zkresloměr',
@@ -1115,4 +1116,76 @@ add('vykon', 0, 2, 'vykon-jalovy', () => tfPool([
   ['Jalový výkon se udává ve wattech.', 0, 'Jednotkou je var, watt patří činnému výkonu.'], ['Induktivní zátěž má kladný jalový výkon.', 1, 'Proud je zpožděný za napětím, φ je kladné.'], ['Wattmetr s napětím posunutým o 90° ukazuje jalový výkon.', 1, 'cos(φ − 90°) = sin φ.'],
   ['Z údajů wattmetru, voltmetru a ampérmetru jde určit i znaménko jalového výkonu.', 0, 'Výpočet dá jen velikost.'], ['Zdánlivý výkon se měří přímo wattmetrem.', 0, 'Počítá se z efektivního napětí a proudu.'], ['Čistě kapacitní zátěž má nulový činný výkon.', 1, 'φ = −90°, cos φ = 0.'], ['Účiník se rovná cos φ i pro nesinusový proud.', 0, 'Obecně je účiník P/S, cos φ platí jen pro sinusové napětí i proud.']]));
 
+
+/* ================= three-phase power ================= */
+const SQ3 = Math.sqrt(3), rad = Math.PI / 180, r10 = x => Math.round(x / 10) * 10;
+/* symmetrical load on 400 V: readings of the two wattmeters, never zero */
+const aron = fs => { const f = pick(fs), I = pick([2, 2.5, 3, 4]); return [r10(400 * I * Math.cos((f + 30) * rad)), r10(400 * I * Math.cos((f - 30) * rad))] };
+/* limits and type B uncertainty of wattmeters read once; extra rows for the solution */
+const wUnc = (Ns, a, b, PR) => {
+  const D = Ns.map(n => (a * Math.abs(n) + b * PR) / 100), u = D.map(d => d / SQ3), uc = Math.hypot(...u), [U, d] = roundU(2 * uc);
+  return { uc, U, d, rows: [...D.map((x, i) => `\\Delta_${i + 1} &= \\frac{${tx(a, 1)}}{100}\\cdot${Math.abs(Ns[i])} + \\frac{${tx(b, 1)}}{100}\\cdot${PR} = ${tx(x, 2)}\\unit{W}`), ...u.map((x, i) => `u_B(N_${i + 1}) &= \\frac{\\Delta_${i + 1}}{\\sqrt{3}} = ${tx(x, 3)}\\unit{W}`),
+    `u_C(P) &= \\sqrt{${u.map((x, i) => `u_B(N_${i + 1})^2`).join(' + ')}} = ${tx(uc, 3)}\\unit{W}`, `U(P) &= 2\\cdot${tx(uc, 3)} \\rightarrow ${tx(U, d)}\\unit{W}`] };
+};
+add('trojfaz', 0, 2, 'trifazovy-vykon-soustava', () => {
+  const Uf = pick([58, 115, 127, 230, 240, 400]), up = Math.random() < 0.5, Us = Uf * SQ3;
+  return up ? NU(`Fázové napětí souměrné soustavy je ${Uf} V. Jaké je sdružené napětí?`, Us, Us * 0.01, 'V', al(`U_s &= \\sqrt{3}\\cdot U_f = \\sqrt{3}\\cdot${Uf} = ${tx(Us, 0)}\\unit{V}`))
+    : NU(`Voltmetr mezi vodiči L1 a L2 souměrné soustavy ukazuje ${fmt(Us, 0)} V. Kolik ukáže mezi L1 a N?`, Uf, Uf * 0.01, 'V', al(`U_f &= \\frac{U_s}{\\sqrt{3}} = \\frac{${tx(Us, 0)}}{\\sqrt{3}} = ${Uf}\\unit{V}`));
+});
+add('trojfaz', 0, 4, 'trifazovy-vykon-vztahy', () => {
+  const I = pick([2, 3.5, 5, 8, 12]), [c, s] = pick([[0.8, 0.6], [0.6, 0.8], [0.96, 0.28]]), V = SQ3 * 400 * I;
+  return TB(`Trojfázový motor je připojený na síť 230 V / 400 V. Ampérmetr v přívodu L1 ukazuje ${fmt(I, 1)} A, cos φ = ${fmt(c, 2)}. Zátěž je souměrná.`, ['Výkon', 'Hodnota'], [['zdánlivý [VA]', { v: V, tol: V * 0.01 }], ['činný [W]', { v: V * c, tol: V * 0.01 }], ['jalový [var]', { v: V * s, tol: V * 0.01 }]],
+    al(`S &= \\sqrt{3}\\,U_s I = \\sqrt{3}\\cdot400\\cdot${tx(I, 1)} = ${tx(V, 0)}\\unit{VA}`, `P &= S\\cos\\varphi = ${tx(V * c, 0)}\\unit{W}`, `Q &= S\\sin\\varphi = ${tx(V * s, 0)}\\unit{var}`) + 'Do vztahu s √3 patří sdružené napětí 400 V. S fázovým napětím 230 V se násobí třemi.');
+});
+add('trojfaz', 0, 3, 'trifazovy-vykon-blondel', () => cls([['tři vodiče, nesouměrná zátěž', '2'], ['tři vodiče, nesouměrné napětí i zátěž', '2'], ['L1, L2, L3 a N, jednofázové spotřebiče na různých fázích', '3'], ['čtyři vodiče, každou fází teče jiný proud', '3'], ['čtyři vodiče, souměrná síť i zátěž', '1'], ['trojfázový motor na souměrné síti', '1']],
+  ['1', '2', '3'], x => `Kolik wattmetrů nejméně potřebuješ pro činný výkon: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}. Obecně n − 1 wattmetrů, při souměrné síti i zátěži stačí jeden.`, { keep: true, mq: 'Přiřaď nejmenší počet wattmetrů pro činný výkon.' }));
+add('trojfaz', 0, 2, 'trifazovy-vykon-blondel', () => { const n = 3 + R(4);
+  return NU(`Vícefázová síť má ${n - 1} ${n - 1 < 5 ? 'fázové vodiče' : 'fázových vodičů'} a jeden nulový. Zátěž je nesouměrná. Kolik wattmetrů je nejméně potřeba pro činný výkon?`, n - 1, 0.1, 'wattmetrů', al(`n &= ${n - 1} + 1 = ${n}`, `n - 1 &= ${n - 1}`) + 'Nulový vodič se do počtu vodičů započítá.') });
+add('trojfaz', 0, 3, 'trifazovy-vykon-tri', () => {
+  const N = [0, 0, 0].map(() => 200 + 10 * R(80)), Rw = pick([20, 30, 40]), d = 3 * 230 * 230 / Rw / 1000, P = N[0] + N[1] + N[2];
+  return TB(`Čtyřvodičová síť, fázová napětí 230 V. Wattmetry ukazují ${N[0]} W, ${N[1]} W a ${N[2]} W. Jejich napěťové části jsou u zátěže a mají ${Rw} kΩ, proudové 0,02 Ω. Spotřeba voltmetrů je zanedbatelná.`, ['Veličina', 'Hodnota'], [['součet údajů [W]', { v: P, tol: 0.5 }], ['spotřeba napěťových částí [W]', { v: d, tol: d * 0.02 }], ['výkon zátěže [W]', { v: P - d, tol: 0.2 }]],
+    al(`P &= N_1 + N_2 + N_3 = ${P}\\unit{W}`, `\\Delta_M &= 3\\cdot\\frac{U_f^2}{R_{WU}} = 3\\cdot\\frac{230^2}{${Rw}\\cdot10^3} = ${tx(d, 2)}\\unit{W}`, `P_X &= P - \\Delta_M = ${tx(P - d, 1)}\\unit{W}`) + 'Odpor proudových částí se v tomto zapojení nepoužije.');
+});
+add('trojfaz', 0, 2, 'trifazovy-vykon-jeden', () => { const N = 150 + 10 * R(100), Rw = pick([20, 30, 50]);
+  return TB(`Souměrná třívodičová síť se souměrnou zátěží. Jeden wattmetr s umělou nulou ukazuje ${N} W, jeho napěťová část má ${Rw} kΩ a proudová 0,05 Ω.`, ['Veličina', 'Hodnota'], [['odpor každého rezistoru umělé nuly [kΩ]', { v: Rw, tol: 0.1 }], ['výkon zátěže [W], bez opravy', { v: 3 * N, tol: 0.5 }]], al(`R &= R_{WU} = ${Rw}\\unit{kΩ}`, `P &= 3\\cdot N_1 = 3\\cdot${N} = ${3 * N}\\unit{W}`)) });
+add('trojfaz', 0, 2, 'trifazovy-vykon-jeden', () => S('Proč se v třívodičové síti vytváří umělá nula?', ['aby napěťová část wattmetru měla fázové napětí', 'chybí nulový vodič, ke kterému by se připojila napěťová část'], ['aby se vyrovnaly proudy fází', 'aby se snížila spotřeba wattmetru', 'aby stačil wattmetr s menším proudovým rozsahem', 'aby zátěž byla souměrná'], 'Tři stejné odpory zapojené do hvězdy vytvoří bod, který má při souměrné síti stejné napětí jako nulový vodič.'));
+add('trojfaz', 0, 4, 'trifazovy-vykon-aron', () => {
+  const [a, b] = aron([20, 35, 45, 53, 66, 70, 75]), P = a + b, Q = SQ3 * (b - a);
+  return TB(`Aronovo zapojení, souměrná induktivní zátěž. Wattmetry ukazují N<sub>1</sub> = ${sgn(a, 0)} W a N<sub>2</sub> = ${sgn(b, 0)} W, platí Q = √3·(N<sub>2</sub> − N<sub>1</sub>).`, ['Veličina', 'Hodnota'], [['činný výkon [W]', { v: P, tol: 0.5 }], ['jalový výkon [var]', { v: Q, tol: Q * 0.01 }], ['účiník [-]', { v: P / Math.hypot(P, Q), tol: 0.01 }]],
+    al(`P &= N_1 + N_2 = ${a} + ${b} = ${P}\\unit{W}`, `Q &= \\sqrt{3}\\cdot(${b} - ${neg(a, 0)}) = ${tx(Q, 0)}\\unit{var}`, `\\lambda &= \\frac{P}{\\sqrt{P^2 + Q^2}} = ${tx(P / Math.hypot(P, Q), 2)}`));
+});
+add('trojfaz', 0, 3, 'trifazovy-vykon-aron-udaje', () => {
+  const f = pick([-75, -45, -30, 0, 20, 30, 45, 75]), I = pick([2, 3, 5]), a = 400 * I * Math.cos((f + 30) * rad), b = 400 * I * Math.cos((f - 30) * rad);
+  return TB(`Aronovo zapojení na síti se sdruženým napětím 400 V, proud ${I} A, souměrná zátěž, φ = ${sgn(f, 0)}°. Proud prvního wattmetru teče vodičem L1, druhého L3. Oba mají napětí proti L2, sled fází je L1, L2, L3. Urči jejich údaje.`, ['Wattmetr', 'Údaj'], [['první [W]', { v: a, tol: 8 }], ['druhý [W]', { v: b, tol: 8 }]],
+    al(`N_1 &= U_s I\\cos(\\varphi + 30^\\circ) = ${400 * I}\\cdot\\cos(${f + 30}^\\circ) = ${tx(a, 0)}\\unit{W}`, `N_2 &= U_s I\\cos(\\varphi - 30^\\circ) = ${400 * I}\\cdot\\cos(${f - 30}^\\circ) = ${tx(b, 0)}\\unit{W}`));
+});
+add('trojfaz', 0, 3, 'trifazovy-vykon-aron-udaje', () => cls([['cos φ = 1', 'oba kladné'], ['cos φ = 0,9', 'oba kladné'], ['cos φ = 0,7', 'oba kladné'], ['cos φ = 0,5', 'jeden nulový'], ['posuv −60°', 'jeden nulový'], ['cos φ = 0,3', 'jeden záporný'], ['cos φ = 0,1', 'jeden záporný'], ['posuv 75°', 'jeden záporný']],
+  ['oba kladné', 'jeden nulový', 'jeden záporný'], x => `Aronovo zapojení se souměrnou zátěží, <i>${x}</i>. Jaké jsou údaje wattmetrů?`, p => `${p[0]} → ${p[1]}. Hranice je |φ| = 60°, tedy cos φ = 0,5.`, { keep: true, mq: 'Aronovo zapojení, souměrná zátěž: přiřaď údaje wattmetrů.' }));
+add('trojfaz', 0, 3, 'trifazovy-vykon-aron', () => {
+  const C = pick([5, 10, 20]), x = 20 + R(35), y = 70 + R(45);
+  return NU(`Aronovo zapojení s analogovými wattmetry, konstanta obou je ${C} W/dílek, stupnice 120 dílků. První ukazuje ${y} dílků. U druhého šla ručka pod nulu, po prohození svorek napěťové části ukazuje ${x} dílků. Jaký je činný výkon?`, C * (y - x), 0.5, 'W', al(`P &= C_W\\cdot(\\alpha_1 - \\alpha_2) = ${C}\\cdot(${y} - ${x}) = ${C * (y - x)}\\unit{W}`) + 'Údaj po prohození svorek se bere se znaménkem minus.');
+});
+add('trojfaz', 0, 4, 'trifazovy-vykon-nejistota', () => {
+  const N = aron([45, 53, 66, 70, 75]), a = pick([0.2, 0.4, 0.5]), b = pick([0.1, 0.2]), Ir = pick([5, 10]), PR = 600 * Ir, w = wUnc(N, a, b, PR), P = N[0] + N[1];
+  return TB(`Aronovo zapojení, wattmetry na rozsazích 600 V a ${Ir} A s chybou ±(${fmt(a, 1)} % z hodnoty + ${fmt(b, 1)} % z rozsahu). Údaje jsou ${sgn(N[0], 0)} W a ${sgn(N[1], 0)} W, každý odečtený jednou. Rozšířenou nejistotu (k<sub>r</sub> = 2) zaokrouhli nahoru na dvě platné číslice.`, ['Veličina', 'Hodnota'], [['výkon [W]', { v: P, tol: 0.5 }], ['kombinovaná nejistota [W]', { v: w.uc, tol: w.uc * 0.01 }], ['rozšířená nejistota [W]', { v: w.U, tol: 0.1 * 10 ** -w.d }]],
+    al(`P &= ${N[0]} + ${N[1]} = ${P}\\unit{W}`, `P_R &= 600\\cdot${Ir} = ${PR}\\unit{W}`, ...w.rows) + 'Do chyby se dosazuje absolutní hodnota údaje.');
+});
+add('trojfaz', 0, 3, 'trifazovy-vykon-nejistota', () => {
+  const N = [0, 0, 0].map(() => 250 + 10 * R(90)), a = pick([0.2, 0.5, 1]), b = pick([0.1, 0.2, 0.5]), Ir = pick([5, 10]), PR = 300 * Ir, w = wUnc(N, a, b, PR), P = N[0] + N[1] + N[2];
+  return TB(`Čtyřvodičová síť, tři wattmetry na rozsazích 300 V a ${Ir} A s chybou ±(${fmt(a, 1)} % z hodnoty + ${fmt(b, 1)} % z rozsahu) ukazují ${N.join(' W, ')} W. Každý údaj je odečtený jednou. Rozšířenou nejistotu (k<sub>r</sub> = 2) zaokrouhli nahoru na dvě platné číslice.`, ['Veličina', 'Hodnota'], [['výkon [W]', { v: P, tol: 0.5 }], ['kombinovaná nejistota [W]', { v: w.uc, tol: w.uc * 0.01 }], ['rozšířená nejistota [W]', { v: w.U, tol: 0.1 * 10 ** -w.d }]],
+    al(`P &= N_1 + N_2 + N_3 = ${P}\\unit{W}`, `P_R &= 300\\cdot${Ir} = ${PR}\\unit{W}`, ...w.rows));
+});
+add('trojfaz', 0, 3, 'trifazovy-vykon-jalovy', () => {
+  const k = R(3), N = [0, 0, 0].map(() => 200 + 10 * R(60)), [t, Q, e] = [
+    [`Souměrná zátěž, jeden wattmetr s proudem I<sub>1</sub> a napětím U<sub>23</sub> ukazuje ${N[0]} W.`, SQ3 * N[0], `Q &= 3\\cdot\\frac{N_1}{\\sqrt{3}} = \\sqrt{3}\\cdot${N[0]}`],
+    [`Nesouměrná zátěž, čtyři vodiče. Tři wattmetry připojené na sdružená napětí ukazují ${N.join(' W, ')} W.`, (N[0] + N[1] + N[2]) / SQ3, `Q &= \\frac{N_1 + N_2 + N_3}{\\sqrt{3}} = \\frac{${N[0] + N[1] + N[2]}}{\\sqrt{3}}`],
+    [`Nesouměrná zátěž, tři vodiče. Dva wattmetry s fázovým napětím z umělé nuly ukazují ${N[0]} W a ${N[1]} W.`, SQ3 * (N[0] + N[1]), `Q &= \\sqrt{3}\\cdot(N_1 + N_2) = \\sqrt{3}\\cdot${N[0] + N[1]}`]][k];
+  return NU(t + ' Wattmetry jsou zapojené pro měření jalového výkonu, napětí jsou souměrná. Jaký je celkový jalový výkon?', Q, Q * 0.01, 'var', al(e + ` = ${tx(Q, 0)}\\unit{var}`) + (k === 2 ? 'Fázové napětí je √3krát menší než sdružené, které měří činný výkon.' : 'Sdružené napětí je √3krát větší než fázové, údaj jednoho wattmetru se proto dělí √3.'));
+});
+add('trojfaz', 0, 2, 'trifazovy-vykon-jalovy', () => { const i = R(3), v = ['U<sub>23</sub>', 'U<sub>31</sub>', 'U<sub>12</sub>'];
+  return S(`Wattmetr má měřit jalový výkon fáze ${i + 1} v souměrné soustavě, sled fází je 1, 2, 3. Které napětí patří na napěťovou část?`, v[i], [...v.filter((_, j) => j !== i), `U<sub>${i + 1}</sub>`], `Sdružené napětí zbylých dvou fází je zpožděné o 90° za U<sub>${i + 1}</sub>.`) });
+add('trojfaz', 0, 3, 'trifazovy-vykon-aron', () => tfPool([
+  ['Aronovo zapojení měří správně i při nesouměrné zátěži.', 1, 'Podmínkou je jen chybějící nulový vodič, součet proudů musí být nulový.'], ['Aronovo zapojení měří správně i ve čtyřvodičové síti s nesouměrnou zátěží.', 0, 'Nulovým vodičem teče proud, potřeba jsou tři wattmetry.'],
+  ['Údaj každého wattmetru v Aronově zapojení je výkon jedné fáze.', 0, 'Význam má jen součet obou údajů.'], ['Napěťové části wattmetrů v Aronově zapojení mají sdružená napětí.', 1, 'Obě jsou připojené proti vodiči bez wattmetru.'], ['Záporný údaj v Aronově zapojení znamená chybu zapojení.', 0, 'Při souměrné zátěži s cos φ pod 0,5 je záporný údaj správně.'],
+  ['Zapojení pro jalový výkon se sdruženým napětím vyžaduje souměrná napětí.', 1, 'Jen v souměrné soustavě je sdružené napětí posunuté přesně o 90°.'], ['Nejistoty tří wattmetrů se sčítají přímo.', 0, 'Sčítají se jejich druhé mocniny a výsledek se odmocní.'], ['Souměrná zátěž odebírá v každé fázi stejně velký proud.', 1, 'Stejný je i fázový posuv.']]));
 }
