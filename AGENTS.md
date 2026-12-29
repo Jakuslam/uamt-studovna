@@ -93,6 +93,7 @@ Zeptej se najednou, jen na to, co chybí:
   - engine drží číslice, `+`, `−` i mezery doplnění stejně široké a výšku krátkého výsledku jen zvětšuje, takže zalomení stránkou nepohne – nespoléhej ale na to místo pevné struktury.
   Zkontroluj posunem každého posuvníku přes celý rozsah (s písmem Inter), že se štítky ani text za nimi nehýbou.
 - **Spojitá veličina = spojitý posuvník.** `S.ui.controls` to dělá samo (`step` je jen krok šipek). Skokový je jen počet, řád, index, bity (`int:true`). Hodnotu z posuvníku proto nikdy nevypisuj syrovou, vždy přes `nv`/`nf`, a nepoužívej ji jako index pole bez zaokrouhlení.
+- **Spojité hladce, diskrétní schody.** Průběh spojitý v čase nebo frekvenci kresli hladkou čarou. Posloupnost vzorků (vzorkovaný signál, diskrétní model, rekurzivní odhad) kresli jako schody: `step:true` u řady ve `Studovna.plot`. Autokorelace zůstává sloupcová.
 - **Osy grafu se přizpůsobí datům.** Průběh musí být vidět při každém nastavení: měřítko počítej z dat, krátkou špičku ořízni a popiš, a co uživatel táhne, nesmí zmizet z obrazovky.
 - **Méně slov.** Kapitola: jedna věta hlavní myšlenky, ukázka, postup v bodech, na konci „Co si odnést“ (`ul.take`). Odvození a výjimky do `<details>`.
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
