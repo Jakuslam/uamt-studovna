@@ -19,6 +19,7 @@ templates/new-subject/        šablona předmětu
 tools/new_subject.py          založí předmět ze šablony a zapíše ho do registru
 tools/build_components.py     vygeneruje engine/components.html (ukázky komponent)
 tools/pdf_to_text.py          převede PDF z materials/<id>/ na text (materials/<id>/text/)
+tools/ui_sweep.js             projede posuvníky a volby v příručce a vypíše vizuální chyby
 materials/                    podklady uživatele (git je ignoruje) – čti, nikdy necommituj
 ```
 
@@ -133,10 +134,60 @@ Zeptej se najednou, jen na to, co chybí:
 - Kotvy, id předmětu a klíče úložiště po zveřejnění (uživatelé by přišli o odkazy a pokrok).
 - Jiné předměty, než na kterém pracuješ.
 
+## Časté chyby (projdi před odevzdáním)
+
+Tohle se v hotových předmětech opravdu objevilo a ladilo se to po jednom. `check.html` z toho hlásí jen překryvy popisků, vzorce a neexistující kotvy. Nehlas hotovo podle toho, že kód vypadá správně: **otevři stránku, hýbej s ní a dívej se na snímky.**
+
+**Nejdřív spusť `tools/ui_sweep.js`** (návod je v hlavičce) na šířce 1300 a 390 px. Najde přečnívání, změny výšky, NaN a −0, nezarovnané grafy, nevysázené vzorce a znaky mimo písmo. Každý nález je jen upozornění, podívej se na místo. Změna výšky u posuvníku je chyba vždy, u výběrového pole jen tehdy, když se tím nemění sada ovládání.
+
+Zbytek skript nepozná. Zkontroluj ho sám:
+
+**Ukázky: krajní polohy a každá volba**
+- [ ] **Bod sedí na křivce a je vidět** v celém rozsahu. Neořezávej jeho hodnotu na hranu grafu (`Math.min(y, max)`), místo toho roztáhni osu.
+- [ ] **Skok je svislý** (samostatná čára), ne šikmá spojnice dvou vzorků, a text říká, proč vznikne.
+- [ ] **Výpis nesmí být v rozporu sám se sebou** (čas kratší než „nejkratší možný“) ani s obrázkem, legendou nebo barvou.
+- [ ] **Graf ukazuje, co se opravdu děje.** Hodnotu, která se rychle přepíná, nekresli jako stálou.
+- [ ] **Prvek s `when` dej na konec**, ať se při schování nepřeskládají ostatní. Po resetu nezůstávají stopy předchozího běhu.
+- [ ] **Výchozí stav ukazuje to hlavní** a příklad dokazuje, co text tvrdí. Když text slibuje, že něčím jde hýbat, musí to jít.
+- [ ] **Jen posuvníky, které jsou k pochopení potřeba**, a každé písmeno na nich je vysvětlené nad ukázkou.
+
+**Grafy vedle sebe a pod sebou**
+- [ ] Rámy vedle sebe mají stejnou šířku, horní i dolní hranu. Pod sebou mají stejný levý okraj (`ml` u `Studovna.lti.LP` a `Studovna.phase`, `left` u `Studovna.plot`).
+- [ ] Křivka vede přes celý graf a každá čára je v legendě.
+
+**3D**
+- [ ] Otoč každou scénou dokola, shora i zdola. Nic neproblikává, neprosvítá, není uříznuté a průhlednost ani barva se nemění skokem.
+- [ ] Plochu z = f(x, y) kresli přes `g.surface`, ne z jednotlivých políček.
+
+**Vzorce a text**
+- [ ] Horní a dolní indexy patří do vzorce, případně `<sup>`/`<sub>`. Znaky ᵀ, ₑ, ᵢ se kreslí cizím písmem. Bývají ve shrnutích, kartičkách a popiscích os.
+- [ ] Značky `<sub>` a vzorce fungují jen tam, kde se text vkládá jako HTML. Do `textContent`, `<option>`, `data-*` a tvrzení v drillu `<sub>` nepiš, zobrazí se jako kód.
+- [ ] Minus v matici neposouvá čísla (`\phantom{-}`) a související matice pod sebou mají zarovnané sloupce.
+- [ ] Zlomky se nedotýkají zlomků na sousedním řádku.
+
+**Mobil (360 a 390 px)**
+- [ ] **Přečnívání není vidět**, protože ho `body` ořízne. Vzorec nesmí končit uprostřed. Dlouhý zlomek rozepiš na čitatele a jmenovatele, dlouhý řádek tabulky rozděl.
+- [ ] **Tažení zkoušej dotykem, ne myší.** Bod se chytí napoprvé, stránka se přitom neposouvá a mimo bod se přes graf posouvat dá.
+- [ ] **Při tažení nevyměňuj prvek, na kterém leží prst** (`replaceChildren`, `innerHTML`), jen mu měň atributy. Prohlížeč jinak tažení ukončí a začne posouvat stránku.
+- [ ] Safari se chová jinak než Chrome. Když ho nemáš, napiš uživateli, co má na telefonu ověřit.
+
+**Drill**
+- [ ] Vylosuj každý typ aspoň desetkrát: žádná nulová zadání, dvě stejné možnosti ani „1x“.
+- [ ] Zadání neprozrazuje odpověď a kreslení není jen obkreslení popisu.
+- [ ] U kreslení vyzkoušej, že správná kresba projde a typická chyba (třeba obkreslené zadání) neprojde.
+
+**Slovníček a odkazy**
+- [ ] Jedna zkratka nemá dva významy (PD = regulátor i pozitivně definitní). Výjimku obal do `<span data-no-gloss>`.
+- [ ] Po každé větší úpravě textu doplň nové pojmy a vyhoď ty, které už v textu nejsou.
+- [ ] Každý odkaz proklikni, i ten do zavřeného `<details>`.
+
+**Po změně enginu** spusť `check.html` i u ostatních hotových předmětů a porovnej, že se jejich obrázky nezměnily.
+
 ## Hotovo = všechno tohle platí
 - [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód, popisky v obrázcích).
 - [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly, levý panel ukazuje kapitoly (v drillu témata).
 - [ ] Světlý i tmavý režim čitelné, úzké okno (mobil) použitelné.
+- [ ] Projitý seznam **Časté chyby**, `tools/ui_sweep.js` na 1300 i 390 px bez nevysvětleného nálezu.
 - [ ] Každý algoritmus má interaktivní ukázku; každá ukázka prokrokovaná (výchozí stav, několik kroků, reset) a stav i text odpovídají tomu, co je vidět.
 - [ ] Žádná ukázková / zkušební zkouška, drill bez vlastního ovládání, témata drillu v levém panelu.
 - [ ] Každý obrázek a graf prohlédnutý zvětšený: text v tvarech, nic na čarách, čáry navazují (viz Obrázky a schémata).
