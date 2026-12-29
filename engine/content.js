@@ -216,6 +216,7 @@ S.svg={el,text:stext};
       'int' integrator 1/p | 'der' derivative p | 'tf' transfer function (num, den) | 'gain' gain in a box like the lectures (k)
       'sat' saturation | 'dz' dead zone | 'relay' relay with hysteresis | 'step' step source | 'const' constant (text)
       'scope' scope | 'mul' product | 'delay' transport delay (text, default e^{-τp}) | 'zoh' zero-order hold
+      'adc' A/D converter | 'dac' D/A converter
    hot:true on a node or an edge ({hot:true}) draws it in the accent colour – the branch the text is about.
    label, num, den, text may contain _ and ^ (F_R(p)) and Greek letters (\omega).
    Look (as in the FEKT lectures): every plain block of one diagram has the same size; a subtracted input of a summing
@@ -265,6 +266,8 @@ S.blocks=(host,spec)=>{
    const fr=(num,den)=>{stext(svg,num,{x:n.x,y:n.y-8,class:'dg-txt','text-anchor':'middle'});el('path',{d:`M${n.x-b.w/2+7},${n.y+1}H${n.x+b.w/2-7}`,class:'dg-wire thin'},svg);stext(svg,den,{x:n.x,y:n.y+19,class:'dg-txt','text-anchor':'middle'})};
    if(t==='int')fr(n.num||'1',n.den||'p');else if(t==='tf')fr(n.num!=null?n.num:'1',n.den||'p');
    else if(t==='der'||t==='const'||t==='delay'||t==='mul'||t==='gain')stext(svg,txt(n,t),{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'});
+   else if(t==='adc'||t==='dac'){el('path',{d:`M${n.x-b.w/2},${n.y+b.h/2}L${n.x+b.w/2},${n.y-b.h/2}`,class:'dg-wire thin'},svg);
+    [...(t==='adc'?'AD':'DA')].forEach((s,i)=>stext(svg,s,{x:n.x+(i?1:-1)*b.w*.27,y:n.y+(i?1:-1)*b.h*.2+6,class:'dg-txt','text-anchor':'middle'}))}
    else if(ICON[t]){if(t!=='scope'&&t!=='step'&&t!=='zoh')el('path',{d:'M-15,0H15M0,-12V12',class:'dg-grid',transform:`translate(${n.x},${n.y})`},svg);el('path',{d:ICON[t],class:'dg-wire',transform:`translate(${n.x},${n.y})`},svg)}}
   else if(t==='sum'){el('circle',{cx:n.x,cy:n.y,r:b.r,class:'dg-blk'},svg);for(const d of sect.filter(d=>d.startsWith(`M${n.x},${n.y}L`)))el('path',{d,class:'dg-neg'},svg);const d=b.r*.7071;el('path',{d:`M${n.x-d},${n.y-d}L${n.x+d},${n.y+d}M${n.x+d},${n.y-d}L${n.x-d},${n.y+d}`,class:'dg-wire thin'},svg)}
   else if(t==='pt')el('circle',{cx:n.x,cy:n.y,r:3.5,class:'dg-dot'},svg);
@@ -322,6 +325,14 @@ const SCH={
  'sch-cap':'<path fill="none" d="M0 0V18M0 22V40M-10 18H10M-10 22H10"/>',
  'sch-diode':'<path fill="none" d="M0 0V40M-8 26H8"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
  'sch-motor':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/>',
+ /* measuring instruments: sch-meter and sch-osc are vertical two-pins. The letter of sch-meter and sch-watt (V, A₁, Ω, G, W₁) is a <text>
+    in the middle of the circle, so it stays upright and can have an index. sch-watt is horizontal: current coil (0,0) → (40,0),
+    voltage coil (20,-20) → (20,20), asterisks at the starts of both coils, centre (20,0). */
+ 'sch-meter':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/>',
+ 'sch-osc':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/><path fill="none" stroke-width="1.5" d="M-10 26H-5V12C-3 21 2 26 10 26"/>',
+ 'sch-watt':'<path fill="none" d="M0 0H4M36 0H40M20 -20V-16M20 16V20"/><circle cx="20" r="16"/><path fill="none" stroke-width="1.4" d="M0 -11V-5M-2.6 -9.5L2.6 -6.5M2.6 -9.5L-2.6 -6.5M12 -24V-18M9.4 -22.5L14.6 -19.5M14.6 -22.5L9.4 -19.5"/>',
+ /* overlay: adjustable – same x, y (and rotation) as the sch-res, sch-cap or sch-ind under it */
+ 'sch-var':'<path fill="none" d="M-13 31L8.5 12.7"/><path fill="currentColor" stroke="none" d="M14 8L9.4 16.5L4.9 11.1Z"/>',
  'sch-gnd':'<path fill="none" d="M0 0V10M-11 10H11M-7 15H7M-3 20H3"/>',
  'sch-term':'<circle r="3.2"/>',
  /* sources: + / − and the current arrow sit inside the symbol, + and the arrow point to the upper pin (x, y).
