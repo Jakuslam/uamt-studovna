@@ -308,22 +308,40 @@ hot('w-ucet',host=>{const box=mk(host),c=mk(host),txt=mk(host),out=line(txt,3.2)
   const far=x&&Math.hypot(x[0]-50,x[1]-30)>12;
   out(`1. účtenka: ${rc(A)}<br>2. účtenka: ${rc(B)}<br>${x?`Z průsečíku vychází káva ${nv(x[0],0,{w:3})} Kč a koláč ${nv(x[1],0,{w:3})} Kč. ${vd(far?false:true,far?'malá chyba, úplně jiné ceny':'ceny sedí')}`:same?vd(false,'přímky leží na sobě, vyhoví každý jejich bod'):vd(false,'přímky jsou rovnoběžné, nevyhoví žádné ceny')}`)}draw()});
 
-/* ================= mass on a spring: two models that agree at one frequency and part at another ================= */
-hot('w-pruzina',host=>{const nar=innerWidth<620,anim=mk(host),txt=mk(host),out=line(txt,3),F0=4.2,TM=6.3,A={m:1,k:46},B={m:2,k:50};keep(txt,nar?112:62);
- /* steady motion under F0·sin(ωt), always below resonance, so force and position have the same sign */
- const amp=(s,w)=>F0/(s.k-s.m*w*w),cm=x=>nv(100*x,0,{w:3});let key='';
- const say=w=>{if(key===w)return;key=w;const a=amp(A,w),b=amp(B,w);out(w<3?`Závaží se vychýlí o ${cm(b)} cm, podle modelu A o ${cm(a)} cm a podle modelu B o ${cm(b)} cm.<br>${vd(false,'sedí oba, nevíš, který je správný')}`:`Závaží se vychýlí o ${cm(b)} cm, podle modelu A o ${cm(a)} cm a podle modelu B o ${cm(b)} cm.<br>${vd(true,'sedí jen model B')}`)};
- const H=nar?6.6:3.6,mid=H*.46,am=nar?2:1.12,Y=x=>mid+x/.25*am,gx=nar?4.5:3.75,gw=10-gx-.2,X=u=>gx+gw*u/TM,MH=nar?.42:.27;
- S.sim(anim,{world:[0,10,0,H],...(nar?{h:250}:{}),alt:'Dvě různá závaží na pružinách kmitají pod stejnou silou, vedle průběh jejich polohy a měření',tmax:TM,dt:.02,resetOnChange:true,init:()=>({}),step(){},
-  controls:[{id:'w',label:'jak rychle síla kmitá',value:'2',options:[['2','1. pokus: pomalu'],['4','2. pokus: dvakrát rychleji']]}],
-  draw(g,st,p,t){const w=+p.w;say(w);const top=H-.2,x=s=>amp(s,w)*Math.sin(w*t);
-   [[A,'A','c1',nar?1.05:.85,.8,9,1.3,.1],[B,'B','c6',nar?3.05:2.45,1.13,5,3.2,.19]].forEach(([s,n,c,cx,q,coils,w,wd])=>{const mh=MH*q,y=Y(x(s));/* area of the block = its mass (1 : 2); the stiffer spring has thicker wire and fewer turns */g.ground(cx-.55,cx+.55,top,{});g.spring(cx,top,cx,y+mh,{coils,width:wd*(nar?1.4:1),w,c:'ink'});g.rect(cx-mh*1.4,y-mh,mh*2.8,2*mh,{c,fill:'line'});g.text(cx,y,n,{align:'center',bold:true,size:15,c});g.text(cx,nar?.55:.34,`${s.m} kg`,{align:'center',size:13});g.text(cx,nar?.12:.1,`${s.k} N/m`,{align:'center',size:13});
-    g.line(cx+mh*1.4,y,X(t),y,{c,w:1,dash:[2,4]})});
-   g.line(gx,mid,X(TM),mid,{c:'line',w:1});
-   const cv=(s,o)=>g.path(Array.from({length:253},(_,i)=>[X(i*.025),Y(amp(s,w)*Math.sin(w*i*.025))]),o);
-   cv(A,{c:'c1',w:2.6});cv(B,{c:'c6',w:2.6,dash:[7,6]});for(let i=0;i<=31;i++){const u=i*.2;g.dot(X(u),Y(amp(B,w)*Math.sin(w*u)),{c:'c4',size:3.4})}
-   g.line(X(t),mid-am,X(t),mid+am,{c:'mut',w:1});
-   const ly=nar?.12:.1,l2=nar?.6:ly;g.text(gx,l2,'● měření',{c:'c4',size:13});g.text(gx,l2,'model A',{c:'c1',size:13,dx:78});g.text(gx,ly,'model B (čárkovaně)',{c:'c6',size:13,dx:nar?0:148});g.text(X(TM),H-.25,'poloha závaží v čase',{align:'right',c:'mut',size:12})}})});
+/* ================= the real weight and three models on springs: a slow sine cannot tell A from B, a fast one B from C ================= */
+hot('w-pruzina',host=>{const nar=innerWidth<620,sw=mk(host),anim=mk(host),tab=mk(host),out=line(host,nar?3:2),F=[4.2,2.6],TM=2*PI,B={m:2,k:50},C={m:1,k:34},A={m:1,k:46},M=[[A,'A','c1'],[B,'B','c6'],[C,'C','c2']],seen={},on=[0,0],mode=()=>on[0]&&on[1]?'b':on[0]?'s':on[1]?'f':'';
+ /* steady motion under the two sine forces, always below resonance; g = how far each sine is switched on (0–1) */
+ const amp=(s,w)=>1/(s.k-s.m*w*w),mot=(s,g,t)=>g[0]*F[0]*amp(s,2)*Math.sin(2*t)+g[1]*F[1]*amp(s,4)*Math.sin(4*t),fits=(s,e)=>[2,4].every((w,i)=>e===(i?'s':'f')||Math.abs(amp(s,w)/amp(B,w)-1)<.02);
+ const EX=[['s','pomalý sinus'],['f','rychlý sinus'],['b','oba najednou']];let key=null;
+ /* 1 = highlighted (keeps up), −1 = faded, 0 = everything at rest */
+ const mark=()=>M.map(([s])=>mode()?fits(s,mode())?1:-1:0);
+ const say=()=>{const e0=mode();if(e0===key)return;key=e0;if(e0)seen[e0]=1;const td='style="text-align:center"';
+  tab.innerHTML=`<table style="width:auto;margin:.6em 0"><thead><tr><th>${nar?'Drží krok?':'Drží krok se skutečným závažím?'}</th><th ${td}>Model A</th><th ${td}>Model B</th><th ${td}>Model C</th></tr></thead><tbody>${EX.map(([e,n])=>`<tr><th>${n}</th>${[A,B,C].map(s=>`<td ${td}>${seen[e]?vd(fits(s,e),fits(s,e)?'ano':'ne'):'<b class="nv siso-st" style="text-align:center">?</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  out({'':'Všechna závaží visí v klidu. Zapni pomalý sinus.',s:'Stejně se houpou modely <b>A a B</b>, i když každý váží jinak. Takových dvojic závaží a pružiny je nekonečně mnoho.',f:'Teď se stejně houpou modely <b>B a C</b>. Model A, který předtím seděl, se rozchází.',b:'Zbyl jediný: model <b>B</b>. Jen on sedí na oba sinusy.'}[e0])};
+ const L=nar?{H:13.65,top:12.4,mid:9.3,am:1.75,q:1.35,n1:6.55,n2:6,cx:[1.17,3.87,6.27,8.67],hd:13.1,real:[.05,5.55,2.24,8.05],mod:[2.6,5.55,7.35,8.05]}:{H:5.15,top:4.4,mid:3,am:.78,q:.62,n1:1.79,n2:1.59,cx:[1.7,5.72,9.12,12.52],hd:4.84,real:[.04,.04,3.32,5.07],mod:[3.86,.04,10.5,5.07]},WX=nar?10:14.4;
+ const api=S.sim(anim,{world:[0,WX,0,L.H],...(nar?{h:474}:{}),alt:'Vlevo skutečné závaží, které se měří, vpravo tři modely; všechny na pružinách kmitají pod stejnou silou, pod nimi průběh polohy v čase',dt:.02,resetOnChange:false,init:()=>({g:on.slice(),h:mark()}),step(st,dt){const q=Math.min(1,9*dt),m=mark();st.g=st.g.map((x,i)=>x+(on[i]-x)*q);st.h=st.h.map((x,i)=>x+(m[i]-x)*q)},
+  draw(g,st,p,t){say();const e=st.g,T=t+.55,y0=L.mid+mot(B,e,T)/.3*L.am;
+   const hang=(cx,s,n,c)=>{const y=L.mid+(s?mot(s,e,T):mot(B,e,T))/.3*L.am,r=L.q*Math.sqrt((s?s.m:1.5)/2.3)/2,f=s?clamp((s.k-34)/17.2,0,1):.5;
+    g.ground(cx-.6,cx+.6,L.top,{});g.spring(cx,L.top,cx,y+r,{coils:7,width:(nar?1.5:1)*(.09+.09*f),w:1.1+2.2*f,c:s?'ink':'mut'});g.rect(cx-r*1.3,y-r,r*2.6,2*r,{c,fill:'line'});g.text(cx,y,n,{align:'center',bold:true,size:nar?14:16,c});
+    g.text(cx,L.n1,s?`${S.num(s.m,1)} kg`:'? kg',{align:'center',size:13});g.text(cx,L.n2-(nar?0:.02),s?`${S.num(s.k,0)} N/m`:'? N/m',{align:'center',size:13})};
+   const area=i=>nar?[[L.cx[i+1]-1.13,5.7,2.26,6.95],[.05,4.55-1.75*i-.83,9.9,1.66]]:[[L.cx[i+1]-1.62,.12,3.24,4.44]],each=(f,s)=>st.h.forEach((x,i)=>{if(x*s>.01)area(i).forEach(a=>f(a,x*s))});
+   /* left = the thing we measure, right = models we compute */
+   const box=([X,Y,w,l],c,o)=>{if(o)g.rect(X,Y,w,l,{fill:c,stroke:false,alpha:o});g.poly([[X,Y],[X+w,Y],[X+w,Y+l],[X,Y+l],[X,Y]],{c,w:1.5})},hd=([X,,w],s,c)=>g.text(X+w/2,L.hd,s,{align:'center',bold:true,size:14,c});
+   box(L.real,'c4',.1);box(L.mod,'line');hd(L.real,nar?'měříme':'skutečnost, kterou měříme','c4');hd(L.mod,nar?'modely':'modely, které k ní zkoušíme','ink');
+   each((a,x)=>{g.rect(...a,{fill:'c3',stroke:false,alpha:.1*x});const [X,Y,w,l]=a;g.poly([[X,Y],[X+w,Y],[X+w,Y+l],[X,Y+l],[X,Y]],{c:'c3',w:2.5,alpha:x})},1);
+   hang(L.cx[0],null,'?','c4');M.forEach(([s,n,c],i)=>hang(L.cx[i+1],s,n,c));
+   g.line(L.cx[0],y0,WX-.2,y0,{c:'c4',w:1.6,dash:[6,5]});
+   /* position in time: orange dots = the real weight, line = the model */
+   const gr=(gx,gw,gy,gh,s,c)=>{const X=u=>gx+gw*u/TM,Y=x=>gy+x/.3*gh,n=nar?26:28;g.line(gx,gy,gx+gw,gy,{c:'line',w:1});if(s)g.path(Array.from({length:127},(_,i)=>[X(i*TM/126),Y(mot(s,e,i*TM/126))]),{c,w:2.4});
+    for(let i=0;i<=n;i++){const u=i*TM/n;g.dot(X(u),Y(mot(B,e,u)),{c:'c4',size:nar?2.6:2.8})}const u=T%TM;g.line(X(u),gy-gh,X(u),gy+gh,{c:'mut',w:1})};
+   if(nar)M.forEach(([s,n,c],i)=>{const gy=4.55-1.75*i;g.text(.35,gy,n,{align:'center',bold:true,size:14,c});gr(.9,8.9,gy,.8,s,c)});
+   else{gr(L.cx[0]-1.45,2.9,.77,.62,null);M.forEach(([s,n,c],i)=>gr(L.cx[i+1]-1.45,2.9,.77,.62,s,c))}
+   each((a,x)=>g.rect(...a,{fill:'bg',stroke:false,alpha:.6*x}),-1)}});
+ sw.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:.4em 0 .8em';
+ [['pomalý sinus','M1,9C6,-3 11,-3 16,9S26,21 31,9'],['rychlý sinus','M1,9C3.5,-3 6,-3 8.5,9S13.5,21 16,9S21,-3 23.5,9S28.5,21 31,9']].forEach(([n,d],i)=>{const b=mk(sw,'','button');b.type='button';
+  b.innerHTML=`<svg viewBox="0 0 32 18" width="32" height="18" aria-hidden="true" style="flex:none"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>${n}</span>`;
+  const look=()=>{b.setAttribute('aria-pressed',on[i]?'true':'false');b.style.cssText=`display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:9px;font:600 15px Inter,sans-serif;cursor:pointer;border:2px solid var(--${on[i]?'acc2':'line'});background:${on[i]?'color-mix(in srgb,var(--acc2) 18%,var(--bg))':'var(--bg)'};color:var(--${on[i]?'ink':'mut'})`};
+  b.onclick=()=>{on[i]=1-on[i];look();api.start();api.paint()};look()})});
 
 /* ================= cart F = m·a + b·v, three inputs of different pace: input with response, convergence of the estimates below ================= */
 hot('w-tempo',host=>{const nar=innerWidth<760,box=mk(host),M=20,B=20,F0=10,T=120,dt=.1,TOL=.1,X=[['Pomalý vstup',.1,40],['Akorát',1,4],['Rychlý vstup',10,.4]],HD=['<b>Vstup a odezva</b>','<b>Odhad po každém vzorku</b> (zelený pás: ±10 % od správné hodnoty)'];

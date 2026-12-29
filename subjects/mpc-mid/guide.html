@@ -515,24 +515,26 @@
 <tr><th>\( \dfrac b{1+a} \)</th><td>2,5</td><td>2,5</td><td>2,5</td></tr>
 </tbody></table></div>
 <p>To je účtenka se stejným poměrem: jedna rovnice pro dvě neznámé. Konstantní vstup prozradí <b>zesílení, ale ne rychlost</b>. Tu uvidíš, až se vstup změní.</p>
-<h3 id="jedna-frekvence">Jedna frekvence: dva různé modely sedí na data stejně</h3>
-<p>Na pružině visí závaží. Tlačíš na něj silou, která se mění jako sinusovka, a měříš jeho polohu. Z těch dat chceš zjistit <b>hmotnost závaží <i>m</i></b> a <b>tuhost pružiny <i>k</i></b>. Máš dva kandidáty:</p>
-<ul>
-<li><b>Model A:</b> lehčí závaží na měkčí pružině, 1 kg a 46 N/m.</li>
-<li><b>Model B:</b> těžší závaží na tužší pružině, 2 kg a 50 N/m.</li>
-</ul>
-<p>Oběma pustíš stejnou sílu jako skutečnému závaží. Správný je ten, který se hýbe stejně jako měření. Podívej se na první pokus, pak přepni na druhý.</p>
+<h3 id="jedna-frekvence">Jeden sinus nestačí: sedí na něj nekonečně mnoho modelů</h3>
+<p>Na pružině visí závaží. <b>Nevíš, jak je těžké, ani jak tuhou má pružinu.</b> Zatřeseš s ním a díváš se, jak se houpe. Pak hledáš model, který se houpe úplně stejně.</p>
+<p>Vlevo je skutečné závaží, to měříš. Vpravo jsou tři modely, ty jen zkoušíš. Se všemi třeseš stejně. Zapni pomalý sinus, pak rychlý, nakonec oba. Čárkovaná čára ukazuje, jak vysoko je zrovna to skutečné. <b>Zeleně orámované modely se houpou stejně jako ono.</b></p>
 <div id="w-pruzina"></div>
-<p><b>Proč první pokus nestačil:</b> z jedné sinusovky vyčteš jediné číslo, kolik newtonů připadá na metr výchylky. To číslo je</p>
-\[ \frac{F}{x}=k-m\,\omega^2 \]
-<div class="scroll"><table><thead><tr><th></th><th>Model A</th><th>Model B</th></tr></thead><tbody>
-<tr><th>1. pokus, \( \omega=2 \) rad/s</th><td>\( 46-1\cdot4=42 \)</td><td>\( 50-2\cdot4=42 \)</td></tr>
-<tr><th>2. pokus, \( \omega=4 \) rad/s</th><td>\( 46-1\cdot16=30 \)</td><td>\( 50-2\cdot16=18 \)</td></tr>
-</tbody></table></div>
-<p>Jeden pokus je jedna rovnice pro dvě neznámé, stejně jako jedna účtenka. Vyhoví jí nekonečně mnoho dvojic <i>m</i>, <i>k</i> a delší měření na tom nic nezmění. Druhá frekvence přidá druhou rovnici a zbyde jediná dvojice.</p>
+<ul>
+<li><b>Proč pomalý sinus nestačí:</b> těžší závaží se rozhoupe víc, tužší pružina ho naopak drží zpátky. Když přidáš obojí najednou, houpe se pořád stejně. Pro každou hmotnost se taková pružina najde, a proto je správně vypadajících modelů nekonečně mnoho.</li>
+<li><b>Proč nestačí ani samotný rychlý:</b> při něm hmotnost znamená víc, takže se vyrovnají zase jiné dvojice. Model C sedí, a přitom je špatně.</li>
+<li><b>Oba dohromady:</b> zbyde jediný model, který obstál v obou pokusech.</li>
+</ul>
+<p>Je to stejné jako s účtenkami. Každý sinus je jedna účtenka: prozradí jedno číslo, jak moc se závaží rozhoupe. Neznámé jsou ale dvě.</p>
 <p>Proto se při identifikaci nepouští jedna sinusovka, ale vstup s mnoha frekvencemi, třeba PRBS. <b>Čím víc parametrů hledáš, tím víc frekvencí vstup potřebuje.</b> Přesně to počítá <a href="#stupen-pb">stupeň perzistentního buzení</a>.</p>
-<details><summary>Odkud se vzorec vzal a co udělá tlumení</summary><div>
-<p>Síla rozhýbává závaží a napíná pružinu: \( F=m\,a+k\,x \). U sinusovky je zrychlení v každém okamžiku stejný násobek polohy, \( a=-\omega^2x \). Po dosazení \( F=(k-m\omega^2)\,x \). Sloupce \( a \) a \( x \) v matici \( \Phi \) jsou tedy závislé.</p>
+<details><summary>Totéž v rovnicích, a co udělá tlumení</summary><div>
+<p>Síla rozhýbává závaží o hmotnosti <i>m</i> a napíná pružinu o tuhosti <i>k</i>: \( F=m\,a+k\,x \). U sinusovky je zrychlení v každém okamžiku stejný násobek polohy, \( a=-\omega^2x \). Z měření proto vyčteš jen jediné číslo:</p>
+\[ \frac{F}{x}=k-m\,\omega^2 \]
+<ul>
+<li><b>Pomalý sinus,</b> \( \omega=2 \): vyšlo \( k-4m=42 \). Sedí 1 kg a 46 N/m, 2 kg a 50 N/m a tak dál.</li>
+<li><b>Rychlý sinus,</b> \( \omega=4 \): vyšlo \( k-16m=18 \). Sedí 1 kg a 34 N/m, 2 kg a 50 N/m a tak dál.</li>
+<li><b>Obě rovnice najednou</b> splní jen 2 kg a 50 N/m.</li>
+</ul>
+<p>Sloupce \( a \) a \( x \) v matici \( \Phi \) jsou při jedné frekvenci lineárně závislé, takže \( \Phi^{\mathsf T}\Phi \) nejde invertovat.</p>
 <p>Skutečné závaží má i tlumení a odezva se za silou zpozdí. Jedna frekvence pak dá dvě čísla, zesílení a fázi, jako u <a href="#motor-rl">vinutí motoru</a>. Neznámé jsou ale už tři, takže jedna frekvence zase nestačí.</p>
 </div></details>
 <h3 id="spolu-prehled">Kde všude na to narazíš</h3>
