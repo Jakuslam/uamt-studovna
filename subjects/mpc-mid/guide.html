@@ -17,22 +17,1201 @@
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
 <span class="tab" data-no-gloss>MPC-MID · Modelování a identifikace</span>
-<h1>Modelování a identifikace</h1>
+<h1>Z naměřených dat udělat model a poznat, kdy lže</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Neparametrická a parametrická identifikace dynamických systémů: persistentní buzení a PRBS, modely ARX a ARMAX, metoda nejmenších čtverců (i rekurzivní), metody pomocných proměnných a identifikace šumu.</p>
-<div class="warn"><b>Zakončení:</b> zápočet a zkouška: cvičení až 15 b, projekt až 15 b, zkouška až 70 b. Podmínkou zápočtu je účast na cvičeních a min. 10 bodů.</div>
-<p class="src">Zdroje: obsah předmětu zatím není zpracovaný – základní údaje vycházejí ze sylabů předmětu MPC-MID (FEKT VUT, program MPC-KAM).</p>
+<p style="font-size:18px">Máš soustavu, ke které neznáš rovnice. Pustíš do ní vstup, změříš výstup a hledáš <b>pár čísel, se kterými se model chová stejně</b>. Kdyby nebyl šum, stačila by jedna metoda. Šum ale je, a skoro celý předmět je o tom, <b>jak se jím nenechat oklamat</b>.</p>
+<ol class="steps">
+<li><b>Přehled</b>: <a href="#mapa">jaké problémy vznikají a co na ně platí</a>, <a href="#uvod">cesty k modelu</a></li>
+<li><b>Bez struktury modelu</b>: <a href="#prechodova">odezva na skok</a>, <a href="#korelace">korelace</a>, <a href="#frekvencni">frekvenční a spektrální analýza</a></li>
+<li><b>Čím budit</b>: <a href="#buzeni">perzistentní buzení</a>, <a href="#prbs">PRBS</a></li>
+<li><b>Parametry z dat</b>: <a href="#mnc">nejmenší čtverce</a>, <a href="#vychyleni">proč lžou</a>, <a href="#modely">struktury modelů</a>, <a href="#rmnc">rekurzivní výpočet</a></li>
+<li><b>Jak na barevný šum</b>: <a href="#pomocne">pomocné proměnné</a>, <a href="#vybeleni">vybělení chyby predikce</a></li>
+<li><b>Praxe</b>: <a href="#overeni">ověření modelu</a>, <a href="#praxe">úprava dat</a></li>
+<li><b>Další přístupy, stačí přehled</b>: <a href="#uzavrena">uzavřená smyčka</a>, <a href="#optimalizace">numerické hledání</a>, <a href="#nahodny">signál bez vstupu</a>, <a href="#nelinearni">nelineární modely</a>, <a href="#neuronove">neuronové sítě a fuzzy</a></li>
+<li><b><a href="#srovnani">Srovnání všech metod</a></b> na stejných datech</li>
+</ol>
+<p><b>Jádro</b> jsou body 1 až 6, z nich jsou cvičení i projekt. Kapitoly se štítkem <span class="noreq">přehled</span> na cvičeních nejsou, začni u nich hlavní myšlenkou. Co bude na zkoušce, z podkladů neplyne.</p>
+<p>Každá metoda má <b>ukázku, kde jde měnit šum, vstup a množství dat</b>. Běží v ní skutečný algoritmus na simulované soustavě, takže je vidět i to, o kolik se spletl. Odvození jsou pod <b>+</b>, na první čtení je přeskoč.</p>
+<div class="warn"><b>Zakončení:</b> cvičení až 15 b, projekt až 15 b, zkouška až 70 b. Zápočet je za účast na cvičeních a aspoň 10 bodů.</div>
+<p class="src">Zdroje: přednášky MID (úvod, neparametrické metody, vstupní signály, MNČ, modely, rekurzivní MNČ, pomocné proměnné, vybělení chyby predikce, praktické poznámky, uzavřená smyčka, stochastické procesy, nelineární systémy, neuronové sítě, fuzzy modely), zadání cvičení a projektu, časový plán cvičení 2026 a <a href="https://www.vut.cz/studenti/predmety/detail/304584">osnova předmětu na vut.cz</a>. Pořadí kapitol odpovídá osnově. Výklad, čísla a ukázky jsou vlastní.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Tento předmět je zatím založený jako rozpracovaná kostra. Kapitoly příručky, slovníček i otázky do drillu teprve přibudou.</p></div>
+<div class="card"><h4>Jak číst ukázky</h4>
+<ul style="font-size:14px;margin:0;padding-left:1.2em">
+<li><b style="color:var(--c3)">Zeleně, čárkovaně</b> je skutečnost. V praxi ji neznáš, tady ano.</li>
+<li><b style="color:var(--c1)">Modře</b> je to, co metoda spočítala.</li>
+<li><b style="color:var(--c4)">Oranžově</b> je měření, když je v grafu spolu s modelem.</li>
+<li>„Šum / signál“ je poměr směrodatných odchylek. 0,3 znamená, že šum má 30 % rozkmitu užitečného výstupu.</li>
+<li>Stejné nastavení dá vždy stejný obrázek. Nová data dostaneš změnou čísla pokusu nebo počtu vzorků.</li>
+</ul></div>
+<div class="card" style="margin-top:12px"><h4>Značení</h4><p style="font-size:14px;margin:0"><i>u</i> vstup, <i>y</i> výstup, <i>e</i> bílý šum, <i>v</i> šum na výstupu, \( \theta \) hledané parametry, \( \varphi \) regresor (známá čísla v okamžiku <i>k</i>), \( \varepsilon \) chyba predikce, <i>N</i> počet vzorků, \( q^{-1} \) posun o jeden vzorek zpět: \( q^{-1}y(k)=y(k-1) \). Stříška nad písmenem = odhad. Dopravní zpoždění je \( \tau \) (v přednáškách \( T_d \)), posun v korelaci je <i>i</i> nebo <i>m</i> (v přednáškách \( \tau \)).</p></div>
+<div class="card" style="margin-top:12px"><h4>Cvičná soustava</h4><p style="font-size:14px;margin:0">Většina ukázek používá \( y(k)=0{,}8\,y(k-1)+0{,}5\,u(k-1) \), tedy \( a=-0{,}8 \) a \( b=0{,}5 \). Má jen dva parametry, takže se dají kreslit do roviny. Pozor na znaménko: v rovnici je \( y(k)+a\,y(k-1)=b\,u(k-1) \).</p></div>
 </div>
 </div>
 </div>
 </header>
-<nav class="sec" aria-label="Kapitoly"></nav>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#mapa">Přehled problémů</a><a href="#uvod">Cesty k modelu</a><a href="#prechodova">Odezva na skok</a><a href="#korelace">Korelační metoda</a><a href="#frekvencni">Frekvenční analýza</a><a href="#spektralni">Spektrální analýza</a><a href="#buzeni">Perzistentní buzení</a><a href="#prbs">PRBS</a><a href="#mnc">Nejmenší čtverce</a><a href="#vychyleni">Vychýlený odhad</a><a href="#modely">Struktury modelů</a><a href="#rmnc">Rekurzivní výpočet</a><a href="#pomocne">Pomocné proměnné</a><a href="#vybeleni">Vybělení chyby</a><a href="#overeni">Ověření modelu</a><a href="#praxe">Praktické poznámky</a><a href="#uzavrena">Uzavřená smyčka</a><a href="#optimalizace">Numerické hledání</a><a href="#nahodny">Signál bez vstupu</a><a href="#nelinearni">Nelineární modely</a><a href="#neuronove">Neuronové sítě a fuzzy</a><a href="#srovnani">Srovnání metod</a><a href="#cviceni">Podle cvičení</a><a href="#otazky">Typické úlohy</a><a href="#kviz">Kartičky</a>
+</nav>
 
-<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět MPC-MID (obsah zatím není zpracovaný). Při rozporu mají přednost oficiální podklady a vyhláška garanta.</p></div></footer>
+<!-- ============================================================ map -->
+<section id="mapa" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: souhrn všech přednášek, zadání projektu MID 2026. Ukázka vlastní.</span></div>
+<h2>Každá metoda opravuje chybu té předchozí</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nauč se nejdřív problémy, metody pak dávají smysl samy.</p>
+<dl>
+<dt>Problém</dt><dd>Model vyjde špatně nebo pokaždé jinak.</dd>
+<dt>Příznak</dt><dd>Podle čeho to na datech poznáš.</dd>
+<dt>Lék</dt><dd>Metoda, která vznikla přesně kvůli tomu.</dd>
+</dl></div>
+<h3 id="pribeh">Jedna soustava, osm pokusů</h3>
+<p>Kmitavá soustava 2. řádu, na snímači je šum o velikosti 30 % signálu. Projdi pokusy jeden po druhém.</p>
+<div id="w-pribeh"></div>
+<h3 id="prehled-problemu">Co se kazí, jak to poznáš a co s tím</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Problém</th><th>Jak to poznáš</th><th>Proč vzniká</th><th>Co s tím</th></tr></thead><tbody>
+<tr><td data-l="Problém"><b>Vstup je moc nudný</b></td><td data-l="Příznak">Matice nejde invertovat, parametry skáčou o řády.</td><td data-l="Příčina">Různé parametry dají na těchto datech stejný výstup.</td><td data-l="Lék"><a href="#buzeni">Perzistentní buzení</a>, nejčastěji <a href="#prbs">PRBS</a>.</td></tr>
+<tr><td data-l="Problém"><b>Odhad je rozkolísaný</b></td><td data-l="Příznak">Každý pokus dá jiný výsledek, průměr je ale správně.</td><td data-l="Příčina">Málo dat nebo velký šum.</td><td data-l="Lék">Víc vzorků, větší amplituda vstupu, <a href="#zprumerovani">průměrování period</a>.</td></tr>
+<tr><td data-l="Problém"><b>Odhad je vychýlený</b></td><td data-l="Příznak">Více dat nepomáhá, <a href="#bila-rezidua">chyby predikce nejsou bílé</a>.</td><td data-l="Příčina">V regresoru jsou staré výstupy se stejným šumem.</td><td data-l="Lék"><a href="#pomocne">Pomocné proměnné</a> nebo <a href="#vybeleni">model šumu</a>.</td></tr>
+<tr><td data-l="Problém"><b>Soustava se mění</b></td><td data-l="Příznak">Chyba predikce po čase roste.</td><td data-l="Příčina">Opotřebení, jiný pracovní bod, teplota.</td><td data-l="Lék"><a href="#zapominani">Rekurzivní metoda se zapomínáním</a>.</td></tr>
+<tr><td data-l="Problém"><b>Rekurze se rozbije</b></td><td data-l="Příznak">Odhad po dlouhém klidu vystřelí, nejistota vyjde záporná.</td><td data-l="Příčina">Zapomíná se bez nových informací, zaokrouhlování.</td><td data-l="Lék">Hlídat vstup a stopu <b>P</b>, <a href="#odmocniny">rozklad UD nebo odmocnina</a>.</td></tr>
+<tr><td data-l="Problém"><b>Špatný řád modelu</b></td><td data-l="Příznak">Na nových datech je chyba větší než na původních.</td><td data-l="Příčina">Malý řád nestačí, velký se naučí šum.</td><td data-l="Lék"><a href="#rad-modelu">Srovnat řády na jiných datech</a>.</td></tr>
+<tr><td data-l="Problém"><b>Stejnosměrný posun</b></td><td data-l="Příznak">Zesílení i dynamika nesedí, model chce pól u jedničky.</td><td data-l="Příčina">Měření má nulu jinde než model.</td><td data-l="Lék"><a href="#ss-slozka">Odečíst průměry</a> nebo přidat konstantu.</td></tr>
+<tr><td data-l="Problém"><b>Výpadky snímače</b></td><td data-l="Příznak">V datech jsou nuly nebo skoky, které fyzikálně nejdou.</td><td data-l="Příčina">Chybné vzorky zůstávají v regresoru i v dalších řádcích.</td><td data-l="Lék"><a href="#vypadky">Vyškrtnout všechny dotčené rovnice</a>.</td></tr>
+<tr><td data-l="Problém"><b>Nevhodná perioda vzorkování</b></td><td data-l="Příznak">Póly těsně u jedničky, nebo jen pár vzorků na přechod.</td><td data-l="Příčina">Sousední vzorky jsou skoro stejné, nebo chybí dynamika.</td><td data-l="Lék"><a href="#vzorkovani">Asi desetina doby náběhu</a>.</td></tr>
+<tr><td data-l="Problém"><b>Měření při zapnutém regulátoru</b></td><td data-l="Příznak">Nekonečně mnoho stejně dobrých řešení.</td><td data-l="Příčina">Vstup je jen přepočítaný výstup.</td><td data-l="Lék"><a href="#uzavrena">Známá změna žádané hodnoty</a> nebo dva regulátory.</td></tr>
+<tr><td data-l="Problém"><b>Soustava je nelineární</b></td><td data-l="Příznak">Pro jinou amplitudu vyjdou jiné parametry.</td><td data-l="Příčina">Nasycení, necitlivost, zakřivená charakteristika.</td><td data-l="Lék">Menší amplituda, nebo <a href="#nelinearni">nelineární model</a>.</td></tr>
+</tbody></table></div>
+<h3 id="postup">Identifikace je smyčka, ne přímka</h3>
+<ol class="steps">
+<li><b>Pokus:</b> jaký vstup, jak velký, jak dlouho, s jakou periodou vzorkování.</li>
+<li><b>Měření a úprava dat:</b> posun, výpadky, filtrace.</li>
+<li><b>Struktura:</b> typ modelu, řád, zpoždění.</li>
+<li><b>Metoda:</b> výpočet parametrů.</li>
+<li><b>Ověření</b> na jiných datech. Když neprojde, vrať se k některému z předchozích kroků.</li>
+</ol>
+<p>Celé to nejde zautomatizovat. Volby v krocích 1 až 3 dělá člověk, který ví, k čemu model bude.</p>
+<ul class="take">
+<li>Rozkolísaný odhad spraví víc dat, vychýlený ne.</li>
+<li>Vychýlení vzniká z toho, že šum je v měření i v regresoru.</li>
+<li>Model se posuzuje na datech, ze kterých nevznikl.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ intro -->
+<section id="uvod" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Úvod. Schéma vlastní.</span></div>
+<h2>Model jde odvodit z fyziky, nebo ho vyčíst z dat</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Identifikace hledá v předem zvolené skupině modelů ten, který se na změřených datech chová nejpodobněji.</p>
+<dl>
+<dt>Data</dt><dd>dvojice vstup a výstup ze záznamu pokusu</dd>
+<dt>Skupina modelů</dt><dd>třeba „přenos 2. řádu“, z ní se vybírá</dd>
+<dt>Kritérium</dt><dd>číslo, které říká, jak moc se model plete</dd>
+</dl></div>
+<div class="g3">
+<div class="card"><h4>Matematické modelování</h4><p>Rovnice z fyziky, čísla z katalogu nebo měření částí.</p><ul class="pros"><li>parametry mají význam</li><li>platí v širokém rozsahu</li></ul><ul class="cons"><li>pracné, musíš rozumět ději</li></ul></div>
+<div class="card"><h4>Identifikace</h4><p>Pokus na hotové soustavě a výpočet.</p><ul class="pros"><li>rychlá, nepotřebuje rovnice</li></ul><ul class="cons"><li>platí jen kolem pracovního bodu</li><li>parametry většinou nemají fyzikální význam</li></ul></div>
+<div class="card"><h4>Kombinace (šedá skříňka)</h4><p>Tvar rovnic z fyziky, čísla z dat.</p><ul class="pros"><li>málo parametrů a mají význam</li></ul><ul class="cons"><li>často nelineární optimalizace</li></ul></div>
+</div>
+<h3 id="schema-identifikace">Model běží vedle soustavy a porovnává se</h3>
+<div class="dia" data-blocks='{"w":660,"h":250,"nodes":{"u":{"x":40,"y":70,"t":"io","label":"u(k)"},"p":{"x":110,"y":70,"t":"pt"},"S":{"x":240,"y":70,"label":"soustava"},"v":{"x":380,"y":20,"t":"io","label":"v(k)","pos":"side"},"n":{"x":380,"y":70,"t":"sum"},"r":{"x":480,"y":70,"t":"pt"},"y":{"x":620,"y":70,"t":"io","label":"y(k)","side":"right"},"M":{"x":240,"y":190,"label":"model θ","hot":true},"d":{"x":480,"y":190,"t":"sum"},"e":{"x":620,"y":190,"t":"io","label":"ε(k)","side":"right"}},"edges":[["u","p"],["p","S"],["S","n",{"sign":"+"}],["v","n",{"sign":"+"}],["n","r"],["r","y"],["p","M",{"via":[[110,190]]}],["M","d",{"sign":"−","label":"ŷ(k)"}],["r","d",{"sign":"+"}],["d","e"]]}'></div>
+<p>Měřit jde jen <i>u</i> a <i>y</i>. Šum \( v \) neznáš, přičte se k výstupu a schová pravou odezvu. Hledá se \( \theta \), pro které je chyba \( \varepsilon \) co nejmenší, nejčastěji ve smyslu součtu čtverců:</p>
+\[ J(\theta)=\sum_{k=1}^{N}\varepsilon^2(k,\theta)\;\to\;\min \]
+<h3 id="deleni-metod">Jak se metody dělí</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Dělení</th><th>První skupina</th><th>Druhá skupina</th></tr></thead><tbody>
+<tr><td data-l="Podle čeho"><b>Podle výsledku</b></td><td data-l="Jedna"><b>Neparametrické:</b> křivka nebo tabulka (skok, korelace, spektrum). Nic nepředpokládají.</td><td data-l="Druhá"><b>Parametrické:</b> pár čísel ve zvolené struktuře. Přesnější, ale struktura musí sedět.</td></tr>
+<tr><td data-l="Podle čeho"><b>Podle zpracování</b></td><td data-l="Jedna"><b>Jednorázové (offline):</b> nejdřív změřit vše, pak počítat.</td><td data-l="Druhá"><b>Průběžné (online, rekurzivní):</b> odhad se opraví po každém vzorku.</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Identifikovaný model platí tam, kde se měřilo.</li>
+<li>Neparametrická metoda dá obrázek, parametrická pár čísel.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ step response -->
+<section id="prechodova" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Neparametrické metody, cvičení 2 a 3 (parametry z odezev). Příklady vlastní.</span></div>
+<h2>Z odezvy na skok přečteš model během minuty, dokud nepřijde šum</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Tvar odezvy prozradí typ soustavy a pár bodů na ní její parametry.</p>
+<dl>
+<dt>Stačí</dt><dd>jeden skok a pravítko</dd>
+<dt>Selže</dt><dd>když je šum srovnatelný s tím, co odečítáš</dd>
+<dt>K čemu je</dt><dd>první odhad řádu, zpoždění a rychlosti, start pro přesnější metody</dd>
+</dl></div>
+<h3 id="skok-ukazka">Odečítání z grafu, i když je zašuměný</h3>
+<p>Program udělá přesně to, co člověk s pravítkem: najde ustálenou hodnotu, význačné body a dopočítá parametry. Přidej šum a sleduj, které soustavy se rozbijí první. Potom zvyš počet zprůměrovaných skoků.</p>
+<div id="w-skok"></div>
+<ul>
+<li>Nejcitlivější je <b>inflexní bod</b>, protože se hledá největší sklon a derivace šum zesiluje.</li>
+<li>Zesílení a <i>T</i> u 1. řádu vydrží nejvíc.</li>
+<li>Vyhlazení jednoho záznamu filtrem nepomůže, změní i tvar odezvy. Pomáhá <b>zopakovat pokus a zprůměrovat</b>: šum klesne s odmocninou z počtu. Nebo zvětšit skok, pokud soustava zůstane lineární.</li>
+</ul>
+<h3 id="odecitani">Co z čeho odečíst</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Jak odezva vypadá</th><th>Model</th><th>Co odečíst</th></tr></thead><tbody>
+<tr><td data-l="Tvar">Roste nejrychleji hned na začátku.</td><td data-l="Model">\( \dfrac{K}{Tp+1} \)</td><td data-l="Odečet"><i>T</i> je čas, kdy je výstup na 63 % ustálené hodnoty.</td></tr>
+<tr><td data-l="Tvar">Začne vodorovně, \( T_u/T_n \lt 0{,}1 \).</td><td data-l="Model">\( \dfrac{K}{(T_1p+1)(T_2p+1)} \)</td><td data-l="Odečet">Čas do 72 % a hodnota v jednom dřívějším čase, viz <a href="#dva-body">postup</a>.</td></tr>
+<tr><td data-l="Tvar">Dlouho se nic neděje, \( T_u/T_n \gt 0{,}1 \).</td><td data-l="Model">\( \dfrac{K}{(Tp+1)^n} \)</td><td data-l="Odečet">Tečna v inflexním bodě dá \( T_u, T_n \) a z poměru řád, viz <a href="#strejc">tabulka</a>.</td></tr>
+<tr><td data-l="Tvar">Překmitne a kmitá.</td><td data-l="Model">\( \dfrac{K\omega_0^2}{p^2+2\xi\omega_0p+\omega_0^2} \)</td><td data-l="Odečet">První maximum a minimum, viz <a href="#kmitava">vzorce</a>.</td></tr>
+<tr><td data-l="Tvar">Roste pořád dál.</td><td data-l="Model">model · \( \dfrac1p \)</td><td data-l="Odečet">Odezvu zderivuj, urči model a přidej integrátor.</td></tr>
+</tbody></table></div>
+<p>\( T_u \) (průtah) je od skoku do místa, kde tečna protne počáteční hodnotu. \( T_n \) (náběh) je odtud do místa, kde protne ustálenou hodnotu.</p>
+<details id="dva-body"><summary>Dvě různé časové konstanty: postup</summary><div>
+<ol class="steps">
+<li>Odezvu vyděl ustálenou hodnotou, ať jde do jedničky.</li>
+<li>Odečti čas \( t_1 \), kdy je na 0,72. Pak \( T_1+T_2=\dfrac{t_1}{1{,}2564} \).</li>
+<li>Spočítej \( t_2=0{,}3574\,(T_1+T_2) \) a odečti hodnotu \( y_2 \) v tomto čase.</li>
+<li>Z tabulky najdi poměr \( T_2/T_1 \).</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>\( y_2 \)</th><td>0,30</td><td>0,28</td><td>0,26</td><td>0,24</td><td>0,22</td><td>0,20</td><td>0,18</td><td>0,161</td></tr></thead><tbody><tr><th>\( T_2/T_1 \)</th><td>0</td><td>0,044</td><td>0,084</td><td>0,128</td><td>0,184</td><td>0,264</td><td>0,403</td><td>1</td></tr></tbody></table></div>
+<p>Proč zrovna 0,72: v tomto místě skoro nezáleží na poměru obou konstant, jen na jejich součtu.</p>
+</div></details>
+<details id="strejc"><summary>Několik stejných časových konstant: tabulka</summary><div>
+<ol class="steps">
+<li>Nakresli tečnu v inflexním bodě a odečti \( T_u \) a \( T_n \).</li>
+<li>Z poměru vyber nejbližší řád <i>n</i>.</li>
+<li>\( T=\dfrac{t_i}{n-1} \), kde \( t_i \) je čas inflexe.</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>řád <i>n</i></th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr></thead><tbody><tr><th>\( T_u/T_n \)</th><td>0,104</td><td>0,218</td><td>0,319</td><td>0,410</td><td>0,493</td><td>0,570</td><td>0,642</td><td>0,709</td><td>0,773</td></tr><tr><th>výška inflexe</th><td>0,264</td><td>0,327</td><td>0,353</td><td>0,371</td><td>0,384</td><td>0,394</td><td>0,401</td><td>0,407</td><td>0,413</td></tr></tbody></table></div>
+<p>Výška inflexe slouží jako kontrola. Když nesedí ani jeden řádek, je v soustavě nejspíš i dopravní zpoždění \( \tau \). To odečti od času a zkus to znovu.</p>
+</div></details>
+<details id="kmitava"><summary>Kmitavá soustava: vzorce</summary><div>
+<p>Ustálená hodnota je <i>K</i>, první maximum \( y_1=K(1+M) \), následující minimum \( y_2=K(1-M^2) \). Každá půlperioda zmenší kmit stejným násobkem <i>M</i>, takže ho určíš jako podíl dvou po sobě jdoucích výchylek od <i>K</i>.</p>
+\[ \xi=\frac{-\ln M}{\sqrt{\pi^2+\ln^2 M}},\qquad \omega_0=\frac{\sqrt{\pi^2+\ln^2 M}}{t_2-t_1} \]
+<p>\( t_2-t_1 \) je čas od maxima k následujícímu minimu, tedy <b>půl periody</b>. Když měříš celou periodu, vyjde v čitateli dvojnásobek.</p>
+<div class="box note" data-t="rozdíl v podkladech"><p>Ve slajdech je u tohoto odečtu uvedeno \( 4\pi^2 \) a perioda \( t_2-t_1 \), zadání cvičení má \( \pi^2 \). Výše je tvar, který vychází z přesného řešení rovnice a sedí i v ukázce. Při počítání si hlavně ujasni, jestli máš celou periodu, nebo polovinu.</p></div>
+</div></details>
+<h3 id="impuls">Impuls místo skoku</h3>
+<p>Impulsní odezva popisuje soustavu úplně stejně dobře, je to derivace přechodové. Ideální impuls ale neexistuje, posílá se krátký pulz šířky \( \alpha \) a výšky \( 1/\alpha \). Musí být <b>mnohem kratší než nejkratší časová konstanta</b>. Má proto málo energie a v šumu se ztratí ještě dřív než skok.</p>
+<ul class="take">
+<li>Tvar určí typ modelu, dva až tři body parametry.</li>
+<li>Derivace a inflexe jsou na šum nejcitlivější.</li>
+<li>Pomáhá větší skok a průměr z opakování, ne vyhlazení jednoho záznamu.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ correlation -->
+<section id="korelace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Neparametrické metody (korelační metoda), cvičení 3 Korelace. Ukázka a příklad vlastní.</span></div>
+<h2>Korelace vytáhne odezvu i ze signálu, ve kterém ji nevidíš</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Budíš náhodně a pro každé zpoždění <i>m</i> se ptáš: jak moc výstup teď souvisí se vstupem před <i>m</i> vzorky?</p>
+<dl>
+<dt>Proč to funguje</dt><dd>Šum se vstupem nesouvisí. V průměru přes mnoho vzorků se jeho příspěvek vyruší.</dd>
+<dt>Výsledek</dt><dd>impulsní odezva \( g(0), g(1), g(2)\ldots \) jako řada čísel</dd>
+</dl></div>
+<h3 id="korelace-ukazka">Impulsní odezva schovaná v šumu</h3>
+<p>Zvětši šum na dvojnásobek signálu. Pak přidávej vzorky, dokud se odezva zase neobjeví. Nakonec zkus pomalejší PRBS se zkráceným výpočtem.</p>
+<div id="w-korel"></div>
+<h3 id="wiener-hopf">Odkud se to bere</h3>
+<p>Výstup je součet starých vstupů s vahami \( g(i) \). Vynásob rovnici starým vstupem \( u(k-m) \) a zprůměruj. Vznikne <b>Wienerova–Hopfova rovnice</b>:</p>
+\[ R_{uy}(m)=\sum_{i=0}^{M}g(i)\,R_{uu}(m-i) \]
+<p>\( R_{uu} \) je autokorelace vstupu (jak se podobá sám sobě po posunu), \( R_{uy} \) vzájemná korelace vstupu a výstupu. Obojí spočítáš z dat:</p>
+\[ R_{uy}(m)=\frac{1}{N-m}\sum_{k=m+1}^{N}u(k-m)\,y(k) \]
+<div class="g2">
+<div class="card"><h4>Vstup je bílý šum</h4><p>\( R_{uu} \) je nenulová jen v nule, ze součtu zůstane jeden člen:</p>\[ g(m)=\frac{R_{uy}(m)}{R_{uu}(0)} \]</div>
+<div class="card"><h4>Vstup bílý není</h4><p>Napíšeš rovnici pro \( m=0\ldots M \) a vyřešíš soustavu. V matici jsou hodnoty \( R_{uu} \), na každé diagonále stejné číslo. <b>Bez toho se odezva rozmaže</b>, protože sousední vzorky vstupu spolu souvisejí.</p></div>
+</div>
+<div class="box example" data-t="malý příklad"><p>Vstup je bílý s \( R_{uu}(0)=4 \) a naměřilo se \( R_{uy}(0)=0;\ R_{uy}(1)=2;\ R_{uy}(2)=1{,}2;\ R_{uy}(3)=0{,}72 \). Impulsní odezva je proto \( 0;\ 0{,}5;\ 0{,}3;\ 0{,}18 \). Každý další vzorek je 0,6násobek předchozího, takže soustava je 1. řádu: \( a=-0{,}6 \), \( b=0{,}5 \). Nula na začátku říká, že výstup reaguje až o vzorek později.</p></div>
+<details id="korelace-delitel"><summary>Dělit počtem vzorků, nebo počtem sčítanců?</summary><div>
+<p>Pro velký posun <i>m</i> zbývá málo dvojic. Dělení \( N-m \) dá v průměru správnou hodnotu, ale pro velká <i>m</i> kolísá. Dělení <i>N</i> hodnoty pro velká <i>m</i> zmenšuje (odhad je vychýlený), zato je klidnější a matice z něj zůstane pozitivně definitní. V praxi počítej jen posuny do několika procent <i>N</i>, pak je rozdíl malý.</p>
+</div></details>
+<ul class="take">
+<li>Šum nesouvisí se vstupem, proto se zprůměruje pryč.</li>
+<li>Pro bílý vstup stačí dělit, jinak se řeší soustava rovnic.</li>
+<li>Výsledkem je řada čísel, ne přenos.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ frequency -->
+<section id="frekvencni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Neparametrické metody (frekvenční analýza), cvičení 4 Vylepšená frekvenční analýza. Ukázka vlastní.</span></div>
+<h2>Sinus krát sinus: jak změřit frekvenční charakteristiku v šumu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Lineární soustava na sinus odpoví sinem. Zesílení je poměr amplitud, fáze je posun. Jenže v šumu amplitudu ani průchod nulou neodečteš.</p>
+<dl>
+<dt>Trik</dt><dd>Výstup vynásob sinem a kosinem stejné frekvence a sečti přes celé periody.</dd>
+<dt>Proč</dt><dd>Užitečná složka se sčítá pořád jedním směrem, šum a ostatní frekvence jednou tak, podruhé onak.</dd>
+</dl></div>
+<h3 id="sincos-ukazka">Kolik period stačí</h3>
+<div id="w-sincos"></div>
+<p>Odečet z největší výchylky čte hlavně šum a s délkou záznamu se jen zhoršuje. Integrály se s počtem period ustálí.</p>
+<h3 id="vylepsena">Vylepšená frekvenční analýza</h3>
+<ol class="steps">
+<li>Buď sinusovkou \( u=A\sin\omega t \) a počkej, až odezní přechodný děj.</li>
+<li>Přes celý počet period <i>nT</i> spočítej \( y_s=\int y\,\sin\omega t\,\mathrm dt \) a \( y_c=\int y\,\cos\omega t\,\mathrm dt \).</li>
+<li>\( \operatorname{Re}F=\dfrac{2y_s}{A\,nT} \) a \( \operatorname{Im}F=\dfrac{2y_c}{A\,nT} \). Z nich amplituda a fáze.</li>
+<li>Opakuj pro další frekvence.</li>
+</ol>
+<div class="box warning" data-t="častá chyba"><p>Neúplná perioda. Integrál přes necelý počet period v sobě nechá zbytek i bez šumu.</p></div>
+<h3 id="motor-rl">Parametry z jediné frekvence</h3>
+<p>Vinutí motoru se stojícím rotorem se chová jako \( F(p)=\dfrac{1}{Lp+R} \): vstup je napětí, výstup proud. Neznámé jsou dvě a jedna frekvence dá dvě čísla. Stačí přenos otočit:</p>
+\[ \frac{1}{F(\mathrm j\omega)}=R+\mathrm j\omega L \]
+\[ R=\frac{\operatorname{Re}F}{|F|^2},\quad L=-\frac{\operatorname{Im}F}{\omega\,|F|^2} \]
+<div class="box example" data-t="vinutí motoru"><p>Při \( \omega=1000 \) rad/s vyšlo \( F=0{,}16-0{,}12\,\mathrm j \) A/V. \( |F|^2=0{,}04 \), takže \( R=4\ \Omega \) a \( L=0{,}12/(1000\cdot0{,}04)=3\ \text{mH} \). Frekvenci vol tak, aby odpor i reaktance měly podobnou velikost, jinak jedno z nich určíš nepřesně.</p></div>
+<ul class="take">
+<li>Násobení sinem a kosinem vybere jen měřenou frekvenci.</li>
+<li>Vždy celý počet period, víc period = méně šumu.</li>
+<li>Jedna frekvence dá dvě čísla, tedy dva parametry.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ spectral -->
+<section id="spektralni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Neparametrické metody (spektrální analýza). Ukázka vlastní, Welchova metoda doplněná.</span></div>
+<h2>Celá charakteristika z jednoho pokusu, ale musíš ji vyhladit</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Místo jedné sinusovky pustíš vstup, který obsahuje všechny frekvence najednou, a vydělíš spektra výstupu a vstupu.</p>
+<dl>
+<dt>Háček</dt><dd>Prostý podíl s délkou záznamu <b>nekonverguje</b>. Přibývají frekvence, ne přesnost na každé z nich.</dd>
+<dt>Lék</dt><dd>Zprůměrovat sousední frekvence, prakticky přes korelační okno.</dd>
+<dt>Cena</dt><dd>Úzké vrcholy se zploští.</dd>
+</dl></div>
+<h3 id="okno-ukazka">Kmitání odhadu proti ostrosti vrcholu</h3>
+<p>Začni hrubým odhadem a zkus mu přidat vzorky. Pak přepni na vyhlazený a měň šířku okna od nejmenší po největší.</p>
+<div id="w-spek"></div>
+<ul>
+<li><b>Malé <i>M</i>:</b> hladká křivka, rezonance je nízká a široká.</li>
+<li><b>Velké <i>M</i>:</b> vrchol je ostrý, ale křivka se vlní šumem.</li>
+<li>Přednáška doporučuje zhruba \( M\approx N/6 \) až \( N/5 \). U dlouhých záznamů bývá lepší začít menším a zvětšovat, dokud se objevují nové skutečné detaily.</li>
+</ul>
+<details id="spektralni-vzorce"><summary>Vzorce</summary><div>
+\[ \hat F(\mathrm j\omega)=\frac{\phi_{uy}(\omega)}{\phi_{uu}(\omega)} \]
+\[ \phi_{uy}(\omega)=\sum_{m=-M}^{M}w(m)\,R_{uy}(m)\,\mathrm e^{-\mathrm j\omega m} \]
+<p>Okno \( w(m) \) klesá od jedné ke krajům a potlačuje korelace s velkým posunem, které se počítaly z mála dvojic. Bartlettovo je trojúhelník \( 1-|m|/M \), Hammingovo–Tukeyovo \( \tfrac12(1+\cos(\pi m/M)) \). Obdélníkové jen uřízne a do spektra přidá zvlnění.</p>
+<p>Jiná cesta ke stejnému cíli (<b>Welchova metoda</b>): rozděl záznam na úseky, spočítej spektra každého a zprůměruj je.</p>
+</div></details>
+<h3 id="neparametricke-srovnani">Kterou neparametrickou metodu</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Pokus</th><th>Odolnost proti šumu</th><th>Kdy ji vzít</th></tr></thead><tbody>
+<tr><td data-l="Metoda"><b>Skok</b></td><td data-l="Pokus">krátký, jednoduchý</td><td data-l="Šum">malá</td><td data-l="Kdy">první seznámení, čistý signál</td></tr>
+<tr><td data-l="Metoda"><b>Korelace</b></td><td data-l="Pokus">dlouhý, náhodný vstup malé amplitudy</td><td data-l="Šum">dobrá</td><td data-l="Kdy">nesmíš rozhodit provoz velkým skokem</td></tr>
+<tr><td data-l="Metoda"><b>Sinus po frekvencích</b></td><td data-l="Pokus">velmi dlouhý, frekvence po jedné</td><td data-l="Šum">výborná</td><td data-l="Kdy">potřebuješ přesně pár frekvencí</td></tr>
+<tr><td data-l="Metoda"><b>Spektrální analýza</b></td><td data-l="Pokus">dlouhý, širokopásmový vstup</td><td data-l="Šum">dobrá po vyhlazení</td><td data-l="Kdy">chceš celou charakteristiku a najít rezonance</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Prostý podíl spekter se s délkou záznamu nezlepšuje.</li>
+<li>Okno mění klid křivky za rozlišení.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ excitation -->
+<section id="buzeni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Vstupní signály, cvičení 4 (stupeň perzistentního buzení). Ukázky vlastní.</span></div>
+<h2>Co vstup nerozhýbe, to z dat nezjistíš</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Z konstantního vstupu zjistíš jen zesílení. Pro dynamiku musí vstup soustavou dost pestře hýbat.</p>
+<dl>
+<dt>Perzistentní buzení stupně <i>n</i></dt><dd>vstup je tak pestrý, že z něj jde určit <i>n</i> nezávislých parametrů</dd>
+<dt>Kde se to pozná</dt><dd>matice \( R_u(n) \) z autokorelací vstupu jde invertovat</dd>
+</dl></div>
+<h3 id="udoli">Údolí chyby: jedno dno, nebo nekonečný žlab</h3>
+<p>Na osách jsou parametry modelu <i>a</i>, <i>b</i>. Každá čára spojuje modely, které se na datech pletou stejně. Dno je hledané řešení.</p>
+<div id="w-udoli"></div>
+<p>U konstantního vstupu je výstup po ustálení také konstantní a z rovnice \( y+a\,y=b\,u \) zbyde jen podíl \( \dfrac{b}{1+a} \). <b>Každá dvojice se stejným podílem sedí dokonale</b>, i když popisuje úplně jinou soustavu. Šum v rovnici soustavu trochu rozhýbe, žlab ale zůstane plochý.</p>
+<h3 id="stupen-pb">Jak zjistit stupeň buzení</h3>
+\[ R_u(n)=\begin{bmatrix}R_u(0)&R_u(1)&\cdots&R_u(n-1)\\R_u(1)&R_u(0)&\cdots&R_u(n-2)\\\vdots&&\ddots&\vdots\\R_u(n-1)&R_u(n-2)&\cdots&R_u(0)\end{bmatrix} \]
+<p>Stupeň je největší <i>n</i>, pro které je matice ještě <b>pozitivně definitní</b>, tedy má všechna vlastní čísla kladná (nebo nenulový determinant). Zvyšuj <i>n</i> a hlídej, kdy nejmenší vlastní číslo spadne na nulu.</p>
+<div id="w-pb"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Vstup</th><th>Stupeň</th><th>Co z něj zjistíš</th></tr></thead><tbody>
+<tr><td data-l="Vstup"><b>jeden impuls</b></td><td data-l="Stupeň">0</td><td data-l="K čemu">Průměr přes nekonečně dlouhý záznam je nula. V krátkém záznamu použitelný je, jen má málo energie.</td></tr>
+<tr><td data-l="Vstup"><b>skok, konstanta</b></td><td data-l="Stupeň">1</td><td data-l="K čemu">jen zesílení</td></tr>
+<tr><td data-l="Vstup"><b>jedna sinusovka</b></td><td data-l="Stupeň">2</td><td data-l="K čemu">zesílení a fáze na jedné frekvenci</td></tr>
+<tr><td data-l="Vstup"><b>součet <i>m</i> sinusovek</b></td><td data-l="Stupeň">2<i>m</i></td><td data-l="K čemu">každá frekvence přidá dva parametry</td></tr>
+<tr><td data-l="Vstup"><b>PRBS s periodou <i>M</i></b></td><td data-l="Stupeň"><i>M</i></td><td data-l="K čemu">pro běžné modely bohatě stačí</td></tr>
+<tr><td data-l="Vstup"><b>bílý šum</b></td><td data-l="Stupeň">libovolný</td><td data-l="K čemu">teoreticky ideální, akční člen ho ale často nepřenese</td></tr>
+</tbody></table></div>
+<p><b>Kolik je potřeba:</b> přenos <i>n</i>-tého řádu má 2<i>n</i> parametrů, bezpečný požadavek je proto stupeň 2<i>n</i>. V přednášce se pro nejmenší čtverce uvádí jako postačující stupeň <i>n</i>: víc informace přidávají staré výstupy v regresoru.</p>
+<h3 id="amplituda">Jak velký vstup</h3>
+<ul>
+<li><b>Velký:</b> lepší poměr signálu k šumu, tedy menší rozptyl odhadu.</li>
+<li><b>Moc velký:</b> soustava přestane být lineární, omezí se akční člen, provoz to neunese.</li>
+<li>Zkouška: buď dvěma různými amplitudami. Když vyjdou jiné parametry, je amplituda moc velká.</li>
+</ul>
+<ul class="take">
+<li>Konstantní vstup dá jen podíl \( b/(1+a) \).</li>
+<li>Jedna frekvence = dva parametry.</li>
+<li>Singulární matice neznamená špatný výpočet, ale špatný pokus.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ PRBS -->
+<section id="prbs" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Vstupní signály, cvičení 5 PRBS generátor. Ukázky vlastní.</span></div>
+<h2>PRBS: dvě hodnoty, posuvný registr a skoro bílé spektrum</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Pseudonáhodný binární signál přepíná mezi dvěma hodnotami tak, že vypadá náhodně, ale dá se kdykoli přesně zopakovat.</p>
+<dl>
+<dt>Proč dvě hodnoty</dt><dd>Při omezené amplitudě má největší možnou energii a zvládne ho i relé.</dd>
+<dt>Proč opakovatelný</dt><dd>Periody jde průměrovat a vlastnosti znáš přesně, ne jen v průměru.</dd>
+</dl></div>
+<h3 id="generator">Generátor krok po kroku</h3>
+<div id="w-prbs"></div>
+<ul>
+<li>Registr s <i>n</i> buňkami má 2<sup>n</sup> stavů. Ze samých nul se nikdy nedostane, zbývá tedy perioda nejvýš \( M=2^n-1 \).</li>
+<li>Té dosáhneš jen se <b>správně zvolenými buňkami</b> do XOR.</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>buněk <i>n</i></th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr></thead><tbody><tr><th>do XOR</th><td>1, 2</td><td>1, 3</td><td>3, 4</td><td>3, 5</td><td>5, 6</td><td>4, 7</td><td>2, 3, 4, 8</td><td>5, 9</td><td>7, 10</td></tr><tr><th>perioda <i>M</i></th><td>3</td><td>7</td><td>15</td><td>31</td><td>63</td><td>127</td><td>255</td><td>511</td><td>1023</td></tr></tbody></table></div>
+<h3 id="prbs-vlastnosti">Vlastnosti po převodu na ±1</h3>
+<p>Z nul a jedniček se udělá \( u'=2u-1 \). Jedniček je v periodě vždycky o jednu víc než nul.</p>
+<div class="g3">
+<div class="card"><h4>Střední hodnota</h4><p>\( \dfrac1M \), pro delší registr prakticky nula.</p></div>
+<div class="card"><h4>Autokorelace</h4><p>1 v nule, \( -\dfrac1M \) pro ostatní posuny, a po <i>M</i> vzorcích se opakuje.</p></div>
+<div class="card"><h4>Buzení</h4><p>Perzistentní stupně <i>M</i>. Chová se skoro jako bílý šum.</p></div>
+</div>
+<h3 id="prbs-volba">Jak zvolit délku a takt</h3>
+<p>Výstup PRBS se nemusí měnit s každým vzorkem. Takt <i>p</i> říká, kolik vzorků hodnota vydrží. Nejdelší nepřerušený pulz trvá \( n\cdot p \) vzorků a musí být <b>delší než doba náběhu</b>, jinak se výstup nikdy nedostane k ustálené hodnotě a zesílení se odhadne špatně.</p>
+<div id="w-prbsvolba"></div>
+<ul>
+<li><b>Více buněk:</b> pulz i perioda rostou, energie zůstává rozložená rovnoměrně.</li>
+<li><b>Delší takt:</b> pulz se prodlouží levně, ale ubyde energie na vysokých frekvencích a stupeň buzení vztažený na vzorky. Přednáška doporučuje takt zvyšovat opatrně.</li>
+<li><b>Délka pokusu:</b> aspoň jedna celá perioda, jinak vlastnosti výše neplatí.</li>
+</ul>
+<ul class="take">
+<li>Nejdelší perioda 2<sup>n</sup> − 1, stav samých nul je zakázaný.</li>
+<li>Nejdelší pulz \( n\cdot p \) musí přesáhnout dobu náběhu.</li>
+<li>Měří se aspoň jedna celá perioda.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ least squares -->
+<section id="mnc" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Metoda nejmenších čtverců, cvičení 5. Ukázky a příklad vlastní.</span></div>
+<h2>Nejmenší čtverce: jeden vzorec, který najde nejmenší chybu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Předpověz výstup z toho, co už víš, a najdi parametry, se kterými je součet čtverců chyb předpovědi nejmenší.</p>
+<dl>
+<dt>Proč čtverce</dt><dd>Kladné a záporné chyby se nevyruší a řešení je přímo ve vzorci, bez hledání.</dd>
+<dt>Podmínka</dt><dd>Model musí být lineární <b>v parametrech</b>. Signály v něm nelineární být můžou.</dd>
+</dl></div>
+<h3 id="rucne">Zkus to nejdřív ručně</h3>
+<p>Předpověď o krok je \( \hat y(k)=-a\,y(k-1)+b\,u(k-1) \). Najdi posuvníky co nejmenší součet a pak si nech ukázat řešení.</p>
+<div id="w-rucne"></div>
+<h3 id="mnc-zapis">Zápis pro jakýkoli model</h3>
+<p>V každém okamžiku je vlevo změřený výstup a vpravo známá čísla krát neznámé parametry:</p>
+\[ y(k)=\underbrace{\begin{bmatrix}-y(k-1)&u(k-1)\end{bmatrix}}_{\varphi^{\mathsf T}(k)}\underbrace{\begin{bmatrix}a\\b\end{bmatrix}}_{\theta}+e(k) \]
+<p>Řádky \( \varphi^{\mathsf T} \) se naskládají pod sebe do matice \( \Phi \), výstupy do vektoru <i>Y</i>. Součet čtverců je nejmenší pro</p>
+\[ \hat\theta=(\Phi^{\mathsf T}\Phi)^{-1}\Phi^{\mathsf T}Y \]
+<div class="box example" data-t="celý výpočet na třech rovnicích"><p>Soustava 1. řádu, naměřeno:</p>
+<div class="scroll"><table style="width:auto"><tbody><tr><th><i>k</i></th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th><i>u</i></th><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><th><i>y</i></th><td>0</td><td>2</td><td>1</td><td>2,5</td></tr></tbody></table></div>
+<ol class="steps">
+<li><b>Rovnice</b> pro \( k=1,2,3 \):
+\[ \Phi=\begin{bmatrix}\phantom{-}0\phantom{-}&1\\-2\phantom{-}&0\\-1\phantom{-}&1\end{bmatrix},\quad Y=\begin{bmatrix}2\phantom{{,}5}\\1\phantom{{,}5}\\2{,}5\end{bmatrix} \]</li>
+<li><b>Součiny:</b>
+\[ \Phi^{\mathsf T}\Phi=\begin{bmatrix}\phantom{-}5\phantom{-}&-1\phantom{-}\\-1\phantom{-}&\phantom{-}2\phantom{-}\end{bmatrix} \]
+\[ \Phi^{\mathsf T}Y=\begin{bmatrix}-4{,}5\phantom{-}\\\phantom{-}4{,}5\phantom{-}\end{bmatrix} \]</li>
+<li><b>Řešení:</b> determinant je 9, takže
+\[ \hat\theta=\frac19\begin{bmatrix}2&1\\1&5\end{bmatrix}\begin{bmatrix}-4{,}5\phantom{-}\\\phantom{-}4{,}5\phantom{-}\end{bmatrix}=\begin{bmatrix}-0{,}5\phantom{-}\\\phantom{-}2\phantom{{,}5}\phantom{-}\end{bmatrix} \]</li>
+<li><b>Kontrola:</b> model \( y(k)=0{,}5\,y(k-1)+2\,u(k-1) \) dá 2; 1; 2,5. Sedí přesně, data byla bez šumu.</li>
+</ol></div>
+<details id="mnc-odvozeni"><summary>Odvození</summary><div>
+<p>Kritérium je kvadratická funkce parametrů:</p>
+\[ J(\theta)=(Y-\Phi\theta)^{\mathsf T}(Y-\Phi\theta) \]
+\[ J(\theta)=Y^{\mathsf T}Y-2\theta^{\mathsf T}\Phi^{\mathsf T}Y+\theta^{\mathsf T}\Phi^{\mathsf T}\Phi\theta \]
+<p>V minimu je derivace nulová:</p>
+\[ \frac{\partial J}{\partial\theta}=-2\Phi^{\mathsf T}Y+2\Phi^{\mathsf T}\Phi\,\theta=0 \]
+\[ \Phi^{\mathsf T}\Phi\,\hat\theta=\Phi^{\mathsf T}Y \]
+<p>Je to opravdu minimum, protože druhá derivace \( 2\Phi^{\mathsf T}\Phi \) je pozitivně definitní, když jsou sloupce \( \Phi \) nezávislé. A nezávislé jsou tehdy, když vstup dost budí.</p>
+</div></details>
+<h3 id="geometrie">Geometrický význam: stín na rovině</h3>
+<p>Tři měření jsou jeden bod v prostoru. Všechno, co model umí vytvořit, leží v <b>rovině</b> dané sloupci matice \( \Phi \). Šum měření z roviny vytáhne. Nejbližší bod roviny je pata kolmice.</p>
+<div id="w-projekce"></div>
+<p><b>Zbytek je kolmý na všechny sloupce</b> \( \Phi \): \( \Phi^{\mathsf T}(Y-\Phi\hat\theta)=0 \). To je stejná rovnice jako z derivace. Česky: ve zbytku už není nic, co by regresor uměl vysvětlit.</p>
+<h3 id="mnc-vlastnosti">Co udělá šum: rozptyl odhadu</h3>
+<p>Stejný pokus stokrát zopakovaný, pokaždé s jiným šumem. Každá tečka je jeden odhad. Šum je tady bílý a vstupuje přímo do rovnice.</p>
+<div id="w-rozptyl"></div>
+<ul>
+<li>Mrak leží <b>kolem skutečnosti</b>. Odhad je <b>nevychýlený</b>.</li>
+<li>Čtyřikrát víc dat zmenší mrak na polovinu.</li>
+<li>Rozptyl popisuje matice \( \operatorname{cov}\hat\theta=\lambda^2(\Phi^{\mathsf T}\Phi)^{-1} \), kde \( \lambda^2 \) je rozptyl šumu. Odhadne se ze zbytků: \( \hat\lambda^2=\dfrac{\sum\varepsilon^2}{N-n} \), kde <i>n</i> je počet parametrů.</li>
+</ul>
+<details id="mnc-vypocet"><summary>Jak to počítat na počítači</summary><div>
+<p>Matici \( \Phi^{\mathsf T}\Phi \) radši neinvertuj. Součinem se zdvojnásobí počet ztracených číslic a u skoro závislých sloupců vyjde nesmysl. Používá se <b>QR rozklad</b>: \( \Phi=QR \), kde <i>Q</i> má kolmé sloupce a <i>R</i> je trojúhelníková, a řeší se \( R\,\hat\theta=Q^{\mathsf T}Y \). V Matlabu to udělá operátor <code>theta = Phi \ Y</code>.</p>
+</div></details>
+<details id="blue"><summary>Vážené nejmenší čtverce a nejlepší lineární odhad</summary><div>
+<p>Když jsou některá měření přesnější, dostanou větší váhu. Pokud znáš korelační matici šumu <i>R</i> a \( \Phi \) na šumu nezávisí, má nejmenší možný rozptyl odhad</p>
+\[ \hat\theta=(\Phi^{\mathsf T}R^{-1}\Phi)^{-1}\Phi^{\mathsf T}R^{-1}Y \]
+<p>Obyčejné nejmenší čtverce jsou v takovém případě pořád nevychýlené, jen zbytečně rozkolísané. Pozor: <b>v dynamickém modelu \( \Phi \) na šumu závisí</b>, protože obsahuje staré výstupy. O tom je další kapitola.</p>
+</div></details>
+<details id="mnc-jine"><summary>Co dalšího jde počítat nejmenšími čtverci</summary><div>
+<ul>
+<li><b>Polynom:</b> \( y=c_0+c_1t+c_2t^2 \), regresor je \( [1,\ t,\ t^2] \).</li>
+<li><b>Exponenciála:</b> \( y=c\,\mathrm e^{-t/T} \) po zlogaritmování \( \ln y=\ln c-t/T \). Pozor, logaritmus změní váhu šumu, malé hodnoty dostanou velkou.</li>
+<li><b>Impulsní odezva (FIR):</b> regresor obsahuje jen staré vstupy.</li>
+<li><b>Nelineární členy:</b> \( u^2 \), \( \sqrt h \), \( \sin y \). Stačí, aby parametry násobily známá čísla.</li>
+</ul>
+</div></details>
+<ul class="take">
+<li>\( \hat\theta=(\Phi^{\mathsf T}\Phi)^{-1}\Phi^{\mathsf T}Y \), lineární v parametrech.</li>
+<li>Zbytek je kolmý na všechny sloupce \( \Phi \).</li>
+<li>Pro bílý šum v rovnici je odhad nevychýlený a rozptyl klesá s <i>N</i>.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ bias -->
+<section id="vychyleni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednášky MNČ (vlastnosti) a Metody pomocných proměnných (analýza vychýlení), cvičení 8. Ukázka vlastní.</span></div>
+<h2>Barevný šum odhad posune a delší měření to nespraví</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Regresor obsahuje staré výstupy a s nimi i jejich šum. Když nový šum souvisí se starým, metoda si šum splete s dynamikou.</p>
+<dl>
+<dt>Rozptyl</dt><dd>Odhady jsou rozházené kolem správné hodnoty. Zmenšuje se s <i>N</i>.</dd>
+<dt>Vychýlení</dt><dd>Celý mrak je posunutý. S <i>N</i> se <b>nezmenšuje</b>.</dd>
+</dl></div>
+<h3 id="mrak">Mrak, který leží vedle</h3>
+<p>Nastav bílý šum na snímači a zvětšuj <i>N</i>. Mrak se stáhne do bodu, ale do špatného.</p>
+<div id="w-mrak"></div>
+<ul>
+<li><b>Bílý v rovnici:</b> jediný případ, kdy se nejmenším čtvercům dá věřit při jakkoli velkém šumu.</li>
+<li><b>Bílý na snímači:</b> vypadá nejnevinněji, a přitom posouvá nejvíc. Odhad <i>a</i> se přibližuje k nule, model se zdá rychlejší než skutečnost.</li>
+<li><b>Malý šum:</b> malé i vychýlení. Když má šum pár procent signálu, nejmenší čtverce bohatě stačí.</li>
+</ul>
+<h3 id="proc-vychyleni">Odkud se vychýlení bere</h3>
+<p>Vezmi bílý šum na snímači: \( y(k)=x(k)+e(k) \), kde <i>x</i> je pravý výstup. Dosaď do rovnice soustavy:</p>
+\[ \begin{aligned}y(k)&=-a\,y(k-1)+b\,u(k-1)+\nu(k)\\ \nu(k)&=e(k)+a\,e(k-1)\end{aligned} \]
+<p>V chybě rovnice \( \nu(k) \) je \( e(k-1) \). A stejné \( e(k-1) \) je schované v regresoru uvnitř \( y(k-1) \). <b>Regresor a chyba spolu souvisejí</b>. Bílý šum na snímači se v rovnici změnil na barevný.</p>
+<div class="box theorem" data-t="kdy je odhad nevychýlený">
+\[ \hat\theta-\theta=\Big[\tfrac1N\sum\varphi\varphi^{\mathsf T}\Big]^{-1}\Big[\tfrac1N\sum\varphi\,\nu\Big] \]
+<ol>
+<li>První závorka jde invertovat: vstup dost budí.</li>
+<li>Druhá jde k nule: \( \mathrm E\,\varphi\,\nu=0 \), regresor nesouvisí s chybou.</li>
+</ol></div>
+<p>Druhá podmínka platí, když je \( \nu \) bílý šum, protože staré výstupy obsahují jen staré šumy. Platí i tehdy, když v regresoru žádné staré výstupy nejsou (FIR). Jinak ne.</p>
+<h3 id="dve-cesty">Dvě cesty ven</h3>
+<div class="g2">
+<div class="card"><h4><a href="#pomocne">Pomocné proměnné</a></h4><p>Regresor nahraď signálem, který se mu podobá, ale šum v sobě nemá. O šumu se nic nedozvíš, ale taky ho nemusíš znát.</p></div>
+<div class="card"><h4><a href="#vybeleni">Vybělení chyby predikce</a></h4><p>Přidej do modelu i popis šumu, až zbyde bílá chyba. Pak nejmenší čtverce zase platí. Dostaneš víc, ale víc se může pokazit.</p></div>
+</div>
+<ul class="take">
+<li>Vychýlení nezmizí s větším <i>N</i>.</li>
+<li>Vzniká, když regresor souvisí s chybou rovnice.</li>
+<li>Bílý šum na snímači znamená barevnou chybu rovnice.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ structures -->
+<section id="modely" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Modely, cvičení 7 a 8. Ukázka vlastní.</span></div>
+<h2>Struktury se liší hlavně tím, kudy vstupuje šum</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Cesta od vstupu k výstupu je ve všech modelech podíl dvou polynomů. Název modelu říká, <b>jaký šum k němu předpokládáš</b>.</p>
+<dl>
+<dt>Volba struktury</dt><dd>= odhad, kde v soustavě šum vzniká</dd>
+<dt>Špatná volba</dt><dd>= vychýlené parametry, i když je metoda spočítaná správně</dd>
+</dl></div>
+<h3 id="posun-q">Zápis operátorem posunu</h3>
+<p>\( q^{-1} \) posune signál o vzorek zpět. Diferenční rovnice \( y(k)+a_1y(k-1)=b_1u(k-1)+e(k) \) se zapíše krátce jako \( A\,y=B\,u+e \), kde \( A=1+a_1q^{-1} \) a \( B=b_1q^{-1} \). Obecný model je</p>
+\[ A(q)\,y(k)=\frac{B(q)}{F(q)}\,u(k)+\frac{C(q)}{D(q)}\,e(k) \]
+<p>Jednotlivé struktury z něj vzniknou tím, že se některé polynomy položí rovny jedné.</p>
+<h3 id="struktury">Projdi si je</h3>
+<div id="w-modely"></div>
+<h3 id="regrese">Lineární a pseudolineární regrese</h3>
+<div class="g2">
+<div class="card"><h4>Lineární regrese</h4><p>ARX a FIR. V regresoru jsou jen změřená čísla, řešení je přímo ve vzorci a minimum je jediné.</p></div>
+<div class="card"><h4>Pseudolineární regrese</h4><p>Všechny ostatní. Zápis \( \varphi^{\mathsf T}\theta \) vypadá stejně, ale <b>v regresoru jsou i veličiny, které závisejí na hledaných parametrech</b>: chyba \( \varepsilon \) nebo výstup modelu. Počítá se opakovaně a nemusí to dopadnout.</p></div>
+</div>
+<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Model</th><th>Regresor pro 1. řád</th><th>Co z toho neznáš předem</th></tr></thead><tbody>
+<tr><td data-l="Model">ARX</td><td data-l="Regresor">\( [-y(k-1),\ u(k-1)] \)</td><td data-l="Neznámé">nic</td></tr>
+<tr><td data-l="Model">ARMAX</td><td data-l="Regresor">\( [-y(k-1),\ u(k-1),\ \varepsilon(k-1)] \)</td><td data-l="Neznámé">chybu predikce \( \varepsilon \)</td></tr>
+<tr><td data-l="Model">OE</td><td data-l="Regresor">\( [-\hat y(k-1),\ u(k-1)] \)</td><td data-l="Neznámé">výstup modelu \( \hat y \)</td></tr>
+<tr><td data-l="Model">ARARX</td><td data-l="Regresor">\( [-y(k-1),\ u(k-1),\ -\alpha(k-1)] \)</td><td data-l="Neznámé">chybu rovnice \( \alpha=\hat Ay-\hat Bu \)</td></tr>
+</tbody></table></div>
+<h3 id="toolbox">Jak se řád zapisuje v toolboxu</h3>
+<p>System Identification Toolbox chce trojici <code style="white-space:nowrap">[na nb nk]</code>: počet koeficientů <i>A</i> bez jedničky, počet koeficientů <i>B</i> a zpoždění prvního z nich ve vzorcích. Příklad:</p>
+\[ \frac{0{,}4\,q^{-3}+0{,}1\,q^{-4}}{1-0{,}9\,q^{-1}}\ \Rightarrow\ [1\ \ 2\ \ 3] \]
+<ul>
+<li>Funkce se jmenují podle struktur: <code>arx</code>, <code>armax</code>, <code>oe</code>, <code>bj</code>, <code>iv4</code>. Okno se otevře příkazem <code>ident</code>.</li>
+<li>Řád umí nabídnout sám, vyber ho ale podle <a href="#rad-modelu">chyby na jiných datech</a>.</li>
+<li>Fyzikální konstanty z přenosu nemusí jít získat všechny. U \( \dfrac{K_i}{Jp^2+Cp+K} \) jde čitatel i jmenovatel vynásobit stejným číslem, takže jednu ze čtyř musíš znát odjinud.</li>
+</ul>
+<ul class="take">
+<li>Čím se modely liší: přenosem šumu, ne přenosem vstupu.</li>
+<li>ARX a FIR jsou lineární regrese, ostatní jen pseudolineární.</li>
+<li>Šum na snímači odpovídá modelu OE.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ recursive -->
+<section id="rmnc" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Rekurzivní metoda nejmenších čtverců, cvičení 6 Průběžná MNČ. Ukázky vlastní.</span></div>
+<h2>Rekurzivní výpočet: starý odhad opravíš podle toho, jak se spletl</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>S novým vzorkem nezačínáš znovu. Nový odhad = starý odhad + zisk · chyba předpovědi.</p>
+<dl>
+<dt>Co si pamatuješ</dt><dd>jen odhad \( \hat\theta \) a matici <b>P</b>, která říká, jak moc si jím nejsi jistý</dd>
+<dt>Kdy se hodí</dt><dd>adaptivní řízení, hlídání poruch, malý procesor, soustava, která se mění</dd>
+</dl></div>
+<h3 id="prumer">Nejjednodušší případ: průběžný průměr</h3>
+<p>Průměr z <i>k</i> hodnot jde spočítat bez uložení všech dat:</p>
+\[ \hat\theta(k)=\hat\theta(k-1)+\frac1k\,\big[y(k)-\hat\theta(k-1)\big] \]
+<p>V hranaté závorce je chyba předpovědi, před ní zisk. První hodnoty mění průměr hodně, tisícátá už skoro vůbec. Rekurzivní nejmenší čtverce dělají totéž, jen s více parametry.</p>
+<h3 id="krokovani">Algoritmus krok po kroku</h3>
+<p>Klikej na „krok“ a sleduj, jak velká chyba vyvolá velkou opravu a jak přitom klesá nejistota. Pak nastav malou počáteční nejistotu: metoda věří nule, kterou dostala na začátku, a učí se pomalu.</p>
+<div id="w-rmnc"></div>
+<div class="box def" data-t="čtyři řádky algoritmu">
+\[ \begin{aligned}\varepsilon(k)&=y(k)-\varphi^{\mathsf T}(k)\,\hat\theta(k-1)\\[4pt] K(k)&=\frac{P(k-1)\,\varphi(k)}{\lambda+\varphi^{\mathsf T}(k)\,P(k-1)\,\varphi(k)}\\[4pt] \hat\theta(k)&=\hat\theta(k-1)+K(k)\,\varepsilon(k)\\[4pt] P(k)&=\frac1\lambda\big[I-K(k)\,\varphi^{\mathsf T}(k)\big]P(k-1)\end{aligned} \]
+<p>Start: \( \hat\theta(0)=0 \), \( P(0)=\rho I \) s velkým \( \rho \), třeba 10<sup>4</sup> až 10<sup>6</sup>. Ve jmenovateli zisku je <b>jedno číslo</b>, žádná matice se neinvertuje. Pro \( \lambda=1 \) vyjde na konci prakticky totéž co z jednorázového vzorce.</p></div>
+<div class="box example" data-t="jeden krok ručně"><p>Jeden parametr, model \( y=\theta u \), \( \lambda=1 \). Víš \( \hat\theta=2 \), \( P=0{,}5 \). Přijde \( u=2 \), \( y=5 \).</p>
+<ol class="steps"><li>Předpověď \( 2\cdot2=4 \), chyba \( \varepsilon=1 \).</li><li>Zisk \( K=\dfrac{0{,}5\cdot2}{1+2\cdot0{,}5\cdot2}=\dfrac13 \).</li><li>Nový odhad \( 2+\tfrac13\cdot1=2{,}33 \).</li><li>Nová nejistota \( P=0{,}5-\tfrac13\cdot2\cdot0{,}5=0{,}167 \).</li></ol>
+<p>Měření samo tvrdí \( \theta=2{,}5 \). Odhad se posunul o dvě třetiny cesty, protože nejistota byla ještě velká.</p></div>
+<details id="rmnc-odvozeni"><summary>Kde se vzaly vzorce</summary><div>
+<p>Označ \( P(k)=\big[\sum\varphi\varphi^{\mathsf T}\big]^{-1} \). S novým vzorkem se do součtu přidá jeden člen: \( P^{-1}(k)=P^{-1}(k-1)+\varphi\varphi^{\mathsf T} \). Lemma o inverzi matice převede inverzi součtu na opravu staré inverze, kde se dělí jen číslem \( 1+\varphi^{\mathsf T}P\varphi \). Dosazením do \( \hat\theta=P\sum\varphi y \) vyjde vzorec s chybou předpovědi.</p>
+</div></details>
+<h3 id="zapominani">Zapomínání: sledovat změny, nebo mít klidný odhad</h3>
+<p>Bez zapomínání <b>P</b> klesá k nule a metoda po čase přestane reagovat. Koeficient \( \lambda\lt1 \) dá vzorku starému <i>i</i> kroků váhu \( \lambda^i \). Paměť je zhruba \( \dfrac{1}{1-\lambda} \) vzorků.</p>
+<div id="w-zap"></div>
+<ul>
+<li><b>Soustava se skokem změní:</b> porovnej \( \lambda=1 \) a 0,95. Bez zapomínání se odhad k nové hodnotě plazí.</li>
+<li><b>Nic se nemění:</b> každé \( \lambda\lt1 \) jen škodí, odhad trvale kolísá a nikdy se neustálí.</li>
+<li><b>Vstup ztuhne:</b> staré informace se zapomínají a nové nepřicházejí. <b>P</b> roste exponenciálně a první pohyb nebo šum pak odhad vystřelí. Říká se tomu navíjení <b>P</b>. Nejlíp je vidět pro \( \lambda=0{,}9 \).</li>
+</ul>
+<h4 id="promenne-zapominani">Proměnné zapomínání</h4>
+<p>Na začátku je dobré zapomenout nepřesný start, později už ne. Používá se \( \lambda(k)=\lambda_0\,\lambda(k-1)+1-\lambda_0 \), typicky s \( \lambda_0=0{,}99 \) a \( \lambda(0)=0{,}95 \). Hodnota sama doroste k jedné. Na cvičení se navíc při každé výrazné změně vstupu vrátí zpátky na 0,95: právě tehdy přicházejí nové informace. Zkus to v ukázce u vstupu, který ztuhne: <i>P</i> pak naroste mnohem méně.</p>
+<details id="navijeni"><summary>Co s navíjením P</summary><div>
+<ul>
+<li>Když se vstup nehýbe, odhad zmraz a <b>P</b> neměň.</li>
+<li>Hlídej stopu <b>P</b> a nepusť ji nad zvolenou mez.</li>
+<li>Přidej malý budicí signál.</li>
+<li>Zapomínej jen tehdy, když chyba předpovědi opravdu vzroste.</li>
+</ul></div></details>
+<h3 id="odmocniny">Zaokrouhlování: nejistota nesmí být záporná</h3>
+<p>Matice <b>P</b> musí být pozitivně definitní, je to míra nejistoty. V posledním řádku algoritmu se ale odčítají dvě skoro stejná čísla. Na procesoru s krátkými čísly vyjde <b>P</b> po čase záporná a zisk dostane opačné znaménko.</p>
+<div id="w-odm"></div>
+<p>Trik: neukládat <b>P</b>, ale její rozklad. Z něj už záporná matice vzniknout nemůže.</p>
+<div class="g2">
+<div class="card"><h4>Odmocninová filtrace (REFIL)</h4><p>\( P=S\,S^{\mathsf T} \). Ukládá se <i>S</i>, stačí poloviční počet číslic. V každém kroku se počítají odmocniny.</p></div>
+<div class="card"><h4>Rozklad UD</h4><p>\( P=U\,D\,U^{\mathsf T} \), <i>U</i> je trojúhelníková s jedničkami na diagonále, <i>D</i> jen kladná diagonála. Stejný účinek bez odmocnin.</p></div>
+</div>
+<ul class="take">
+<li>Nový odhad = starý + zisk · chyba předpovědi.</li>
+<li>Velké <b>P</b> znamená velké opravy, malé <b>P</b> hluchotu.</li>
+<li>Zapomínání jen tehdy, když se soustava mění a vstup se pořád hýbe.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ instrumental variables -->
+<section id="pomocne" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Metody pomocných proměnných, cvičení 8, zadání projektu. Ukázky vlastní.</span></div>
+<h2>Pomocné proměnné: změř stejnou věc signálem, který nezná šum</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Ve vzorci nahraď jeden regresor \( \varphi \) pomocným signálem \( \zeta \), který s ním souvisí, ale se šumem ne.</p>
+<dl>
+<dt>Získáš</dt><dd>nevychýlený odhad pro skoro jakýkoli šum, bez znalosti jeho tvaru</dd>
+<dt>Zaplatíš</dt><dd>větším rozptylem, a tím větším, čím hůř \( \zeta \) souvisí s \( \varphi \)</dd>
+<dt>Nedostaneš</dt><dd>model šumu</dd>
+</dl></div>
+\[ \hat\theta=(Z^{\mathsf T}\Phi)^{-1}Z^{\mathsf T}Y \]
+<p>Proti nejmenším čtvercům se změnilo jediné: místo \( \Phi^{\mathsf T} \) je \( Z^{\mathsf T} \). Řádky <i>Z</i> jsou \( \zeta^{\mathsf T}(k) \).</p>
+<h3 id="iv-podminky">Co musí pomocný signál splnit</h3>
+<ol>
+<li>\( \mathrm E\,\zeta\varphi^{\mathsf T} \) jde invertovat: \( \zeta \) <b>souvisí s regresorem</b>.</li>
+<li>\( \mathrm E\,\zeta\nu=0 \): \( \zeta \) <b>nesouvisí s chybou rovnice</b>.</li>
+</ol>
+<p>Vstupy v regresoru jsou v pořádku, ty se šumem nesouvisí. Nahrazují se jen staré výstupy. Máš dvě možnosti:</p>
+<div class="g2">
+<div class="card" id="ivd"><h4>Zpožděné výstupy</h4><p>Místo \( y(k-1) \) dej ještě starší \( y(k-1-d) \). Jeho šum už s dnešní chybou nesouvisí, pokud je <i>d</i> větší nebo rovno délce paměti šumu (stupni polynomu <i>C</i>).</p><ul class="pros"><li>nic se nesimuluje, jeden výpočet</li></ul><ul class="cons"><li>velké <i>d</i>: slabá souvislost a velký rozptyl</li><li>pro šum s dlouhou pamětí nestačí</li></ul></div>
+<div class="card" id="ivm"><h4>Pomocný model</h4><p>Místo změřeného výstupu dej výstup modelu \( y_m \), do kterého jde jen vstup <i>u</i>. Šum se do něj nemá jak dostat.</p><ul class="pros"><li>silná souvislost, malý rozptyl</li></ul><ul class="cons"><li>model musíš nejdřív mít: vezmi ho z nejmenších čtverců a pár kol zpřesňuj</li><li>se špatným startem se může rozběhnout nesmyslně</li></ul></div>
+</div>
+<h3 id="iv-ukazka">Tři metody na stejných datech</h3>
+<p>Soustava je pořád stejná, 1. řádu:</p>
+\[ y(k)=0{,}8\,y(k-1)+0{,}5\,u(k-1)+\nu(k) \]
+<p>Mění se jen chyba rovnice \( \nu \), a právě ta rozhoduje, jaké zpoždění stačí. V \( y(k-1-d) \) jsou šumy \( e(k-1-d) \) a starší. <b>Žádný z nich nesmí být zároveň v \( \nu(k) \).</b></p>
+<p>Zkus \( d=0 \), to jsou obyčejné nejmenší čtverce. Pak \( d=1 \) a zvyšuj až na 12. Totéž zopakuj pro jiný šum.</p>
+<div id="w-iv"></div>
+<ul>
+<li><b>Bílý na snímači a barevný MA:</b> chyba rovnice sahá o jeden vzorek zpátky. Od \( d=1 \) je korelace přesně nula a posun zmizí. Další zpoždění už jen oslabí souvislost s regresorem a rozhází mrak.</li>
+<li><b>Barevný AR:</b> chyba rovnice si pamatuje celou minulost. Korelace s ní při větším <i>d</i> slábne, ale skoro stejně rychle slábne i souvislost s regresorem. Vychýlení proto delší zpoždění neodstraní, pomůže pomocný model.</li>
+<li><b>Bílý v rovnici:</b> nekorelované je to už pro \( d=0 \). Pomocné proměnné nic nezlepší, jen přidají rozptyl.</li>
+<li><b>Vyšší řád:</b> šum na snímači u soustavy řádu <i>n</i> sahá v chybě rovnice o <i>n</i> vzorků zpátky, stačí tedy \( d=n \).</li>
+</ul>
+<div class="box example" data-t="sestavení matic"><p>Soustava 1. řádu, zpožděné výstupy s \( d=1 \). Naměřeno \( y=0;\ 2;\ 1;\ 2{,}5;\ 1{,}4 \) a \( u=1;\ 0;\ 1;\ 0 \) pro \( k=0,1,2,\ldots \) První rovnice, pro kterou existuje \( y(k-2) \), je \( k=2 \):</p>
+\[ \Phi=\begin{bmatrix}-2\phantom{{,}5}\phantom{-}&0\\-1\phantom{{,}5}\phantom{-}&1\\-2{,}5\phantom{-}&0\end{bmatrix},\quad Z=\begin{bmatrix}\phantom{-}0\phantom{-}&0\\-2\phantom{-}&1\\-1\phantom{-}&0\end{bmatrix} \]
+\[ Y=\begin{bmatrix}1\phantom{{,}5}\\2{,}5\\1{,}4\end{bmatrix} \]
+<p>První sloupec <i>Z</i> je první sloupec \( \Phi \) posunutý o řádek níž. Sloupec se vstupem zůstává stejný. Zpoždění stálo jednu rovnici.</p></div>
+<h3 id="rucni-vypocet">Celý výpočet ručně, i s výpadkem</h3>
+<p>Osm vzorků, soustava 1. řádu a snímač, který jednou nezměřil. Zkus každý krok nejdřív na papíře a teprve potom ho odkryj.</p>
+<div id="w-ruc"></div>
+<ul>
+<li>Jeden výpadek stojí u nejmenších čtverců a pomocného modelu <b>dvě</b> rovnice, u zpožděných výstupů <b>tři</b>. Vadné číslo je i v <i>Z</i>.</li>
+<li>Nejčastější chyby: chybějící minus ve sloupci s výstupem, prohozené sloupce a \( Z^{\mathsf T}\Phi \) počítané jako symetrická matice. Symetrická je jen \( \Phi^{\mathsf T}\Phi \).</li>
+</ul>
+<h3 id="iv-iterace">Pomocný model jde zpřesňovat dokola</h3>
+<p>První pomocný model je z nejmenších čtverců, takže je nepřesný a se skutečným výstupem souvisí slaběji. S lepším odhadem ho postavíš znovu a <b>rozptyl klesne</b>. Vychýlení to neřeší, to zmizelo už tím, že pomocný model šum nezná.</p>
+<div id="w-ivit"></div>
+<ul>
+<li>U šumu na snímači pomohou první 2 až 3 kola, pak se odhad ustálí. Zbylá chyba je z dat, ne z pomocného modelu.</li>
+<li><b>Filtr</b> \( 1/\hat A \) na <i>u</i> i <i>y</i> pomůže u bílého šumu na snímači. Chyba rovnice je tam \( \nu=A\,e \) a filtr z ní udělá zpátky bílý šum. Přesnost se pak vyrovná metodě chyby výstupu.</li>
+<li>Pro jiný šum je tenhle filtr špatný a může být i na škodu. Odhad ale zůstane nevychýlený.</li>
+</ul>
+<h3 id="iv-rekurze">Rekurzivní verze</h3>
+<p>Algoritmus z minulé kapitoly zůstane, jen se v zisku objeví \( \zeta \):</p>
+\[ K(k)=\frac{P(k-1)\,\zeta(k)}{\lambda+\varphi^{\mathsf T}(k)\,P(k-1)\,\zeta(k)} \]
+\[ P(k)=\tfrac1\lambda\big[P(k-1)-K(k)\varphi^{\mathsf T}(k)P(k-1)\big] \]
+<p>Na začátku je pomocný model nesmyslný a zpožděné výstupy slabé. Prvních 5 až 8násobek počtu parametrů se proto počítá obyčejnými nejmenšími čtverci. Nastav rozběh na nulu, zkus různá čísla pokusu a uvidíš proč. Soustava je stejná jako výš, zpožděné výstupy mají \( d=1 \).</p>
+<p>\( \lambda \) je <a href="#zapominani">koeficient zapomínání</a>. V ukázce je \( \lambda=1 \), protože se soustava nemění a všechny vzorky mají mít stejnou váhu. Menší hodnotu dej, jen když se parametry mění.</p>
+<div id="w-rekurze"></div>
+<details id="iv-rozsirene"><summary>Rozšířené pomocné proměnné</summary><div>
+<p>Pomocných signálů může být víc než parametrů a data jde předem filtrovat filtrem <i>F</i>. Rovnic je pak víc než neznámých a řeší se znovu nejmenšími čtverci. Rozptyl klesne, výpočet se zkomplikuje.</p>
+</div></details>
+<details id="iv-slozka"><summary>Pomalé soustavy a vysokofrekvenční šum</summary><div>
+<p>Zpožděné výstupy fungují nejlíp, když má šum krátkou paměť proti soustavě. Tomu pomůže rychlejší vzorkování: soustava se mezi vzorky skoro nezmění, šum ano. Zpoždění pak vol tak, aby šum už nesouvisel, ale výstup ještě ano.</p>
+</div></details>
+<ul class="take">
+<li>Souvisí s regresorem, nesouvisí se šumem.</li>
+<li>Zpožděné výstupy: jednoduché, větší rozptyl.</li>
+<li>Pomocný model: přesnější, potřebuje rozumný start. Pár kol zpřesnění zmenší rozptyl.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ whitening -->
+<section id="vybeleni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Metody založené na vybělení chyby predikce, cvičení 9 na stejné téma. Ukázky vlastní.</span></div>
+<h2>Když do modelu přidáš i šum, zbyde bílá chyba</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Odhaduj soustavu i barvu šumu zároveň. Co po odečtení obojího zůstane, má být bílý šum, a pro ten nejmenší čtverce platí.</p>
+<dl>
+<dt>Navíc získáš</dt><dd>model šumu, a tím lepší předpověď</dd>
+<dt>Háček</dt><dd>bílý šum \( e \) nejde změřit, nahrazuje se odhadem \( \varepsilon \), který teprve vzniká</dd>
+</dl></div>
+<h3 id="vyb-ukazka">Čtyři metody, čtyři druhy šumu</h3>
+<p>Ke každému šumu existuje metoda, která mu sedí. Najdi pro každou metodu šum, na kterém funguje, a šum, na kterém se splete. Přepínej číslo pokusu, ať vidíš, co je náhoda.</p>
+<div id="w-vyb"></div>
+<ul>
+<li>Parametr šumu se ustaluje <b>mnohem pomaleji</b> než <i>a</i>, <i>b</i>.</li>
+<li>Když model šumu nesedí, zůstane vychýlení, i když menší než u nejmenších čtverců.</li>
+</ul>
+<h3 id="vyb-prehled">Kdo je kdo</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Model</th><th>Co přidá do regresoru</th><th>Slabé místo</th></tr></thead><tbody>
+<tr><td data-l="Metoda"><b>Rozšířené nejmenší čtverce</b></td><td data-l="Model">ARMAX</td><td data-l="Regresor">staré chyby \( \varepsilon \)</td><td data-l="Slabina">pro některé barvy šumu (tvar <i>C</i>) nekonverguje</td></tr>
+<tr><td data-l="Metoda"><b>Maximální věrohodnost</b></td><td data-l="Model">ARMAX</td><td data-l="Regresor">staré \( \varepsilon \), vše filtrované \( 1/\hat C \)</td><td data-l="Slabina">potřebuje start a stabilní \( \hat C \)</td></tr>
+<tr><td data-l="Metoda"><b>Chyba výstupu</b></td><td data-l="Model">OE</td><td data-l="Regresor">výstup modelu místo změřeného</td><td data-l="Slabina">odhadnutý model musí být stabilní</td></tr>
+<tr><td data-l="Metoda"><b>Zobecněné nejmenší čtverce</b></td><td data-l="Model">ARARX</td><td data-l="Regresor">staré chyby rovnice \( \alpha \)</td><td data-l="Slabina">při velkém šumu může mít kritérium víc minim</td></tr>
+</tbody></table></div>
+<h3 id="els">Rozšířené nejmenší čtverce</h3>
+<p>Model ARMAX prvního řádu je \( y(k)=-a\,y(k-1)+b\,u(k-1)+c\,e(k-1)+e(k) \). Se známým \( e(k-1) \) by to byla obyčejná lineární regrese. Neznáš ho, ale máš jeho odhad z minulého kroku:</p>
+\[ \varphi^{\mathsf T}(k)=\big[-y(k-1),\ u(k-1),\ \varepsilon(k-1)\big] \]
+\[ \theta^{\mathsf T}=[a,\ b,\ c] \]
+<p>Dál běží normální rekurzivní nejmenší čtverce. <i>c</i> se učí nejpomaleji, protože \( \varepsilon \) je zpočátku špatné.</p>
+<h3 id="ml">Metoda maximální věrohodnosti</h3>
+<p>Ptá se: pro které parametry je naměřený záznam nejpravděpodobnější? Pro normálně rozdělený šum vyjde zase nejmenší součet čtverců \( \varepsilon \), tentokrát ale se správně spočítanou derivací. Prakticky se od předchozí metody liší tím, že se regresor <b>filtruje přenosem \( 1/\hat C \)</b>.</p>
+<ul>
+<li>Je přesnější a pro ARMAX má nejmenší dosažitelný rozptyl.</li>
+<li>Prvních 5 až 8násobek počtu parametrů nech běžet rozšířené nejmenší čtverce.</li>
+<li>V každém kroku zkontroluj, že \( \hat C \) je stabilní. Když není, opravu zmenši, jinak filtr uteče do nekonečna.</li>
+</ul>
+<h3 id="oe">Metoda chyby výstupu</h3>
+<p>Do regresoru nejde změřený výstup, ale <b>výstup modelu</b> \( \hat y \), do kterého šum nevstupuje. Regresor je tak čistý. Metoda je na míru šumu snímače, sama ale o barvě šumu nic neřekne.</p>
+<details id="oe-prediktor"><summary>S rozšířeným prediktorem</summary><div>
+<p>Druhá varianta z přednášky vyjde z modelu ARMAX, ale staré výstupy nahradí předpověděnými. V regresoru jsou pak \( -\hat y \), <i>u</i> a \( \varepsilon \) a u chyby se odhaduje rozdíl \( h=c-a \). Na krátkém záznamu se odhad ustálí rychleji než u rozšířených nejmenších čtverců, na dlouhém vyjdou podobně.</p>
+</div></details>
+<h3 id="gls">Zobecněné nejmenší čtverce</h3>
+<p>Šum v rovnici je autoregresní: \( D\,\alpha=e \). Postup pro celý záznam:</p>
+<ol class="steps">
+<li>Obyčejnými nejmenšími čtverci odhadni <i>A</i>, <i>B</i>.</li>
+<li>Spočítej chybu rovnice \( \alpha=\hat A\,y-\hat B\,u \).</li>
+<li>Najdi pro ni filtr \( \hat D \), který ji vybělí (zase nejmenší čtverce).</li>
+<li>Přefiltruj \( \hat D \) vstup i výstup a začni znovu.</li>
+</ol>
+<p>V rekurzivní verzi se do regresoru přidá \( -\alpha(k-1) \) a <i>D</i> se odhaduje zároveň.</p>
+<ul class="take">
+<li>Regresor se rozšíří o to, co popisuje šum.</li>
+<li>ARMAX: rozšířené NČ a maximální věrohodnost. OE: chyba výstupu. ARARX: zobecněné NČ.</li>
+<li>Špatně zvolený model šumu odhad znovu vychýlí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ validation -->
+<section id="overeni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednášky Vybělení chyby predikce (test bělosti), MNČ (volba řádu), Praktické poznámky, zadání projektu. Ukázky vlastní.</span></div>
+<h2>Dobrý model předpoví i data, která neviděl</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Malá chyba na datech, ze kterých model vznikl, nic nedokazuje. Zeptej se jinak.</p>
+<dl>
+<dt>Zbyla v chybách informace?</dt><dd>test bělosti</dd>
+<dt>Není model moc složitý?</dt><dd>chyba na jiných datech pro různé řády</dd>
+<dt>Chová se jako soustava?</dt><dd>simulace jen ze vstupu, bez pomoci změřených výstupů</dd>
+</dl></div>
+<h3 id="bila-rezidua">Jsou chyby bílé?</h3>
+<p>Spočítej autokorelaci chyb a vyděl ji hodnotou v nule. Pro bílý šum mají být všechny ostatní hodnoty blízko nuly. Test se dělá na druhé polovině dat, která se k odhadu nepoužila.</p>
+<div id="w-bel"></div>
+<ul>
+<li>Mez se bere \( \pm\dfrac{1{,}8}{\sqrt N} \) až \( \pm\dfrac{2{,}17}{\sqrt N} \), pro \( N\gt100 \). Zhruba jedna hodnota z dvaceti smí vyčnívat.</li>
+<li><b>Nejmenší čtverce a šum na snímači:</b> chyby bílé nejsou, metoda sama prozradí, že něco nesedí.</li>
+<li><b>Pomocné proměnné:</b> chyby bílé být nemusí ani tehdy, když je model soustavy správný. Barvu šumu nemodelují. Bělost tu není selhání.</li>
+</ul>
+<h3 id="rad-modelu">Jaký řád?</h3>
+<div id="w-rad"></div>
+<ul>
+<li>Na datech pro odhad chyba s řádem <b>nikdy nevzroste</b>. Podle ní by vždycky vyhrál největší řád.</li>
+<li>Na jiných datech nejdřív klesne, pak začne růst: model se učí šum.</li>
+<li>Vezmi nejmenší řád, od kterého už se chyba výrazně nezlepšuje. Přednáška uvádí pravidlo: přestaň, když další řád sníží kritérium o méně než pětinu.</li>
+</ul>
+<h3 id="simulace-predikce">Předpověď o krok není simulace</h3>
+<p>Předpověď o jeden krok dostane v každém okamžiku poslední změřené výstupy. I špatný model proto vypadá skvěle, stačí opsat minulou hodnotu. Simulace běží jen ze vstupu a chyby se v ní sčítají.</p>
+<div id="w-volny"></div>
+<ul class="take">
+<li>Vždycky ověřuj na jiných datech.</li>
+<li>Bílé chyby = model nic nevynechal.</li>
+<li>Rozhoduje simulace, ne předpověď o krok.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ practice -->
+<section id="praxe" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška Praktické poznámky, cvičení 7 a 10, zadání projektu. Ukázky vlastní.</span></div>
+<h2>Většina špatných modelů se pokazí ještě před výpočtem</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Metodu vybereš jedním příkazem. Špatnou periodu vzorkování, posun nebo výpadek už žádná metoda nespraví.</p>
+<dl>
+<dt>Před měřením</dt><dd>perioda vzorkování, filtr, vstup, délka</dd>
+<dt>Po měření</dt><dd>podívat se na graf, odečíst posun, vyřadit výpadky, srovnat měřítka</dd>
+</dl></div>
+<h3 id="vzorkovani">Perioda vzorkování</h3>
+<p>Soustava má časové konstanty 1 s a 0,3 s, pokus trvá vždy 60 s, šum snímače má stálou velikost. Obyčejné nejmenší čtverce.</p>
+<div id="w-vzork"></div>
+<ul>
+<li><b>Moc krátká:</b> sousední vzorky jsou skoro stejné, rozdíl mezi nimi je hlavně šum. Póly jsou natěsnané u jedničky, kde malá chyba parametru znamená velkou chybu časové konstanty.</li>
+<li><b>Moc dlouhá:</b> přechodový děj se odehraje mezi vzorky a rychlou časovou konstantu není z čeho určit. V okamžicích vzorkování přitom model sedí.</li>
+<li>Rozumný start je <b>desetina doby náběhu</b>.</li>
+</ul>
+<h3 id="prefiltrace">Filtry</h3>
+<ul>
+<li><b>Před převodníkem</b> musí být analogový antialiasingový filtr. Frekvence nad polovinou vzorkovací by se jinak převrátily do užitečného pásma a už by nešly odstranit.</li>
+<li><b>Levnější cesta:</b> vzorkovat aspoň čtyřikrát rychleji, průměrovat a teprve pak zahodit přebytečné vzorky.</li>
+<li><b>V počítači</b> filtruj vstup i výstup <b>stejným filtrem</b>. Přenos mezi nimi se nezmění, protože se filtr v podílu vykrátí. Kdyby se filtroval jen výstup, dynamika filtru by se připsala soustavě.</li>
+</ul>
+<h3 id="ss-slozka">Stejnosměrná složka</h3>
+<p>Model \( Ay=Bu \) pro nulový vstup dává nulový výstup. Skutečné měření má ale nulu jinde: teplota začíná na 21 °C, snímač má posun.</p>
+<div id="w-dc"></div>
+<ul>
+<li><b>Odečíst průměry</b> obou signálů, nebo hodnoty klidového stavu. Nejčastější volba.</li>
+<li><b>Přidat konstantu</b> do modelu: v regresoru přibude jednička. Hodí se do rekurzivního výpočtu, kde průměr předem neznáš.</li>
+<li><b>Diference</b> \( y(k)-y(k-1) \) posun odstraní, ale zesílí šum. Přednáška je doporučuje doplnit filtrem, který rychlé složky zase utlumí.</li>
+</ul>
+<h3 id="vypadky">Výpadky snímače</h3>
+<p>Snímač občas na pár vzorků vypadne a hlásí horní mez rozsahu (4). Jeden špatný vzorek ale nekazí jednu rovnici, zůstává v regresoru i v dalších.</p>
+<div id="w-vyp"></div>
+<p><b>Chytré škrtání:</b> vyřaď každou rovnici, ve které se špatný vzorek objeví <b>kdekoli</b>, vlevo i v regresoru. U modelu 2. řádu tak jeden výpadek zruší tři rovnice, u pomocných proměnných ještě ty, kde je v <i>Z</i>. Rovnice jde vyhazovat bez obav, řádky na sebe nemusí navazovat.</p>
+<h3 id="zpozdeni">Zpoždění, řád a měřítko</h3>
+<ul>
+<li><b>Dopravní zpoždění</b> poznáš podle toho, že první koeficienty <i>B</i> vyjdou skoro nulové (třeba \( |b_1|\lt0{,}15\,|b_2| \)). Nebo odhadni impulsní odezvu modelem FIR s asi 20 členy a spočítej nuly na začátku.</li>
+<li><b>Řád:</b> začni druhým. Většina soustav si vystačí s třetím, dvě rezonance potřebují čtvrtý.</li>
+<li><b>Integrátor v soustavě:</b> výstup zderivuj, nebo vstup zintegruj. Zbývá model o řád nižší.</li>
+<li><b>Měřítko:</b> když je vstup v tisících otáček a výstup v milivoltech, převeď obojí na podobná čísla. Jinak je matice špatně podmíněná.</li>
+</ul>
+<h3 id="zprumerovani">Periody a úseky</h3>
+<div class="g2">
+<div class="card"><h4>Periodický vstup</h4><p>Pošli několik period PRBS a zprůměruj je. Šum klesne s odmocninou z počtu period a dat zůstane málo. První periodu zahoď, je v ní rozběh.</p></div>
+<div class="card" id="segmentace"><h4>Několik samostatných úseků</h4><p>Záznamy z různých dnů nesmíš jen slepit, na spoji by vznikla falešná rovnice. Odhadni každý úsek zvlášť a výsledky slož podle jistoty:</p>\[ \hat\theta=P\sum_i P_i^{-1}\hat\theta_i,\quad P=\Big[\sum_i P_i^{-1}\Big]^{-1} \]</div>
+</div>
+<ul class="take">
+<li>Perioda vzorkování kolem desetiny doby náběhu.</li>
+<li>Vstup i výstup vždycky stejným filtrem.</li>
+<li>Špatný vzorek kazí všechny rovnice, ve kterých je.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ closed loop -->
+<section id="uzavrena" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">přehled</span><span class="src">Zdroje: přednáška Identifikace v uzavřené smyčce. Ukázka vlastní.</span></div>
+<h2>Regulátor ti bere informaci: vstup je jen přepočítaný výstup</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nestabilní nebo provozovanou soustavu nejde rozpojit, musí se měřit s regulátorem. Vstup pak ale není nezávislý a z dat nemusí jít nic poznat.</p>
+<dl>
+<dt>Proč se tomu vyhnout</dt><dd>otevřená smyčka je vždycky jednodušší</dd>
+<dt>Když to nejde</dt><dd>musí do smyčky přijít něco navíc</dd>
+</dl></div>
+<h3 id="smycka-ukazka">Tři různé modely, stejná data</h3>
+<p>Soustava je \( y(k)=0{,}8\,y(k-1)+0{,}5\,u(k-1)+e(k) \), tedy \( a=-0{,}8 \) a \( b=0{,}5 \). Regulátor počítá vstup jen z výstupu, \( u=-0{,}8\,y \). Dosaď ho do tří různých modelů:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Co tvrdí o vstupu</th><th>Co z něj ve smyčce zbude</th></tr></thead><tbody>
+<tr><td data-l="Model">\( 0{,}8\,y+0{,}5\,u \) (správný)</td><td data-l="O vstupu">má vliv 0,5</td><td data-l="Ve smyčce">\( (0{,}8-0{,}4)\,y=0{,}4\,y \)</td></tr>
+<tr><td data-l="Model">\( 0{,}4\,y+0\,u \)</td><td data-l="O vstupu">nedělá vůbec nic</td><td data-l="Ve smyčce">\( 0{,}4\,y \)</td></tr>
+<tr><td data-l="Model">\( 1{,}2\,y+1\,u \)</td><td data-l="O vstupu">má dvojnásobný vliv</td><td data-l="Ve smyčce">\( (1{,}2-0{,}8)\,y=0{,}4\,y \)</td></tr>
+</tbody></table></div>
+<p>Všechny předpovídají totéž, takže je z dat nerozlišíš, ať je vzorků tisíc nebo milion. Obecně je pro regulátor \( u=-f\,y \) vidět <b>jen součet \( a+bf \)</b>:</p>
+\[ y(k)=-(a+b\,f)\,y(k-1)+e(k) \]
+<h3 id="smycka-reseni">Jak informaci vrátit</h3>
+<p>Aby šel vliv vstupu poznat, musí se <b>vstup někdy změnit jinak, než jak by odpovídalo výstupu</b>. Vyzkoušej tři cesty. Vlevo sleduj, jestli body opustí přímku, vpravo jestli se z přímky modelů stane jedno místo. Červené body vpravo jsou dva nesprávné modely z tabulky.</p>
+<div id="w-smycka"></div>
+<ul>
+<li>Stáhni velikost změn <i>w</i> k nule. Tečky se roztáhnou podél červené přímky, až zbude jen ona.</li>
+<li>Rozházené tečky <b>nejsou vychýlení</b>. Leží kolem správné hodnoty a s delším měřením se k ní stahují. Šum je tu bílý v rovnici, jinak by se nejmenší čtverce <a href="#vychyleni">vychýlily</a> i ve smyčce.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Co udělat</th><th>Kdy se hodí</th></tr></thead><tbody>
+<tr><td data-l="Co udělat"><b>Měnit žádanou hodnotu \( w \)</b></td><td data-l="Kdy">Nejběžnější cesta. Regulátor zůstane, jak je, stačí k \( w \) přidat malý PRBS.</td></tr>
+<tr><td data-l="Co udělat"><b>Přepínat dvě zesílení</b></td><td data-l="Kdy">Když se \( w \) měnit nesmí, ale regulátor přenastavit jde.</td></tr>
+<tr><td data-l="Co udělat"><b>Regulátor se starším výstupem</b></td><td data-l="Kdy">Když takový regulátor ve smyčce už je. Pomůže, jen když víš, že soustava sama na \( y(k-2) \) nezávisí.</td></tr>
+</tbody></table></div>
+<h3 id="prime-neprime">Přímý a nepřímý přístup</h3>
+<div class="g2">
+<div class="card"><h4>Přímý</h4><p>Smyčky si nevšímáš a identifikuješ z <i>u</i> a <i>y</i>. Regulátor nemusíš znát.</p></div>
+<div class="card"><h4>Nepřímý</h4><p>Identifikuješ celou uzavřenou smyčku od <i>w</i> k <i>y</i> a soustavu dopočítáš. Regulátor musíš znát přesně.</p></div>
+</div>
+<div class="box warning" data-t="na co nezapomenout"><p>Korelační a spektrální metody ve smyčce klamou: vstup souvisí se šumem přes regulátor. Když převládá šum, spektrální analýza místo soustavy vrátí <b>zápornou převrácenou hodnotu přenosu regulátoru</b>. Pomocné proměnné fungují, když \( \zeta \) odvodíš z žádané hodnoty <i>w</i>.</p></div>
+<ul class="take">
+<li>S konstantním regulátorem a bez buzení jde určit jen \( a+bf \).</li>
+<li>Pomůže známé <i>w</i>, dvě nastavení nebo složitější regulátor.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ numerical search -->
+<section id="optimalizace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">přehled</span><span class="src">Zdroje: přednášky Uzavřená smyčka a další přístupy (numerické hledání, modely bez zpětné vazby), Modely. Ukázky vlastní.</span></div>
+<h2>Když vzorec neexistuje, sestupuje se po ploše chyby</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Chybu modelu si představ jako krajinu nad parametry. Nejmenší čtverce mají pravidelnou mísu a dno spočítáš. Jinde musíš krok po kroku dolů.</p>
+<dl>
+<dt>Kdy</dt><dd>chyba výstupu, šedá skříňka, nelineární modely, učení neuronové sítě</dd>
+<dt>Riziko</dt><dd>uvázneš v místní prohlubni, záleží na startu</dd>
+</dl></div>
+<h3 id="hledani-ukazka">Čtyři způsoby, jak jít dolů</h3>
+<p>Každý bod roviny je jeden model, tedy jedna dvojice parametrů. Vrstevnice říkají, jak velkou má chybu, a dolní graf ukazuje, jak jeho výstup sedí na měření. <b>Kroužek „start“ přetáhni, kam chceš</b>, nebo do grafu klikni. Hledání se rozběhne, až dáš Přehrát.</p>
+<p>Druhá plocha hledá kmity \( y(t)=A\sin(\omega t) \):</p>
+<ul>
+<li><b>Amplituda \( A \)</b> říká, jak vysoko se kmit vychýlí. V dolním grafu natahuje křivku svisle.</li>
+<li><b>Frekvence \( \omega \)</b> říká, jak rychle jdou kmity za sebou. Jeden trvá \( 2\pi/\omega \), pro správných 1,5 rad/s asi 4,2 s. Větší \( \omega \) křivku vodorovně stlačí.</li>
+</ul>
+<p>Prohlubní je tu víc. Model se špatnou frekvencí se s měřením jen občas potká, a metoda ho pak raději skoro vypne (amplituda u nuly). Zkus start vlevo a vpravo od správné frekvence.</p>
+<div id="w-nm"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Co potřebuje</th><th>Jak se chová</th></tr></thead><tbody>
+<tr><td data-l="Metoda"><b>Nelder–Mead</b></td><td data-l="Potřebuje">jen hodnotu chyby</td><td data-l="Chování">Trojúhelník se překlápí od nejhoršího bodu, protahuje a zkracuje. Pomalý, ale nerozbije ho šum ani zlomy.</td></tr>
+<tr><td data-l="Metoda"><b>Hooke–Jeeves</b></td><td data-l="Potřebuje">jen hodnotu chyby</td><td data-l="Chování">Zkusí krok v každém parametru zvlášť, pak skočí ve zjištěném směru.</td></tr>
+<tr><td data-l="Metoda"><b>Největší spád</b></td><td data-l="Potřebuje">první derivace</td><td data-l="Chování">Jistě klesá, v dlouhém žlabu ale kličkuje od stěny ke stěně.</td></tr>
+<tr><td data-l="Metoda"><b>Gauss–Newton</b></td><td data-l="Potřebuje">derivace chyb podle parametrů</td><td data-l="Chování">U dna velmi rychlý. Daleko od něj může přestřelit.</td></tr>
+<tr><td data-l="Metoda"><b>Levenberg–Marquardt</b></td><td data-l="Potřebuje">totéž</td><td data-l="Chování">Přechází mezi oběma: daleko opatrný spád, blízko Gauss–Newton. Standardní volba.</td></tr>
+<tr><td data-l="Metoda"><b>Kvazinewtonovské (BFGS)</b></td><td data-l="Potřebuje">první derivace</td><td data-l="Chování">Druhé derivace si postupně odhaduje z předchozích kroků.</td></tr>
+</tbody></table></div>
+<details id="gn-vzorce"><summary>Vzorce kroku</summary><div>
+<p>Označ \( \varepsilon \) vektor chyb a \( \Psi \) matici derivací předpovědi podle parametrů.</p>
+<ul>
+<li><b>Největší spád:</b> \( \Delta\theta=\mu\,\Psi^{\mathsf T}\varepsilon \), délku kroku \( \mu \) je třeba hledat.</li>
+<li><b>Gauss–Newton:</b> \( \Delta\theta=(\Psi^{\mathsf T}\Psi)^{-1}\Psi^{\mathsf T}\varepsilon \). To jsou nejmenší čtverce pro linearizovaný model.</li>
+<li><b>Levenberg–Marquardt:</b> \( \Delta\theta=(\Psi^{\mathsf T}\Psi+\mu D)^{-1}\Psi^{\mathsf T}\varepsilon \), kde <i>D</i> je jednotková matice nebo diagonála \( \Psi^{\mathsf T}\Psi \). Když se chyba zmenší, \( \mu \) klesne, jinak vzroste.</li>
+</ul></div></details>
+<h3 id="start-hledani">Odkud vzít start</h3>
+<p>Z jednodušší metody. Nejmenší čtverce dají vychýlený, ale rozumný odhad, a ten se numericky dotáhne. Proto má smysl znát celou řadu metod, a ne jen tu poslední.</p>
+<details id="laguerre"><summary>Modely bez zpětné vazby: FIR, Laguerre, Kautz</summary><div>
+<p>Když v regresoru nejsou staré výstupy, vychýlení nehrozí a stačí obyčejné nejmenší čtverce. Impulsní odezvu pak skládáš jako stavebnici: zvolíš tvary a data určí, kolik kterého přidat.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Z čeho odezvu skládá</th><th>Kdy se hodí</th></tr></thead><tbody>
+<tr><td data-l="Model"><b>FIR</b></td><td data-l="Skládá z">jednotlivé vzorky, každý má svůj parametr</td><td data-l="Kdy">krátká odezva</td></tr>
+<tr><td data-l="Model"><b>Laguerre</b></td><td data-l="Skládá z">tvary, které doznívají bez vlastního kmitání, jeden reálný pól \( p \)</td><td data-l="Kdy">pomalá tlumená soustava</td></tr>
+<tr><td data-l="Model"><b>Kautz</b></td><td data-l="Skládá z">tvary, které kmitají a doznívají, dvojice komplexních pólů \( p\,e^{\pm j\omega} \)</td><td data-l="Kdy">kmitavá soustava</td></tr>
+</tbody></table></div>
+<p>Pól \( p \) říká, jak pomalu tvary doznívají, \( \omega \) jak rychle kmitají (v radiánech na vzorek). Jména mají po lidech: Edmond Laguerre byl matematik v 19. století, William Kautz popsal své funkce v roce 1954.</p>
+<p>Začni u tlumené soustavy a hýbej pólem. Pak přepni na kmitavou: Laguerre se trápí. Kautz ji se stejným počtem parametrů trefí, zkus \( p=0{,}8 \).</p>
+<div id="w-lag"></div>
+<ul>
+<li>Póly volíš <b>předem</b>, odhadují se jen váhy tvarů. Proto je úloha lineární. Rychlost a frekvenci odečteš třeba z odezvy na skok.</li>
+<li>Špatný pól nic nerozbije, jen potřebuješ víc tvarů. Pro \( p=0 \) je Laguerre totéž co FIR.</li>
+<li>Tvary jsou navzájem <b>ortonormální</b>: každý popisuje něco, co ostatní neumí. Při bílém vstupu se proto odhady vah navzájem skoro neovlivňují.</li>
+</ul>
+</div></details>
+<ul class="take">
+<li>Numerické hledání najde nejbližší prohlubeň, ne vždy tu správnou.</li>
+<li>Levenberg–Marquardt = opatrnost daleko, rychlost blízko.</li>
+<li>Bez starých výstupů v regresoru není vychýlení.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ stochastic processes -->
+<section id="nahodny" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">přehled</span><span class="src">Zdroje: přednáška Identifikace modelu náhodného signálu. Ukázka vlastní.</span></div>
+<h2>Signál bez vstupu: modely AR, MA a ARMA</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Náhodný signál, u kterého se dá předpovídat další hodnota, má v sobě strukturu. Hledá se filtr, který by ho z bílého šumu vyrobil.</p>
+<dl>
+<dt>K čemu</dt><dd>předpověď, model poruchy, hodnocení regulace, zpracování řeči</dd>
+<dt>Rozdíl proti zbytku</dt><dd>chybí vstup, máš jen <i>y</i></dd>
+<dt>V osnově</dt><dd>není, v podkladech k předmětu je k tomu ale samostatná přednáška</dd>
+</dl></div>
+<div class="g3">
+<div class="card"><h4>AR</h4><p>\( A\,y=e \). Dnešní hodnota závisí na minulých hodnotách.</p><p>Korelace <b>klesá pozvolna</b>, parciální korelace <b>skončí na řádu modelu</b>.</p></div>
+<div class="card"><h4>MA</h4><p>\( y=C\,e \). Součet několika posledních šumů.</p><p>Korelace <b>skončí na řádu modelu</b>, parciální klesá pozvolna.</p></div>
+<div class="card"><h4>ARMA</h4><p>\( A\,y=C\,e \). Obojí naráz.</p><p>Neskončí ani jedna. Málo parametrů popíše i složité spektrum.</p></div>
+</div>
+<details id="ar-ukazka"><summary>Poznej typ podle korelací</summary><div>
+<p>Zelený pás je oblast, kam padne asi 95 % hodnot čistě náhodou. Oranžové tečky z něj vyčnívají.</p>
+<div id="w-ar"></div>
+</div></details>
+<details id="yule-walker"><summary>AR model: Yuleovy–Walkerovy rovnice</summary><div>
+<p>Vynásob rovnici modelu starou hodnotou a zprůměruj. Vyjde soustava, ve které jsou jen autokorelace:</p>
+\[ \begin{bmatrix}R(0)&R(1)\\R(1)&R(0)\end{bmatrix}\begin{bmatrix}a_1\\a_2\end{bmatrix}=-\begin{bmatrix}R(1)\\R(2)\end{bmatrix} \]
+<div class="box example" data-t="model AR ručně"><p>Pro AR 1. řádu z toho zbyde \( a_1=-R(1)/R(0) \). Když je \( R(0)=5 \) a \( R(1)=4 \), je \( a_1=-0{,}8 \) a rozptyl budicího šumu \( R(0)+a_1R(1)=5-3{,}2=1{,}8 \).</p></div>
+</div></details>
+<details id="levinson"><summary>Levinsonův–Durbinův algoritmus</summary><div>
+<p>Řeší tytéž rovnice postupně pro řád 1, 2, 3… Z hotového řešení řádu <i>p</i> dopočítá řád <i>p</i> + 1 přidáním jediného čísla, <b>parciální korelace</b>. Cestou vidíš, jak s řádem klesá chyba předpovědi, a poznáš, kdy přestat. Počet operací roste s \( p^2 \) místo \( p^3 \).</p>
+</div></details>
+<details id="durbin-ma"><summary>MA a ARMA: Durbinova metoda</summary><div>
+<p>Parametry MA vystupují v korelacích nelineárně, přímo spočítat nejdou. Durbinův trik: každý MA proces jde nahradit <b>dlouhým AR modelem</b>. Ten se najde lineárně a z jeho koeficientů se druhými nejmenšími čtverci dopočítá MA. Pro ARMA se nejdřív dlouhým AR odhadne budicí šum, a ten se pak použije v regresoru jako známý vstup.</p>
+<p>Že to jde, zaručují dvě věty. <b>Wold:</b> náhodný stacionární proces jde rozložit na předvídatelnou část a MA proces (třeba nekonečný). <b>Kolmogorov:</b> každý ARMA nebo MA proces jde zapsat jako AR nekonečného řádu.</p>
+</div></details>
+<ul class="take">
+<li>AR: skončí parciální korelace. MA: skončí korelace.</li>
+<li>AR se počítá lineárně, MA a ARMA přes dlouhý AR.</li>
+<li>Levinson přidává řád po řádu a ukáže, kdy stačí.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ nonlinear -->
+<section id="nelinearni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">přehled</span><span class="src">Zdroje: přednáška Identifikace nelineárních systémů. Ukázka vlastní.</span></div>
+<h2>Nelineární soustava, ale parametry pořád lineárně</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Než sáhneš po neuronové síti, zkus nelinearitu oddělit od dynamiky. Často je jen v akčním členu nebo ve snímači.</p>
+<dl>
+<dt>Jak ji poznáš</dt><dd>dvojnásobný skok nedá dvojnásobnou odezvu, pro různé amplitudy vyjdou různé modely</dd>
+<dt>Výhoda</dt><dd>když jsou parametry lineárně, stačí nejmenší čtverce</dd>
+</dl></div>
+<h3 id="hammerstein">Hammersteinův model: nejdřív nelinearita, pak dynamika</h3>
+<div class="dia" data-blocks='{"w":620,"h":110,"nodes":{"u":{"x":40,"y":60,"t":"io","label":"u"},"N":{"x":190,"y":60,"label":"f(u)","hot":true},"B":{"x":390,"y":60,"t":"tf","num":"B","den":"A"},"y":{"x":580,"y":60,"t":"io","label":"y","side":"right"}},"edges":[["u","N"],["N","B",{"label":"x"}],["B","y"]]}'></div>
+<p>Nelinearitu nahradíš polynomem. Soustava 1. řádu pak má tvar</p>
+\[ \begin{aligned}y(k)&=-a\,y(k-1)+c_0\\&\quad+c_1u(k-1)+c_2u^2(k-1)+\ldots\end{aligned} \]
+<p>Neznámé jsou jen násobky známých čísel, takže <b>stačí obyčejné nejmenší čtverce s delším regresorem</b>. Zvyšuj stupeň polynomu od jedničky.</p>
+<div id="w-ham"></div>
+<ul>
+<li>Lineární model (stupeň 1) proloží nelinearitu přímkou. Dynamiku často trefí, velikost výstupu ne.</li>
+<li>Vstup musí mít <b>víc úrovní</b>. PRBS se dvěma hodnotami nelinearitu nikdy neukáže, dvěma body projde každá přímka.</li>
+<li>Hotová nelinearita se dá v regulátoru vykompenzovat její inverzí.</li>
+</ul>
+<h3 id="nelin-prehled">Další struktury</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Jak vypadá</th><th>Výhoda a cena</th></tr></thead><tbody>
+<tr><td data-l="Model"><b>Hammersteinův</b></td><td data-l="Tvar">nelinearita, potom dynamika</td><td data-l="Hodnocení">Lineární v parametrech. Nasycený ventil, nelineární akční člen.</td></tr>
+<tr><td data-l="Model"><b>Wienerův</b></td><td data-l="Tvar">dynamika, potom nelinearita</td><td data-l="Hodnocení">Nelineární snímač. Signál uvnitř neměříš, většinou se hledá numericky.</td></tr>
+<tr><td data-l="Model"><b>Volterrova řada</b></td><td data-l="Tvar">impulsní odezva, k ní „dvojrozměrná“ pro součiny dvou starých vstupů a dál</td><td data-l="Hodnocení">Velmi obecná a bez vychýlení, počet parametrů ale roste mocninou délky paměti.</td></tr>
+<tr><td data-l="Model"><b>Parametrický Volterrův</b></td><td data-l="Tvar">k tomu lineární zpětná vazba ze starých výstupů</td><td data-l="Hodnocení">Mnohem méně parametrů než řada.</td></tr>
+<tr><td data-l="Model"><b>Kolmogorovův–Gaborův</b></td><td data-l="Tvar">polynom ze všech starých vstupů i výstupů</td><td data-l="Hodnocení">Popíše skoro vše, parametrů jsou ale stovky. Vybírají se jen důležité členy.</td></tr>
+<tr><td data-l="Model"><b>Fyzikální rovnice</b></td><td data-l="Tvar">známý tvar, neznámé konstanty</td><td data-l="Hodnocení">Nejmíň parametrů a mají význam. Potřebuješ rozumět ději.</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Hammerstein = nelinearita na vstupu, řeší se nejmenšími čtverci.</li>
+<li>Wiener = nelinearita na výstupu, hledá se numericky.</li>
+<li>Vstup pro nelineární identifikaci potřebuje víc úrovní.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ neural and fuzzy -->
+<section id="neuronove" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">přehled</span><span class="src">Zdroje: přednášky Neuronové sítě a Fuzzy modely. Ukázky vlastní.</span></div>
+<h2>Síť se naučí cokoli, i to, co nemá</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Když strukturu soustavy neznáš, dá se nahradit pružnou funkcí s mnoha parametry. Problém pak není ji naučit, ale poznat, kdy přestat.</p>
+<dl>
+<dt>Neuronová síť</dt><dd>součet mnoha ohnutých křivek, váhy se hledají numericky</dd>
+<dt>Fuzzy model</dt><dd>několik jednoduchých modelů pro různé oblasti a plynulý přechod mezi nimi</dd>
+</dl></div>
+<h3 id="uceni-site">Učení malé sítě</h3>
+<p>Síť s jednou skrytou vrstvou se učí závislost z pár zašuměných bodů metodou Levenberg–Marquardt. Přidej neurony, uber měření a sleduj <b>testovací chybu</b>, ne tu trénovací.</p>
+<div id="w-nn"></div>
+<ul>
+<li><b>Málo neuronů:</b> křivka se nedokáže ohnout.</li>
+<li><b>Moc neuronů a málo dat:</b> síť prochází šumem, trénovací chyba klesá a testovací roste. To je přeučení.</li>
+<li>Obrana: víc dat, méně neuronů, nebo skončit s učením, když testovací chyba začne růst.</li>
+</ul>
+<h3 id="site-dynamika">Kde se v síti vezme dynamika</h3>
+<p>Obyčejná síť nemá paměť. Dostane ji tak, že na vstup přivedeš i staré vstupy a výstupy, stejná čísla jako v regresoru modelu ARX (model NARX):</p>
+\[ \hat y(k)=\mathrm{NN}\big(y(k-1),\ldots,\ u(k-1),\ldots\big) \]
+<div class="g2">
+<div class="card"><h4>Předpověď o jeden krok</h4><p>Na vstupu jsou <b>změřené</b> výstupy. Dobře se učí, ale nic nedokazuje.</p></div>
+<div class="card"><h4>Předpověď o víc kroků (simulace)</h4><p>Na vstup se vracejí <b>vlastní</b> výstupy sítě. Chyby se sčítají, zato je to poctivá zkouška. Rozdíl je stejný jako <a href="#simulace-predikce">u lineárních modelů</a>.</p></div>
+</div>
+<details id="site-postup"><summary>Praktický postup a pojmy</summary><div>
+<ul>
+<li><b>Normalizace:</b> vstupy i výstupy převeď na podobný rozsah, jinak se neurony nasytí a přestanou se učit.</li>
+<li><b>Rozdělení dat:</b> trénovací a testovací sada z různých pokusů.</li>
+<li><b>Zpětné šíření chyby:</b> způsob, jak levně spočítat derivace chyby podle všech vah. Samotný krok pak udělá největší spád nebo Levenberg–Marquardt.</li>
+<li><b>Data musí pokrýt celou pracovní oblast.</b> Mimo ni síť hádá.</li>
+<li><b>Offline a online učení:</b> z celé sady najednou, nebo po vzorcích. Při online učení síť zapomíná oblasti, kde se dlouho nebylo.</li>
+</ul></div></details>
+<details id="fuzzy"><summary>Fuzzy modely: místní přímky s plynulým přechodem</summary><div>
+<p>Pravidlo Takagiho–Sugenova modelu zní: <b>když je pracovní bod kolem \( x_i \), platí tenhle lineární model</b>. Mezi pravidly se plynule míchá podle toho, jak moc bod do které oblasti patří.</p>
+<div id="w-ts"></div>
+<ul>
+<li><b>Malý překryv:</b> model skoro přepíná, na hranicích jsou zlomy. <b>Velký:</b> oblasti splývají a místní modely ztratí význam.</li>
+<li>Proti síti je čitelný, každé pravidlo je obyčejný lineární model, na který jde navrhnout regulátor.</li>
+</ul>
+<h4 id="fuzzy-typy">Mamdani, Takagi–Sugeno a kde vzít pravidla</h4>
+<p><b>Mamdaniho</b> model má slovní závěr („otevři ventil hodně“), hodí se pro zkušenost obsluhy. <b>Takagi–Sugeno</b> má v závěru rovnici, hodí se pro identifikaci: když jsou oblasti dané, jsou parametry rovnic lineární a spočítají se nejmenšími čtverci.</p>
+<p>Oblasti se dají najít <b>shlukováním</b> změřených dat, nebo se učí jako neuronová síť (<b>ANFIS</b>).</p>
+</div></details>
+<ul class="take">
+<li>Sleduje se chyba na testovacích datech.</li>
+<li>Dynamiku síti dodají staré vzorky na vstupu.</li>
+<li>Takagi–Sugeno = několik lineárních modelů a váhy mezi nimi.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ comparison -->
+<section id="srovnani" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: shrnutí předchozích kapitol. Ukázky vlastní, výsledky platí pro simulované soustavy v nich.</span></div>
+<h2>Která metoda kdy: změř si to</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka</b>
+<p>Nejlepší metoda neexistuje. Vyhraje ta, jejíž předpoklad o šumu odpovídá skutečnosti.</p>
+<dl>
+<dt>Šum neznáš</dt><dd>pomocný model je nejbezpečnější volba</dd>
+<dt>Šum znáš</dt><dd>metoda na míru je přesnější</dd>
+<dt>Šum je malý</dt><dd>stačí nejmenší čtverce a je hotovo</dd>
+</dl></div>
+<h3 id="arena">Všechny metody na stejných sto pokusech</h3>
+<p>Představ si střelbu na terč. <b>Zelená čára je správná hodnota</b>, každá tečka je jeden pokus (výška v řádku nic neznamená). Dívej se na dvě věci:</p>
+<ul>
+<li><b>Kam tečky míří.</b> Kolem zelené čáry: metoda je nevychýlená. Všechny vedle ní: vychýlená.</li>
+<li><b>Jak jsou rozházené.</b> Úzký shluk znamená malý rozptyl.</li>
+</ul>
+<div id="w-arena"></div>
+<ul>
+<li>Přidej vzorky. Shluky se zúží, ale červené zůstanou vedle. <b>Víc dat vychýlení neopraví.</b></li>
+<li>Barva plyne z teorie pro zvolený druh šumu, s jeho úrovní se nemění. Při malém šumu je posun malý a v rozptylu se může ztratit.</li>
+<li>Rozšířené NČ u šumu na snímači a u velkého šumu míří zpočátku trochu vedle. Posun ale s počtem vzorků zmizí, proto jsou modré.</li>
+<li>Špatná je metoda vždycky jen <b>pro daný šum</b>. Nejmenší čtverce u šumu na snímači selžou, u bílého šumu v rovnici patří k nejlepším.</li>
+<li>Běžná chyba vpravo je medián velikosti chyby. Tečka úplně na kraji leží mimo graf. Srovnává se jen přenos soustavy, ne model šumu.</li>
+</ul>
+<details id="arena-vypocet"><summary>Je to všechno jednorázový výpočet?</summary><div>
+<p>Skoro. Každá metoda dostane celý záznam a tečka je hotový výsledek.</p>
+<ul>
+<li><b>Jeden vzorec, jednou:</b> nejmenší čtverce, zpožděné výstupy.</li>
+<li><b>Opakovaně nad stejným záznamem:</b> <a href="#iv-iterace">pomocný model</a>, zobecněné NČ, max. věrohodnost, chyba výstupu.</li>
+<li><b>Jeden rekurzivní průchod:</b> rozšířené NČ. Parametry šumu se při něm ustalují pomalu, proto mají u krátkých záznamů větší chybu.</li>
+</ul>
+<p>Rekurzivní podobu mají i ostatní. Hodí se, když soustava běží a mění se. Pro už naměřená data vezmi jednorázový výpočet.</p>
+</div></details>
+<h3 id="srovnani-tabulka">Přehled</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Kdy je nevychýlená</th><th>Pro</th><th>Proti</th></tr></thead><tbody>
+<tr class="fam"><td colspan="4" data-l="Skupina" style="background:var(--pan2)"><b>Základ:</b> Šum neřeší, předpokládá bílou chybu rovnice.</td></tr>
+<tr><td data-l="Metoda"><b><a href="#mnc">Nejmenší čtverce</a></b></td><td data-l="Platí pro">bílý šum v rovnici (ARX), FIR</td><td data-l="Pro">jeden vzorec, vždycky dopočítá</td><td data-l="Proti">vychýlení u každého jiného šumu</td></tr>
+<tr class="fam"><td colspan="4" data-l="Skupina" style="background:var(--pan2)"><b>Pomocné proměnné:</b> Šum obejdou signálem, který s ním nesouvisí. Model šumu nedají.</td></tr>
+<tr><td data-l="Metoda"><b><a href="#ivd">Zpožděné výstupy</a></b></td><td data-l="Platí pro">šum s krátkou pamětí</td><td data-l="Pro">jednoduché, bez iterací</td><td data-l="Proti">velký rozptyl</td></tr>
+<tr><td data-l="Metoda"><b><a href="#ivm">Pomocný model</a></b></td><td data-l="Platí pro">jakýkoli šum nezávislý na vstupu</td><td data-l="Pro">nepotřebuje znát šum</td><td data-l="Proti">potřebuje start, nedá model šumu</td></tr>
+<tr><td data-l="Metoda"><b><a href="#iv-iterace">Pomocný model a filtr</a></b></td><td data-l="Platí pro">jakýkoli šum nezávislý na vstupu, filtr 1/<i>A</i> je na míru bílému na snímači</td><td data-l="Pro">u šumu na snímači malý rozptyl</td><td data-l="Proti">víc kol, pro jiný šum filtr nepomáhá</td></tr>
+<tr class="fam"><td colspan="4" data-l="Skupina" style="background:var(--pan2)"><b>S modelem šumu:</b> Šum popíšou a odhadnou spolu se soustavou. Když tvar šumu sedí, jsou nejpřesnější.</td></tr>
+<tr><td data-l="Metoda"><b><a href="#els">Rozšířené NČ</a></b></td><td data-l="Platí pro">ARMAX</td><td data-l="Pro">jednoduché rozšíření rekurze, dá i <i>C</i></td><td data-l="Proti">někdy nekonverguje</td></tr>
+<tr><td data-l="Metoda"><b><a href="#ml">Max. věrohodnost</a></b></td><td data-l="Platí pro">ARMAX</td><td data-l="Pro">nejmenší rozptyl</td><td data-l="Proti">iterace, hlídání stability</td></tr>
+<tr><td data-l="Metoda"><b><a href="#gls">Zobecněné NČ</a></b></td><td data-l="Platí pro">ARARX</td><td data-l="Pro">jen opakované nejmenší čtverce, dá i <i>D</i></td><td data-l="Proti">při velkém šumu víc minim</td></tr>
+<tr class="fam"><td colspan="4" data-l="Skupina" style="background:var(--pan2)"><b>Simulace:</b> Porovnává s měřením celý simulovaný výstup. Model šumu nedá.</td></tr>
+<tr><td data-l="Metoda"><b><a href="#oe">Chyba výstupu</a></b></td><td data-l="Platí pro">jakýkoli šum nezávislý na vstupu, nejlepší pro bílý na snímači</td><td data-l="Pro">přesná simulace</td><td data-l="Proti">numerické hledání, záleží na startu</td></tr>
+</tbody></table></div>
+<h3 id="vyber-metody">Pomůcka pro výběr</h3>
+<div id="w-rozhod"></div>
+<h3 id="poradi-prace">Pořadí, které se vyplatí</h3>
+<ol class="steps">
+<li>Skok nebo korelace: zjisti rychlost, zpoždění a zhruba řád.</li>
+<li>Podle toho zvol periodu vzorkování a PRBS.</li>
+<li>Nejmenší čtverce. Udělej test bělosti a simulaci na jiných datech.</li>
+<li>Když neprojdou, pomocný model. Když potřebuješ i šum nebo největší přesnost, vyber metodu na míru.</li>
+<li>Znovu ověř. Když pořád nic, problém je nejspíš v datech nebo ve struktuře, ne v metodě.</li>
+</ol>
+<ul class="take">
+<li>Metodu vybírá šum, ne řád soustavy.</li>
+<li>Složitější metoda startuje z výsledku jednodušší.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ exercises -->
+<section id="cviceni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: časový plán MID 2026 a zadání cvičení. Termíny se mohou změnit, platí aktuální plán vyučujících.</span></div>
+<h2>Cvičení jdou stejnou cestou: od grafu k metodám</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Cvičení</th><th>Co se dělá</th><th>Kde to je tady</th></tr></thead><tbody>
+<tr><td data-l="Cvičení">2</td><td data-l="Náplň">parametry z impulsní a přechodové odezvy</td><td data-l="Kapitola"><a href="#prechodova">Odezva na skok</a></td></tr>
+<tr><td data-l="Cvičení">3</td><td data-l="Náplň">kmitavá soustava, korelační metoda</td><td data-l="Kapitola"><a href="#kmitava">Kmitavá soustava</a>, <a href="#korelace">Korelace</a></td></tr>
+<tr><td data-l="Cvičení">4</td><td data-l="Náplň">vylepšená frekvenční analýza, stupeň perzistentního buzení</td><td data-l="Kapitola"><a href="#frekvencni">Frekvenční analýza</a>, <a href="#stupen-pb">Stupeň buzení</a></td></tr>
+<tr><td data-l="Cvičení">5</td><td data-l="Náplň">generátor PRBS, nejmenší čtverce</td><td data-l="Kapitola"><a href="#prbs">PRBS</a>, <a href="#mnc">Nejmenší čtverce</a></td></tr>
+<tr><td data-l="Cvičení">6</td><td data-l="Náplň">rekurzivní nejmenší čtverce, zadání projektu</td><td data-l="Kapitola"><a href="#rmnc">Rekurzivní výpočet</a></td></tr>
+<tr><td data-l="Cvičení">7</td><td data-l="Náplň">System Identification Toolbox, praktické poznámky</td><td data-l="Kapitola"><a href="#toolbox">Zápis řádu</a>, <a href="#praxe">Praktické poznámky</a></td></tr>
+<tr><td data-l="Cvičení">8</td><td data-l="Náplň">pomocné proměnné, modely</td><td data-l="Kapitola"><a href="#pomocne">Pomocné proměnné</a>, <a href="#rucni-vypocet">Ruční výpočet</a></td></tr>
+<tr><td data-l="Cvičení">9</td><td data-l="Náplň">vybělení chyby predikce; na přednášce tohoto týdne test (látka po pomocné proměnné včetně)</td><td data-l="Kapitola"><a href="#vybeleni">Vybělení chyby</a></td></tr>
+<tr><td data-l="Cvičení">10</td><td data-l="Náplň">praktické poznámky</td><td data-l="Kapitola"><a href="#praxe">Praktické poznámky</a>, <a href="#overeni">Ověření</a></td></tr>
+<tr><td data-l="Cvičení">11</td><td data-l="Náplň">míček, soustava s více vstupy, odevzdání projektu</td><td data-l="Kapitola"><a href="#ulohy-lab">Úlohy níž</a></td></tr>
+<tr><td data-l="Cvičení">12 a 13</td><td data-l="Náplň">laboratoř: parametry stejnosměrného motoru</td><td data-l="Kapitola"><a href="#ulohy-lab">Úlohy níž</a></td></tr>
+</tbody></table></div>
+<h3 id="projekt-pasti">Projekt: na čem se ztrácí čas</h3>
+<p>V projektu se jedna neznámá soustava identifikuje pěti způsoby: nejmenší čtverce, zpožděné výstupy, pomocný model, toolbox a rekurzivní zpožděné výstupy. Pasti, které v ní jsou schválně:</p>
+<ul>
+<li><b>Nelinearita:</b> zkus různě velké vstupy a najdi rozsah, kde je soustava lineární.</li>
+<li><b>Perioda a vstup:</b> nejdřív skok, z něj doba náběhu, teprve potom <a href="#vzorkovani">perioda</a> a <a href="#prbs-volba">PRBS</a>.</li>
+<li><b>Rozbitý snímač:</b> <a href="#vypadky">chytré škrtání</a>, i v matici pomocných proměnných.</li>
+<li><b>Zpoždění a posun:</b> zjisti je z odezvy a z dat je odeber <a href="#ss-slozka">před výpočtem</a>.</li>
+<li><b>Ověření:</b> vždycky na jiném záznamu, nejlíp <a href="#simulace-predikce">simulací</a>.</li>
+</ul>
+<h3 id="ulohy-lab">Úlohy z posledních cvičení</h3>
+<div class="g2">
+<div class="card"><h4>Míček na nakloněné desce</h4><p>Zrychlení je úměrné náklonu: \( \ddot x=K\alpha \). Pro stálý náklon je dráha parabola \( x=c_2t^2+c_1t+c_0 \). Prolož ji <a href="#mnc-jine">nejmenšími čtverci</a> a z \( 2c_2=K\alpha \) dopočítej <i>K</i>. Počáteční poloha a rychlost se schovají do \( c_0 \) a \( c_1 \), takže je nemusíš znát.</p></div>
+<div class="card"><h4>Stejnosměrný motor</h4><p>Dvě oddělené úlohy: <b>elektrická část</b> <i>R</i>, <i>L</i> se stojícím rotorem (<a href="#motor-rl">sinus</a> nebo skok proudu) a <b>mechanická část</b> <i>J</i>, <i>b</i> z rozběhu nebo doběhu. Elektrická konstanta je mnohem rychlejší, proto jde obojí měřit zvlášť.</p></div>
+<div class="card"><h4>Soustava s více vstupy</h4><p>Výstup je součet příspěvků obou vstupů. Buď je po jednom, druhý drž stálý. Když je nutné budit oba najednou, musí být signály <b>navzájem nezávislé</b>, jinak nepoznáš, který co způsobil. Regresor pak obsahuje oba, pro 1. řád \( [-y(k-1),\ u_1(k-1),\ u_2(k-1)] \). Každý výstup má svou vlastní rovnici.</p></div>
+<div class="card"><h4>Ruční příklady</h4><p>Nejmenší čtverce a pomocné proměnné na pár vzorcích, jeden z nich chybí. Celý postup krok za krokem je v kapitole <a href="#rucni-vypocet">Pomocné proměnné</a>.</p></div>
+</div>
+<ul class="take">
+<li>Každé cvičení navazuje na problém, který nevyřešilo to předchozí.</li>
+<li>V projektu rozhoduje příprava dat, ne vzorec.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="otazky" class="band">
+<div class="in">
+<h2>Co umět spočítat a vysvětlit</h2>
+<p>Seznam je sestavený vlastními slovy podle témat přednášek a cvičení. Není to seznam otázek ze zkoušky. Každá položka odkazuje na postup v příručce.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards) -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“, karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka pro předmět MPC-MID vytvořená z přednášek, zadání cvičení a projektu. Při rozporu mají přednost oficiální podklady a pokyny vyučujících.</p></div></footer>
 
 <script src="../../engine/content.js"></script>
 <script src="../../engine/plot.js"></script>

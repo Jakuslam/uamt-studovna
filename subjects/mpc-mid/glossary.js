@@ -1,2 +1,40 @@
-/* Glossary of abbreviations and terms. */
-Studovna.glossary = {};
+/* Glossary of terms. A key is the exact form used in the text; other word forms have their own key. */
+{
+const G={},t=(forms,text)=>forms.split('|').forEach(f=>G[f]=text);
+t('PRBS','Pseudonáhodný binární signál. Přepíná mezi dvěma hodnotami, vypadá náhodně, ale jde přesně zopakovat.');
+t('bílý šum|Bílý šum|bílého šumu|bílým šumem','Náhodný signál, jehož vzorky spolu nijak nesouvisejí. Minulost nic neřekne o budoucnosti.');
+t('barevný šum|Barevný šum|barevného šumu','Šum, jehož sousední vzorky spolu souvisejí. Vznikne průchodem bílého šumu filtrem.');
+t('regresor|regresoru|regresorem|Regresor','Vektor čísel známých v okamžiku k, ze kterých se předpovídá výstup: staré výstupy a staré vstupy.');
+t('impulsní odezva|impulsní odezvu|impulsní odezvy|Impulsní odezva','Odezva na velmi krátký pulz jednotkové plochy. Popisuje lineární soustavu úplně.');
+t('autokorelace|autokorelací|autokorelaci|Autokorelace|autokorelacemi','Jak moc se signál podobá sám sobě posunutému o několik vzorků.');
+t('parciální korelace|Parciální korelace|parciální korelaci','Souvislost dvou hodnot signálu po odečtení vlivu hodnot mezi nimi.');
+t('pozitivně definitní','Matice, jejíž všechna vlastní čísla jsou kladná. Taková matice jde invertovat.');
+t('vlastní číslo|vlastních čísel|vlastní čísla','Číslo, kterým matice násobí svůj zvláštní směr. Nulové vlastní číslo znamená, že matici nejde invertovat.');
+t('nevychýlený|nevychýlená|nevychýlené','Odhad, který je v průměru přes mnoho pokusů správný.');
+t('vychýlení|Vychýlení|vychýlením','Systematická chyba odhadu. Zůstane, i když se zprůměruje mnoho pokusů nebo přidají data.');
+t('chyba predikce|chyby predikce|chybu predikce|chyb predikce','Rozdíl mezi změřeným výstupem a tím, co model předpověděl o jeden krok dřív.');
+t('ARX','Model A·y = B·u + e. Bílý šum vstupuje přímo do rovnice soustavy.');
+t('ARMAX','Model A·y = B·u + C·e. Chyba rovnice je klouzavý průměr bílého šumu.');
+t('ARARX','Model A·y = B·u + e/D. Chyba rovnice je autoregresní, tedy pomalu kolísá.');
+t('OE','Output error, model chyby výstupu: y = B/F·u + e. Šum se přičte až na snímači.');
+t('FIR','Model bez zpětné vazby: výstup je vážený součet konečného počtu starých vstupů.');
+t('NARX','Nelineární obdoba modelu ARX: výstup je nelineární funkce starých výstupů a vstupů.');
+t('MNČ|NČ','Metoda nejmenších čtverců.');
+t('zisk|ziskem|zisku','Vektor, který určuje, jak velkou část chyby předpovědi převzít do opravy odhadu.');
+t('stopa|stopu','Součet čísel na diagonále matice. U matice P slouží jako souhrnná míra nejistoty.');
+t('QR rozklad','Rozklad matice na součin matice s kolmými sloupci a trojúhelníkové matice. Řeší nejmenší čtverce bez násobení matice sama sebou.');
+t('REFIL','Rekurzivní nejmenší čtverce počítané s odmocninou matice nejistoty.');
+t('doba náběhu|dobu náběhu|doby náběhu|době náběhu','Čas, za který odezva na skok vyroste z 10 % na 90 % ustálené hodnoty.');
+t('antialiasingový','Dolní propust před převodníkem. Odstraní frekvence nad polovinou vzorkovací, které by se jinak falešně objevily níž.');
+t('dopravní zpoždění|Dopravní zpoždění','Doba, po kterou se na výstupu nic neděje, i když se vstup už změnil.');
+t('ustálená hodnota|ustálené hodnoty|ustálenou hodnotu|ustálené hodnotě','Hodnota, na které se výstup po odeznění přechodného děje zastaví.');
+t('pracovní bod|pracovního bodu|Pracovní bod','Ustálený stav, kolem kterého soustava běžně pracuje a kde se měří.');
+t('trénovací|trénovacích','Data, na kterých se hledají parametry.');
+t('testovací|testovacích','Data stranou, na kterých se jen kontroluje, jak model předpovídá.');
+t('Epocha|epocha','Jeden průchod celou trénovací sadou při učení sítě.');
+t('ANFIS','Fuzzy model zapsaný jako neuronová síť, jeho parametry se učí z dat.');
+t('shlukováním','Automatické rozdělení dat do skupin podobných bodů.');
+t('System Identification Toolbox|toolbox','Nadstavba Matlabu s hotovými metodami identifikace.');
+t('XOR','Výlučné nebo: výsledek je 1, když je mezi vstupy lichý počet jedniček.');
+Studovna.glossary=G;
+}
