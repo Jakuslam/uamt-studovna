@@ -39,11 +39,11 @@ cards:[
  ['transf',1,'Proč je u Ry(α) mínus dole?','Plyne z cyklického pořadí os (z → x); kladná rotace kolem y otáčí z do x.'],
  ['transf',1,'Proč homogenní souřadnice?','Rotace i posun v jedné matici 4 × 4 → transformace a řetězení jsou jen násobení.'],
  ['transf',1,'Jak vypadá homogenní matice?','[[R, d], [0 0 0, 1]]; vektor má na konci 1 (bod), u směru 0.'],
- ['transf',1,'Inverze homogenní matice?','[[Rᵀ, −Rᵀ d], [0, 1]]. Není to transpozice.'],
+ ['transf',1,'Inverze homogenní matice?','[[R<sup>T</sup>, −R<sup>T</sup> d], [0, 1]]. Není to transpozice.'],
  ['transf',1,'Jak sestavit H_AB z elementárních pohybů?','Hýbu soustavou A, dokud nesplyne s B; pohyby píšu zleva doprava, každý kolem / podél už pohnutých os.'],
  ['transf',1,'H_rotZ(α) H_transX(l), nebo naopak, pro rameno délky l natočené o α?','Nejdřív rotace, pak posun po nové ose x: H_rotZ(α) H_transX(l).'],
  ['transf',1,'Proč H_ES = H_trans H_rot u skeneru?','Posun je znám v osách příruby E, ne v osách skeneru – nejdřív posun, pak natočení.'],
- ['transf',1,'Jak zapsat bod změřený lidarem v soustavě světa?','p₀ = H₀M H_ME H_ES H_SL p_L, p_L = [0 0 d 1]ᵀ; některé matice jsou statické, jiné závisí na čase.'],
+ ['transf',1,'Jak zapsat bod změřený lidarem v soustavě světa?','p₀ = H₀M H_ME H_ES H_SL p_L, p_L = [0 0 d 1]<sup>T</sup>; některé matice jsou statické, jiné závisí na čase.'],
  ['transf',1,'Co s levotočivým skenerem v příkladu z přednášky?','Prohodit osy x a y a úhel přepočítat α = 180° − γ.'],
  ['transf',0,'Jak se transformuje póza?','Jako soustava: H_P = H₀₁ … H_nP; osy pózy = H_P aplikovaná na [0 0 0 1], [1 0 0 1], [0 1 0 1], [0 0 1 1].'],
  ['rot',0,'Kolik nezávislých čísel má rotační matice?','9 prvků, 3 nezávislé (3 podmínky normality + 3 ortogonality).'],
@@ -225,7 +225,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    const sc=t=>{const u=t.slice();u[3]*=k;u[7]*=k;u[11]*=k;return u};
    g.frame(M.I(),.6,'0');for(let i=1;i<Ts.length;i++){g.line(M.pos(Ts[i-1]).map(x=>x*k),M.pos(Ts[i]).map(x=>x*k),{c:'mut',w:1.2,dash:[4,4]});if(i<Ts.length-1)g.frame(sc(Ts[i]),.25,'',{w:1.2})}
    if(chain.length)g.frame(sc(T),.5,'n');g.line(M.pos(T).map(x=>x*k),pe.map(x=>x*k),{c:'acc2',w:1.5,dash:[3,3]});g.point(pe.map(x=>x*k),{c:'acc',size:6});g.text(pe.map(x=>x*k),'P',{c:'acc',bold:true,dx:8,dy:-6});
-   if(out)out.innerHTML=`<b>H₀ₙ</b> = ${chain.length?chain.map(lab).join(' · '):'I'}${k<1?` <span class="pill">pohled zmenšen ${nf(k,2)}×</span>`:''}<div class="mx">${mtx(T)}</div>Bod v poslední soustavě pₙ = ${vec(P,2)} → p₀ = H₀ₙ pₙ = <b>${vec(pe,3)}</b>`}});
+   if(out)out.innerHTML=`<b>H<sub>0n</sub></b> = ${chain.length?chain.map(lab).join(' · '):'I'}${k<1?` <span class="pill">pohled zmenšen ${nf(k,2)}×</span>`:''}<div class="mx">${mtx(T)}</div>Bod v poslední soustavě p<sub>n</sub> = ${vec(P,2)} → p₀ = H<sub>0n</sub> p<sub>n</sub> = <b>${vec(pe,3)}</b>`}});
  const val=()=>+($('#homVal')||{value:45}).value;
  on('homAdd','click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,v=val();chain.push({m,v:m[0]==='r'?v:LEN[v]});V.paint()});
  on('homOps','click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
@@ -308,7 +308,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
   draw(g,p){const dh=[[p.q1,.5,0,90],[p.q2,0,.7,0],[p.q3,0,.6,0]];let T=M.I();const P=[M.pos(T)];g.cyl(M.I(),.12,.5,{fill:'pan'});
    dh.forEach((r,i)=>{T=M.mul(T,M.dh(r[0]*d2r,r[1],r[2],r[3]*d2r));P.push(M.pos(T));if(p.fr)g.frame(T,.22,String(i+1))});g.frame(M.I(),.3,'0');
    for(let i=0;i<P.length-1;i++)g.line(P[i],P[i+1],{c:'acc2',w:7});P.forEach(q=>g.point(q,{c:'ink',size:5}));
-   if(out)out.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>kloub</th><th>θ</th><th>d</th><th>a</th><th>α</th></tr></thead><tbody>${dh.map((r,i)=>`<tr><td>${i+1}</td><td>${nf(r[0],0)}°</td><td>${nf(r[1],2)}</td><td>${nf(r[2],2)}</td><td>${r[3]}°</td></tr>`).join('')}</tbody></table></div>H₀₃ = A₁ A₂ A₃, Aᵢ = Rz(θᵢ) Tz(dᵢ) Tx(aᵢ) Rx(αᵢ)<div class="mx">${mtx(T)}</div>Koncový bod: ${vec(M.pos(T))}`}})}}
+   if(out)out.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>kloub</th><th>θ</th><th>d</th><th>a</th><th>α</th></tr></thead><tbody>${dh.map((r,i)=>`<tr><td>${i+1}</td><td>${nf(r[0],0)}°</td><td>${nf(r[1],2)}</td><td>${nf(r[2],2)}</td><td>${r[3]}°</td></tr>`).join('')}</tbody></table></div>H₀₃ = A₁ A₂ A₃, A<sub>i</sub> = Rz(θ<sub>i</sub>) Tz(d<sub>i</sub>) Tx(a<sub>i</sub>) Rx(α<sub>i</sub>)<div class="mx">${mtx(T)}</div>Koncový bod: ${vec(M.pos(T))}`}})}}
 
 /* ===== planar 2R: FK / IK, two solutions, det J ===== */
 {const host=$('#ik2W'),out=$('#ik2Out');if(host){

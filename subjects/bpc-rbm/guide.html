@@ -245,7 +245,7 @@ ol.err>li{margin:.45em 0}
 <div class="box example" data-t="Příklad z přednášky">
 <p>\( \vb{p}_1 = [0\ \ {-1}\ \ 2]^\mathsf{T} \), \( \vb{p}_2 = [0\ \ 2\ \ 1]^\mathsf{T} \). Osy se transformovaly takto: \( y_1 \to -z_2 \), \( z_1 \to y_2 \). Jde o rotaci kolem x o −90°:</p>
 \[ \vb{p}_2 = \mat{R}_x(-90^\circ)\,\vb{p}_1 = \begin{bmatrix}1&\phantom{-}0\phantom{-}&0\\0&\phantom{-}0\phantom{-}&1\\0&-1\phantom{-}&0\end{bmatrix}\begin{bmatrix}\phantom{-}0\phantom{-}\\-1\phantom{-}\\\phantom{-}2\phantom{-}\end{bmatrix} = \begin{bmatrix}0\\2\\1\end{bmatrix} \]
-<p>Kontrola sloupci: druhý sloupec [0 0 −1]ᵀ říká, že osa \( y_1 \) míří v bázi 2 do −z₂ – souhlasí.</p>
+<p>Kontrola sloupci: druhý sloupec [0 0 −1]<sup>T</sup> říká, že osa \( y_1 \) míří v bázi 2 do −z₂ – souhlasí.</p>
 </div>
 
 <h3 id="rotace-translace">Translace: báze stejně natočené, jen posunuté</h3>
@@ -293,7 +293,7 @@ ol.err>li{margin:.45em 0}
 
 <h3 id="homogenni-inverze">Zpětná transformace = inverze, ne transpozice</h3>
 <p>Matice H není ortogonální (na rozdíl od R), proto \( \mat{H}^{-1} \ne \mat{H}^\mathsf{T} \). Platí:</p>
-\[ \mat{H}_{12} = \mat{H}_{21}^{-1} = \begin{bmatrix} \mat{R}_{21}^\mathsf{T} & -\mat{R}_{21}^\mathsf{T}\vb{d}_{21} \\ \vb{0}^\mathsf{T} & 1\end{bmatrix} \]
+\[ \mat{H}_{12} = \mat{H}_{21}^{-1} = \begin{bmatrix} \mat{R}_{21}^\mathsf{T} & -\mat{R}_{21}^\mathsf{T}\vb{d}_{21}\phantom{-} \\ \vb{0}^\mathsf{T} & \phantom{-}1\phantom{-}\end{bmatrix} \]
 <div class="g2">
 <div class="card"><h4>Elementární matice se invertují snadno</h4><p>\( \mat{H}_{rotX}(\alpha)^{-1} = \mat{H}_{rotX}(-\alpha) \), \( \mat{H}_{transX}(x)^{-1} = \mat{H}_{transX}(-x) \), \( \mat{H}_{trans}(x,y,z)^{-1} = \mat{H}_{trans}(-x,-y,-z) \).</p><p>Inverze součinu obrátí pořadí: \( (\mat{A}\mat{B})^{-1} = \mat{B}^{-1}\mat{A}^{-1} \). Proto se vyplatí skládat řetězy z elementárních matic.</p></div>
 <div class="card"><h4>Příklad (doplněno)</h4><p>\( \mat{H} = \mat{H}_{rotZ}(90^\circ)\,\mat{H}_{trans}(2,1,0) \) má \( \mat{R} = \mat{R}_z(90^\circ) \), \( \vb{d} = [-1\ \ 2\ \ 0]^\mathsf{T} \). Inverze: \( \mat{R}^\mathsf{T} = \mat{R}_z(-90^\circ) \), \( -\mat{R}^\mathsf{T}\vb{d} = [-2\ \ {-1}\ \ 0]^\mathsf{T} \). Kontrola: \( \mat{H}_{trans}(-2,-1,0)\,\mat{H}_{rotZ}(-90^\circ) \) dá totéž.</p></div>
@@ -328,7 +328,7 @@ ol.err>li{margin:.45em 0}
 <div class="g3">
 <div class="card"><h4>Orientace</h4><p>Směr je jako volný vektor bez velikosti – stačí 2 čísla (dva úhly sférického systému). Těleso se ale může točit i kolem tohoto směru – třetí číslo. Neminimální reprezentace mají čísel víc (kvaternion 4, matice 9).</p></div>
 <div class="card"><h4>Póza bodu vs. póza robota</h4><p><b>Póza koncového bodu</b> (end-point pose) = orientovaný bod v prostoru. <b>Póza manipulátoru</b> (manipulator configuration) = hodnoty všech kloubů. Česky se oboje říká póza – anglicky je to jednoznačné.</p></div>
-<div class="card"><h4>Transformace pózy</h4><p>Pózu P beru jako soustavu: \( \mat{H}_P = \mat{H}_{01}\cdots\mat{H}_{n-1,n}\mat{H}_{nP} \). Osy pózy v soustavě 0 získám aplikací \( \mat{H}_P \) na [0 0 0 1]ᵀ (počátek) a [1 0 0 1]ᵀ, [0 1 0 1]ᵀ, [0 0 1 1]ᵀ (konce os).</p></div>
+<div class="card"><h4>Transformace pózy</h4><p>Pózu P beru jako soustavu: \( \mat{H}_P = \mat{H}_{01}\cdots\mat{H}_{n-1,n}\mat{H}_{nP} \). Osy pózy v soustavě 0 získám aplikací \( \mat{H}_P \) na [0 0 0 1]<sup>T</sup> (počátek) a [1 0 0 1]<sup>T</sup>, [0 1 0 1]<sup>T</sup>, [0 0 1 1]<sup>T</sup> (konce os).</p></div>
 </div>
 
 <h3 id="poza-matice">Rotační matice: jednoznačná, ale nečitelná</h3>
