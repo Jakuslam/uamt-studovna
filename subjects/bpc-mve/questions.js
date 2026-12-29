@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry' });
 sections({
+  'napeti-voltmetr': 'Číslicový voltmetr', 'napeti-odpor': 'Vnitřní odpor voltmetru', 'napeti-rozsah': 'Předřadný odpor', 'napeti-mtn': 'Měřicí transformátor napětí', 'napeti-ac': 'Střídavé napětí a True RMS', 'napeti-ruseni': 'Sériové a souhlasné rušení', 'napeti-integrace': 'Integrační doba', 'napeti-guard': 'Plovoucí část přístroje', 'napeti-multimetr': 'Multimetr',
   'ad-prevod-kroky': 'Kroky A/D převodu', 'ad-prevod-vzorkovani': 'Vzorkování a aliasing', 'ad-prevod-kvantovani': 'Kvantování', 'ad-prevod-parametry': 'SNR, SINAD a ENOB', 'ad-prevod-chyby': 'Chyby A/D převodníku', 'ad-prevod-typy': 'Typy A/D převodníků', 'ad-prevod-flash': 'Paralelní převodník', 'ad-prevod-sar': 'Postupná aproximace', 'ad-prevod-dvoji': 'Dvojí integrace', 'ad-prevod-sigma': 'Sigma-delta', 'ad-prevod-da': 'D/A převodník',
   'chyba-metody-odpory': 'Vnitřní odpor voltmetru a ampérmetru', 'chyba-metody-zapojeni': 'Dvě zapojení', 'chyba-metody-odpor': 'Chyba metody u odporu', 'chyba-metody-volba': 'Volba zapojení', 'chyba-metody-vykon': 'Chyba metody u výkonu',
   'zaklady-metody': 'Měřicí metody', 'zaklady-pristroj': 'Bloky měřicího přístroje', 'zaklady-citlivost': 'Citlivost a rozlišení', 'zaklady-signal': 'Hodnoty signálu', 'zaklady-rms': 'Výpočet efektivní hodnoty',
@@ -596,5 +597,114 @@ add('adPrevod', 0, 2, 'ad-prevod-sar', () => {
   const [name, ch] = pick([['s postupnou aproximací', ['komparátor', 'řídicí logika', 'D/A převodník']], ['sigma-delta', ['integrátor', 'komparátor', 'decimační filtr']], ['paralelního', ['odporový dělič', 'komparátory', 'kodér']]]), i = R(3);
   return S(`${name === 'paralelního' ? 'Paralelní A/D převodník' : 'A/D převodník ' + name} obsahuje bloky: ${ch.map((b, j) => j === i ? '<b>?</b>' : b).join(', ')}. Který hlavní blok chybí?`, ch[i], shuf(['měřicí transformátor', 'oscilátor řízený napětím', 'usměrňovač', 'výkonový zesilovač', 'hornopropustný filtr']).slice(0, 3),
     `Hlavní bloky jsou ${ch.join(', ')}.`);
+});
+
+/* ================= voltmeters and multimeters ================= */
+add('napeti', 0, 3, 'napeti-rozsah', () => {
+  const UV = pick([1, 3, 6, 10]), n = pick([5, 10, 20, 25, 50]), RV = pick([5, 10, 15, 20, 50]), UN = UV * n, RP = RV * (n - 1);
+  return NU(`Voltmetr má rozsah ${UV} V a vnitřní odpor ${RV} kΩ. Jaký předřadný odpor ho rozšíří na ${UN} V?`, RP, RP * 0.005, 'kΩ',
+    al(`n &= \\frac{U_N}{U_V} = \\frac{${UN}}{${UV}} = ${n}`, `R_P &= R_V\\,(n - 1) = ${RV}\\cdot${n - 1} = ${RP}\\unit{kΩ}`) + 'Odečítá se 1, protože část napětí zůstává na voltmetru.');
+});
+
+add('napeti', 0, 3, 'napeti-rozsah', () => {
+  const RV = pick([10, 20, 50]), k = pick([4, 9, 19, 24]), RP = RV * k, UV = pick([3, 5, 10]), a = +(UV * (0.4 + 0.5 * Math.random())).toFixed(2), U = a * (k + 1);
+  return NU(`Voltmetr s rozsahem ${UV} V a vnitřním odporem ${RV} kΩ má v sérii předřadný odpor ${RP} kΩ. Ukazuje ${fmt(a, 2)} V. Jaké je měřené napětí?`, U, U * 0.005, 'V',
+    al(`n &= \\frac{R_P}{R_V} + 1 = \\frac{${RP}}{${RV}} + 1 = ${k + 1}`, `U &= n\\cdot U_V = ${k + 1}\\cdot${tx(a, 2)} = ${tx(U, 2)}\\unit{V}`) + 'Násobí se údaj, ne rozsah.');
+});
+
+add('napeti', 0, 2, 'napeti-voltmetr', () => {
+  const s = pick([1, 2, 5, 10, 20]), XR = pick([3, 10, 30, 100]), a = +(XR * (0.3 + 0.5 * Math.random())).toFixed(1), R0 = s * XR;
+  return NU(`Analogový voltmetr má údaj ${s} kΩ/V. Na rozsahu ${XR} V ukazuje ${fmt(a, 1)} V. Jaký má vnitřní odpor?`, R0, R0 * 0.005, 'kΩ', al(`R_V &= ${s}\\cdot${XR} = ${R0}\\unit{kΩ}`) + 'Násobí se nastaveným rozsahem, ne okamžitým údajem.');
+});
+
+add('napeti', 0, 2, 'napeti-odpor', () => {
+  const RS = pick([0.5, 1, 2]), RV = pick([1, 2, 5, 10]), U1 = pick([5, 10, 12]), U2 = +(U1 * RV / (RS + RV)).toFixed(3), r = RS * U2 / (U1 - U2);
+  return NU(`Voltmetr přímo na zdroji ukazuje ${fmt(U1, 3)} V, přes sériový rezistor ${fmt(RS, 1)} MΩ ukazuje ${fmt(U2, 3)} V. Vnitřní odpor zdroje je zanedbatelný. Jaký je vnitřní odpor voltmetru?`, r, r * 0.02, 'MΩ',
+    al(`R_V &= R_S\\cdot\\frac{U_2}{U_1 - U_2}`, `&= ${tx(RS, 1)}\\cdot\\frac{${tx(U2, 3)}}{${tx(U1, 3)} - ${tx(U2, 3)}} = ${tx(r, 2)}\\unit{MΩ}`));
+});
+
+add('napeti', 0, 2, 'napeti-mtn', () => {
+  const kv = pick([3, 6, 10, 22, 35]), U2 = +(88 + 15 * Math.random()).toFixed(1), p = kv * 10, U1 = p * U2 / 1000;
+  return NU(`Měřicí transformátor napětí ${kv} kV / 100 V napájí voltmetr s rozsahem 150 V, který ukazuje ${fmt(U2, 1)} V. Jaké je napětí na primární straně?`, U1, U1 * 0.003, 'kV',
+    al(`p_U &= \\frac{${kv * 1000}}{100} = ${p}`, `U_1 &= p_U\\cdot U_2 = ${p}\\cdot${tx(U2, 1)} = ${tx(U1, 2)}\\unit{kV}`) + 'Rozsah voltmetru se do převodu nezapočítává.');
+});
+
+add('napeti', 0, 2, 'napeti-mtn', () => M('Co platí pro měřicí transformátor napětí?',
+  ['pracuje téměř naprázdno', 'sekundární vinutí se nesmí zkratovat', 'primární vinutí se připojuje paralelně', 'galvanicky oddělí přístroj od vysokého napětí', 'má chybu převodu a chybu úhlu', 'jmenovité sekundární napětí bývá 100 V'],
+  ['sekundární vinutí se nesmí rozpojit', 'primární vinutí se zapojuje do série se zátěží', 'měří i stejnosměrné napětí', 'má větší spotřebu než předřadný odpor', 'pracuje téměř ve zkratu'],
+  'Voltmetr má velký odpor, takže transformátor pracuje téměř naprázdno. Zkrat sekundáru by vyvolal velký proud. Stejnosměrné napětí transformátor nepřenese.', { n: 5 }));
+
+const WAV = [['obdélník se střídou 50 %', 1, 1], ['trojúhelník', 0.5, 1 / Math.sqrt(3)], ['sinus', 2 / Math.PI, Math.SQRT1_2]];
+add('napeti', 0, 4, 'napeti-ac', () => {
+  const [w, sa, ef] = pick(WAV), Um = pick([2, 5, 8, 10, 20]), m = 1.1107 * sa * Um, e = ef * Um, d = +((m / e - 1) * 100).toFixed(1) + 0;
+  return TB(`Souměrný průběh (${w}) má amplitudu ${Um} V a nulovou stejnosměrnou složku. Co ukáže levný přístroj, který násobí střední absolutní hodnotu konstantou 1,111, a co přístroj True RMS?`, ['Veličina', 'Hodnota'],
+    [['levný přístroj [V]', { v: m, tol: m * 0.01 }], ['přístroj True RMS [V]', { v: e, tol: e * 0.01 }], ['chyba levného přístroje [%]', { v: d, tol: 0.4 }]],
+    al(`U_{sa} &= ${tx(sa, 3)}\\cdot U_m = ${tx(sa * Um, 2)}\\unit{V}`, `U_M &= 1{,}111\\cdot U_{sa} = ${tx(m, 2)}\\unit{V}`, `U_{ef} &= ${tx(ef, 3)}\\cdot U_m = ${tx(e, 2)}\\unit{V}`, `\\delta_U &= \\frac{U_M - U_{ef}}{U_{ef}}\\cdot100 = ${tx(d, 1)}\\,\\%`));
+});
+
+add('napeti', 0, 2, 'napeti-ac', () => {
+  const s = Array.from({ length: 4 }, () => R(9) - 4); if (s.every(x => x === 0)) s[0] = 3; const q = s.reduce((a, x) => a + x * x, 0), u = Math.sqrt(q / 4);
+  return NU(`Přístroj True RMS vypočítá efektivní hodnotu ze čtyř vzorků [V]: ${s.map(x => sgn(x, 0)).join('; ')}. Co ukáže?`, u, Math.max(0.01, u * 0.01), 'V',
+    al(`U_{ef} &= \\sqrt{\\frac{${s.map(x => neg(x, 0) + '^2').join(' + ')}}{4}}`, `&= \\sqrt{\\frac{${q}}{4}} = ${tx(u, 2)}\\unit{V}`) + 'Vzorky se nejdřív umocní, teprve pak se počítá průměr.');
+});
+
+add('napeti', 0, 2, 'napeti-ac', () => {
+  const [a, b] = pick([[3, 4], [4, 3], [6, 8], [5, 12], [8, 6]]), c = Math.hypot(a, b);
+  return NU(`Přístroj True RMS ukáže na stejnosměrném rozsahu ${a} V a na střídavém rozsahu ${b} V, střídavý rozsah odděluje stejnosměrnou složku. Jaká je celková efektivní hodnota napětí?`, c, 0.05, 'V', al(`U_{ef} &= \\sqrt{U_S^2 + U_{ef,AC}^2} = \\sqrt{${a}^2 + ${b}^2} = ${fmt(c, 0)}\\unit{V}`));
+});
+
+add('napeti', 0, 4, 'napeti-ruseni', () => {
+  const ser = Math.random() < 0.6, U = ser ? pick([0.5, 1, 2, 5]) : pick([10, 50, 100, 230]), d = ser ? pick([0.5, 1, 2, 5, 10]) : pick([0.05, 0.1, 0.5, 1]), x = 20 * Math.log10(U * 1000 / d);
+  return NU(`${ser ? 'Mezi signálové vodiče se indukuje rušení s mezivrcholovou hodnotou' : 'Na oba vodiče proti zemi působí rušení s mezivrcholovou hodnotou'} ${fmt(U, 1)} V. Údaj voltmetru kvůli němu kolísá v pásmu ${fmt(d, 2)} mV. Jaký je činitel potlačení?`, x, 0.4, 'dB',
+    `Jde o ${ser ? 'sériové rušení, počítá se SMRR' : 'souhlasné rušení, počítá se CMRR'}.` + al(`\\mathrm{${ser ? 'SMRR' : 'CMRR'}} &= 20\\log\\frac{${tx(U * 1000, 0)}}{${tx(d, 2)}} = ${tx(x, 1)}\\unit{dB}`) + 'Obě hodnoty musí být ve stejné jednotce.');
+});
+
+add('napeti', 0, 3, 'napeti-ruseni', () => {
+  const C = pick([60, 80, 100, 120]), U = pick([5, 10, 20, 50, 100]), D = U / 10 ** (C / 20) * 1e6;
+  return NU(`Voltmetr má CMRR ${C} dB a SMRR 60 dB. Souhlasné rušivé napětí je ${U} V, sériové rušení nepůsobí. O kolik se nejvýš změní údaj?`, D, D * 0.02, 'µV',
+    al(`\\Delta U &= \\frac{U_{CM}}{10^{\\mathrm{CMRR}/20}} = \\frac{${U}}{10^{${C / 20}}} = ${tx(D, D < 10 ? 1 : 0)}\\unit{\\mu V}`) + 'Pro souhlasné rušení se použije CMRR.');
+});
+
+add('napeti', 0, 3, 'napeti-ruseni', () => cls([
+  ['přičítá se přímo k měřenému napětí mezi vodiči', 'sériové'], ['potlačí ho integrační doba 20 ms', 'sériové'], ['potlačí ho dolní propust na vstupu', 'sériové'], ['popisuje ho činitel SMRR', 'sériové'],
+  ['působí na oba vodiče stejně proti zemi', 'souhlasné'], ['vzniká zemní smyčkou', 'souhlasné'], ['potlačí ho bateriové napájení multimetru', 'souhlasné'], ['potlačí ho stínění GUARD', 'souhlasné'], ['popisuje ho činitel CMRR', 'souhlasné']
+], ['sériové', 'souhlasné'], x => `O které rušení jde: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis druhu rušení.' }));
+
+add('napeti', 0, 2, 'napeti-integrace', () => {
+  const n = pick([0.5, 1, 2, 5, 10, 100]), f = pick([50, 60]), t = n * 1000 / f;
+  return NU(`Multimetr je nastavený na ${fmt(n, n < 1 ? 1 : 0)} PLC a pracuje v síti ${f} Hz. Jaká je integrační doba?`, t, t * 0.01, 'ms', al(`T_i &= \\frac{${tx(n, n < 1 ? 1 : 0)}}{${f}} = ${tx(t, 1)}\\unit{ms}`) + '1 PLC je jedna perioda síťového napětí.');
+});
+
+add('napeti', 0, 2, 'napeti-integrace', () => {
+  const g = pick([20, 40, 80, 100]), all = [10, 25, 30, 50, 70, 90];
+  return S('Na vedení se indukuje rušení 50 Hz. Při které integrační době bude údaj nejméně ovlivněný?', `${g} ms`, all.map(x => `${x} ms`), `Jen ${g} ms je celý násobek periody 20 ms. Průměr rušení za celý počet period je nula.`);
+});
+
+add('napeti', 0, 2, 'napeti-integrace', () => tfPool([
+  ['Delší integrační doba dovolí víc platných míst, ale zpomalí měření.', 1, 'Přesný údaj vyžaduje delší průměrování.'],
+  ['Integrační doba 30 ms potlačí rušení 50 Hz lépe než 20 ms.', 0, '30 ms je jeden a půl periody, takže se rušení nevyruší celé.'],
+  ['Větší SMRR znamená horší potlačení rušení.', 0, 'Větší činitel znamená menší změnu údaje.'],
+  ['CMRR 100 dB zmenší vliv souhlasného napětí stotisíckrát.', 1, '100 dB odpovídá poměru 100 000.'],
+  ['Plovoucí část přístroje je spojená s ochranným vodičem.', 0, 'S ochranným vodičem je spojená neplovoucí část.'],
+  ['Multimetr na baterie přeruší zemní smyčku.', 1, 'Nemá spojení se zemí přes síťový přívod.']
+]));
+
+add('napeti', 0, 2, 'napeti-guard', () => cls([
+  ['A/D převodník', 'plovoucí'], ['vstupní dělič', 'plovoucí'], ['předzesilovač', 'plovoucí'], ['displej', 'neplovoucí'], ['síťový napájecí zdroj', 'neplovoucí'], ['komunikace s počítačem', 'neplovoucí'], ['hlavní procesor', 'neplovoucí']
+], ['plovoucí', 'neplovoucí'], x => `Do které části přesného multimetru patří: <i>${x}</i>?`, p => `${p[0]} → ${p[1]} část`, { keep: true, mq: 'Přiřaď blok části multimetru.' }));
+
+add('napeti', 0, 2, 'napeti-multimetr', () => MT('Přiřaď veličině způsob, jakým ji multimetr převede na napětí.', shuf([
+  ['proud', 'úbytek na bočníku'], ['odpor', 'zdroj známého proudu'], ['střídavé napětí', 'výpočet efektivní hodnoty'], ['velké stejnosměrné napětí', 'odporový dělič'], ['teplota termočlánkem', 'přímo malé napětí snímače']]).slice(0, 4),
+  'A/D převodník multimetru měří jen stejnosměrné napětí, ostatní veličiny se na něj převádějí.', ['měřicí transformátor']));
+
+add('napeti', 0, 2, 'napeti-multimetr', () => M('Které vlastnosti jsou důležité pro A/D převodník v přesném multimetru?', ['velké rozlišení', 'přesnost', 'potlačení sériového rušení', 'dobrá linearita'],
+  ['vzorkování v GSa/s', 'převod v jednom taktu', 'doba převodu v nanosekundách', 'velký počet paralelních komparátorů'], 'Multimetr stačí několik měření za sekundu. Proto se volí dvojí integrace, sigma-delta nebo postupná aproximace, ne paralelní převodník.', { n: 5 }));
+
+add('napeti', 0, 1, 'napeti-voltmetr', () => OR('Seřaď bloky číslicového voltmetru pro střídavé napětí od vstupu.', ['vstupní dělič a zesilovač', 'převodník AC/DC', 'A/D převodník', 'logika a displej'], 'Napětí se upraví na rozsah, převede na stejnosměrné, pak na číslo a zobrazí.'));
+
+add('napeti', 0, 2, 'napeti-rozsah', () => {
+  const hi = Math.random() < 0.5;
+  return SA(hi ? 'Voltmetrem s rozsahem 100 V se má trvale měřit síť 22 kV, 50 Hz. Co použiješ?' : 'Voltmetrem s rozsahem 10 V se má měřit stejnosměrné napětí do 60 V. Co použiješ?', hi ? 'měřicí transformátor napětí' : 'předřadný odpor', ['měřicí transformátor napětí', 'předřadný odpor', 'bočník', 'měřicí transformátor proudu'],
+    hi ? 'Transformátor má malé ztráty a oddělí přístroj od vysokého napětí. Předřadník by měl velké ztráty a přístroj by neoddělil.' : 'Transformátor stejnosměrné napětí nepřenese. Bočník a transformátor proudu slouží k měření proudu.', { keep: true });
 });
 }

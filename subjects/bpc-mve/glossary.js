@@ -46,5 +46,17 @@ Studovna.glossary = {
   'Komparátor': 'Obvod, který porovná dvě napětí a na výstupu dá 0 nebo 1.',
   'decimační filtr': 'Číslicová dolní propust, která zároveň sníží počet vzorků.',
   'PWM': 'Pulzně šířková modulace: průměrné napětí se řídí střídou pulzů.',
-  'Sa/s': 'Počet vzorků za sekundu.'
+  'Sa/s': 'Počet vzorků za sekundu.',
+  'SMRR': 'Činitel potlačení sériového rušení v decibelech.',
+  'NMRR': 'Jiný název pro SMRR, činitel potlačení sériového rušení.',
+  'CMRR': 'Činitel potlačení souhlasného rušení v decibelech.',
+  'PLC': 'Power Line Cycle: integrační doba v periodách síťového napětí, 1 PLC je 20 ms.',
+  'True RMS': 'Skutečná efektivní hodnota, správná pro každý průběh.',
+  'činitel tvaru': 'Poměr efektivní a střední absolutní hodnoty, pro sinus 1,111.',
+  'GUARD': 'Svorka vnitřního stínění plovoucí části přístroje.',
+  'zemní smyčka': 'Spojení dvou uzemněných míst s různým potenciálem, teče jím rušivý proud.',
+  'Zemní smyčka': 'Spojení dvou uzemněných míst s různým potenciálem, teče jím rušivý proud.',
+  'galvanické oddělení': 'Přenos signálu nebo energie bez vodivého spojení, například transformátorem nebo optočlenem.',
+  'optočleny': 'Součástky, které přenesou signál světlem bez vodivého spojení.',
+  'Pt100': 'Platinový odporový snímač teploty, 100 Ω při 0 °C.'
 };

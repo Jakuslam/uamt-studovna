@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a> a <a href="#ad-prevod">A/D a D/A převod</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a> a <a href="#napeti">Voltmetry a multimetry</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -728,6 +728,129 @@
 <li>Kvantování: \( q = U_{ADC}/(2^N - 1) \), chyba \( \pm q/2 \).</li>
 <li>Paralelní je nejrychlejší, SAR univerzální, dvojí integrace potlačí 50 Hz, sigma-delta má nejvíc bitů.</li>
 <li>SINAD zahrnuje šum i zkreslení, počítá se z něj ENOB.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 6. VOLTMETRY A MULTIMETRY ===================== -->
+<section id="napeti" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 4 (voltmetry, změna rozsahu, rušení, multimetry). Příklady vlastní, doplněn výpočet údaje levného přístroje pro nesinusové průběhy a zbytku rušení podle integrační doby.</span></div>
+<h2>Číslicový voltmetr měří stejnosměrné napětí, vše ostatní se na něj převádí</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Základem multimetru je A/D převodník pro stejnosměrné napětí. Ostatní veličiny se na stejnosměrné napětí nejdřív převedou.
+<dl><dt>Velké napětí</dt><dd>Zmenší ho předřadný odpor, dělič nebo měřicí transformátor.</dd>
+<dt>Střídavé napětí</dt><dd>Měří se efektivní hodnota. Levné přístroje ji umí jen pro sinus.</dd>
+<dt>Rušení</dt><dd>Sériové potlačí vhodná doba integrace, souhlasné oddělení od země.</dd></dl></div>
+
+<h3 id="napeti-voltmetr">Voltmetr se připojuje paralelně a má mít velký vnitřní odpor</h3>
+<div class="dg-wide" data-blocks='{"w":850,"h":110,"alt":"Číslicový voltmetr: vstupní obvody, převodník AC/DC, A/D převodník, logika a displej","nodes":{"x":{"x":16,"y":62,"t":"io","label":"u(t)"},"v":{"x":160,"y":62,"label":"vstupní obvody"},"r":{"x":355,"y":62,"label":"převodník AC/DC"},"a":{"x":550,"y":62,"label":"A/D převodník","hot":true},"d":{"x":745,"y":62,"label":"logika a displej"}},"edges":[["x","v"],["v","r"],["r","a"],["a","d"]]}'></div>
+<p>Vstupní obvody obsahují dělič pro volbu rozsahu a zesilovač. Převodník AC/DC se použije jen při měření střídavého napětí. Typ A/D převodníku určuje rychlost, přesnost a odolnost proti rušení.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Parametr číslicového voltmetru</th><th>Obvyklá hodnota</th></tr></thead><tbody>
+<tr><td>počet míst displeje</td><td>3 až 8½</td></tr>
+<tr><td>počet rozsahů</td><td>4 až 6, základní bývá 1 V nebo 10 V</td></tr>
+<tr><td>rozlišení</td><td>změna napětí, která změní poslední místo o 1; u nejlepších přístrojů 10 nV</td></tr>
+<tr><td>největší napětí</td><td>1000 V stejnosměrných, 750 V střídavých</td></tr>
+<tr><td>vnitřní odpor</td><td>10 MΩ, u střídavého napětí působí i vstupní kapacita</td></tr>
+<tr><td>kmitočtový rozsah</td><td>50 kHz až 2 MHz</td></tr>
+</tbody></table></div>
+<p>U <b>analogového voltmetru</b> se vnitřní odpor udává v ohmech na volt a násobí se rozsahem. Přístroj 5 kΩ/V má na rozsahu 30 V odpor</p>
+\[ R_V = 5\unit{k\Omega/V}\cdot30\unit{V} = 150\unit{k\Omega} \]
+<h4 id="napeti-odpor">Jak změřit vnitřní odpor voltmetru</h4>
+<div class="box example"><p>Voltmetr přímo na zdroji ukazuje \( U_1 = 10{,}00\unit{V} \). Přes sériový rezistor \( R_S = 1\unit{MΩ} \) ukazuje \( U_2 = 9{,}09\unit{V} \). Odpory \( R_S \) a \( R_V \) tvoří dělič:</p>
+\[ \begin{aligned} U_2 &= U_1\cdot\frac{R_V}{R_S + R_V} \\[10pt] R_V &= R_S\cdot\frac{U_2}{U_1 - U_2} \\[10pt] &= 1\cdot\frac{9{,}09}{10{,}00 - 9{,}09} = 10{,}0\unit{MΩ} \end{aligned} \]</div>
+
+<h3 id="napeti-rozsah">Předřadný odpor zvětší rozsah voltmetru</h3>
+<p>Rezistor \( R_P \) se zapojí do série s voltmetrem. Na voltmetru zůstane jeho původní rozsah \( U_V \), zbytek měřeného napětí je na \( R_P \).</p>
+<svg class="sch" viewBox="10 10 330 160" style="width:100%;max-width:420px" role="img" aria-label="Voltmetr s předřadným odporem v sérii"><path class="sch-w" d="M50 40H120M160 40H250V80M250 120V150H50"/><use href="#sch-term" x="50" y="40"/><use href="#sch-term" x="50" y="150"/><use href="#sch-res" class="hot" x="120" y="40" transform="rotate(-90 120 40)"/><use href="#sch-meter" x="250" y="80"/><text x="250" y="104" text-anchor="middle">V</text>
+<text class="sch-tag" x="140" y="26" text-anchor="middle">R<tspan dy="3" font-size="11">P</tspan></text><text class="sch-tag" x="226" y="104" text-anchor="end">R<tspan dy="3" font-size="11">V</tspan></text><path class="sch-w" d="M50 58V126M276 82V108M122 62H150"/><g class="sch-n"><path d="M50 136L46 126H54Z"/><path d="M276 118L272 108H280Z"/><path d="M160 62L150 58V66Z"/></g><text x="58" y="100">U<tspan dy="3" font-size="11">N</tspan></text><text x="284" y="104">U<tspan dy="3" font-size="11">V</tspan></text><text x="141" y="82" text-anchor="middle">U<tspan dy="3" font-size="11">N</tspan><tspan dy="-3"> − U</tspan><tspan dy="3" font-size="11">V</tspan></text></svg>
+\[ R_P = R_V\,(n - 1) \qquad n = \frac{U_N}{U_V} \]
+<p>\( U_N \) je nový rozsah, \( U_V \) původní rozsah voltmetru, oba ve voltech. \( R_V \) je vnitřní odpor voltmetru a \( R_P \) vyjde ve stejné jednotce. \( n \) je bez jednotky a říká, kolikrát se rozsah zvětší.</p>
+<div class="box example"><p>Voltmetr s rozsahem 3 V a \( R_V = 15\unit{kΩ} \) má měřit do 60 V.</p>
+<ol class="steps">
+<li>Zvětšení rozsahu:
+\[ n = \frac{U_N}{U_V} = \frac{60}{3} = 20 \]</li>
+<li>Předřadný odpor:
+\[ \begin{aligned} R_P &= R_V\,(n - 1) \\ &= 15\cdot(20 - 1) = 285\unit{kΩ} \end{aligned} \]</li>
+<li>Ztrátový výkon předřadníku při plném rozsahu:
+\[ \begin{aligned} P &= \frac{(U_N - U_V)^2}{R_P} \\[10pt] &= \frac{(60 - 3)^2}{285\cdot10^3} = 11{,}4\unit{mW} \end{aligned} \]</li>
+</ol></div>
+<p>Při vysokém napětí roste ztrátový výkon i oteplení předřadníku. Proto se pro vysoké střídavé napětí používá měřicí transformátor.</p>
+
+<h3 id="napeti-mtn">Měřicí transformátor napětí zmenší napětí a oddělí přístroj</h3>
+<svg class="sch" viewBox="0 10 360 160" style="width:100%;max-width:440px" role="img" aria-label="Měřicí transformátor napětí s voltmetrem na sekundárním vinutí"><path class="sch-w" d="M40 40H140V70M140 110V140H40M170 70V40H280V70M280 110V140H170V110"/><use href="#sch-term" x="40" y="40"/><use href="#sch-term" x="40" y="140"/><use href="#sch-xfmr" x="140" y="70"/><use href="#sch-meter" x="280" y="70"/><text x="280" y="94" text-anchor="middle">V</text><path class="sch-w" d="M40 58V116M306 72V98"/><g class="sch-n"><path d="M40 126L36 116H44Z"/><path d="M306 108L302 98H310Z"/></g><text x="48" y="94">U<tspan dy="3" font-size="11">1</tspan></text><text x="314" y="94">U<tspan dy="3" font-size="11">2</tspan></text><text x="146" y="60" class="sch-note" text-anchor="end" dx="-12">M</text><text x="134" y="128" class="sch-note" text-anchor="end">N</text><text x="178" y="60" class="sch-note">m</text><text x="178" y="128" class="sch-note">n</text><text x="124" y="94" text-anchor="end">N<tspan dy="3" font-size="11">1</tspan></text><text x="184" y="94">N<tspan dy="3" font-size="11">2</tspan></text></svg>
+\[ p_U = \frac{U_1}{U_2} = \frac{N_1}{N_2} \]
+<p>\( p_U \) je převod, \( U_1 \) primární a \( U_2 \) sekundární napětí, \( N_1 \) a \( N_2 \) počty závitů. Primární vinutí M-N se připojuje paralelně k měřenému obvodu. Jmenovité sekundární napětí bývá 100 V.</p>
+<div class="box example"><p>Transformátor 22 000 V / 100 V, voltmetr na sekundáru ukazuje 98,5 V:</p>
+\[ \begin{aligned} p_U &= \frac{22\,000}{100} = 220 \\[10pt] U_1 &= p_U\cdot U_2 = 220\cdot98{,}5 = 21{,}67\unit{kV} \end{aligned} \]</div>
+<div class="box warning"><p>Transformátor napětí pracuje téměř <b>naprázdno</b>. Jeho sekundární vinutí se <b>nesmí zkratovat</b>, jinak jím poteče velký proud.</p></div>
+<ul>
+<li><b>Výhody:</b> malá spotřeba proti předřadníku a galvanické oddělení přístroje od vysokého napětí.</li>
+<li><b>Chyby:</b> chyba převodu (třída přesnosti) a chyba úhlu. Chyba úhlu vadí při měření výkonu a účiníku.</li>
+<li><b>Omezení:</b> jen pro střídavé napětí. Stejnosměrná složka by magnetovala jádro.</li>
+</ul>
+
+<h3 id="napeti-ac">Levný přístroj ukáže efektivní hodnotu správně jen pro sinus</h3>
+<p>Levnější multimetr napětí usměrní, změří střední hodnotu usměrněného průběhu \( U_{sa} \) (střední absolutní hodnotu) a vynásobí ji pevnou konstantou. Tou je <b>činitel tvaru</b> sinusu:</p>
+\[ k_t = \frac{U_{ef}}{U_{sa}} = \frac{U_m/\sqrt2}{2U_m/\pi} = 1{,}111 \]
+<p>Přístroj <b>True RMS</b> (skutečná efektivní hodnota) počítá přímo podle definice z \( n \) vzorků napětí:</p>
+\[ U_{ef} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} u_i^2} \]
+<p>Průběhy s amplitudou 10 V bez stejnosměrné složky:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Průběh</th><th>Střední absolutní hodnota</th><th>Levný přístroj</th><th>Skutečná efektivní hodnota</th><th>Chyba</th></tr></thead><tbody>
+<tr><td>sinus</td><td>6,37 V</td><td>7,07 V</td><td>7,07 V</td><td>0 %</td></tr>
+<tr><td>obdélník</td><td>10,00 V</td><td>11,11 V</td><td>10,00 V</td><td><b>+11 %</b></td></tr>
+<tr><td>trojúhelník</td><td>5,00 V</td><td>5,55 V</td><td>5,77 V</td><td><b>−3,8 %</b></td></tr>
+</tbody></table></div>
+<div class="box example"><p><b>Obdélník</b> s amplitudou 10 V na levném přístroji:</p>
+\[ \begin{aligned} U_{M} &= k_t\cdot U_{sa} = 1{,}111\cdot10{,}00 = 11{,}11\unit{V} \\[10pt] \delta_U &= \frac{U_M - U_{ef}}{U_{ef}}\cdot100 \\[10pt] &= \frac{11{,}11 - 10{,}00}{10{,}00}\cdot100 = +11\,\% \end{aligned} \]</div>
+<div class="box warning"><p>I přístroj True RMS může na střídavém rozsahu měřit <b>jen střídavou složku</b>. Má-li signál i stejnosměrnou složku, změř obě a slož je: \( U_{ef} = \sqrt{U_S^2 + U_{ef,AC}^2} \).</p></div>
+
+<h3 id="napeti-ruseni">Sériové rušení se přičítá k signálu, souhlasné působí proti zemi</h3>
+<svg class="sch" viewBox="0 10 400 270" style="width:100%;max-width:480px" role="img" aria-label="Sériové rušení v signálovém vodiči a souhlasné rušení mezi zdrojem a zemí"><path class="sch-w" d="M70 50V30H290V80M70 90V110M290 120V175H70V150M70 175V190M70 230V245M290 175V190M290 230V245"/><use href="#sch-acsrc" class="hot" x="70" y="50"/><use href="#sch-vsrc" x="70" y="110"/><use href="#sch-meter" x="290" y="80"/><text x="290" y="104" text-anchor="middle">V</text><use href="#sch-acsrc" class="hot" x="70" y="190"/><use href="#sch-res" x="290" y="190"/><use href="#sch-gnd" x="70" y="245"/><use href="#sch-gnd" x="290" y="245"/><path class="sch-w" d="M44 52V78M44 112V138M44 192V218"/><g class="sch-n"><circle cx="70" cy="175" r="2.6"/><circle cx="290" cy="175" r="2.6"/><path d="M44 88L40 78H48Z"/><path d="M44 148L40 138H48Z"/><path d="M44 228L40 218H48Z"/></g><text x="36" y="74" text-anchor="end">U<tspan dy="3" font-size="11">SM</tspan></text><text x="36" y="134" text-anchor="end">U<tspan dy="3" font-size="11">X</tspan></text><text x="36" y="214" text-anchor="end">U<tspan dy="3" font-size="11">CM</tspan></text><text x="298" y="62">HI</text><text x="298" y="150">LO</text><text x="304" y="214">odpor proti zemi</text></svg>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Sériové rušení</th><th>Souhlasné rušení</th></tr></thead><tbody>
+<tr><td>kde působí</td><td>mezi signálovými vodiči, přičítá se přímo k signálu</td><td>na oba vodiče stejně, proti zemi</td></tr>
+<tr><td>příčina</td><td>indukce ze sítě 50 Hz do přívodů</td><td>rozdílné potenciály země zdroje a přístroje (zemní smyčka)</td></tr>
+<tr><td>potlačení</td><td>integrační A/D převodník, dolní propust (pomalá odezva)</td><td>bateriové napájení, stínění GUARD, galvanické oddělení</td></tr>
+<tr><td>činitel potlačení</td><td>SMRR (také NMRR)</td><td>CMRR</td></tr>
+</tbody></table></div>
+\[ \mathrm{SMRR} = 20\log\frac{U_{SM}}{\Delta U} \qquad \mathrm{CMRR} = 20\log\frac{U_{CM}}{\Delta U} \]
+<p>\( U_{SM} \) je sériové a \( U_{CM} \) souhlasné rušivé napětí, \( \Delta U \) změna údaje, kterou rušení způsobí. Rušení i změna se dosazují ve stejné jednotce a ve stejném druhu hodnoty, například obě mezivrcholové. Výsledek je v decibelech, větší číslo znamená lepší potlačení.</p>
+<div class="box example"><p>Sériové rušení má mezivrcholovou hodnotu 2,0 V a údaj kolísá o 4,0 mV:</p>
+\[ \mathrm{SMRR} = 20\log\frac{2{,}0}{0{,}0040} = 54\unit{dB} \]
+<p>Naopak: přístroj má CMRR 120 dB a souhlasné napětí je 50 V. Údaj se změní o</p>
+\[ \Delta U = \frac{U_{CM}}{10^{\,\mathrm{CMRR}/20}} = \frac{50}{10^6} = 50\unit{\mu V} \]</div>
+<h4 id="napeti-integrace">Integrační doba má být násobkem 20 ms</h4>
+<p>Integrační převodník měří průměr napětí za dobu \( T_i \). Průměr sinusového rušení za celý počet period je nula. Síť má kmitočet 50 Hz a periodu 20 ms.</p>
+<div class="card"><h4>Interaktivně: zbytek rušení 50 Hz</h4>
+<p>Křivka ukazuje, jaká část amplitudy rušení nejvýš zůstane v údaji. Měň integrační dobu a hledej místa, kde je nula.</p>
+<div id="smCtl"></div><div id="smPlot"></div><p class="out" id="smOut" aria-live="polite"></p></div>
+<p>Integrační doba se udává v jednotkách <b>PLC</b> (Power Line Cycle), 1 PLC je jedna perioda sítě. Delší doba dovolí víc platných míst, ale měření je pomalejší:</p>
+<div class="scroll"><table><thead><tr><th>PLC</th><th>Integrační doba</th><th>Nejvýš měření za sekundu</th></tr></thead><tbody>
+<tr><td>1</td><td>20 ms</td><td>50</td></tr><tr><td>10</td><td>200 ms</td><td>5</td></tr><tr><td>100</td><td>2000 ms</td><td>0,5</td></tr>
+</tbody></table></div>
+<h4 id="napeti-guard">Plovoucí část přístroje</h4>
+<p>Přesné stolní přístroje mají dvě oddělené části. Zemní smyčka se tím přeruší:</p>
+<ul>
+<li><b>Plovoucí část</b> není spojená se zemí. Obsahuje vstupní obvody a A/D převodník a je uzavřená ve vnitřním stínění vyvedeném na svorku <b>GUARD</b> (G).</li>
+<li><b>Neplovoucí část</b> je spojená s ochranným vodičem. Obsahuje procesor, displej, komunikaci a síťový zdroj.</li>
+<li><b>Mezi nimi</b> jdou data přes optočleny a napájení přes transformátor.</li>
+</ul>
+
+<h3 id="napeti-multimetr">Multimetr převádí každou veličinu na napětí</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Veličina</th><th>Jak se převede na stejnosměrné napětí</th></tr></thead><tbody>
+<tr><td>proud</td><td>úbytek napětí na bočníku, \( U = R_B\cdot I \)</td></tr>
+<tr><td>odpor</td><td>zdroj známého proudu a úbytek na měřeném odporu, \( R = U/I \)</td></tr>
+<tr><td>střídavé napětí</td><td>usměrnění, nebo výpočet efektivní hodnoty ze vzorků</td></tr>
+<tr><td>prahové napětí diody</td><td>zdroj proudu a úbytek na diodě</td></tr>
+<tr><td>teplota</td><td>odpor snímače Pt100 nebo napětí termočlánku</td></tr>
+</tbody></table></div>
+<p>Multimetr nepotřebuje velkou rychlost, ale přesnost a potlačení rušení. Proto používá převodníky s dvojí integrací, sigma-delta nebo postupnou aproximací. Jejich princip je v kapitole <a href="#ad-prevod-typy">A/D a D/A převod</a>.</p>
+<p>Obvyklé doplňkové funkce jsou automatická volba rozsahu, uložení minima a maxima, průměr a směrodatná odchylka, porovnání s limity a přenos dat do počítače.</p>
+<ul class="take">
+<li>Předřadný odpor: \( R_P = R_V(n - 1) \).</li>
+<li>Měřicí transformátor napětí: jen střídavé napětí, provoz naprázdno, sekundár nezkratovat.</li>
+<li>Levný přístroj násobí střední hodnotu 1,111, správně měří jen sinus. True RMS měří každý průběh.</li>
+<li>Sériové rušení 50 Hz potlačí integrační doba v násobcích 20 ms.</li>
+<li>Souhlasné rušení potlačí přerušení zemní smyčky: baterie, GUARD, galvanické oddělení.</li>
 </ul>
 </div>
 </section>

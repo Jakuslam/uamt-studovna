@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -39,7 +39,15 @@ Studovna.guide = {
     ['adPrevod', 0, "Jak pracuje postupná aproximace (SAR)?", "Půlí interval: zkouší bity od nejvyššího, D/A převodník vytvoří napětí a komparátor ho porovná se vstupem. N bitů za N taktů."],
     ['adPrevod', 0, "Jak pracuje dvojí integrace?", "Pevnou dobu integruje měřené napětí, pak referenční do nuly: \\( U_X = U_{ref}\\,T_2/T_1 \\). Přesná, pomalá, potlačí 50 Hz."],
     ['adPrevod', 0, "Jak pracuje sigma-delta?", "Rychlá smyčka dává jednobitový signál, hustota jedniček odpovídá napětí. Decimační filtr odstraní šum. Až 24 bitů."],
-    ['adPrevod', 0, "Jaký je rozdíl mezi SNR a SINAD?", "SNR počítá jen šum, SINAD šum i zkreslení. Ze SINAD se počítá ENOB."]
+    ['adPrevod', 0, "Jaký je rozdíl mezi SNR a SINAD?", "SNR počítá jen šum, SINAD šum i zkreslení. Ze SINAD se počítá ENOB."],
+    ['napeti', 0, "Jak se vypočítá předřadný odpor?", "\\( R_P = R_V(n - 1) \\), kde \\( n = U_N/U_V \\) je zvětšení rozsahu."],
+    ['napeti', 0, "V jakém režimu pracuje měřicí transformátor napětí?", "Téměř naprázdno. Sekundární vinutí se nesmí zkratovat. Přenáší jen střídavé napětí."],
+    ['napeti', 0, "Proč levný multimetr měří správně jen sinus?", "Měří střední hodnotu usměrněného napětí a násobí ji konstantou 1,111, která platí jen pro sinus."],
+    ['napeti', 0, "Co je True RMS?", "Skutečná efektivní hodnota vypočítaná ze vzorků, platí pro každý průběh."],
+    ['napeti', 0, "Jaký je rozdíl mezi sériovým a souhlasným rušením?", "Sériové se přičítá k signálu mezi vodiči. Souhlasné působí na oba vodiče stejně proti zemi."],
+    ['napeti', 0, "Jak se vyjadřuje potlačení rušení?", "\\( \\mathrm{SMRR} = 20\\log(U_{SM}/\\Delta U) \\), \\( \\mathrm{CMRR} = 20\\log(U_{CM}/\\Delta U) \\), v decibelech."],
+    ['napeti', 0, "Proč je integrační doba násobkem 20 ms?", "Průměr rušení 50 Hz za celý počet period je nula."],
+    ['napeti', 0, "K čemu je svorka GUARD?", "Vyvádí vnitřní stínění plovoucí části přístroje, potlačuje souhlasné rušení."]
   ]
 };
 
@@ -254,6 +262,20 @@ console.assert(Math.abs(sigDel(0.5, 4000).reduce((a, b) => a + b, 0) / 4000 - 0.
       $('#sdOut').innerHTML = `podíl jedniček v dlouhém průměru: ${nv(50 * (1 + v.u), 1, { w: 4 })} %`;
     };
     const v = S.ui.controls(c, [{ id: 'u', label: 'Měřené napětí', min: -0.9, max: 0.9, step: 0.1, value: 0.5, unit: 'V' }], draw);
+    draw();
+  }
+}
+
+/* ---- series interference 50 Hz left after averaging over Ti ---- */
+{ const c = $('#smCtl');
+  if (c) {
+    const rest = T => { const x = Math.PI * 0.05 * T; return 100 * Math.abs(Math.sin(x) / x) };
+    const draw = () => {
+      S.plot($('#smPlot'), { h: 260, x: { label: 'integrační doba [ms]', min: 0, max: 100, step: 20 }, y: { label: 'zbytek rušení [%]', min: 0, max: 100, step: 20 },
+        series: [{ data: S.linspace(1, 100, 991).map(T => [T, rest(T)]), c: 1 }], marks: [{ x: v.T, y: rest(v.T), shape: 'dot', c: 2 }] });
+      $('#smOut').innerHTML = `zbytek rušení: ${nv(rest(v.T), 1, { w: 4 })} %`;
+    };
+    const v = S.ui.controls(c, [{ id: 'T', label: 'Integrační doba', min: 5, max: 100, step: 1, value: 30, unit: 'ms', int: true }], draw);
     draw();
   }
 }
