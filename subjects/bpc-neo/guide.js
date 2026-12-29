@@ -427,8 +427,8 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
  const draw=()=>{const U=v.u,R1=+v.r1,R2=+v.r2,RZ=+v.rz,Ui=U*R2/(R1+R2),Ri=R1*R2/(R1+R2);
   const u2=r=>Ui*r/(Ri+r),U2=isFinite(RZ)?u2(RZ):Ui,IZ=isFinite(RZ)?U2/RZ*1000:0;
   S.plot($('#dvPlot'),{h:230,legend:true,x:{label:'odpor zátěže [Ω]',log:true,min:10,max:1e6},y:{label:'U₂ [V]',min:0,max:Math.max(Ui*1.15,0.1)},
-   series:[{fn:u2,c:1,label:'U₂ se zátěží'},{data:[[10,Ui],[1e6,Ui]],c:2,dash:'dash',label:'napětí naprázdno Uᵢ'}],
-   lines:[{x:Ri,c:3,label:'Rᵢ'},{x:10*Ri,c:4,label:'10 Rᵢ'}],
+   series:[{fn:u2,c:1,label:'U₂ se zátěží'},{data:[[10,Ui],[1e6,Ui]],c:2,dash:'dash',label:'napětí naprázdno U_i'}],
+   lines:[{x:Ri,c:3,label:'R_i'},{x:10*Ri,c:4,label:'10 R_i'}],
    marks:isFinite(RZ)&&RZ<=1e6?[{x:RZ,y:U2,shape:'o',c:1}]:[]});
   $('#dvOut').innerHTML=row(`U<sub>i</sub> = ${nv(Ui,2,{w:5})} V`,`R<sub>i</sub> = ${nv(Ri/1000,3,{w:6})} kΩ`)+'<br>'+row(`U<sub>2</sub> = ${nv(U2,2,{w:5})} V`,`U<sub>2</sub>/U<sub>i</sub> = ${nv(U2/Ui*100,1,{w:5})} %`);
   $('#dvOut2').innerHTML=row(`I<sub>Z</sub> = ${nv(IZ,3,{w:7})} mA`,`R<sub>Z</sub>/R<sub>i</sub> = ${isFinite(RZ)?nv(RZ/Ri,2,{w:9}):'<b class="nv" style="min-width:9ch">∞</b>'}`)};
@@ -575,7 +575,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   const ymax=Math.min(450,Math.max(Tjm,Tj)*1.12);
   S.plot($('#thPlot'),{h:230,legend:true,x:{label:'místo na cestě tepla',min:-0.3,max:3.3,ticks:[0,1,2,3],fmt:i=>NM[Math.round(i)]||''},y:{label:'teplota [°C]',min:0,max:ymax},
    series:[{data:pts,c:1,label:hs?'teplota v uzlech (s chladičem)':'teplota v uzlech (bez chladiče)'}],
-   lines:[{y:Tjm,c:2,label:'Tⱼ max'}],areas:[{y0:Tjm,c:2}],
+   lines:[{y:Tjm,c:2,label:'T_j max'}],areas:[{y0:Tjm,c:2}],
    marks:pts.map(p=>({x:p[0],y:p[1],shape:'o',c:1}))});
   $('#thOut').innerHTML=row(`T<sub>j</sub> = ${nv(Tj,1,{w:5})} °C`,`T<sub>c</sub> = ${nv(Tc,1,{w:5})} °C`,`T<sub>h</sub> = ${hs?nv(Th,1,{w:5}):box('–',5)} °C`)+'<br>'+row(`rezerva T<sub>j max</sub> − T<sub>j</sub> = ${nv(Tjm-Tj,1,{sign:true,w:6})} K`,`P<sub>max</sub> = ${nv(Pmax,2,{w:6})} W`);
   $('#thOut2').innerHTML=row(`R<sub>th</sub> celkem ≤ ${nv(Rall,2,{w:6})} K/W`,`R<sub>th ch</sub> + R<sub>th ha</sub> ≤ ${nv(Rall-Rjc,2,{sign:true,w:7})} K/W`);
@@ -898,7 +898,7 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
    lines:[{x:UP,c:5}],marks:[{x:ugs,y:ID*1000,shape:'o',c:2},{x:ugs2,y:-ugs2/RS*1000,shape:'x',c:5}]});
   $('#fbOut').innerHTML=row(`U<sub>GS</sub> = ${nv(ugs,3,{sign:true,w:7})} V`,`I<sub>D</sub> = ${nv(ID*1000,3,{w:6})} mA`,`g<sub>m</sub> = ${nv(gm*1000,3,{w:6})} mS`);
   $('#fbOut2').innerHTML=row(`U<sub>S</sub> = ${nv(US,2,{w:5})} V`,`U<sub>DS sat</sub> = ${nv(usat,2,{w:5})} V`,`R<sub>D max</sub> = ${nv(rd/1000,3,{w:7})} kΩ`)+'<br>'+
-   row(`druhý kořen U<sub>GS</sub> = ${nv(ugs2,2,{sign:true,w:7})} V (za prahem, neplatí)`)};
+   `druhý kořen U<sub>GS</sub> = ${nv(ugs2,2,{sign:true,w:7})} V (za prahem, neplatí)`};
  draw()}}
 
 /* ===== 9c. SOA of a MOSFET and a BJT of the same rating (100 V, 160 W; second-breakdown edge is an own estimate) ===== */

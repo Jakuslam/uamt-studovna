@@ -51,7 +51,7 @@ Studovna.glossary={
  'donorů':'příměs (pětimocný prvek P, As, Sb), která do polovodiče dodá volný elektron a sama zůstane kladným iontem',
  'akceptor':'příměs (trojmocný prvek B, Al), která přijme elektron z vazby, vytvoří díru a sama je záporným iontem',
  'akceptorů':'příměs (trojmocný prvek B, Al), která přijme elektron z vazby, vytvoří díru a sama je záporným iontem',
- 'intrinzický':'vlastní, čistý polovodič bez příměsí; n = p = nᵢ',
+ 'intrinzický':'vlastní, čistý polovodič bez příměsí; n = p = n<sub>i</sub>',
  'Fermiho hladina':'energie, kterou elektron obsadí s pravděpodobností 50 %; v rovnováze je ve spojených materiálech všude stejná',
  'rekombinace':'zánik páru elektron–díra: volný elektron zaplní díru ve vazbě',
  'majoritní':'většinové nosiče náboje – v typu N elektrony, v typu P díry',
