@@ -84,7 +84,7 @@ const mean=x=>x.reduce((a,b)=>a+b,0)/x.length,std=x=>{const m=mean(x);return Mat
 const filt=(b,a,x)=>{const y=new Array(x.length);for(let k=0;k<x.length;k++){let s=0;for(let i=0;i<b.length&&i<=k;i++)s+=b[i]*x[k-i];for(let i=1;i<a.length&&i<=k;i++)s-=a[i]*y[k-i];y[k]=Math.abs(s)<1e12?s:1e12*Math.sign(s)}return y};
 const conv=(a,b)=>{const c=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((z,j)=>c[i+j]+=x*z));return c};
 /* maximum-length feedback of the shift register (cells counted from 1) */
-const TAPS={2:[1,2],3:[1,3],4:[3,4],5:[3,5],6:[5,6],7:[4,7],8:[2,3,4,8],9:[5,9],10:[7,10]};
+const TAPS={1:[1],2:[1,2],3:[1,3],4:[3,4],5:[3,5],6:[5,6],7:[4,7],8:[2,3,4,8],9:[5,9],10:[7,10]};
 const prbs=(n,N,p=1)=>{const r=new Array(n).fill(1),o=[];while(o.length<N){for(let i=0;i<p&&o.length<N;i++)o.push(2*r[n-1]-1);const f=TAPS[n].reduce((a,t)=>a^r[t-1],0);r.pop();r.unshift(f)}return o};
 /* linear equations A x = b (Gauss with pivoting); null when the matrix is singular */
 const solve=(A,b)=>{const n=b.length,M=A.map((r,i)=>[...r,b[i]]),big=Math.max(...A.flat().map(Math.abs));for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(!(Math.abs(M[p][c])>1e-11*big))return null;[M[c],M[p]]=[M[p],M[c]];for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];if(f)for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])};
@@ -373,9 +373,10 @@ hot('w-prbs',host=>{const box=mk(host),cells=mk(host),c=mk(host),bar=mk(host),ou
  re()});
 
 /* ================= choosing PRBS for a plant ================= */
-hot('w-prbsvolba',host=>{const box=mk(host),c=mk(host),out=line(host,3);const v=S.ui.controls(box,[{id:'n',label:'počet registrů \\(n\\)',min:3,max:9,value:4,step:1,int:true},{id:'p',label:'takt [vzorků] \\(p\\)',min:1,max:12,value:1,step:1,int:true}],()=>draw());
+hot('w-prbsvolba',host=>{const box=mk(host),c=mk(host),out=line(host,3);const v=S.ui.controls(box,[{id:'n',label:'počet registrů \\(n\\)',min:1,max:9,value:4,step:1,int:true},{id:'p',label:'takt [vzorků] \\(p\\)',min:1,max:12,value:1,step:1,int:true}],()=>draw());
  function draw(){const n=R0(v.n),p=R0(v.p),a=[1,-.9],b=[0,.1],rise=Math.log(9)/-Math.log(.9),N=260,u=prbs(n,N,p),y=filt(b,a,u),tm=n*p,per=(2**n-1)*p;
   pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:N},y:{label:'u, y',min:-1.4,max:1.4,step:.5},series:[{data:xy(u),c:4,thin:true,step:true,label:'vstup'},{data:xy(y),...ST,c:1,label:'výstup soustavy'}],legend:true});
+  if(n===1)return out(`Perioda 2<sup>1</sup> − 1 = 1 je jediný takt, vstup se proto nikdy nezmění: ${vd(null,'konstanta')}<br>Výstup se ustálí, ale zjistíš z něj jen zesílení, dynamiku ne.`);
   out(`Nejdelší pulz ${nv(tm,0,{w:3})} vzorků, doba náběhu soustavy ${S.num(rise,0)} vzorků: ${vd(tm>rise,tm>rise?'výstup se stihne ustálit':'výstup nikdy nedojede k ustálené hodnotě')}<br>Celá perioda trvá ${nv(per,0,{w:4})} vzorků, tak dlouhý musí být aspoň pokus.`)}draw()});
 
 /* ================= least squares by hand ================= */
