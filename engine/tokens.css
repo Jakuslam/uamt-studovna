@@ -5,6 +5,8 @@
    --acc2 = second accent (FEKT blue by default); a subject may override them in subject.js (colors).
    Neutral tones (bg, ink, mut, pan, pan2, line) are the shared bluish-black palette, originally from MPC-AUP.
    --red / --sl are the original names used in content; they point to the accents. */
+/* no sideways panning on phones: with the overflow set here, the overflow-x:clip of body really cuts the page (Safari) */
+html{overflow-x:hidden;overscroll-behavior-x:none}
 :root{color-scheme:dark;
 --bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#55626b,#9fb0ba);
 --pan:light-dark(#e3ecf0,#182831);--pan2:light-dark(#f3f7f9,#14222a);--line:light-dark(#c3d0d6,#2c3e48);
