@@ -22,6 +22,11 @@
               grid: floor size (0 = none), axes: world axis length }
      g: line(a,b,st), poly([…]), point(a,st), frame(T, length, label), box(T, sx,sy,sz, st),
         cyl(T, r, h, st), arrow(a,b,st), text(a,str,st)        (points = [x,y,z], T = 4×4 matrix)
+        surface(f, {x:[a,b], y:[a,b], v:[lo,hi], at:(x,y,v)=>[X,Y,Z], n:56, colors:[[v,colour],…], levels:[{v:[…], c, w}],
+          mark:{f:(x,y)=>number, c, a}, under:0.3})
+          smooth shaded surface v = f(x,y), cut off cleanly at lo and hi. The colour is interpolated between the stops (a stop colour is
+          a name or a mix [name, name, share of the second]), levels = contour lines, mark = tinted where mark.f > 0.
+          The side turned away from the viewer is see-through (under = its opacity), so one can look into a bowl through its front wall.
 
    Studovna.m3 – 4×4 matrices (row-major): I(), mul(A,B,…), rotX/rotY/rotZ(angle in rad), trans(x,y,z),
      apply(T,[x,y,z]), pos(T), dh(θ, d, a, α) – standard Denavit–Hartenberg, deg(°) → rad */
@@ -175,7 +180,7 @@ S.m3=M;
 
 /* ---------- 3D ---------- */
 S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&spec.view.az!=null?spec.view.az:-35,el:spec.view&&spec.view.el!=null?spec.view.el:22,dist:spec.view&&spec.view.dist||4,zoom:spec.view&&spec.view.zoom||1};
- let cam={...v0},prims=[],tgt=spec.target||[0,0,0];A.resetView=()=>{cam={...v0};A.paint()};
+ let cam={...v0},prims=[],surfs=[],tgt=spec.target||[0,0,0];A.resetView=()=>{cam={...v0};A.paint()};
  const proj=p=>{const az=M.deg(cam.az),el=M.deg(cam.el),x=p[0]-tgt[0],y=p[1]-tgt[1],z=p[2]-tgt[2];
   const x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);/* y1 = depth before the elevation rotation */
   const d=y1*Math.cos(el)-z*Math.sin(el),up=y1*Math.sin(el)+z*Math.cos(el),dep=cam.dist+d,f=Math.min(A.W,A.H)*.9/2.2*cam.zoom*cam.dist/Math.max(.1,dep);/* zoom scales the image; dist only sets the (mild) perspective */
@@ -195,8 +200,9 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
     const m=f.reduce((s,i)=>s.map((x,k)=>x+V[i][k]/4),[0,0,0]);if(n[0]*(E[0]-m[0])+n[1]*(E[1]-m[1])+n[2]*(E[2]-m[2])<=0)continue;g.poly(f.map(i=>V[i]),st)}},
   cyl(T,r,h,o={}){const n=o.n||18,a=[],b=[];for(let i=0;i<n;i++){const t=2*Math.PI*i/n;a.push(M.apply(T,[r*Math.cos(t),r*Math.sin(t),0]));b.push(M.apply(T,[r*Math.cos(t),r*Math.sin(t),h]))}
    for(let i=0;i<n;i++){const j=(i+1)%n;g.poly([a[i],a[j],b[j],b[i]],{fill:o.fill||'pan',c:o.fill||'pan',w:.5,alpha:o.alpha})}g.poly(a,{fill:o.fill||'pan',c:o.c||'ink',w:1.2});g.poly(b,{fill:o.fill||'pan',c:o.c||'ink',w:1.2})},
+  surface:(f,o)=>surfs.push({f,o}),
   color:col};
- const draw=()=>{prims=[];
+ const draw=()=>{prims=[];surfs=[];
   if(spec.grid!==0){const n=spec.grid||1,st=n/4;for(let i=-4;i<=4;i++){g.line([i*st,-n,0],[i*st,n,0],{c:'line',w:1,bias:50});g.line([-n,i*st,0],[n,i*st,0],{c:'line',w:1,bias:50})}}
   if(spec.axes!==0){const L=spec.axes||.5;for(const [k,c] of [[0,'x'],[1,'y'],[2,'z']]){const e=[0,0,0];e[k]=L;g.arrow([0,0,0],e,{c,w:2});g.text(e,c,{c,bold:true,dx:4,dy:-4})}}
   spec.draw(g,A.p,A.st,A.t);
@@ -271,12 +277,32 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
    for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){const d=Math.hypot(px+.5-x,py+.5-y);if(d<=r+.5)pixel(px,py,z,c,alpha(o)*Math.min(1,r+.5-d),mode,write)}};
   const head=(q,mode='all',write=true)=>{const [a,b]=q.P,dx=b[0]-a[0],dy=b[1]-a[1],an=Math.atan2(dy,dx),h=(q.o.head||9),p=[b,[b[0]-h*Math.cos(an-.4),b[1]-h*Math.sin(an-.4),b[2]],[b[0]-h*Math.cos(an+.4),b[1]-h*Math.sin(an+.4),b[2]]].map(v=>[v[0]*scale,v[1]*scale,v[2]]);
    triangle(p[0],p[1],p[2],rgba(q.o.c),{...q.o,alpha:alpha(q.o)},mode,write)};
+  /* smooth surfaces: colour, shade and contour lines are evaluated in every pixel */
+  const surfMesh=({f,o})=>{const n=o.n||56,m=n+1,[lo,hi]=o.v,at=o.at||((x,y,v)=>[x,y,v]),N=m*m,W=new Float64Array(N*3),V=new Float64Array(N*6),rgb=c=>Array.isArray(c)?rgba(c[0]).map((x,i)=>x+(rgba(c[1])[i]-x)*c[2]):rgba(c);
+   for(let j=0,k=0;j<m;j++)for(let i=0;i<m;i++,k++){const x=o.x[0]+(o.x[1]-o.x[0])*i/n,y=o.y[0]+(o.y[1]-o.y[0])*j/n,v=f(x,y),w=at(x,y,v),q=proj(w);W.set(w,k*3);V.set([q[0]*scale,q[1]*scale,q[2],v,1,o.mark?o.mark.f(x,y):0],k*6)}
+   for(let j=0,k=0;j<m;j++)for(let i=0;i<m;i++,k++){const a=(i<n?k+1:k)*3,b=(i?k-1:k)*3,c=(j<n?k+m:k)*3,d=(j?k-m:k)*3,ux=W[a]-W[b],uy=W[a+1]-W[b+1],uz=W[a+2]-W[b+2],vx=W[c]-W[d],vy=W[c+1]-W[d+1],vz=W[c+2]-W[d+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    V[k*6+4]=.66+.4*Math.max(0,(-.45*nx-.35*ny+.82*nz)/(Math.hypot(nx,ny,nz)||1))}
+   const st=o.colors.map(([v,c])=>[v,rgb(c)]),lut=new Float32Array(256*3);for(let i=0;i<256;i++){const v=lo+(hi-lo)*i/255;let s=0;while(s<st.length-2&&v>st[s+1][0])s++;const A0=st[s],B0=st[s+1]||A0,u=B0===A0?0:Math.min(1,Math.max(0,(v-A0[0])/(B0[0]-A0[0])));for(let c=0;c<3;c++)lut[i*3+c]=A0[1][c]+(B0[1][c]-A0[1][c])*u}
+   return {n,m,V,lo,hi,lut,mk:o.mark&&{c:rgba(o.mark.c),a:o.mark.a==null?.5:o.mark.a},lv:(o.levels||[]).flatMap(l=>l.v.map(v=>({v,c:rgba(l.c),w:(l.w||1.4)*scale/2+.5}))),under:o.under==null?.3:o.under}};
+  const surfTri=(M,a,b,c,near)=>{const V=M.V,ax=V[a],ay=V[a+1],bx=V[b],by=V[b+1],cx=V[c],cy=V[c+1],ar=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);if(Math.abs(ar)<1e-9||(ar<0)!==near||V[a+2]<=.05||V[b+2]<=.05||V[c+2]<=.05)return;
+   const {lo,hi}=M,va=V[a+3],vb=V[b+3],vc=V[c+3];if(Math.min(va,vb,vc)>hi||Math.max(va,vb,vc)<lo)return;
+   const gr=Math.max(1e-9,Math.hypot(((vb-va)*(cy-ay)-(vc-va)*(by-ay))/ar,((vc-va)*(bx-ax)-(vb-va)*(cx-ax))/ar)),op=near===(cam.el>=0)?1:M.under;
+   const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(rw-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(rh-1,Math.ceil(Math.max(ay,by,cy)));
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5,u=((bx-px)*(cy-py)-(by-py)*(cx-px))/ar,v=((cx-px)*(ay-py)-(cy-py)*(ax-px))/ar,w=1-u-v;if(u< -1e-7||v< -1e-7||w< -1e-7)continue;
+    const p=u/V[a+2],q=v/V[b+2],s=w/V[c+2],z=1/(p+q+s),i=y*rw+x;if(z>depth[i]+tolerance(z))continue;
+    const val=(p*va+q*vb+s*vc)*z,cut=Math.min(1,(hi-val)/gr+.5,(val-lo)/gr+.5);if(cut<=0)continue;
+    const h=Math.max(0,Math.min(255,Math.round((val-lo)/(hi-lo)*255)))*3,sh=(p*V[a+4]+q*V[b+4]+s*V[c+4])*z;let R=M.lut[h],G=M.lut[h+1],B=M.lut[h+2];
+    if(M.mk&&(p*V[a+5]+q*V[b+5]+s*V[c+5])>0){const k=M.mk.a,c0=M.mk.c;R+=(c0[0]-R)*k;G+=(c0[1]-G)*k;B+=(c0[2]-B)*k}
+    R*=sh;G*=sh;B*=sh;for(const l of M.lv){const k=Math.min(1,l.w-Math.abs(val-l.v)/gr);if(k>0){R+=(l.c[0]-R)*k;G+=(l.c[1]-G)*k;B+=(l.c[2]-B)*k}}
+    const k=i*4,da=data[k+3]/255,sa=op*cut,oa=sa+da*(1-sa);data[k]=(R*sa+data[k]*da*(1-sa))/oa;data[k+1]=(G*sa+data[k+1]*da*(1-sa))/oa;data[k+2]=(B*sa+data[k+2]*da*(1-sa))/oa;data[k+3]=oa*255;if(op>=1&&cut>.5)depth[i]=z}};
+  const surfDraw=(M,near)=>{const {n,m}=M;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*m+i,a=k*6,b=(k+1)*6,c=(k+m+1)*6,d=(k+m)*6;surfTri(M,a,b,c,near);surfTri(M,a,c,d,near)}};
   const drawEdges=(q,mode,write)=>{if(q.kind==='p')strokePoly(q,mode,write);
    else if(q.kind==='l')line(q.P[0],q.P[1],q.o,mode,write);
    else if(q.kind==='h'){line(q.P[0],q.P[1],q.o,mode,write);head(q,mode,write)}
    else if(q.kind==='d')point(q,mode,write)};
   const fillPrims=prims.filter(q=>q.kind==='p'&&q.o.fill&&alpha(q.o)>=1&&!(q.o.bias<0));
   for(const q of fillPrims)polyFill(q);
+  const meshes=surfs.map(surfMesh),face=cam.el>=0;for(const M of meshes)surfDraw(M,face);
   const translucent=prims.filter(q=>q.kind==='p'&&q.o.fill&&alpha(q.o)<1&&!(q.o.bias<0));
   for(const q of translucent){polyFill(q,'capture',false);strokePoly(q,'capture',false)}
   const opaqueEdges=prims.filter(q=>q.kind!=='t'&&!(q.kind==='p'&&q.o.fill&&alpha(q.o)<1)&&!(q.o.bias<0));
@@ -284,6 +310,7 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
   for(const [i,layers] of transLayers){layers.sort((a,b)=>b.z-a.z);const x=i%rw,y=Math.floor(i/rw);
    for(const q of layers)pixel(x,y,q.z,q.c,q.a,'all',false)}
   for(const q of opaqueEdges)drawEdges(q,'front');
+  for(const M of meshes)if(M.under>0)surfDraw(M,!face);
   for(const q of prims)if(q.o.bias<0&&q.kind!=='t')drawEdges(q,'all',false);
   bufferCtx.putImageData(image,0,0);ctx.drawImage(buffer,0,0,A.W,A.H);
   ctx.globalAlpha=1;
