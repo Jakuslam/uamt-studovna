@@ -215,12 +215,12 @@ Studovna.blocks(document.getElementById('bl2'), {
     ['S', 'd'], ['d', 'b'], ['b', 'y'],
     ['b', 'M', { via: [[545, 165]] }], ['M', 's', { via: [[105, 165]], sign: '−' }]
   ]
-});''',demo='<div id="bl2"></div>',note='Další typy uzlů: <code>int</code> integrátor 1/p, <code>der</code> derivace p, <code>tf</code> přenos (<code>num</code>, <code>den</code>), <code>gain</code> zesílení (<code>k</code>, ve čtverečku jako v přednáškách), <code>sat</code> saturace, <code>dz</code> pásmo necitlivosti, <code>relay</code> relé s hysterezí, <code>step</code> skok, <code>const</code> konstanta (<code>text</code>), <code>scope</code> osciloskop, <code>mul</code> násobení, <code>delay</code> dopravní zpoždění (<code>text</code>, výchozí e<sup>−τp</sup>), <code>zoh</code> tvarovač 0. řádu. <code>label</code> je u nich popisek nad blokem. Rozměry jdou přepsat přes <code>w</code>, <code>h</code>.')
+});''',demo='<div id="bl2"></div>',note='Další typy uzlů: <code>int</code> integrátor 1/p, <code>der</code> derivace p, <code>tf</code> přenos (<code>num</code>, <code>den</code>), <code>gain</code> zesílení (<code>k</code>, ve čtverečku jako v přednáškách), <code>sat</code> saturace, <code>dz</code> pásmo necitlivosti, <code>relay</code> relé s hysterezí, <code>step</code> skok, <code>const</code> konstanta (<code>text</code>), <code>scope</code> osciloskop, <code>mul</code> násobení, <code>delay</code> dopravní zpoždění (<code>text</code>, výchozí e<sup>−τp</sup>), <code>zoh</code> tvarovač 0. řádu, <code>adc</code> a <code>dac</code> převodník A/D a D/A. <code>label</code> je u nich popisek nad blokem. Rozměry jdou přepsat přes <code>w</code>, <code>h</code>.')
 item('Paleta bloků',js=r'''
-const T = ['int', 'der', 'tf', 'gain', 'sat', 'dz', 'relay', 'step', 'const', 'scope', 'mul', 'delay', 'zoh'];
+const T = ['int', 'der', 'tf', 'gain', 'sat', 'dz', 'relay', 'step', 'const', 'scope', 'mul', 'delay', 'zoh', 'adc', 'dac'];
 const N = {};
 T.forEach((t, i) => { N[t] = { x: 50 + (i % 7) * 95, y: 55 + Math.floor(i / 7) * 95, t, label: t }; });
-Studovna.blocks(document.getElementById('bl3'), { w: 680, h: 200, nodes: N, edges: [] });''',demo='<div id="bl3"></div>')
+Studovna.blocks(document.getElementById('bl3'), { w: 680, h: 290, nodes: N, edges: [] });''',demo='<div id="bl3"></div>')
 item('Časový diagram – časovač TON',js=r'''
 Studovna.wave(document.getElementById('wv1'), {
   tick: 't [s]', every: 2,
@@ -258,7 +258,7 @@ item('Elektrické schéma – knihovna značek','''
 </svg>
 ''',note='<code>&lt;svg class="sch"&gt;</code> a značky <code>&lt;use href="#sch-…" x y&gt;</code> (ČSN EN 60617): každá je svislá, 40 jednotek dlouhá, horní vývod v bodě <code>x, y</code>, spodní o 40 níž; vodorovnou natoč přes <code>transform="rotate(90 x y)"</code>. Vodiče <code>sch-w</code> (<code>pe</code> čerchovaně, <code>bus</code> silněji, <code>sig</code> signál), uzly <code>sch-n</code>, těla přístrojů (motor, karta PLC) <code>sch-f</code>. Texty: <code>sch-tag</code> označení podle EN 81346 (-KM1), <code>sch-note</code> svorky a poznámky, <code>sch-ref</code> křížové odkazy, <code>sch-col</code> čísla sloupců. Zvýraznění dráhy: třída <code>hot</code> na <code>use</code> nebo <code>sch-w</code>. Zvyklosti: napájení nahoře, návrat dole, kontakty v klidovém stavu, popisky vpravo od značky.')
 item('Přehled značek','''
-<svg class="sch" viewBox="0 0 660 970" role="img" aria-label="Knihovna elektrotechnických značek">
+<svg class="sch" viewBox="0 0 660 1080" role="img" aria-label="Knihovna elektrotechnických značek">
 <use href="#sch-no" x="50" y="24"/><text class="sch-note" x="50" y="86" text-anchor="middle">kontakt NO</text><text class="sch-pin" x="50" y="100" text-anchor="middle">sch-no</text>
 <use href="#sch-nc" x="142" y="24"/><text class="sch-note" x="142" y="86" text-anchor="middle">kontakt NC</text><text class="sch-pin" x="142" y="100" text-anchor="middle">sch-nc</text>
 <use href="#sch-btn-no" x="234" y="24"/><text class="sch-note" x="234" y="86" text-anchor="middle">tlačítko NO</text><text class="sch-pin" x="234" y="100" text-anchor="middle">sch-btn-no</text>
@@ -311,8 +311,41 @@ item('Přehled značek','''
 <use href="#sch-pmos" x="418" y="874"/><text class="sch-note" x="418" y="936" text-anchor="middle">MOSFET P</text><text class="sch-pin" x="418" y="950" text-anchor="middle">sch-pmos</text>
 <use href="#sch-igbt" x="510" y="874"/><text class="sch-note" x="510" y="936" text-anchor="middle">IGBT</text><text class="sch-pin" x="510" y="950" text-anchor="middle">sch-igbt</text>
 <use href="#sch-phototr" x="602" y="874"/><text class="sch-note" x="602" y="936" text-anchor="middle">fototranzistor</text><text class="sch-pin" x="602" y="950" text-anchor="middle">sch-phototr</text>
+<use href="#sch-meter" x="50" y="984"/><text x="50" y="1008" text-anchor="middle">V</text><text class="sch-note" x="50" y="1046" text-anchor="middle">měřidlo (+ text)</text><text class="sch-pin" x="50" y="1060" text-anchor="middle">sch-meter</text>
+<use href="#sch-watt" x="122" y="1004"/><text x="142" y="1008" text-anchor="middle">W</text><text class="sch-note" x="142" y="1046" text-anchor="middle">wattmetr (+ text)</text><text class="sch-pin" x="142" y="1060" text-anchor="middle">sch-watt</text>
+<use href="#sch-osc" x="234" y="984"/><text class="sch-note" x="234" y="1046" text-anchor="middle">osciloskop</text><text class="sch-pin" x="234" y="1060" text-anchor="middle">sch-osc</text>
+<use href="#sch-res" x="326" y="984"/><use href="#sch-var" x="326" y="984"/><text class="sch-note" x="326" y="1046" text-anchor="middle">nastavitelný (přes R)</text><text class="sch-pin" x="326" y="1060" text-anchor="middle">sch-var</text>
 </svg>
-''',note='<b>Zdroje:</b> polarita je přímo ve značce: + (a šipka proudu) míří k vývodu <code>x, y</code>, takže směr nastavíš otočením. Nezávislý zdroj je kroužek, řízený kosočtverec. Svislé značky otáčej o 180°, pro vodorovné použij varianty <code>-h</code> s <code>rotate(±90)</code> (jejich − a ~ se nepřetočí). Každé pojmenované napětí (zdroj i svorky) má vedle šipku od + k −, proud šipku na vodiči.</p><p class="cmp-note"><b>Tranzistory a OZ</b> nemají dva vývody nad sebou, kotva <code>x, y</code> je proto jinde. Tranzistor: střed báze (svislá čárka), báze v <code>(−30, 0)</code>, kolektor a emitor v <code>(22, ∓40)</code>; šipka značí emitor, u NPN je dole, u PNP nahoře. OZ: střed levé strany, vstupy v <code>(0, ∓15)</code>, výstup v <code>(52, 0)</code>. JFET, MOSFET a IGBT mají kotvu a vývody jako bipolární tranzistor: hradlo v <code>(−30, 0)</code>, source (emitor) dole, u typů P nahoře; fototranzistor nemá vývod báze. Zrcadlí se přes <code>transform="matrix(-1 0 0 1 x y)"</code>.</p><p class="cmp-note"><b>Další vývody:</b> diody a tyristor mají anodu nahoře, triak A2 nahoře a A1 dole, hradlo tyristoru i triaku je v <code>(−20, 35)</code>. Běžec potenciometru je v <code>(−20, 20)</code>. Transformátor má primární vinutí v <code>(0, 0)</code> a <code>(0, 40)</code>, sekundární v <code>(30, 0)</code> a <code>(30, 40)</code>.</p><p class="cmp-note">Chybí značka? Přidej ji do <code>SCH</code> v <code>engine/content.js</code> (stejná pravidla: svisle, vývody v 0 a 40, barvy z <code>&lt;use&gt;</code>) a sem do přehledu.')
+''',note='<b>Zdroje:</b> polarita je přímo ve značce: + (a šipka proudu) míří k vývodu <code>x, y</code>, takže směr nastavíš otočením. Nezávislý zdroj je kroužek, řízený kosočtverec. Svislé značky otáčej o 180°, pro vodorovné použij varianty <code>-h</code> s <code>rotate(±90)</code> (jejich − a ~ se nepřetočí). Každé pojmenované napětí (zdroj i svorky) má vedle šipku od + k −, proud šipku na vodiči.</p><p class="cmp-note"><b>Tranzistory a OZ</b> nemají dva vývody nad sebou, kotva <code>x, y</code> je proto jinde. Tranzistor: střed báze (svislá čárka), báze v <code>(−30, 0)</code>, kolektor a emitor v <code>(22, ∓40)</code>; šipka značí emitor, u NPN je dole, u PNP nahoře. OZ: střed levé strany, vstupy v <code>(0, ∓15)</code>, výstup v <code>(52, 0)</code>. JFET, MOSFET a IGBT mají kotvu a vývody jako bipolární tranzistor: hradlo v <code>(−30, 0)</code>, source (emitor) dole, u typů P nahoře; fototranzistor nemá vývod báze. Zrcadlí se přes <code>transform="matrix(-1 0 0 1 x y)"</code>.</p><p class="cmp-note"><b>Další vývody:</b> diody a tyristor mají anodu nahoře, triak A2 nahoře a A1 dole, hradlo tyristoru i triaku je v <code>(−20, 35)</code>. Běžec potenciometru je v <code>(−20, 20)</code>. Transformátor má primární vinutí v <code>(0, 0)</code> a <code>(0, 40)</code>, sekundární v <code>(30, 0)</code> a <code>(30, 40)</code>.</p><p class="cmp-note"><b>Měřidla:</b> písmeno je text uprostřed kroužku (o 20 pod vývodem <code>x, y</code>), takže zůstane stojatě i u natočené značky. Wattmetr je vodorovný: proudová cívka z <code>(0, 0)</code> do <code>(40, 0)</code>, napěťová z <code>(20, −20)</code> do <code>(20, 20)</code>, hvězdičky značí začátky cívek. <code>sch-var</code> polož do stejného bodu (a se stejným natočením) jako rezistor, kondenzátor nebo cívku.</p><p class="cmp-note">Chybí značka? Přidej ji do <code>SCH</code> v <code>engine/content.js</code> (stejná pravidla: svisle, vývody v 0 a 40, barvy z <code>&lt;use&gt;</code>) a sem do přehledu.')
+item('Přístroje v obvodu – wattmetr, ampérmetr, voltmetr','''
+<svg class="sch" viewBox="0 0 500 215" role="img" aria-label="Měření činného výkonu jednofázové zátěže wattmetrem, ampérmetrem a voltmetrem">
+  <path class="sch-w" d="M40 105V60H110M150 60H200M240 60H440V105M220 40V24H270V60M220 80V190M340 60V105M340 145V190M440 145V190H40V145"/>
+  <use href="#sch-acsrc" x="40" y="105"/><path class="sch-w" d="M70 106V136"/><path class="sch-n" d="M70 144L66 134H74Z"/><text x="78" y="129">U</text>
+  <use href="#sch-meter" x="110" y="60" transform="rotate(-90 110 60)"/><text x="130" y="64" text-anchor="middle">A</text>
+  <use href="#sch-watt" x="200" y="60"/><text x="220" y="64" text-anchor="middle">W</text>
+  <use href="#sch-meter" x="340" y="105"/><text x="340" y="129" text-anchor="middle">V</text>
+  <use href="#sch-res" x="440" y="105"/><text x="454" y="129">Z</text>
+  <g class="sch-n"><circle cx="270" cy="60" r="2.6"/><circle cx="340" cy="60" r="2.6"/><circle cx="220" cy="190" r="2.6"/><circle cx="340" cy="190" r="2.6"/></g>
+</svg>
+''',note='Napěťová cívka je připojená za proudovou (hvězdička napěťové cívky na straně zátěže). Připojení před proudovou cívku se kreslí stejně, jen odbočka vede doleva. Silové vodiče ve vícefázové síti kresli každý na jedné výšce, wattmetry vedle sebe.')
+item('Můstky – Wheatstoneův a střídavý','''
+<svg class="sch" viewBox="0 0 640 225" role="img" aria-label="Wheatstoneův můstek a obecný střídavý můstek">
+  <!-- Wheatstone: R1·R4 = R2·R3 -->
+  <path class="sch-w" d="M40 90V30H260V50M140 30V50M140 90V130M260 90V130M140 110H180M220 110H260M140 170V190M260 170V190H40V130"/>
+  <use href="#sch-vsrc" x="40" y="90"/><path class="sch-w" d="M70 91V121"/><path class="sch-n" d="M70 129L66 119H74Z"/><text x="78" y="114">U</text>
+  <use href="#sch-res" x="140" y="50"/><text x="126" y="74" text-anchor="end">R₁</text><use href="#sch-res" x="260" y="50"/><text x="274" y="74">R₃</text>
+  <use href="#sch-res" x="140" y="130"/><use href="#sch-var" x="140" y="130"/><text x="120" y="154" text-anchor="end">R₂</text><use href="#sch-res" x="260" y="130"/><text x="274" y="154">R₄</text>
+  <use href="#sch-meter" x="180" y="110" transform="rotate(-90 180 110)"/><text x="200" y="114" text-anchor="middle">G</text>
+  <g class="sch-n"><circle cx="140" cy="30" r="2.6"/><circle cx="140" cy="110" r="2.6"/><circle cx="260" cy="110" r="2.6"/><circle cx="140" cy="190" r="2.6"/></g>
+  <!-- general AC bridge: Z1·Z4 = Z2·Z3 -->
+  <path class="sch-w" d="M460 200H360V50H400M440 50H520M560 50H600V200H500M360 130H400M440 130H520M560 130H600M480 50V70M480 110V130"/>
+  <use href="#sch-res" x="400" y="50" transform="rotate(-90 400 50)"/><text x="420" y="37" text-anchor="middle">Z₁</text><use href="#sch-res" x="520" y="50" transform="rotate(-90 520 50)"/><text x="540" y="37" text-anchor="middle">Z₂</text>
+  <use href="#sch-res" x="400" y="130" transform="rotate(-90 400 130)"/><text x="420" y="117" text-anchor="middle">Z₃</text><use href="#sch-res" x="520" y="130" transform="rotate(-90 520 130)"/><text x="540" y="117" text-anchor="middle">Z₄</text>
+  <use href="#sch-meter" x="480" y="70"/><text x="480" y="94" text-anchor="middle">NI</text>
+  <use href="#sch-acsrc-h" x="460" y="200" transform="rotate(-90 460 200)"/><path class="sch-w" d="M460 174H490"/><path class="sch-n" d="M498 174L488 170V178Z"/><text x="479" y="166" text-anchor="middle">U</text>
+  <g class="sch-n"><circle cx="480" cy="50" r="2.6"/><circle cx="480" cy="130" r="2.6"/><circle cx="360" cy="130" r="2.6"/><circle cx="600" cy="130" r="2.6"/></g>
+</svg>
+''',note='Ramena vždy popiš, podmínka rovnováhy se opírá o jejich číslování: vlevo \\( R_1 R_4 = R_2 R_3 \\), vpravo \\( Z_1 Z_4 = Z_2 Z_3 \\). Konkrétní můstek (Wienův, Scheringův…) vznikne nahrazením rezistoru v rameni sériovou nebo paralelní dvojicí <code>sch-res</code>, <code>sch-cap</code>, <code>sch-ind</code>.')
 item('Pneumatické schéma – knihovna značek','''
 <svg class="sch" viewBox="0 0 520 300" role="img" aria-label="Dvojčinný válec ovládaný ventilem 5/2 se škrcením odtoku">
   <use href="#pn-cyl2" x="200" y="70"/><text class="sch-tag" x="330" y="48">1A1</text>
@@ -527,6 +560,16 @@ Studovna.plot(document.getElementById('pl1'), {
   lines: [{ x: 2, label: 'τ = 2 s', c: 3 }],
   marks: [{ x: 2, y: 5 * (1 - Math.exp(-1)), shape: 'dot', c: 1, label: '63 %' }]
 });''',demo='<div id="pl1"></div>',note='Řady: <code>data:[[x,y],…]</code> nebo <code>fn</code>; <code>c</code> barva 1–6, <code>dash</code>, <code>area</code>, <code>step</code> (schodovitě, pro diskrétní signály). Osa <code>log:true</code>. <code>equal:true</code> drží stejné měřítko os.')
+item('Čárové (amplitudové) spektrum',js=r'''
+// AM signal: carrier 5 V at 100 kHz, modulation 10 kHz, depth m = 0.6 → side lines m·U/2 = 1.5 V
+const LINES = [[90, 1.5, 'm·U_n/2'], [100, 5, 'U_n'], [110, 1.5, 'm·U_n/2']];
+Studovna.plot(document.getElementById('pl2'), {
+  tip: false,
+  x: { label: 'f [kHz]', min: 80, max: 120 },
+  y: { label: 'U [V]', min: 0, max: 6 },
+  series: LINES.map(([f, u]) => ({ data: [[f, 0], [f, u]], c: 1 })),
+  marks: LINES.map(([f, u, label]) => ({ x: f, y: u, shape: 'dot', c: 1, label }))
+});''',demo='<div id="pl2"></div>',note='Každá spektrální čára je samostatná řada o dvou bodech. Ve spektru v dB začíná čára na spodním okraji osy (např. <code>[f, −100]</code>), ne v nule.')
 
 # ---------------------------------------------------------------- lti
 sec('lti','Živé regulační grafy, sisotool a kreslení','<p><code>Studovna.lti</code> (soubor <code>engine/lti.js</code>) počítá a kreslí frekvenční charakteristiky, Nyquista, póly a nuly, kořenový hodograf a přechodové charakteristiky. Systém se zadává v <b>časových konstantách</b> jako v přednáškách: <code>{k, z:[[re,im]], p:[[re,im]], tau}</code> – kořen <i>r</i> znamená závorku (1 − p/r), kořen 0 znamená <i>p</i>, <code>im &gt; 0</code> komplexní pár. Jde i <code>{num, den, delay}</code> jako v MATLABu. Bode je kombinovaný podle konvence předmětu: fáze vpravo, osa obrácená (nahoru zápornější), −180° na čáře 0 dB a 20 dB odpovídá 90°. Křivky se překreslují bez nového SVG, takže tažení je plynulé.</p>')
