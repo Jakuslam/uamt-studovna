@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon' });
 sections({
+  'proud-prehled': 'Způsoby měření proudu', 'proud-bocnik': 'Bočník', 'proud-mtp': 'Měřicí transformátor proudu', 'proud-kleste': 'Klešťový ampérmetr', 'proud-maly': 'Malé proudy', 'vykon-stridavy': 'Činný, jalový a zdánlivý výkon', 'vykon-ucinik': 'Účiník', 'vykon-nesinus': 'Výkon nesinusových průběhů', 'vykon-wattmetr': 'Princip wattmetru', 'vykon-zapojeni': 'Zapojení wattmetru', 'vykon-oprava': 'Oprava o spotřebu přístrojů', 'vykon-chyba': 'Rozsah a chyba wattmetru', 'vykon-jalovy': 'Jalový výkon', 'vykon-tri': 'Tři voltmetry a tři ampérmetry',
   'kmitocet-schema': 'Univerzální čítač', 'kmitocet-citani': 'Měření kmitočtu čítačem', 'kmitocet-perioda': 'Měření periody čítačem', 'kmitocet-interval': 'Časový interval', 'kmitocet-kvantovani': 'Kvantovací chyba čítače', 'kmitocet-chyby': 'Chyby čítače', 'kmitocet-metody': 'Metody měření kmitočtu', 'kmitocet-lissajous': 'Lissajousovy obrazce', 'faze-cas': 'Fázový posuv z času', 'faze-lissajous': 'Fázový posuv z elipsy', 'faze-citac': 'Fázový posuv čítačem', 'faze-metody': 'Metody měření fáze',
   'urovne-decibel': 'Decibel', 'urovne-absolutni': 'dBm, dBµ, dBV, dBmV', 'urovne-napeti': 'Z napětí na dBm', 'urovne-zpet': 'Z dBm na napětí', 'spektrum-rozliseni': 'Rozlišení FFT', 'spektrum-am': 'Amplitudová modulace', 'spektrum-fm': 'Kmitočtová modulace', 'spektrum-heterodyn': 'Heterodynní analyzátor', 'spektrum-fft': 'FFT analyzátor', 'spektrum-typy': 'Typy spektrálních analyzátorů', 'spektrum-nastaveni': 'Nastavení a parametry', 'spektrum-zkresleni': 'Zkreslení THD', 'spektrum-zkreslomer': 'Zkresloměr',
   'osciloskop-schema': 'Blokové schéma osciloskopu', 'osciloskop-odecitani': 'Odečítání z obrazovky', 'osciloskop-pasmo': 'Šířka pásma', 'osciloskop-vzorkovani': 'Vzorkování a paměť', 'osciloskop-typy-vzorkovani': 'Reálný a ekvivalentní čas', 'osciloskop-sber': 'Režimy sběru dat', 'osciloskop-spousteni': 'Spouštění', 'osciloskop-druhy': 'DSO, DPO a MSO', 'sonda-schema': 'Schéma sondy', 'sonda-vypocet': 'Výpočet sondy', 'sonda-kompenzace': 'Kompenzace sondy', 'sonda-typy': 'Typy sond',
@@ -1031,5 +1032,87 @@ add('faze', 0, 2, 'faze-metody', () => M('Které metody měření fázového pos
 add('faze', 0, 2, 'faze-metody', () => tfPool([
   ['Fázový posuv jde určit i mezi signály s různým kmitočtem.', 0, 'Oba signály musí mít stejný kmitočet, jinak se posun stále mění.'], ['Z elipsy poznáš, který ze signálů je zpožděný.', 0, 'Posuv +φ a −φ dá stejný obrazec.'],
   ['Číslicová metoda zachytí posuv v každé periodě.', 1, 'Měří se Δt i T jednotlivých period.'], ['Číslicová metoda je nejpřesnější na vysokých kmitočtech.', 0, 'Na vysokých kmitočtech se napočítá málo impulzů.'], ['U kompenzační metody je při vyrovnání rozdíl napětí nulový.', 1, 'Napětí mají stejnou velikost, fázi i kmitočet.'], ['Při posuvu 90° a stejných výchylkách je obrazcem kružnice.', 1, 'Elipsa přejde v kružnici.']]));
+
+
+/* ================= current ================= */
+add('proud', 0, 4, 'proud-bocnik', () => {
+  const Ia = pick([0.1, 0.5, 1, 2, 5, 10]), Ra = pick([5, 10, 20, 50, 100, 200]), n = pick([10, 20, 50, 100, 200]), In = Ia * n, Rb = Ra / (n - 1), d = Rb < 1 ? 4 : 3;
+  return TB(`Miliampérmetr s rozsahem ${fmt(Ia, 1)} mA a vnitřním odporem ${Ra} Ω má měřit do ${fmt(In, 0)} mA.`, ['Veličina', 'Hodnota'], [['odpor bočníku [Ω]', { v: Rb, tol: Rb * 0.01 }], ['úbytek při plném rozsahu [mV]', { v: Ra * Ia, tol: Ra * Ia * 0.01 }]],
+    al(`n &= \\frac{I_N}{I_A} = \\frac{${tx(In, 0)}}{${tx(Ia, 1)}} = ${n}`, `R_B &= \\frac{R_A}{n - 1} = \\frac{${Ra}}{${n - 1}} = ${tx(Rb, d)}\\unit{Ω}`, `U &= R_A\\cdot I_A = ${Ra}\\cdot${tx(Ia, 1)} = ${tx(Ra * Ia, 0)}\\unit{mV}`));
+});
+add('proud', 0, 2, 'proud-bocnik', () => {
+  const In = pick([50, 100, 200, 500, 1000]), Un = pick([60, 100, 150]), U = +(Un * (0.2 + 0.7 * Math.random())).toFixed(1), I = In * U / Un;
+  return NU(`Bočník ${In} A / ${Un} mV je zapojený v obvodu. Milivoltmetr s rozsahem 200 mV na něm ukazuje ${fmt(U, 1)} mV. Jaký teče proud?`, I, I * 0.01, 'A', al(`I &= I_n\\cdot\\frac{U}{U_n} = ${In}\\cdot\\frac{${tx(U, 1)}}{${Un}} = ${tx(I, 1)}\\unit{A}`) + 'Rozsah milivoltmetru se do výpočtu nedosazuje.');
+});
+add('proud', 0, 3, 'proud-mtp', () => {
+  const I1 = pick([50, 100, 200, 400, 600, 1000]), I2 = pick([1, 5]), i = +(I2 * (0.3 + 0.6 * Math.random())).toFixed(2), I = I1 / I2 * i;
+  return NU(`Měřicí transformátor proudu ${I1} A / ${I2} A má na sekundáru ampérmetr s rozsahem 10 A, který ukazuje ${fmt(i, 2)} A. Jaký je primární proud?`, I, I * 0.005, 'A', al(`p_I &= \\frac{${I1}}{${I2}} = ${tx(I1 / I2, 0)}`, `I_1 &= p_I\\cdot I_2 = ${tx(I1 / I2, 0)}\\cdot${tx(i, 2)} = ${tx(I, 1)}\\unit{A}`));
+});
+add('proud', 0, 2, 'proud-mtp', () => {
+  const N1 = pick([1, 2, 4, 5]), p = pick([20, 40, 80, 100, 200]);
+  return NU(`Transformátor proudu má převod ${p * 5} A / 5 A a primár s ${N1} ${N1 === 1 ? 'závitem' : 'závity'}. Kolik závitů má sekundár?`, N1 * p, 0.5, 'závitů', al(`\\frac{I_1}{I_2} &= \\frac{N_2}{N_1} = ${p}`, `N_2 &= ${p}\\cdot${N1} = ${N1 * p}`) + 'Poměr závitů je opačný než u transformátoru napětí.');
+});
+add('proud', 0, 4, 'proud-mtp', () => cls([['primár je v sérii se zátěží', 'MTP'], ['sekundár se nesmí rozpojit', 'MTP'], ['pracuje téměř nakrátko', 'MTP'], ['jmenovitý sekundár 1 A nebo 5 A', 'MTP'], ['primár je paralelně k obvodu', 'MTN'], ['sekundár se nesmí zkratovat', 'MTN'], ['pracuje téměř naprázdno', 'MTN'], ['jmenovitý sekundár 100 V', 'MTN']],
+  ['MTP', 'MTN'], x => `Měřicí transformátor proudu (MTP), nebo napětí (MTN): <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď vlastnost transformátoru proudu (MTP) nebo napětí (MTN).' }));
+add('proud', 0, 2, 'proud-mtp', () => S('Co se stane, když se za provozu rozpojí sekundár transformátoru proudu?', 'jádro se přesytí a přehřeje a na svorkách vznikne nebezpečné napětí', ['nic, transformátor jen přestane měřit', 'primární proud klesne na nulu', 'sekundárem poteče nebezpečně velký proud', 'převod se zdvojnásobí a přístroj se zničí'], 'Primární proud určuje zátěž a nezmění se. Chybí ale sekundární proud, který by jeho magnetický účinek rušil. Proto se sekundár před odpojením přístroje zkratuje.'));
+add('proud', 0, 3, 'proud-prehled', () => cls([['stejnosměrný proud 300 A bez rozpojení obvodu', 'kleště s Hallovou sondou'], ['stejnosměrný proud akumulátoru, který se nesmí odpojit', 'kleště s Hallovou sondou'], ['střídavý proud 400 A trvale v rozvaděči', 'transformátor proudu'], ['proud vysokonapěťového vedení 50 Hz', 'transformátor proudu'], ['proud 50 pA', 'převodník s operačním zesilovačem'], ['proud fotodiody 20 nA', 'převodník s operačním zesilovačem'], ['stejnosměrný proud 2 A v rozpojitelném obvodu, levně', 'bočník']],
+  ['kleště s Hallovou sondou', 'transformátor proudu', 'převodník s operačním zesilovačem', 'bočník'], x => `Co zvolíš: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď úloze vhodný způsob měření proudu.' }));
+add('proud', 0, 2, 'proud-maly', () => {
+  const [Rf, r] = pick([[1e6, '1 MΩ'], [1e7, '10 MΩ'], [1e8, '100 MΩ'], [1e9, '1 GΩ']]), U = 5 + R(400), I = U / 1000 / Rf, [k, u] = I >= 1e-6 ? [1e6, 'µA'] : I >= 1e-9 ? [1e9, 'nA'] : [1e12, 'pA'];
+  return NU(`Převodník proudu na napětí má ve zpětné vazbě ${r} a na výstupu −${U} mV. Jaký je vstupní proud?`, I * k, I * k * 0.01, u, al(`I_X &= -\\frac{U_2}{R} = \\frac{${tx(U / 1000, 3)}}{10^{${Math.round(lg(Rf))}}} = ${tx(I * k, 2)}\\unit{${u === 'µA' ? '\\mu A' : u}}`));
+});
+add('proud', 0, 2, 'proud-kleste', () => {
+  const n = pick([2, 3, 4, 5, 10]), I = pick([0.3, 0.4, 0.8, 1.2, 1.5]), both = Math.random() < 0.3;
+  return both ? NU(`Klešťový ampérmetr obepíná oba vodiče přívodu spotřebiče, který odebírá ${fmt(I * 5, 1)} A. Kolik přibližně ukáže?`, 0, 0.05, 'A', 'Proudy v obou vodičích jsou stejné a tečou opačně, jejich magnetická pole se odečtou. Do kleští patří jen jeden vodič.')
+    : NU(`Vodič prochází kleštěmi ${n}krát a přístroj na rozsahu 20 A ukazuje ${fmt(I * n, 1)} A. Jaký proud teče vodičem?`, I, I * 0.01, 'A', al(`I &= \\frac{${tx(I * n, 1)}}{${n}} = ${tx(I, 2)}\\unit{A}`));
+});
+add('proud', 0, 2, 'proud-kleste', () => tfPool([
+  ['Klešťový ampérmetr s transformátorem změří stejnosměrný proud.', 0, 'Transformátor přenáší jen střídavý proud, na stejnosměrný je potřeba Hallova sonda.'], ['Rogowského cívka má výstupní napětí přímo úměrné proudu.', 0, 'Napětí je úměrné změně proudu, musí se integrovat.'],
+  ['Hallova sonda v kleštích měří magnetické pole ve vzduchové mezeře jádra.', 1, 'Pole je úměrné proudu ve vodiči.'], ['Bočník se zapojuje do série s ampérmetrem.', 0, 'Zapojuje se paralelně, část proudu teče mimo ampérmetr.'], ['Ampérmetr s převodníkem proudu na napětí má téměř nulový vstupní odpor.', 1, 'Operační zesilovač drží na vstupu téměř nulové napětí.'], ['Transformátor proudu galvanicky oddělí přístroj od měřeného obvodu.', 1, 'Vinutí spojuje jen magnetické pole.']]));
+
+/* ================= power ================= */
+add('vykon', 0, 4, 'vykon-stridavy', () => {
+  const U = pick([24, 110, 230]), I = pick([0.5, 1.5, 2, 4, 6]), [c, s] = pick([[0.8, 0.6], [0.6, 0.8], [0.96, 0.28], [0.28, 0.96]]), ind = Math.random() < 0.5, V = U * I;
+  return TB(`Voltmetr na zátěži ukazuje ${U} V, ampérmetr ${fmt(I, 1)} A. ${ind ? 'Induktivní' : 'Kapacitní'} zátěž má cos φ = ${fmt(c, 2)}. Vypočítej výkony, u jalového uveď znaménko.`, ['Výkon', 'Hodnota'], [['zdánlivý [VA]', { v: V, tol: V * 0.01 }], ['činný [W]', { v: V * c, tol: V * 0.01 }], ['jalový [var]', { v: V * s * (ind ? 1 : -1), tol: V * 0.01 }]],
+    al(`S &= U\\cdot I = ${tx(V, 1)}\\unit{VA}`, `P &= S\\cos\\varphi = ${tx(V * c, 1)}\\unit{W}`, `|Q| &= \\sqrt{S^2 - P^2} = ${tx(V * s, 1)}\\unit{var}`) + `${ind ? 'Induktivní zátěž má jalový výkon kladný.' : 'Kapacitní zátěž má jalový výkon záporný.'}`);
+});
+add('vykon', 0, 3, 'vykon-ucinik', () => {
+  const U = 230, I = pick([1.2, 2.5, 3.6, 5]), l = pick([0.45, 0.55, 0.65, 0.75, 0.85]), P = Math.round(U * I * l), r = P / (U * I);
+  return TB(`Wattmetr ukazuje ${P} W, voltmetr ${U} V, ampérmetr ${fmt(I, 1)} A. Rozsah wattmetru je 2400 W.`, ['Veličina', 'Hodnota'], [['účiník [-]', { v: r, tol: 0.006 }], ['velikost jalového výkonu [var]', { v: U * I * Math.sqrt(1 - r * r), tol: U * I * 0.01 }]],
+    al(`S &= ${U}\\cdot${tx(I, 1)} = ${tx(U * I, 0)}\\unit{VA}`, `\\lambda &= \\frac{P}{S} = \\frac{${P}}{${tx(U * I, 0)}} = ${tx(r, 2)}`, `|Q| &= \\sqrt{S^2 - P^2} = ${tx(U * I * Math.sqrt(1 - r * r), 0)}\\unit{var}`));
+});
+add('vykon', 0, 3, 'vykon-nesinus', () => {
+  const U0 = pick([0, 5, 10]), I0 = pick([0, 0.5, 1]), U1 = pick([20, 50, 100]), I1 = pick([1, 2, 3]), f = pick([[60, 0.5], [0, 1]]), U3 = pick([5, 10]), I5 = pick([0.2, 0.5]), P = U0 * I0 + U1 * I1 * f[1];
+  return NU(`Napětí má stejnosměrnou složku ${U0} V, 1. harmonickou ${U1} V a 3. harmonickou ${U3} V. Proud má stejnosměrnou složku ${fmt(I0, 1)} A, 1. harmonickou ${I1} A s posuvem ${f[0]}° a 5. harmonickou ${fmt(I5, 1)} A. Jaký je činný výkon?`, P, Math.max(P * 0.01, 0.1), 'W',
+    al(`P &= U_0 I_0 + U_1 I_1\\cos\\varphi_1`, `&= ${U0}\\cdot${tx(I0, 1)} + ${U1}\\cdot${I1}\\cdot${tx(f[1], 1)} = ${tx(P, 1)}\\unit{W}`) + 'Třetí harmonická napětí a pátá harmonická proudu mají různý kmitočet, činný výkon nedávají.');
+});
+add('vykon', 0, 3, 'vykon-chyba', () => {
+  const Ur = pick([50, 100, 250]), Ir = pick([1, 2, 5]), a = pick([0.1, 0.2, 0.5]), d = pick([5, 10, 20]), P = +(Ur * Ir * (0.2 + 0.4 * Math.random())).toFixed(1), e = a * P / 100 + d * 0.1;
+  return TB(`Číslicový wattmetr na rozsazích ${Ur} V a ${Ir} A ukazuje ${fmt(P, 1)} W. Chyba je ±(${fmt(a, 1)} % z údaje + ${d} dgt).`, ['Veličina', 'Hodnota'], [['rozsah výkonu [W]', { v: Ur * Ir, tol: 0.1 }], ['chyba [W]', { v: e, tol: e * 0.02 }]],
+    al(`P_R &= ${Ur}\\cdot${Ir} = ${Ur * Ir}\\unit{W}`, `\\Delta_P &= \\frac{${tx(a, 1)}}{100}\\cdot${tx(P, 1)} + ${d}\\cdot0{,}1 = ${tx(e, 2)}\\unit{W}`) + 'Procenta se počítají z údaje, ne z rozsahu. Jeden digit je 0,1 W.');
+});
+add('vykon', 0, 2, 'vykon-chyba', () => {
+  const Ur = pick([60, 120, 240]), Ir = pick([0.5, 1, 5]), c = pick([1, 1, 0.5, 0.2]), m = pick([60, 120]), x = 20 + R(m - 25), C = Ur * Ir * c / m;
+  return NU(`Analogový wattmetr má napěťový rozsah ${Ur} V, proudový ${fmt(Ir, 1)} A, ${c === 1 ? '' : `jmenovitý cos φ = ${fmt(c, 1)}, `}stupnici ${m} dílků a výchylku ${x} dílků. Jaký je výkon?`, C * x, C * x * 0.01, 'W', al(`C_W &= \\frac{U_R\\cdot I_R\\cdot\\cos\\varphi_R}{\\alpha_{max}} = \\frac{${Ur}\\cdot${tx(Ir, 1)}\\cdot${tx(c, 1)}}{${m}} = ${tx(C, 3)}\\unit{W/dílek}`, `P &= C_W\\cdot\\alpha = ${tx(C * x, 1)}\\unit{W}`));
+});
+add('vykon', 0, 3, 'vykon-oprava', () => {
+  const load = Math.random() < 0.5;
+  if (load) { const U = pick([120, 230]), Rw = pick([20, 30, 40, 50]), P = pick([20, 35, 50, 80]), d = U * U / Rw / 1000;
+    return NU(`Wattmetr s napěťovou částí u zátěže ukazuje ${P} W při ${U} V a 1 A. Napěťová část má ${Rw} kΩ, proudová 0,05 Ω, voltmetr má zanedbatelnou spotřebu. Jaký je výkon zátěže?`, P - d, 0.06, 'W', al(`\\Delta_M &= \\frac{U^2}{R_{WU}} = \\frac{${U}^2}{${Rw}\\cdot10^3} = ${tx(d, 2)}\\unit{W}`, `P_X &= P_W - \\Delta_M = ${tx(P - d, 2)}\\unit{W}`) + 'V tomto zapojení se odečítá spotřeba napěťové části, odpor proudové části se nepoužije.') }
+  const I = pick([2, 4, 5]), r = pick([0.05, 0.1]), ra = pick([0.02, 0.05]), P = pick([100, 150, 400]), d = (r + ra) * I * I;
+  return NU(`Wattmetr s napěťovou částí u zdroje ukazuje ${P} W při 230 V a ${I} A. Proudová část má ${fmt(r, 2)} Ω, ampérmetr ${fmt(ra, 2)} Ω, napěťová část 40 kΩ. Jaký je výkon zátěže?`, P - d, 0.06, 'W', al(`\\Delta_M &= (R_{WI} + R_A)\\,I^2 = ${tx(r + ra, 2)}\\cdot${I}^2 = ${tx(d, 2)}\\unit{W}`, `P_X &= P_W - \\Delta_M = ${tx(P - d, 2)}\\unit{W}`) + 'V tomto zapojení se odečítá spotřeba proudové části a ampérmetru.');
+});
+add('vykon', 0, 3, 'vykon-tri', () => {
+  const Rr = pick([10, 20, 50, 100]), a = pick([100, 120, 150]), b = pick([80, 110, 140]), c = pick([0.3, 0.5, 0.7, 0.9]), U = Math.round(Math.sqrt(a * a + b * b + 2 * a * b * c)), P = (U * U - a * a - b * b) / 2 / Rr;
+  return NU(`Metoda tří voltmetrů: v sérii se zátěží je odpor ${Rr} Ω. Celkové napětí je ${U} V, na odporu ${a} V a na zátěži ${b} V. Jaký činný výkon má zátěž?`, P, P * 0.01, 'W', al(`P &= \\frac{U^2 - U_R^2 - U_Z^2}{2R} = \\frac{${U}^2 - ${a}^2 - ${b}^2}{2\\cdot${Rr}} = ${tx(P, 1)}\\unit{W}`));
+});
+const WAT = ['převodníky u a i', 'násobička', 'střední hodnota', 'displej'];
+add('vykon', 0, 2, 'vykon-wattmetr', () => { const i = R(3);
+  return S(`Který blok průchozího wattmetru chybí? ${WAT.map((b, j) => j === i ? '<b>?</b>' : b).join(' → ')}`, WAT[i], ['sčítačka', 'směšovač', 'fázový závěs', 'pásmová zádrž', 'čítač'], 'Činný výkon je střední hodnota součinu okamžitého napětí a proudu.') });
+add('vykon', 0, 2, 'vykon-wattmetr', () => cls([['zapojuje se mezi zdroj a zátěž', 'průchozí'], ['hodí se pro energetiku a 50 Hz', 'průchozí'], ['výkon se spotřebuje v odporu wattmetru', 'pohlcovací'], ['určí výkon z oteplení zatěžovacího odporu', 'pohlcovací'], ['používá se na konci koaxiálního vedení', 'pohlcovací']], ['průchozí', 'pohlcovací'], x => `Který wattmetr: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď vlastnost wattmetru.' }));
+add('vykon', 0, 2, 'vykon-zapojeni', () => S('Proč se k wattmetru připojuje i ampérmetr a voltmetr?', ['při malém účiníku není z údaje wattmetru vidět přetížení', 'proud nebo napětí může překročit rozsah, i když je výkon malý'], ['bez nich wattmetr neukáže činný výkon', 'aby se odstranila chyba metody', 'aby se zvětšil rozsah wattmetru', 'aby wattmetr měřil i jalový výkon'], 'Údaj wattmetru závisí i na cos φ. Obvody pro proud a napětí mají vlastní rozsahy, které se nesmějí překročit.'));
+add('vykon', 0, 2, 'vykon-jalovy', () => tfPool([
+  ['Jalový výkon se udává ve wattech.', 0, 'Jednotkou je var, watt patří činnému výkonu.'], ['Induktivní zátěž má kladný jalový výkon.', 1, 'Proud je zpožděný za napětím, φ je kladné.'], ['Wattmetr s napětím posunutým o 90° ukazuje jalový výkon.', 1, 'cos(φ − 90°) = sin φ.'],
+  ['Z údajů wattmetru, voltmetru a ampérmetru jde určit i znaménko jalového výkonu.', 0, 'Výpočet dá jen velikost.'], ['Zdánlivý výkon se měří přímo wattmetrem.', 0, 'Počítá se z efektivního napětí a proudu.'], ['Čistě kapacitní zátěž má nulový činný výkon.', 1, 'φ = −90°, cos φ = 0.'], ['Účiník se rovná cos φ i pro nesinusový proud.', 0, 'Obecně je účiník P/S, cos φ platí jen pro sinusové napětí i proud.']]));
 
 }

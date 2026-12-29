@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -80,7 +80,20 @@ Studovna.guide = {
     ['faze', 0, "Jak se určí fázový posuv z času?", "\\( \\varphi = \\Delta t/T\\cdot360^\\circ \\), signály musí mít stejný kmitočet."],
     ['faze', 0, "Jak se určí fázový posuv z elipsy?", "\\( \\sin\\varphi = Y_0/Y_m \\). Nakloněná doleva: \\( 180^\\circ - \\arcsin(Y_0/Y_m) \\)."],
     ['faze', 0, "Jak měří fázový posuv čítač?", "\\( \\varphi = N_{\\Delta t}/N_T\\cdot360^\\circ \\): impulzy za posun dělené impulzy za periodu."],
-    ['faze', 0, "Proč čítač neměří dobře fázi na vysokých kmitočtech?", "Za periodu se napočítá málo impulzů, jeden impulz pak odpovídá velkému úhlu."]
+    ['faze', 0, "Proč čítač neměří dobře fázi na vysokých kmitočtech?", "Za periodu se napočítá málo impulzů, jeden impulz pak odpovídá velkému úhlu."],
+    ['proud', 0, "Jak se vypočítá bočník?", "\\( R_B = R_A/(n-1) \\), kde \\( n = I_N/I_A \\). Zapojuje se paralelně k ampérmetru."],
+    ['proud', 0, "Proč se nesmí rozpojit sekundár transformátoru proudu?", "Celý primární proud by magnetoval jádro: přehřátí a nebezpečné napětí na svorkách."],
+    ['proud', 0, "Jaký je převod transformátoru proudu?", "\\( p_I = I_1/I_2 = N_2/N_1 \\)."],
+    ['proud', 0, "Čím změřit velký stejnosměrný proud bez rozpojení obvodu?", "Kleštěmi s Hallovou sondou."],
+    ['proud', 0, "Jak se měří velmi malý proud?", "Převodníkem proudu na napětí s operačním zesilovačem, \\( U_2 = -R I_X \\)."],
+    ['vykon', 0, "Jaké jsou vztahy a jednotky činného, jalového a zdánlivého výkonu?", "\\( P = UI\\cos\\varphi \\) [W], \\( Q = UI\\sin\\varphi \\) [var], \\( S = UI \\) [VA], \\( S^2 = P^2 + Q^2 \\)."],
+    ['vykon', 0, "Co je účiník?", "\\( \\lambda = P/S \\), pro sinusové průběhy \\( \\cos\\varphi \\)."],
+    ['vykon', 0, "Z jakých bloků se skládá wattmetr?", "Úprava napětí, převodník proudu na napětí, násobička, střední hodnota, displej."],
+    ['vykon', 0, "Proč se k wattmetru zapojuje ampérmetr a voltmetr?", "Přetížení proudové nebo napěťové části není z údaje wattmetru vidět."],
+    ['vykon', 0, "Které zapojení wattmetru patří k malé impedanci zátěže?", "Napěťová část u zátěže. Odečítá se spotřeba napěťové části a voltmetru."],
+    ['vykon', 0, "Jak se určí rozsah wattmetru?", "\\( P_R = U_R\\cdot I_R \\), u analogového krát jmenovitý \\( \\cos\\varphi_R \\)."],
+    ['vykon', 0, "Jak měří jalový výkon wattmetr?", "Napěťová část dostane napětí posunuté o 90°."],
+    ['vykon', 0, "Kdy použít tři voltmetry a kdy tři ampérmetry?", "Tři voltmetry pro malou, tři ampérmetry pro velkou impedanci zátěže, vždy pro malé výkony."]
   ]
 };
 
@@ -494,6 +507,22 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
       $('#phOut').innerHTML = `Δt = ${nv(v.p / 360, 3)} T, Y<sub>0</sub> = ${nv(Y0, 2)} dílku, Y<sub>m</sub> = 3 dílky`;
     };
     const v = S.ui.controls(c, [{ id: 'p', label: 'Zpoždění u2', min: 0, max: 180, step: 1, value: 30, unit: '°', int: true }], draw);
+    draw();
+  }
+}
+
+
+/* power: instantaneous u, i and p for a phase shift */
+{ const c = $('#pwCtl');
+  if (c) {
+    const X = S.linspace(0, 40, 401), w = 2 * Math.PI / 20, x = { label: 't [ms]', min: 0, max: 40, step: 10 };
+    const draw = () => {
+      const f = v.f * Math.PI / 180, u = t => 230 * Math.SQRT2 * Math.sin(w * t), i = t => 2 * Math.SQRT2 * Math.sin(w * t - f), P = 460 * Math.cos(f);
+      S.plot($('#pwU'), { h: 210, left: 62, legend: true, tip: false, x, y: { label: 'u [V], 100·i [A]', min: -400, max: 400, step: 200 }, series: [{ data: X.map(t => [t, u(t)]), c: 1, label: 'napětí u' }, { data: X.map(t => [t, 100 * i(t)]), c: 2, label: 'proud i (stokrát zvětšený)' }] });
+      S.plot($('#pwP'), { h: 240, left: 62, tip: false, x, y: { label: 'p [W]', min: -500, max: 1000, step: 250 }, series: [{ data: X.map(t => [t, u(t) * i(t)]), c: 3 }], lines: [{ y: P, c: 2 }] });
+      $('#pwOut').innerHTML = `P = ${nv(P, 0, { w: 3 })} W, Q = ${nv(460 * Math.sin(f), 0, { sign: true, w: 4 })} var, S = 460 VA`;
+    };
+    const v = S.ui.controls(c, [{ id: 'f', label: 'Fázový posuv', min: -90, max: 90, step: 5, value: 45, unit: '°', int: true }], draw);
     draw();
   }
 }

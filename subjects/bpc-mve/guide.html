@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a> a <a href="#faze">Fázový posuv</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a> a <a href="#vykon">Výkon</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -1383,6 +1383,210 @@
 <li>\( \varphi = \Delta t/T\cdot360^\circ \), oba signály musí mít stejný kmitočet.</li>
 <li>Elipsa: \( \sin\varphi = Y_0/Y_m \), nakloněná doleva znamená víc než 90°.</li>
 <li>Čítač: \( \varphi = N_{\Delta t}/N_T\cdot360^\circ \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 13. PROUD ===================== -->
+<section id="proud" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 8 (měření proudu, bočník, měřicí transformátor proudu). Příklady vlastní, doplněn bočník se jmenovitým napětím, provlékání vodiče kleštěmi a Rogowského cívka.</span></div>
+<h2>Proud se nejčastěji měří jako úbytek napětí na známém odporu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Ampérmetr se zapojuje do série a má mít co nejmenší odpor. Metoda se volí podle velikosti proudu.
+<dl><dt>Malý</dt><dd>Převodník proudu na napětí s operačním zesilovačem.</dd>
+<dt>Běžný</dt><dd>Úbytek na bočníku.</dd>
+<dt>Velký</dt><dd>Měřicí transformátor proudu (střídavý), Hallova sonda (i stejnosměrný).</dd></dl></div>
+
+<h3 id="proud-prehled">Každý způsob má jiný rozsah a přesnost</h3>
+<p>Porovnání pro <b>stejnosměrný</b> proud:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Ampérmetr</th><th>Rozsah</th><th>Chyba</th><th>Úbytek napětí</th></tr></thead><tbody>
+<tr><td><b>analogový s bočníkem</b></td><td>mA až A</td><td>jednotky %</td><td>10 až 100 mV</td></tr>
+<tr><td><b>s převodníkem proudu na napětí</b></td><td>nA až mA</td><td>0,01 až 0,1 %</td><td>pod 100 mV</td></tr>
+<tr><td><b>číslicový multimetr</b></td><td>µA až A</td><td>0,1 až 1 %</td><td>pod 200 mV</td></tr>
+<tr><td><b>s Hallovou sondou</b></td><td>A až kA</td><td>jednotky %</td><td>téměř nulový, bez kontaktu</td></tr>
+</tbody></table></div>
+<p>Vnitřní odpor ampérmetru \( R_A \) bývá 0,01 až 10 Ω. Ampérmetr spotřebuje výkon \( P_A = R_A\cdot I^2 \) a způsobí <a href="#chyba-metody-odpory">chybu metody</a>.</p>
+
+<h3 id="proud-bocnik">Bočník odvede část proudu mimo ampérmetr</h3>
+<svg class="sch" viewBox="0 0 400 170" style="width:100%;max-width:500px" role="img" aria-label="Bočník zapojený paralelně k ampérmetru"><path class="sch-w" d="M40 60H180M220 60H360M110 60V125H180M220 125H290V60"/><use href="#sch-term" x="40" y="60"/><use href="#sch-term" x="360" y="60"/><use href="#sch-meter" x="180" y="60" transform="rotate(-90 180 60)"/><text x="200" y="65" text-anchor="middle">A</text><use href="#sch-res" class="hot" x="180" y="125" transform="rotate(-90 180 125)"/><g class="sch-n"><circle cx="110" cy="60" r="2.6"/><circle cx="290" cy="60" r="2.6"/><path d="M82 60L72 56V64Z"/><path d="M152 60L142 56V64Z"/><path d="M152 125L142 121V129Z"/></g><text x="76" y="48" text-anchor="middle">I<tspan dy="3" font-size="11">N</tspan></text><text x="146" y="48" text-anchor="middle">I<tspan dy="3" font-size="11">A</tspan></text><text x="146" y="113" text-anchor="middle">I<tspan dy="3" font-size="11">B</tspan></text><text class="sch-tag" x="200" y="34" text-anchor="middle">R<tspan dy="3" font-size="11">A</tspan></text><text class="sch-tag" x="200" y="152" text-anchor="middle">R<tspan dy="3" font-size="11">B</tspan></text></svg>
+<p>Na obou větvích je stejné napětí, proto</p>
+\[ R_B = \frac{R_A}{n - 1} \qquad n = \frac{I_N}{I_A} \]
+<p>\( I_N \) je nový rozsah a \( I_A \) původní rozsah, oba ve stejné jednotce. \( R_A \) je vnitřní odpor ampérmetru, \( R_B \) vyjde ve stejné jednotce. \( n \) je bez jednotky a říká, kolikrát se rozsah zvětší.</p>
+<div class="box example"><p>Ampérmetr má rozsah 2 mA a \( R_A = 50\unit{Ω} \). Má měřit do 1 A.</p>
+<ol class="steps">
+<li>Zvětšení rozsahu:
+\[ n = \frac{I_N}{I_A} = \frac{1000}{2} = 500 \]</li>
+<li>Odpor bočníku:
+\[ R_B = \frac{R_A}{n-1} = \frac{50}{499} = 0{,}1002\unit{Ω} \]</li>
+<li>Úbytek napětí při plném rozsahu:
+\[ U = R_A\cdot I_A = 50\cdot0{,}002 = 0{,}1\unit{V} \]</li>
+<li>Ztrátový výkon bočníku:
+\[ \begin{aligned} P_B &= U\cdot(I_N - I_A) \\[10pt] &= 0{,}1\cdot0{,}998 = 0{,}0998\unit{W} \end{aligned} \]</li>
+</ol></div>
+<p>Do 10 A bývá bočník uvnitř přístroje, pro 10 A až 1 kA je samostatný. V multimetrech se používá <b>Ayrtonův bočník</b>, řada rezistorů s odbočkami pro jednotlivé rozsahy.</p>
+<p>Samostatný bočník má místo odporu uvedený jmenovitý proud a napětí, například 100 A / 60 mV. Měřený proud je</p>
+\[ I = I_n\cdot\frac{U}{U_n} \]
+<p>Při úbytku 42 mV tedy \( I = 100\cdot42/60 = 70\unit{A} \). \( U \) a \( U_n \) dosaď ve stejné jednotce.</p>
+
+<h3 id="proud-mtp">Sekundár transformátoru proudu se nesmí rozpojit</h3>
+<svg class="sch" viewBox="0 0 390 215" style="width:100%;max-width:490px" role="img" aria-label="Primár měřicího transformátoru proudu v sérii se zátěží, na sekundáru ampérmetr"><path class="sch-w" d="M50 95V45H180V55M180 95V115M180 155V185H50V135M210 55V45H310V55M310 95V105H210V95"/><use href="#sch-acsrc" x="50" y="95"/><use href="#sch-xfmr" class="hot" x="180" y="55"/><use href="#sch-res" x="180" y="115"/><use href="#sch-meter" x="310" y="55"/><text x="310" y="80" text-anchor="middle">A</text><g class="sch-n"><path d="M122 45L112 41V49Z"/><path d="M266 45L256 41V49Z"/></g><text x="116" y="34" text-anchor="middle">I<tspan dy="3" font-size="11">1</tspan></text><text x="260" y="34" text-anchor="middle">I<tspan dy="3" font-size="11">2</tspan></text><text x="168" y="80" text-anchor="end">N<tspan dy="3" font-size="11">1</tspan></text><text x="222" y="80">N<tspan dy="3" font-size="11">2</tspan></text><text class="sch-note" x="170" y="61" text-anchor="end">K</text><text class="sch-note" x="170" y="102" text-anchor="end">L</text><text class="sch-note" x="220" y="61">k</text><text class="sch-note" x="220" y="98">l</text><text x="194" y="140">zátěž</text></svg>
+\[ p_I = \frac{I_1}{I_2} = \frac{N_2}{N_1} \]
+<p>\( p_I \) je převod, \( I_1 \) primární a \( I_2 \) sekundární proud, \( N_1 \) a \( N_2 \) počty závitů. Poměr závitů je opačný než u transformátoru napětí. Primár je <b>v sérii</b> se zátěží, na sekundár se připojí ampérmetr. Jmenovitý sekundární proud bývá 1 A nebo 5 A.</p>
+<div class="box example"><p>Transformátor 200 A / 5 A, ampérmetr na sekundáru ukazuje 3,42 A:</p>
+\[ \begin{aligned} p_I &= \frac{200}{5} = 40 \\[10pt] I_1 &= p_I\cdot I_2 = 40\cdot3{,}42 = 136{,}8\unit{A} \end{aligned} \]</div>
+<div class="box warning"><p>Transformátor proudu pracuje téměř <b>nakrátko</b>. Teče-li primárem proud, <b>sekundár se nesmí rozpojit</b>: celý primární proud by magnetoval jádro, jádro by se přehřálo a na rozpojených svorkách by vzniklo nebezpečné napětí. Před odpojením ampérmetru se sekundár zkratuje.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Transformátor napětí (MTN)</th><th>Transformátor proudu (MTP)</th></tr></thead><tbody>
+<tr><td>primár</td><td>paralelně k obvodu</td><td>v sérii se zátěží</td></tr>
+<tr><td>převod</td><td>\( U_1/U_2 = N_1/N_2 \)</td><td>\( I_1/I_2 = N_2/N_1 \)</td></tr>
+<tr><td>pracuje</td><td>téměř naprázdno</td><td>téměř nakrátko</td></tr>
+<tr><td>zakázaný stav</td><td>zkrat sekundáru</td><td>rozpojený sekundár</td></tr>
+<tr><td>obvyklý sekundár</td><td>100 V</td><td>1 A nebo 5 A</td></tr>
+</tbody></table></div>
+<p>Oba měří jen střídavě a galvanicky oddělí přístroj. Skutečný transformátor má <b>chybu převodu</b> (velikosti) a <b>chybu úhlu</b> (fáze). Příčinou jsou rozptylové indukčnosti, magnetizace jádra a ztráty v železe.</p>
+<details><summary>Parametry transformátoru proudu</summary><div><ul>
+<li><b>Jmenovité proudy</b>, primární 0,5 A až 7500 A, sekundární 1 A nebo 5 A.</li>
+<li><b>Dovolená zátěž</b> sekundáru, dá se zadat i výkonem.</li>
+<li><b>Třída přesnosti</b> a <b>kmitočtový rozsah</b> (podle konstrukce 10 Hz až 100 kHz).</li>
+<li><b>Dynamický proud:</b> největší amplituda zkratového proudu, kterou vydrží mechanicky.</li>
+<li><b>Tepelný proud:</b> efektivní hodnota, kterou vydrží 1 sekundu.</li>
+<li><b>Nadproudové číslo:</b> násobek jmenovitého proudu, při kterém chyba převodu dosáhne 10 %.</li>
+</ul></div></details>
+
+<h3 id="proud-kleste">Kleště měří bez rozpojení obvodu</h3>
+<div class="g2">
+<div class="card"><h4>Kleště s transformátorem</h4><ul><li>vodič v kleštích je primár s jedním závitem</li><li>jen střídavý proud, užší kmitočtový rozsah</li><li>jednoduché a levné</li></ul></div>
+<div class="card"><h4>Kleště s Hallovou sondou</h4><ul><li>sonda je ve vzduchové mezeře jádra</li><li>stejnosměrný i střídavý proud do desítek kHz</li><li>napětí je přímo úměrné proudu</li></ul></div>
+</div>
+<p>V <b>Hallově sondě</b> prochází polovodičovou destičkou proud \( I_C \). V magnetickém poli vznikne na jejích bočních hranách napětí</p>
+\[ U_H = \frac{R_H\cdot I_C\cdot B}{d} \]
+<p>\( R_H \) je Hallova konstanta materiálu [m³/C], \( I_C \) proud destičkou [A], \( B \) magnetická indukce [T] a \( d \) tloušťka destičky [m]. Napětí vyjde ve voltech.</p>
+<div class="box tip"><p>Do kleští patří <b>jen jeden vodič</b>. Při sevření přívodu i zpětného vodiče se pole odečtou a údaj je téměř nulový. Malý proud změříš přesněji, když vodič provlékneš vícekrát a údaj vydělíš počtem průchodů.</p></div>
+<p><b>Rogowského cívka</b> je ohebná cívka bez železného jádra, která obepne vodič. Její napětí je úměrné <b>změně</b> proudu, proto se musí integrovat. Bez jádra nenastane přesycení, proto se hodí pro velké střídavé proudy.</p>
+
+<h3 id="proud-maly">Velmi malý proud převede na napětí operační zesilovač</h3>
+<svg class="sch" viewBox="0 0 370 150" style="width:100%;max-width:460px" role="img" aria-label="Převodník proudu na napětí s operačním zesilovačem"><path class="sch-w" d="M40 75H150M120 75V35H155M195 35H230V90M202 90H320M150 105H130V115"/><use href="#sch-term" x="40" y="75"/><use href="#sch-term" x="320" y="90"/><use href="#sch-opamp" x="150" y="90"/><use href="#sch-res" class="hot" x="155" y="35" transform="rotate(-90 155 35)"/><use href="#sch-gnd" x="130" y="115"/><g class="sch-n"><circle cx="120" cy="75" r="2.6"/><circle cx="230" cy="90" r="2.6"/><path d="M86 75L76 71V79Z"/></g><text x="80" y="63" text-anchor="middle">I<tspan dy="3" font-size="11">X</tspan></text><text class="sch-tag" x="175" y="20" text-anchor="middle">R</text><text x="320" y="78" text-anchor="middle">U<tspan dy="3" font-size="11">2</tspan></text></svg>
+\[ U_2 = -R\cdot I_X \]
+<p>Celý měřený proud teče rezistorem \( R \). Vstup zesilovače má téměř nulové napětí, vstupní odpor ampérmetru se proto blíží nule a měřený obvod se téměř neovlivní.</p>
+<div class="box example"><p>Proud 25 pA a \( R = 1\unit{GΩ} \):</p>
+\[ U_2 = -10^9\cdot25\cdot10^{-12} = -25\unit{mV} \]</div>
+<p>Při měření malých proudů vadí svodové proudy izolací, šum, parazitní kapacity a vstupní proud zesilovače.</p>
+<ul class="take">
+<li>Bočník: \( R_B = R_A/(n-1) \), zapojuje se paralelně k ampérmetru.</li>
+<li>Transformátor proudu: primár v sérii, sekundár nikdy nerozpojit, jen střídavý proud.</li>
+<li>Stejnosměrný proud bez rozpojení obvodu měří Hallova sonda.</li>
+<li>Malý proud měří převodník proudu na napětí, \( U_2 = -R I_X \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 14. VÝKON ===================== -->
+<section id="vykon" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 8 (výkon, wattmetry, jednofázová síť). Příklady vlastní, doplněny vztahy pro metodu tří voltmetrů a tří ampérmetrů a konstanta analogového wattmetru.</span></div>
+<h2>Činný výkon je střední hodnota součinu napětí a proudu</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> U stejnosměrného proudu stačí vynásobit napětí a proud. U střídavého záleží i na fázovém posuvu, proto se používá wattmetr.
+<dl><dt>Činný P</dt><dd>Výkon, který se skutečně spotřebuje [W].</dd>
+<dt>Jalový Q</dt><dd>Výkon, který se přelévá mezi zdrojem a zátěží [var].</dd>
+<dt>Zdánlivý S</dt><dd>Součin efektivních hodnot, zatěžuje zdroj a vedení [VA].</dd></dl></div>
+
+<h3 id="vykon-ss">Stejnosměrný výkon se vypočítá z voltmetru a ampérmetru</h3>
+\[ P = U\cdot I \]
+<p>\( U \) dosaď ve voltech, \( I \) v ampérech, \( P \) vyjde ve wattech. Jeden z přístrojů měří vždy i spotřebu druhého. Obě zapojení a oprava jsou v kapitole <a href="#chyba-metody-vykon">Chyba metody</a>.</p>
+
+<h3 id="vykon-stridavy">Fázový posuv zmenší činný výkon</h3>
+<p>Okamžitý výkon je \( p(t) = u(t)\cdot i(t) \). Je-li mezi napětím a proudem posuv \( \varphi \), je část periody záporný a energie se vrací do zdroje.</p>
+<div class="card"><h4>Interaktivně: vliv fázového posuvu</h4>
+<p>\( U = 230\unit{V} \), \( I = 2\unit{A} \). Kladný úhel znamená, že proud je zpožděný (induktivní zátěž). Čárkovaná čára je střední hodnota, tedy činný výkon.</p>
+<div id="pwCtl"></div><div id="pwU"></div><div id="pwP"></div><p class="out" id="pwOut" aria-live="polite"></p></div>
+<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Výkon</th><th>Pro sinus</th><th>Jednotka</th><th>Význam</th></tr></thead><tbody>
+<tr><td><b>činný</b></td><td>\( P = U I\cos\varphi \)</td><td>W</td><td>mění se v teplo, práci, světlo</td></tr>
+<tr><td><b>jalový</b></td><td>\( Q = U I\sin\varphi \)</td><td>var</td><td>vytváří a ruší elektrické a magnetické pole</td></tr>
+<tr><td><b>zdánlivý</b></td><td>\( S = U I \)</td><td>VA</td><td>zatížení zdroje a vedení</td></tr>
+</tbody></table></div>
+\[ S^2 = P^2 + Q^2 \]
+<p>\( U \) a \( I \) jsou vždy efektivní hodnoty. Induktivní zátěž má \( Q \) kladný, kapacitní záporný.</p>
+<div class="box example"><p>Motor na 230 V odebírá 4 A, proud je zpožděný o 36,9°:</p>
+\[ \begin{aligned} S &= U\cdot I = 230\cdot4 = 920\unit{VA} \\[10pt] P &= S\cdot\cos\varphi = 920\cdot0{,}8 = 736\unit{W} \\[10pt] Q &= S\cdot\sin\varphi = 920\cdot0{,}6 = 552\unit{var} \end{aligned} \]</div>
+<h4 id="vykon-ucinik">Účiník</h4>
+\[ \lambda = \frac{P}{S} \]
+<p><b>Účiník</b> \( \lambda \) (Power Factor, PF) udává, jaká část zdánlivého výkonu je činná. Je bez jednotky, od 0 do 1. Pro sinusové napětí i proud je \( \lambda = \cos\varphi \). Malý účiník znamená velký proud ve vedení při stejném činném výkonu.</p>
+<h4 id="vykon-nesinus">Nesinusové průběhy</h4>
+<p>Činný výkon dávají jen složky <b>stejného kmitočtu</b>:</p>
+\[ P = U_0 I_0 + \sum_{k=1}^{n} U_k I_k\cos\varphi_k \]
+<p>\( U_0 \), \( I_0 \) jsou stejnosměrné složky, \( U_k \), \( I_k \) efektivní hodnoty k-té harmonické a \( \varphi_k \) jejich posuv.</p>
+<div class="box example"><p>Napětí má složky 10 V (ss), 20 V (1. harm.), 5 V (3. harm.). Proud 1 A, 2 A s posuvem 60° a 0,5 A s posuvem 0°.</p>
+<ol class="steps">
+<li>Činný výkon:
+\[ \begin{aligned} P &= 10\cdot1 + 20\cdot2\cdot\cos60^\circ \\ &\quad + 5\cdot0{,}5\cdot\cos0^\circ \\[10pt] &= 10 + 20 + 2{,}5 = 32{,}5\unit{W} \end{aligned} \]</li>
+<li>Efektivní hodnoty celých průběhů:
+\[ \begin{aligned} U &= \sqrt{10^2 + 20^2 + 5^2} = 22{,}9\unit{V} \\[10pt] I &= \sqrt{1^2 + 2^2 + 0{,}5^2} = 2{,}29\unit{A} \end{aligned} \]</li>
+<li>Zdánlivý výkon a účiník:
+\[ \begin{aligned} S &= U\cdot I = 52{,}5\unit{VA} \\[10pt] \lambda &= \frac{P}{S} = \frac{32{,}5}{52{,}5} = 0{,}62 \end{aligned} \]</li>
+</ol></div>
+
+<h3 id="vykon-wattmetr">Wattmetr násobí okamžité hodnoty a průměruje</h3>
+<div class="dg-wide" data-blocks='{"w":960,"h":220,"alt":"Blokové schéma průchozího wattmetru","nodes":{"u":{"x":16,"y":60,"t":"io","label":"u(t)"},"i":{"x":16,"y":165,"t":"io","label":"i(t)"},"a":{"x":170,"y":60,"label":"úprava napětí"},"b":{"x":170,"y":165,"label":"převodník I / U"},"m":{"x":390,"y":60,"label":"násobička","hot":true},"s":{"x":605,"y":60,"label":"střední hodnota"},"d":{"x":820,"y":60,"label":"displej"}},"edges":[["u","a"],["i","b"],["a","m"],["b","m",{"via":[[390,165]]}],["m","s"],["s","d"]]}'></div>
+<ul>
+<li><b>Úprava napětí:</b> dělič, transformátor nebo zesilovač.</li>
+<li><b>Převodník I / U:</b> bočník, transformátor proudu s rezistorem, Hallova sonda nebo převodník s operačním zesilovačem.</li>
+<li><b>Násobička:</b> analogová (modulační, Hallova), nebo číslicová. U číslicového zpracování jsou za úpravou dva A/D převodníky a násobí procesor.</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Wattmetr</th><th>Zapojení</th><th>Použití</th></tr></thead><tbody>
+<tr><td><b>průchozí</b></td><td>mezi zdroj a zátěž, výkon jím prochází do zátěže</td><td>energetika, nízké kmitočty</td></tr>
+<tr><td><b>pohlcovací</b></td><td>na konec, výkon se spotřebuje v jeho odporu \( R_Z \)</td><td>vysoké kmitočty, od kHz do desítek MHz i výš</td></tr>
+</tbody></table></div>
+<p>Pohlcovací wattmetr určí výkon z napětí, \( P = U^2/R_Z \), nebo z oteplení odporu.</p>
+
+<h3 id="vykon-zapojeni">Proudové svorky do série, napěťové paralelně</h3>
+<p>Hvězdička označuje začátek proudové a napěťové části. Proudová část má hvězdičku ke zdroji. Napěťová část se hvězdičkou připojí na vodič, ve kterém je proudová část. Přehození jedné z nich změní znaménko údaje.</p>
+<div class="g2">
+<div class="card"><h4>Napěťová část u zátěže</h4><svg class="sch" viewBox="0 0 430 200" style="width:100%;max-width:520px" role="img" aria-label="Wattmetr s ampérmetrem a voltmetrem, napěťová část připojená u zátěže"><path class="sch-w" d="M40 90V60H130M170 60H200M240 60H360V90M360 130V165H40V130M220 40V22H262V60M220 80V165M300 60V90M300 130V165"/><use href="#sch-acsrc" x="40" y="90"/><use href="#sch-meter" x="130" y="60" transform="rotate(-90 130 60)"/><text x="150" y="65" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="200" y="60"/><text x="220" y="65" text-anchor="middle">W</text><use href="#sch-meter" x="300" y="90"/><text x="300" y="115" text-anchor="middle">V</text><use href="#sch-res" x="360" y="90"/><g class="sch-n"><circle cx="262" cy="60" r="2.6"/><circle cx="300" cy="60" r="2.6"/><circle cx="300" cy="165" r="2.6"/><circle cx="220" cy="165" r="2.6"/></g><text x="374" y="115">zátěž</text></svg><p>Wattmetr měří navíc spotřebu své napěťové části a voltmetru. Vhodné pro <b>malou impedanci</b> zátěže.</p></div>
+<div class="card"><h4>Napěťová část u zdroje</h4><svg class="sch" viewBox="0 0 430 200" style="width:100%;max-width:520px" role="img" aria-label="Wattmetr s ampérmetrem a voltmetrem, napěťová část připojená u zdroje"><path class="sch-w" d="M40 90V60H130M170 60H200M240 60H360V90M360 130V165H40V130M220 40V22H95V60M220 80V165M95 60V90M95 130V165"/><use href="#sch-acsrc" x="40" y="90"/><use href="#sch-meter" x="130" y="60" transform="rotate(-90 130 60)"/><text x="150" y="65" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="200" y="60"/><text x="220" y="65" text-anchor="middle">W</text><use href="#sch-meter" x="95" y="90"/><text x="95" y="115" text-anchor="middle">V</text><use href="#sch-res" x="360" y="90"/><g class="sch-n"><circle cx="95" cy="60" r="2.6"/><circle cx="95" cy="165" r="2.6"/><circle cx="220" cy="165" r="2.6"/></g><text x="374" y="115">zátěž</text></svg><p>Wattmetr měří navíc spotřebu své proudové části a ampérmetru. Vhodné pro <b>velkou impedanci</b> zátěže.</p></div>
+</div>
+<p>Ampérmetr a voltmetr se připojují proto, že z údaje wattmetru <b>není vidět přetížení</b>. Při malém účiníku je výkon malý, i když proud nebo napětí překročí rozsah.</p>
+<h4 id="vykon-oprava">Oprava o spotřebu přístrojů</h4>
+\[ \begin{aligned} \text{u zátěže: } P_X &= P_W - \frac{U^2}{R_{WU}} - \frac{U^2}{R_V} \\[10pt] \text{u zdroje: } P_X &= P_W - (R_{WI} + R_A)\,I^2 \end{aligned} \]
+<p>\( P_W \) je údaj wattmetru, \( R_{WU} \) odpor jeho napěťové části, \( R_{WI} \) odpor proudové části, \( R_V \) a \( R_A \) odpory voltmetru a ampérmetru. Odpory dosaď v ohmech.</p>
+<div class="box example"><p>Napěťová část u zátěže, \( P_W = 60{,}0\unit{W} \), \( U = 230\unit{V} \), \( R_{WU} = 40\unit{kΩ} \), \( R_V = 10\unit{MΩ} \):</p>
+\[ \begin{aligned} \Delta_M &= \frac{230^2}{40\cdot10^3} + \frac{230^2}{10\cdot10^6} \\[10pt] &= 1{,}32 + 0{,}005 = 1{,}33\unit{W} \\[10pt] P_X &= P_W - \Delta_M \\[10pt] &= 60{,}0 - 1{,}33 = 58{,}7\unit{W} \end{aligned} \]</div>
+
+<h3 id="vykon-chyba">Rozsah wattmetru je součin rozsahů napětí a proudu</h3>
+\[ P_R = U_R\cdot I_R \]
+<div class="box example"><p>Číslicový wattmetr na rozsazích 100 V a 2 A ukazuje 85,00 W. Chyba je ±⁠(0,2 % z údaje + 10 dgt).</p>
+<ol class="steps">
+<li>Rozsah výkonu, podle něj se ve specifikaci najde správný řádek:
+\[ P_R = 100\cdot2 = 200\unit{W} \]</li>
+<li>Chyba, poslední místo displeje je 0,01 W:
+\[ \begin{aligned} \Delta_P &= \frac{0{,}2}{100}\cdot85{,}00 + 10\cdot0{,}01 \\[10pt] &= 0{,}17 + 0{,}10 = 0{,}27\unit{W} \end{aligned} \]</li>
+</ol>
+<p>Procenta z údaje se počítají z 85 W, ne z rozsahu 200 W.</p></div>
+<p>U analogového wattmetru se výchylka v dílcích násobí <b>konstantou</b>:</p>
+\[ C_W = \frac{U_R\cdot I_R\cdot\cos\varphi_R}{\alpha_{max}} \qquad P = C_W\cdot\alpha \]
+<p>\( \alpha_{max} \) je počet dílků stupnice, \( \cos\varphi_R \) jmenovitý účiník přístroje (když není uvedený, je 1). \( C_W \) vyjde ve W/dílek. Pro 120 V, 5 A a 120 dílků je \( C_W = 5\unit{W/dílek} \).</p>
+
+<h3 id="vykon-jalovy">Jalový výkon se změří posunutím napětí o 90°</h3>
+<p>Nejjednodušší je výpočet z údajů wattmetru, voltmetru a ampérmetru:</p>
+\[ \begin{aligned} S &= U\cdot I \\[10pt] |Q| &= \sqrt{S^2 - P^2} \end{aligned} \]
+<p>Znaménko z výpočtu nepoznáš. Přímo měří jalový výkon wattmetr, jehož napěťová část dostane napětí posunuté o 90°. Pak ukazuje \( U I\cos(\varphi - 90^\circ) = U I\sin\varphi \), tedy \( Q \) i se znaménkem.</p>
+<p>Posunuté napětí se získá z trojfázové soustavy, indukčním regulátorem, zapojením L a C v napěťovém obvodu nebo Georgesovým můstkem.</p>
+
+<h3 id="vykon-tri">Bez wattmetru: tři voltmetry nebo tři ampérmetry</h3>
+<div class="g2">
+<div class="card"><h4>Tři voltmetry</h4><p>Známý odpor \( R \) je <b>v sérii</b> se zátěží. Měří se celkové napětí \( U \), napětí na odporu \( U_R \) a na zátěži \( U_Z \).</p>
+\[ P = \frac{U^2 - U_R^2 - U_Z^2}{2R} \]
+<p>Pro malé výkony na malé impedanci.</p></div>
+<div class="card"><h4>Tři ampérmetry</h4><p>Známý odpor \( R \) je <b>paralelně</b> k zátěži. Měří se celkový proud \( I \), proud odporem \( I_R \) a zátěží \( I_Z \).</p>
+\[ P = \frac{R}{2}\,(I^2 - I_R^2 - I_Z^2) \]
+<p>Pro malé výkony na velké impedanci.</p></div>
+</div>
+<div class="box example"><p>\( R = 100\unit{Ω} \), \( U = 230\unit{V} \), \( U_R = 120\unit{V} \), \( U_Z = 150\unit{V} \):</p>
+\[ \begin{aligned} P &= \frac{U^2 - U_R^2 - U_Z^2}{2R} \\[10pt] &= \frac{52\,900 - 14\,400 - 22\,500}{200} = 80\unit{W} \end{aligned} \]</div>
+<ul class="take">
+<li>\( P = UI\cos\varphi \) [W], \( Q = UI\sin\varphi \) [var], \( S = UI \) [VA].</li>
+<li>Účiník \( \lambda = P/S \), pro sinus \( \cos\varphi \).</li>
+<li>Wattmetr: úprava signálů, násobička, střední hodnota.</li>
+<li>Vždy připojit i ampérmetr a voltmetr, přetížení z údaje wattmetru není vidět.</li>
+<li>Rozsah wattmetru je \( U_R\cdot I_R \), procenta se počítají z údaje.</li>
 </ul>
 </div>
 </section>

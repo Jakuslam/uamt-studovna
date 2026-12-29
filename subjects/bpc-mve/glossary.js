@@ -92,5 +92,15 @@ Studovna.glossary = {
   'Hradlo': 'Logický obvod, který propouští impulzy jen po dobu otevření.',
   'hradla': 'Logický obvod, který propouští impulzy jen po dobu otevření.',
   'časová základna': 'Zdroj přesného času: u čítače krystalový oscilátor, u osciloskopu nastavení s/dílek.',
-  'tvarovač': 'Obvod, který z obecného signálu vytvoří obdélník.'
+  'tvarovač': 'Obvod, který z obecného signálu vytvoří obdélník.',
+  'Bočník': 'Malý odpor zapojený paralelně k ampérmetru, který zvětší jeho rozsah.',
+  'bočníku': 'Malý odpor zapojený paralelně k ampérmetru, který zvětší jeho rozsah.',
+  'MTP': 'Měřicí transformátor proudu.',
+  'MTN': 'Měřicí transformátor napětí.',
+  'Hallově sondě': 'Snímač, jehož výstupní napětí je úměrné magnetickému poli, i stejnosměrnému.',
+  'účiník': 'Podíl činného a zdánlivého výkonu, pro sinus cos φ.',
+  'Účiník': 'Podíl činného a zdánlivého výkonu, pro sinus cos φ.',
+  'účiníku': 'Podíl činného a zdánlivého výkonu, pro sinus cos φ.',
+  'var': 'Jednotka jalového výkonu.',
+  'VA': 'Voltampér, jednotka zdánlivého výkonu.'
 };
