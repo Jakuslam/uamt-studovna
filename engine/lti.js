@@ -259,8 +259,8 @@ function LP(host,o={}){
  P.path=(key,pts,cls,o={})=>{const e=get(key,'path',o.top?gMk:o.area?gArea:gData,cls);const d=o.d!=null?o.d:P.pathD(pts,o.yf);if(e._d!==d){e.setAttribute('d',d);e._d=d}if(o.style!==e._s){e.setAttribute('style',o.style||'');e._s=o.style}return e};
  P.mark=(key,x,y,shape,cls,o={})=>{const g=get(key,'g',gMk,'lp-mk '+(cls||''));const px=P.fx(x),py=(o.yf||P.fy)(y);
   if(!finite(px)||!finite(py)||px<P.Lm-8||px>P.Lm+P.pw+8||py<P.Tm-8||py>P.Tm+P.ph+8){g.style.display='none';return g}g.style.display='';
-  const r=o.size||6,k=shape+r+(o.hit?'h':'');if(g._k!==k){g.replaceChildren();g._k=k;
-   if(o.hit)el('circle',{r:Math.max(14,r+8),class:'lp-hit'},g);
+  const r=o.size||6,k=shape+r+(o.hit?'h':'');if(g._k!==k){g._k=k;/* the grab area is one lasting element: a finger resting on it would lose its target, and the page would scroll instead */
+   const hit=o.hit?(g.querySelector('.lp-hit')||el('circle',{class:'lp-hit'},g)):null;[...g.childNodes].forEach(c=>c!==hit&&c.remove());if(hit)hit.setAttribute('r',Math.max(14,r+8));
    if(shape==='o')el('circle',{r,class:'pl-mk'},g);else if(shape==='dot')el('circle',{r:r*.6,class:'pl-mk dot'},g);else if(shape==='sq')el('rect',{x:-r*.8,y:-r*.8,width:r*1.6,height:r*1.6,class:'pl-mk dot'},g);
    else if(shape==='ring')el('circle',{r:r+5,class:'lp-sel'},g);
     else if(shape==='+')el('path',{d:`M${-r},0H${r}M0,${-r}V${r}`,class:'pl-mk',style:'stroke-width:1.6'},g);
@@ -277,6 +277,8 @@ function LP(host,o={}){
  let drag=false;
  svg.addEventListener('pointerdown',e=>{if(!P.onDown||(e.pointerType==='mouse'&&e.button!==0))return;const q=pos(e);if(P.onDown(q,e)){drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}});
  svg.addEventListener('pointermove',e=>{const q=pos(e);if(drag){P.onMove&&P.onMove(q,e);e.preventDefault()}else P.onHover&&P.onHover(q,e)});
+ /* Safari ignores touch-action on parts of an svg: a finger that has just grabbed something must not scroll the page (touchstart comes after pointerdown) */
+ for(const t of ['touchstart','touchmove'])svg.addEventListener(t,e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
  const up=e=>{if(!drag)return;drag=false;P.onUp&&P.onUp(pos(e),e)};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
  svg.addEventListener('pointerleave',e=>{if(!drag&&P.onLeave)P.onLeave(e)});
  P.pos=pos;P.dragging=()=>drag;
