@@ -30,5 +30,21 @@ Studovna.glossary = {
   'chyba metody': 'Soustavná chyba způsobená tím, že přístroj svým vnitřním odporem ovlivní měřený obvod.',
   'Chyba metody': 'Soustavná chyba způsobená tím, že přístroj svým vnitřním odporem ovlivní měřený obvod.',
   'chybu metody': 'Soustavná chyba způsobená tím, že přístroj svým vnitřním odporem ovlivní měřený obvod.',
-  'napětí naprázdno': 'Napětí zdroje, ze kterého se neodebírá proud.'
+  'napětí naprázdno': 'Napětí zdroje, ze kterého se neodebírá proud.',
+  'aliasing': 'Falešný nižší kmitočet, který vznikne příliš pomalým vzorkováním.',
+  'Aliasing': 'Falešný nižší kmitočet, který vznikne příliš pomalým vzorkováním.',
+  'aliasingu': 'Falešný nižší kmitočet, který vznikne příliš pomalým vzorkováním.',
+  'antialiasingový filtr': 'Analogová dolní propust před vzorkovačem, odstraní kmitočty nad polovinou vzorkovacího kmitočtu.',
+  'SNR': 'Poměr signálu k šumu v decibelech.',
+  'SINAD': 'Poměr signálu k součtu šumu a zkreslení v decibelech.',
+  'ENOB': 'Efektivní počet bitů převodníku.',
+  'SAR': 'Převodník s postupnou aproximací.',
+  'DNL': 'Diferenciální nelinearita: odchylka šířky jednoho kroku od ideální.',
+  'INL': 'Integrální nelinearita: odchylka charakteristiky od ideální přímky.',
+  'FSR': 'Rozsah vstupního napětí převodníku (full scale range).',
+  'komparátor': 'Obvod, který porovná dvě napětí a na výstupu dá 0 nebo 1.',
+  'Komparátor': 'Obvod, který porovná dvě napětí a na výstupu dá 0 nebo 1.',
+  'decimační filtr': 'Číslicová dolní propust, která zároveň sníží počet vzorků.',
+  'PWM': 'Pulzně šířková modulace: průměrné napětí se řídí střídou pulzů.',
+  'Sa/s': 'Počet vzorků za sekundu.'
 };

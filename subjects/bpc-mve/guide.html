@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a> a <a href="#chyba-metody">Chyba metody</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a> a <a href="#ad-prevod">A/D a D/A převod</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -569,6 +569,165 @@
 <li>Hranice je přibližně \( \sqrt{R_A R_V} \).</li>
 <li>Chyba metody má znaménko: \( \Delta_M \) = vypočtená − správná hodnota.</li>
 <li>U výkonu se odečítá spotřeba voltmetru \( U^2/R_V \), nebo ampérmetru \( R_A I^2 \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 5. A/D A D/A PŘEVOD ===================== -->
+<section id="ad-prevod" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 4 a doplněk k parametrům A/D převodníků. Příklady vlastní, doplněn výpočet zdánlivého kmitočtu a podílu jedniček u sigma-delta.</span></div>
+<h2>A/D převodník vzorkuje v čase a zaokrouhluje na konečný počet úrovní</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Číslicový přístroj pracuje s čísly, proto musí napětí převést na binární kód. Při tom se ztratí část informace.
+<dl><dt>Vzorkování</dt><dd>Mezi vzorky se neměří. Příliš pomalé vzorkování vytvoří falešný kmitočet.</dd>
+<dt>Kvantování</dt><dd>Hodnota se zaokrouhlí na nejbližší úroveň. Chyba je nejvýš polovina kroku.</dd>
+<dt>Volba</dt><dd>Rychlý převodník má málo bitů, přesný převodník je pomalý.</dd></dl></div>
+
+<h3 id="ad-prevod-kroky">Převod má tři kroky: vzorkování, kvantování, kódování</h3>
+<div class="dg-wide" data-blocks='{"w":850,"h":110,"alt":"A/D převod: antialiasingový filtr, vzorkování, kvantování, kódování","nodes":{"x":{"x":16,"y":62,"t":"io","label":"u(t)"},"f":{"x":160,"y":62,"label":"dolní propust"},"v":{"x":340,"y":62,"label":"vzorkování","hot":true},"q":{"x":520,"y":62,"label":"kvantování","hot":true},"k":{"x":700,"y":62,"label":"kódování","hot":true},"y":{"x":830,"y":62,"t":"io","side":"right"}},"edges":[["x","f"],["f","v"],["v","q"],["q","k"],["k","y",{"label":"kód"}]]}'></div>
+<ol class="steps">
+<li><b>Vzorkování:</b> z průběhu se odeberou hodnoty v pravidelných okamžicích s periodou \( T_{vz} \). Obvod sample &amp; hold každý vzorek podrží, než se převede.</li>
+<li><b>Kvantování:</b> vzorek se zaokrouhlí na nejbližší z \( 2^N \) úrovní. \( N \) je počet bitů převodníku.</li>
+<li><b>Kódování:</b> číslo úrovně se zapíše jako \( N \)-bitové binární slovo.</li>
+</ol>
+<div class="card"><h4>Interaktivně: počet bitů</h4>
+<p>Napětí 0 až 7 V se vzorkuje každou 1 ms. Přidávej bity a sleduj, jak se schody přiblíží původnímu průběhu.</p>
+<div id="kvCtl"></div><div id="kvPlot"></div><p class="out" id="kvOut" aria-live="polite"></p></div>
+
+<h3 id="ad-prevod-vzorkovani">Vzorkovat se musí rychleji než dvojnásobkem nejvyššího kmitočtu</h3>
+<p>Nyquistův (Shannonův) vzorkovací teorém:</p>
+\[ f_{vz} > 2\cdot f_{max} \]
+<p>\( f_{vz} = 1/T_{vz} \) je vzorkovací kmitočet, \( f_{max} \) nejvyšší kmitočet obsažený v signálu, oba v hertzech. Při nesplnění vznikne <b>aliasing</b>: vysoký kmitočet se po vzorkování jeví jako nižší. Ze vzorků už to nejde poznat ani opravit.</p>
+<div class="box example"><p>Signál má kmitočet \( f = 7\unit{kHz} \), vzorkuje se \( f_{vz} = 10\unit{kHz} \). Zdánlivý kmitočet je vzdálenost od nejbližšího násobku \( f_{vz} \):</p>
+\[ \begin{aligned} f_a &= |f - k\cdot f_{vz}| \\ &= |7 - 1\cdot10| = 3\unit{kHz} \end{aligned} \]
+<p>\( k \) je celé číslo zvolené tak, aby \( f_a \) vyšlo nejmenší.</p></div>
+<div class="card"><h4>Interaktivně: zdánlivý kmitočet</h4>
+<p>Vzorkovací kmitočet je 10 kHz, tečky jsou vzorky. Zvyšuj kmitočet signálu nad 5 kHz a sleduj, že stejnými vzorky prochází i pomalejší průběh (čárkovaně).</p>
+<div id="alCtl"></div><div id="alPlot"></div><p class="out" id="alOut" aria-live="polite"></p></div>
+<p><b>Obrana:</b> před vzorkovač se zařadí <b>antialiasingový filtr</b>. Je to analogová dolní propust, která odstraní kmitočty nad \( f_{vz}/2 \).</p>
+
+<h3 id="ad-prevod-kvantovani">Kvantizační krok určuje nejmenší rozlišitelnou změnu</h3>
+\[ q = \frac{U_{ADC}}{2^N - 1} \approx \frac{U_{ADC}}{2^N} \]
+<p>\( q \) je kvantizační krok ve voltech, \( U_{ADC} \) rozsah převodníku ve voltech, \( N \) počet bitů. <b>Kvantizační chyba</b> leží v mezích \( \pm q/2 \). Vzniká zaokrouhlením, takže ji má i dokonalý převodník.</p>
+<p>Převodník se 3 bity a rozsahem 7 V má krok 1 V. Nahoře je jeho převodní charakteristika, dole chyba:</p>
+<div id="qChar"></div><div id="qErr"></div>
+<div class="box example"><p>Převodník má 12 bitů a rozsah 10 V, na vstupu je \( U = 3{,}300\unit{V} \).</p>
+<ol class="steps">
+<li>Kvantizační krok:
+\[ q = \frac{U_{ADC}}{2^N - 1} = \frac{10}{4095} = 2{,}442\unit{mV} \]</li>
+<li>Číslo úrovně, zaokrouhlené na celé číslo:
+\[ \begin{aligned} n &= \frac{U}{q} = \frac{3{,}300}{0{,}002442} \\[10pt] &= 1351{,}4 \to 1351 \end{aligned} \]</li>
+<li>Největší kvantizační chyba:
+\[ \frac{q}{2} = \frac{2{,}442}{2} = 1{,}22\unit{mV} \]</li>
+</ol></div>
+<div class="box warning"><p>Větší počet bitů zmenší kvantizační krok, ale nezabrání aliasingu. Vyšší vzorkovací kmitočet zase nezmenší kvantizační krok.</p></div>
+
+<h3 id="ad-prevod-parametry">Skutečný počet bitů snižuje šum a zkreslení</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Parametr</th><th>Co udává</th></tr></thead><tbody>
+<tr><td><b>rozlišení</b></td><td>počet bitů \( N \), tedy \( 2^N \) úrovní</td></tr>
+<tr><td><b>vzorkovací rychlost</b></td><td>největší počet vzorků za sekundu [Sa/s]</td></tr>
+<tr><td><b>rozsah vstupu</b> (FSR)</td><td>napětí, která převodník zpracuje</td></tr>
+<tr><td><b>doba převodu</b></td><td>čas na převod jednoho vzorku</td></tr>
+<tr><td><b>SNR</b></td><td>poměr signálu k šumu [dB]</td></tr>
+<tr><td><b>SINAD</b></td><td>poměr signálu k součtu šumu a zkreslení [dB], nejvýš roven SNR</td></tr>
+<tr><td><b>ENOB</b></td><td>efektivní počet bitů: kolik bitů by měl ideální převodník se stejným SINAD</td></tr>
+</tbody></table></div>
+\[ \mathrm{SNR} = 20\log\frac{U_{sig}}{U_{\check{s}um}} = 10\log\frac{P_{sig}}{P_{\check{s}um}} \]
+\[ \mathrm{ENOB} = \frac{\mathrm{SINAD} - 1{,}76}{6{,}02} \]
+<p>\( U_{sig} \) a \( U_{\check{s}um} \) jsou efektivní hodnoty ve stejné jednotce. SINAD se dosazuje v decibelech.</p>
+<div class="box example"><p>Signál 2,0 V, šum 0,50 mV (efektivní hodnoty). Změřený SINAD 14bitového převodníku je 68,0 dB.</p>
+\[ \begin{aligned} \mathrm{SNR} &= 20\log\frac{2{,}0}{0{,}00050} = 72{,}0\unit{dB} \\[10pt] \mathrm{ENOB} &= \frac{68{,}0 - 1{,}76}{6{,}02} = 11{,}0\unit{bitu} \end{aligned} \]
+<p>Ze 14 bitů je skutečně využito jen 11.</p></div>
+
+<h3 id="ad-prevod-chyby">Čtyři chyby převodní charakteristiky</h3>
+<p>Čárkovaně je ideální přímka, plně skutečná charakteristika 3bitového převodníku.</p>
+<div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,max(330px,40%)),1fr))">
+<div class="card"><h4>Chyba nuly (offset)</h4><div id="adOff"></div><p>Celá charakteristika je posunutá o stejnou hodnotu.</p></div>
+<div class="card"><h4>Chyba zesílení (gain)</h4><div id="adGain"></div><p>Charakteristika má jiný sklon, chyba roste s napětím.</p></div>
+<div class="card"><h4>Diferenciální nelinearita (DNL)</h4><div id="adDnl"></div><p>Jeden krok má jinou šířku než \( q \). Při velké DNL některý kód chybí, tady kód 4.</p></div>
+<div class="card"><h4>Integrální nelinearita (INL)</h4><div id="adInl"></div><p>Odchylky kroků se sčítají a charakteristika se prohne proti přímce.</p></div>
+</div>
+
+<h3 id="ad-prevod-typy">Typ převodníku se volí podle rychlosti a rozlišení</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Typ</th><th>Rychlost</th><th>Rozlišení</th><th>Hlavní výhoda</th><th>Použití</th></tr></thead><tbody>
+<tr><td><b>paralelní</b> (flash)</td><td>velmi vysoká, přes 1 GSa/s</td><td>6 až 8 bitů</td><td>převod v jednom taktu</td><td>osciloskopy, radary</td></tr>
+<tr><td><b>postupná aproximace</b> (SAR)</td><td>střední, do 10 MSa/s</td><td>8 až 18 bitů</td><td>dobrý poměr rychlosti, přesnosti a spotřeby</td><td>mikrokontroléry, průmysl, multimetry</td></tr>
+<tr><td><b>dvojí integrace</b></td><td>nízká, pod 1 kSa/s</td><td>12 až 20 bitů</td><td>přesnost, potlačení rušení 50 Hz</td><td>přesné multimetry</td></tr>
+<tr><td><b>sigma-delta</b></td><td>nízká až střední</td><td>16 až 24 bitů</td><td>nejvyšší rozlišení</td><td>multimetry, audio, snímače</td></tr>
+</tbody></table></div>
+
+<h3 id="ad-prevod-flash">Paralelní převodník porovná napětí se všemi úrovněmi najednou</h3>
+<p>Dělič ze stejných rezistorů vytvoří referenční úrovně. Každou úroveň hlídá jeden komparátor. Komparátory, jejichž úroveň je nižší než \( U_X \), mají na výstupu 1. Kodér z nich sestaví binární kód.</p>
+<svg class="sch" viewBox="20 0 460 335" style="width:100%;max-width:560px" role="img" aria-label="Dvoubitový paralelní A/D převodník: odporový dělič, tři komparátory a kodér"><path class="sch-w" d="M60 24V30M60 70V100M60 140V170M60 210V240M60 85H230M60 155H230M60 225H230M170 300V115H230M170 185H230M170 255H230M282 100H340M282 170H340M282 240H340M420 150H448M420 190H448"/>
+<use href="#sch-res" x="60" y="30"/><use href="#sch-res" x="60" y="100"/><use href="#sch-res" x="60" y="170"/><use href="#sch-res" x="60" y="240"/><use href="#sch-gnd" x="60" y="280"/>
+<use href="#sch-opamp" x="230" y="100"/><use href="#sch-opamp" x="230" y="170"/><use href="#sch-opamp" x="230" y="240"/><rect class="sch-f" x="340" y="70" width="80" height="200"/>
+<g class="sch-n"><circle cx="60" cy="85" r="2.6"/><circle cx="60" cy="155" r="2.6"/><circle cx="60" cy="225" r="2.6"/><circle cx="170" cy="185" r="2.6"/><circle cx="170" cy="255" r="2.6"/><path d="M456 150L446 146V154Z"/><path d="M456 190L446 186V194Z"/></g>
+<text x="60" y="17" text-anchor="middle">U<tspan dy="3" font-size="11">ref</tspan></text><text x="44" y="54" text-anchor="end">R</text><text x="44" y="124" text-anchor="end">R</text><text x="44" y="194" text-anchor="end">R</text><text x="44" y="264" text-anchor="end">R</text>
+<text x="74" y="79">0,75·U<tspan dy="3" font-size="11">ref</tspan></text><text x="74" y="149">0,50·U<tspan dy="3" font-size="11">ref</tspan></text><text x="74" y="219">0,25·U<tspan dy="3" font-size="11">ref</tspan></text>
+<text x="170" y="316" text-anchor="middle">U<tspan dy="3" font-size="11">X</tspan></text><text x="246" y="104">K3</text><text x="246" y="174">K2</text><text x="246" y="244">K1</text><text x="380" y="174" text-anchor="middle">kodér</text><text x="462" y="154">1</text><text x="462" y="194">0</text></svg>
+<div class="scroll"><table><thead><tr><th>\( U_X / U_{ref} \)</th><th>K3 K2 K1</th><th>kód</th></tr></thead><tbody>
+<tr><td>pod 0,25</td><td>0 0 0</td><td>00</td></tr><tr><td>0,25 až 0,50</td><td>0 0 1</td><td>01</td></tr><tr><td>0,50 až 0,75</td><td>0 1 1</td><td>10</td></tr><tr><td>nad 0,75</td><td>1 1 1</td><td>11</td></tr>
+</tbody></table></div>
+<p>Počet komparátorů pro \( N \) bitů je \( 2^N - 1 \). Pro 8 bitů je to</p>
+\[ 2^8 - 1 = 255 \]
+<p>Každý další bit počet zhruba zdvojnásobí, proto má tento typ málo bitů. Není odolný proti rušení na vstupu.</p>
+
+<h3 id="ad-prevod-sar">Postupná aproximace půlí interval bit po bitu</h3>
+<div data-blocks='{"w":600,"h":200,"alt":"Převodník s postupnou aproximací: komparátor, řídicí logika a D/A převodník ve zpětné vazbě","nodes":{"x":{"x":16,"y":60,"t":"io","label":"U_X"},"k":{"x":160,"y":60,"label":"komparátor"},"s":{"x":400,"y":60,"label":"řídicí logika"},"y":{"x":570,"y":60,"t":"io","side":"right"},"d":{"x":280,"y":155,"label":"D/A převodník","hot":true}},"edges":[["x","k"],["k","s"],["s","y",{"label":"kód"}],["s","d",{"via":[[400,155]]}],["d","k",{"via":[[160,155]]}]]}'></div>
+<ol class="steps">
+<li>Logika nastaví nejvyšší bit na 1 a D/A převodník vytvoří odpovídající napětí.</li>
+<li>Komparátor ho porovná s \( U_X \). Není-li větší než \( U_X \), bit zůstane 1. Je-li větší, vrátí se na 0.</li>
+<li>Totéž se opakuje s dalším nižším bitem až po poslední.</li>
+</ol>
+<p>Převod \( N \) bitů trvá \( N \) taktů. Vzorkovač musí po celou dobu držet \( U_X \) konstantní.</p>
+<div class="card"><h4>Interaktivně: krokování převodu</h4>
+<p>Převodník má 4 bity s váhami 8, 4, 2 a 1 V. Nastav napětí a postupuj po krocích. V každém kroku se zkouší jeden bit.</p>
+<div id="sarCtl"></div><div id="sarPlot"></div>
+<div class="scroll"><table><thead><tr><th>Krok</th><th>Zkouší se [V]</th><th>Porovnání</th><th>Bit</th></tr></thead><tbody id="sarTab"></tbody></table></div><p class="out" id="sarOut" aria-live="polite"></p></div>
+
+<h3 id="ad-prevod-dvoji">Dvojí integrace převádí napětí na čas</h3>
+<ol class="steps">
+<li><b>První integrace:</b> po pevnou dobu \( T_1 \) se integruje měřené napětí \( U_X \). Napětí integrátoru roste tím rychleji, čím větší je \( U_X \).</li>
+<li><b>Druhá integrace:</b> připojí se referenční napětí \( U_{ref} \) opačné polarity. Měří se doba \( T_2 \), než integrátor klesne na nulu.</li>
+</ol>
+<p>Integrátor na konci dosáhne nuly, takže obě plochy jsou stejné:</p>
+\[ \begin{aligned} \frac{U_X\cdot T_1}{RC} &= \frac{U_{ref}\cdot T_2}{RC} \\[10pt] U_X &= U_{ref}\cdot\frac{T_2}{T_1} = U_{ref}\cdot\frac{N_2}{N_1} \end{aligned} \]
+<p>\( N_1 \) a \( N_2 \) jsou počty hodinových impulzů za \( T_1 \) a \( T_2 \). Hodnoty \( R \), \( C \) ani přesný kmitočet hodin výsledek neovlivní, protože se vykrátí.</p>
+<div class="box example"><p>\( U_{ref} = 10\unit{V} \), první integrace trvá \( N_1 = 20\,000 \) impulzů, druhá \( N_2 = 7\,384 \) impulzů:</p>
+\[ U_X = U_{ref}\cdot\frac{N_2}{N_1} = 10\cdot\frac{7384}{20\,000} = 3{,}692\unit{V} \]</div>
+<div class="card"><h4>Interaktivně: napětí integrátoru</h4>
+<p>\( U_{ref} = 10\unit{V} \), \( T_1 = 20\unit{ms} \). Měň měřené napětí a sleduj, že sklon druhé části zůstává stejný a mění se jen její délka.</p>
+<div id="dsCtl"></div><div id="dsPlot"></div><p class="out" id="dsOut" aria-live="polite"></p></div>
+<p>Trvá-li \( T_1 \) celý počet period rušení, je integrál rušení nulový. Proto se volí násobek 20 ms, tedy periody sítě 50 Hz.</p>
+
+<h3 id="ad-prevod-sigma">Sigma-delta převádí napětí na hustotu jedniček</h3>
+<div class="dg-wide" data-blocks='{"w":780,"h":200,"alt":"Sigma-delta převodník: součtový člen, integrátor, komparátor, decimační filtr a jednobitový D/A převodník ve zpětné vazbě","nodes":{"x":{"x":16,"y":60,"t":"io","label":"U_X"},"m":{"x":95,"y":60,"t":"sum"},"i":{"x":215,"y":60,"label":"integrátor"},"k":{"x":385,"y":60,"label":"komparátor"},"b":{"x":485,"y":60,"t":"pt"},"f":{"x":600,"y":60,"label":"decimační filtr"},"y":{"x":750,"y":60,"t":"io","side":"right"},"d":{"x":300,"y":155,"label":"1bitový D/A","hot":true}},"edges":[["x","m",{"sign":"+"}],["m","i"],["i","k"],["k","b"],["b","f"],["f","y",{"label":"kód"}],["b","d",{"via":[[485,155]]}],["d","m",{"via":[[95,155]],"sign":"−"}]]}'></div>
+<ul>
+<li>Smyčka běží mnohem rychleji, než vyžaduje vzorkovací teorém. Komparátor dává v každém taktu jen 1 bit.</li>
+<li>Zpětná vazba udržuje průměr jednobitového signálu rovný vstupu. Větší napětí proto znamená víc jedniček.</li>
+<li>Smyčka přesune kvantizační šum do vysokých kmitočtů. <b>Decimační filtr</b> (číslicová dolní propust) ho odstraní a sníží počet vzorků.</li>
+</ul>
+<p>Pro vstup v rozsahu \( -U_{ref} \) až \( +U_{ref} \) je podíl jedniček</p>
+\[ p = \frac{1}{2}\left(1 + \frac{U_X}{U_{ref}}\right) \]
+<div class="card"><h4>Interaktivně: výstup komparátoru</h4>
+<p>\( U_{ref} = 1\unit{V} \), zobrazeno je 32 taktů. Zvyšuj napětí a sleduj, jak přibývá jedniček.</p>
+<div id="sdCtl"></div><div id="sdPlot"></div><p class="out" id="sdOut" aria-live="polite"></p></div>
+
+<h3 id="ad-prevod-da">D/A převodník sečte váhy bitů</h3>
+\[ U_{out} = U_{ref}\cdot\frac{1}{2^N - 1}\sum_{i=0}^{N-1} b_i\cdot2^i \]
+<p>\( b_i \) je hodnota bitu (0 nebo 1), \( 2^i \) jeho váha. Suma je dekadická hodnota kódu, \( U_{ref} \) největší výstupní napětí.</p>
+<div class="box example"><p>8bitový převodník s \( U_{ref} = 5\unit{V} \) dostane kód 10110010:</p>
+\[ \begin{aligned} n &= 128 + 32 + 16 + 2 = 178 \\[10pt] U_{out} &= U_{ref}\cdot\frac{n}{2^N - 1} \\[10pt] &= 5\cdot\frac{178}{255} = 3{,}49\unit{V} \end{aligned} \]</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Provedení</th><th>Princip</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td><b>váhové odpory</b></td><td>každý bit má svůj rezistor: R, 2R, 4R…</td><td>jednoduché, ale velký rozsah hodnot se těžko vyrábí přesně</td></tr>
+<tr><td><b>síť R-2R</b></td><td>žebřík jen ze dvou hodnot odporu</td><td>snadná přesná výroba, rychlý, dobrá linearita</td></tr>
+<tr><td><b>PWM, sigma-delta</b></td><td>rychlé pulzy a filtr</td><td>vysoké rozlišení, pomalejší, audio a přesná měření</td></tr>
+</tbody></table></div>
+<ul class="take">
+<li>Vzorkování: \( f_{vz} > 2f_{max} \), jinak aliasing. Pomáhá jen filtr před vzorkovačem.</li>
+<li>Kvantování: \( q = U_{ADC}/(2^N - 1) \), chyba \( \pm q/2 \).</li>
+<li>Paralelní je nejrychlejší, SAR univerzální, dvojí integrace potlačí 50 Hz, sigma-delta má nejvíc bitů.</li>
+<li>SINAD zahrnuje šum i zkreslení, počítá se z něj ENOB.</li>
 </ul>
 </div>
 </section>

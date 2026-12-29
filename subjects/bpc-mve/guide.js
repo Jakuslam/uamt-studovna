@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -30,7 +30,16 @@ Studovna.guide = {
     ['chybaMetody', 0, "Které zapojení je vhodné pro malé odpory?", "Voltmetr přímo u zátěže. Ampérmetr měří navíc proud voltmetru \\( U/R_V \\), ten je proti proudu zátěže malý."],
     ['chybaMetody', 0, "Které zapojení je vhodné pro velké odpory?", "Ampérmetr přímo u zátěže. Voltmetr měří navíc úbytek \\( R_A I \\), ten je proti napětí zátěže malý."],
     ['chybaMetody', 0, "Jaké znaménko má chyba metody u odporu a u výkonu?", "Odpor: záporné s voltmetrem u zátěže, kladné s ampérmetrem u zátěže. Výkon: vždy kladné."],
-    ['chybaMetody', 0, "Při jakém odporu mají obě zapojení stejnou chybu?", "Přibližně \\( R_X = \\sqrt{R_A R_V} \\)."]
+    ['chybaMetody', 0, "Při jakém odporu mají obě zapojení stejnou chybu?", "Přibližně \\( R_X = \\sqrt{R_A R_V} \\)."],
+    ['adPrevod', 0, "Jaké jsou kroky A/D převodu?", "Vzorkování, kvantování, kódování. Před nimi je antialiasingový filtr."],
+    ['adPrevod', 0, "Co říká vzorkovací teorém?", "\\( f_{vz} > 2f_{max} \\), jinak vznikne aliasing."],
+    ['adPrevod', 0, "Co je kvantizační krok a jak velká je kvantizační chyba?", "\\( q = U_{ADC}/(2^N - 1) \\), chyba je v mezích \\( \\pm q/2 \\)."],
+    ['adPrevod', 0, "Jaké chyby má A/D převodník?", "Chyba nuly, chyba zesílení, diferenciální nelinearita (DNL) a integrální nelinearita (INL)."],
+    ['adPrevod', 0, "Jak pracuje paralelní převodník?", "Porovná napětí se všemi úrovněmi najednou, potřebuje \\( 2^N - 1 \\) komparátorů. Nejrychlejší, 6 až 8 bitů, osciloskopy."],
+    ['adPrevod', 0, "Jak pracuje postupná aproximace (SAR)?", "Půlí interval: zkouší bity od nejvyššího, D/A převodník vytvoří napětí a komparátor ho porovná se vstupem. N bitů za N taktů."],
+    ['adPrevod', 0, "Jak pracuje dvojí integrace?", "Pevnou dobu integruje měřené napětí, pak referenční do nuly: \\( U_X = U_{ref}\\,T_2/T_1 \\). Přesná, pomalá, potlačí 50 Hz."],
+    ['adPrevod', 0, "Jak pracuje sigma-delta?", "Rychlá smyčka dává jednobitový signál, hustota jedniček odpovídá napětí. Decimační filtr odstraní šum. Až 24 bitů."],
+    ['adPrevod', 0, "Jaký je rozdíl mezi SNR a SINAD?", "SNR počítá jen šum, SINAD šum i zkreslení. Ze SINAD se počítá ENOB."]
   ]
 };
 
@@ -156,6 +165,95 @@ const pdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
       $('#cmOut2').innerHTML = `ampérmetr u zátěže: ${nv(eA(r), 3, { sign: true })} %`;
     };
     const v = S.ui.controls(c, [{ id: 'r', label: 'Měřený odpor', min: 100, max: 5000, step: 100, value: 300, unit: 'Ω', int: true }], draw);
+    draw();
+  }
+}
+
+/* ---- A/D conversion: resolution, 0–7 V, one sample per ms ---- */
+{ const c = $('#kvCtl');
+  if (c) {
+    const u = t => 3.5 + 3.2 * Math.sin(2 * Math.PI * t / 20) - 0.3 * Math.sin(2 * Math.PI * t / 6);
+    const draw = () => {
+      const q = 7 / (2 ** v.n - 1);
+      S.plot($('#kvPlot'), { h: 260, legend: true, x: { label: 't [ms]', min: 0, max: 20, step: 5 }, y: { label: 'u [V]', min: 0, max: 8, step: 1 },
+        series: [{ fn: u, c: 1, label: 'vstupní napětí' }, { data: Array.from({ length: 21 }, (_, i) => [i, Math.round(u(i) / q) * q]), c: 2, step: true, label: 'po převodu' }] });
+      $('#kvOut').innerHTML = `úrovní: ${nv(2 ** v.n, 0, { w: 3 })}, kvantizační krok: ${nv(q, 3)} V`;
+    };
+    const v = S.ui.controls(c, [{ id: 'n', label: 'Počet bitů', min: 1, max: 8, step: 1, value: 3, int: true }], draw);
+    draw();
+  }
+}
+
+/* aliasing: the sine of frequency f − k·fs passes through the same samples */
+{ const c = $('#alCtl');
+  if (c) {
+    const fs = 10, X = S.linspace(0, 1, 901), w = (f, t) => Math.sin(2 * Math.PI * f * t + 0.6);
+    const draw = () => {
+      const fa = v.f - Math.round(v.f / fs) * fs;
+      S.plot($('#alPlot'), { h: 260, legend: true, tip: false, x: { label: 't [ms]', min: 0, max: 1, step: 0.2 }, y: { label: 'u [V]', min: -1.2, max: 1.2, step: 0.4 },
+        series: [{ data: X.map(t => [t, w(v.f, t)]), c: 1, thin: true, label: 'signál' }, { data: X.map(t => [t, w(fa, t)]), c: 2, dash: 'dash', label: 'průběh sestavený ze vzorků' }],
+        marks: Array.from({ length: 11 }, (_, i) => ({ x: i / fs, y: w(v.f, i / fs), shape: 'dot', c: 2 })) });
+      $('#alOut').innerHTML = `zdánlivý kmitočet: ${nv(Math.abs(fa), 1)} kHz`;
+    };
+    const v = S.ui.controls(c, [{ id: 'f', label: 'Kmitočet signálu', min: 1, max: 19, step: 0.5, value: 7, unit: 'kHz' }], draw);
+    draw();
+  }
+}
+
+/* 3-bit characteristic from the thresholds t[k] = input at which code k starts */
+const stair = t => { const d = [[0, 0]]; let y = 0; t.forEach((x, i) => { if (x < 7) { d.push([x, y], [x, i + 1]); y = i + 1 } }); d.push([7, y]); return d };
+const K7 = [1, 2, 3, 4, 5, 6, 7], IDEAL = K7.map(k => k - 0.5);
+if ($('#qChar')) {
+  S.plot($('#qChar'), { h: 240, tip: false, left: 60, legend: true, x: { min: 0, max: 7, step: 1 }, y: { label: 'kód [-]', min: 0, max: 7, step: 1 }, series: [{ data: [[0, 0], [7, 7]], c: 3, dash: 'dash', label: 'ideální přímka' }, { data: stair(IDEAL), c: 1, label: 'převodník' }] });
+  S.plot($('#qErr'), { h: 160, tip: false, left: 60, x: { label: 'vstupní napětí [V]', min: 0, max: 7, step: 1 }, y: { label: 'chyba [V]', min: -1, max: 1, step: 0.5 }, series: [{ data: stair(IDEAL).map(([x, y]) => [x, y - x]), c: 2 }], lines: [{ y: 0.5, c: 3 }, { y: -0.5, c: 3 }] });
+}
+for (const [id, t] of [['adOff', IDEAL.map(x => x + 0.9)], ['adGain', IDEAL.map(x => x * 1.3)], ['adDnl', [0.5, 1.5, 2.5, 4.5, 4.5, 5.5, 6.5]], ['adInl', K7.map(k => k - 0.5 + 1.1 * Math.sin(Math.PI * k / 7.5))]]) {
+  const el = $('#' + id);
+  if (el) S.plot(el, { h: 220, tip: false, x: { label: 'U/q [-]', min: 0, max: 7, step: 1 }, y: { label: 'kód [-]', min: 0, max: 7, step: 1 }, series: [{ data: [[0, 0], [7, 7]], c: 3, dash: 'dash' }, { data: stair(t), c: 1 }] });
+}
+
+/* successive approximation, 4 bits, weights 8-4-2-1 V */
+const sar = (U, n = 4) => { let acc = 0; return Array.from({ length: n }, (_, i) => { const w = 2 ** (n - 1 - i), tr = acc + w, b = tr <= U ? 1 : 0; acc += b * w; return { tr, b, acc } }) };
+console.assert(sar(11.3).map(s => s.b).join('') === '1011', 'sar');
+{ const c = $('#sarCtl');
+  if (c) {
+    const draw = () => {
+      const s = sar(v.u), k = Math.round(v.k), d = s.slice(0, k);
+      S.plot($('#sarPlot'), { h: 260, legend: true, tip: false, x: { label: 'krok [-]', min: 0, max: 4, step: 1 }, y: { label: 'napětí [V]', min: 0, max: 16, step: 4 },
+        series: [{ data: [[0, v.u], [4, v.u]], c: 2, dash: 'dash', label: 'měřené napětí' }, { data: d.flatMap((r, i) => [[i, r.tr], [i + 1, r.tr]]), c: 1, label: 'napětí D/A převodníku' }] });
+      $('#sarTab').innerHTML = s.map((r, i) => i < k ? `<tr><td>${i + 1}</td><td>${nv(r.tr, 0, { w: 2 })}</td><td>${r.b ? 'není větší, bit zůstane' : 'je větší, bit se vrátí'}</td><td><b class="nv">${r.b}</b></td></tr>` : `<tr><td>${i + 1}</td><td>–</td><td>–</td><td>–</td></tr>`).join('');
+      $('#sarOut').innerHTML = `kód: <b class="nv">${s.map((r, i) => i < k ? r.b : '–').join(' ')}</b>, odpovídá ${nv(k ? d[k - 1].acc : 0, 0, { w: 2 })} V`;
+    };
+    const v = S.ui.controls(c, [{ id: 'u', label: 'Měřené napětí', min: 0, max: 15.9, step: 0.1, value: 11.3, unit: 'V' }, { id: 'k', label: 'Krok', min: 0, max: 4, step: 1, value: 2, int: true }], draw);
+    draw();
+  }
+}
+
+/* dual slope: 20 ms up with U_X, down with the reference 10 V */
+{ const c = $('#dsCtl');
+  if (c) {
+    const draw = () => {
+      const T2 = 20 * v.u / 10;
+      S.plot($('#dsPlot'), { h: 260, tip: false, x: { label: 't [ms]', min: 0, max: 40, step: 5 }, y: { label: 'napětí integrátoru [V]', min: 0, max: 10, step: 2 },
+        series: [{ data: [[0, 0], [20, v.u]], c: 1 }, { data: [[20, v.u], [20 + T2, 0]], c: 2 }, { data: [[20 + T2, 0], [40, 0]], c: 1 }], lines: [{ x: 20, c: 3 }] });
+      $('#dsOut').innerHTML = `druhá integrace: ${nv(T2, 1, { w: 4 })} ms, měřené napětí: ${nv(v.u, 2)} V`;
+    };
+    const v = S.ui.controls(c, [{ id: 'u', label: 'Měřené napětí', min: 1, max: 9.9, step: 0.1, value: 6, unit: 'V' }], draw);
+    draw();
+  }
+}
+
+/* first-order sigma-delta modulator */
+const sigDel = (x, n) => { let i = 0, y = 0; return Array.from({ length: n }, () => { i += x - y; y = i >= 0 ? 1 : -1; return y > 0 ? 1 : 0 }) };
+console.assert(Math.abs(sigDel(0.5, 4000).reduce((a, b) => a + b, 0) / 4000 - 0.75) < 0.002, 'sigDel');
+{ const c = $('#sdCtl');
+  if (c) {
+    const draw = () => {
+      const b = sigDel(v.u, 33);
+      S.plot($('#sdPlot'), { h: 180, tip: false, x: { label: 'takt [-]', min: 0, max: 32, step: 4 }, y: { label: 'bit [-]', min: 0, max: 1.2, ticks: [0, 1] }, series: [{ data: b.map((y, i) => [i, y]), c: 1, step: true, area: true }] });
+      $('#sdOut').innerHTML = `podíl jedniček v dlouhém průměru: ${nv(50 * (1 + v.u), 1, { w: 4 })} %`;
+    };
+    const v = S.ui.controls(c, [{ id: 'u', label: 'Měřené napětí', min: -0.9, max: 0.9, step: 0.1, value: 0.5, unit: 'V' }], draw);
     draw();
   }
 }

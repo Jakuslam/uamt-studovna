@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod' });
 sections({
+  'ad-prevod-kroky': 'Kroky A/D převodu', 'ad-prevod-vzorkovani': 'Vzorkování a aliasing', 'ad-prevod-kvantovani': 'Kvantování', 'ad-prevod-parametry': 'SNR, SINAD a ENOB', 'ad-prevod-chyby': 'Chyby A/D převodníku', 'ad-prevod-typy': 'Typy A/D převodníků', 'ad-prevod-flash': 'Paralelní převodník', 'ad-prevod-sar': 'Postupná aproximace', 'ad-prevod-dvoji': 'Dvojí integrace', 'ad-prevod-sigma': 'Sigma-delta', 'ad-prevod-da': 'D/A převodník',
   'chyba-metody-odpory': 'Vnitřní odpor voltmetru a ampérmetru', 'chyba-metody-zapojeni': 'Dvě zapojení', 'chyba-metody-odpor': 'Chyba metody u odporu', 'chyba-metody-volba': 'Volba zapojení', 'chyba-metody-vykon': 'Chyba metody u výkonu',
   'zaklady-metody': 'Měřicí metody', 'zaklady-pristroj': 'Bloky měřicího přístroje', 'zaklady-citlivost': 'Citlivost a rozlišení', 'zaklady-signal': 'Hodnoty signálu', 'zaklady-rms': 'Výpočet efektivní hodnoty',
   'nejistoty-postup': 'Postup výpočtu nejistoty', 'nejistoty-a': 'Nejistota typu A', 'nejistoty-b': 'Nejistota typu B', 'nejistoty-zdroje': 'Více zdrojů nejistoty', 'nejistoty-c': 'Kombinovaná a rozšířená nejistota',
@@ -460,4 +461,140 @@ add('chybaMetody', 0, 2, 'chyba-metody-odpory', () => {
 add('chybaMetody', 0, 2, 'chyba-metody-zapojeni', () => MT('Přiřaď veličině, na čem závisí.', shuf([
   ['proud voltmetru', 'napětí a odpor voltmetru'], ['úbytek na ampérmetru', 'proud a odpor ampérmetru'], ['chyba výkonu s voltmetrem u zátěže', 'druhá mocnina napětí a odpor voltmetru'], ['chyba výkonu s ampérmetrem u zátěže', 'druhá mocnina proudu a odpor ampérmetru']]),
   'Platí \\( I_V = U/R_V \\), \\( U_A = R_A I \\), spotřeba voltmetru \\( U^2/R_V \\) a ampérmetru \\( R_A I^2 \\).', ['odpor voltmetru i ampérmetru']));
+
+/* ================= A/D and D/A conversion ================= */
+const ADT = ['paralelní', 'postupná aproximace', 'dvojí integrace', 'sigma-delta'];
+const bin = (n, N) => n.toString(2).padStart(N, '0');
+
+add('adPrevod', 0, 1, 'ad-prevod-kroky', () => OR('Seřaď kroky A/D převodu od vstupu k výstupu.', ['odstranění vysokých kmitočtů dolní propustí', 'odebrání vzorku a jeho podržení', 'zaokrouhlení na nejbližší úroveň', 'zápis čísla úrovně binárním kódem'],
+  'Filtr musí být před vzorkováním, protože aliasing už potom nejde odstranit. Následuje vzorkování, kvantování a kódování.'));
+
+add('adPrevod', 0, 2, 'ad-prevod-kroky', () => cls([
+  ['vznikne aliasing', 'vzorkování'], ['odeberou se hodnoty v pravidelných okamžicích', 'vzorkování'], ['pracuje obvod sample & hold', 'vzorkování'],
+  ['hodnota se zaokrouhlí na nejbližší úroveň', 'kvantování'], ['vznikne chyba nejvýš poloviny kroku', 'kvantování'], ['spojitá velikost napětí se rozdělí na konečný počet úrovní', 'kvantování'],
+  ['číslo úrovně se zapíše jako binární slovo', 'kódování'], ['výsledkem jsou bity na výstupu', 'kódování']
+], ['vzorkování', 'kvantování', 'kódování'], x => `Ke kterému kroku A/D převodu patří: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis kroku A/D převodu.' }));
+
+add('adPrevod', 0, 3, 'ad-prevod-vzorkovani', () => {
+  let fs, f, k, a;
+  do { fs = pick([8, 10, 20, 48, 50, 100]); f = +(fs * (0.55 + 1.9 * Math.random())).toFixed(0); k = Math.round(f / fs); a = Math.abs(f - k * fs) } while (a < 0.05 * fs || a > 0.45 * fs);
+  return NU(`Sinusový signál ${f} kHz se vzorkuje kmitočtem ${fs} kHz bez antialiasingového filtru. Jaký kmitočet se objeví ve vzorcích?`, a, 0.01, 'kHz',
+    `Nejbližší násobek vzorkovacího kmitočtu je ${k} · ${fs} = ${k * fs} kHz.` + al(`f_a &= |f - k\\cdot f_{vz}| = |${f} - ${k * fs}| = ${a}\\unit{kHz}`));
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-vzorkovani', () => {
+  const f = pick([3, 4, 5, 8, 12, 20]), h = pick([3, 5]), m = f * h;
+  return S(`Signál má základní kmitočet ${f} kHz a jeho nejvyšší harmonická je ${h}. Který vzorkovací kmitočet splní vzorkovací teorém?`, `${2 * m + pick([2, 5, 10])} kHz`, [`${2 * m} kHz`, `${m} kHz`, `${2 * f + 1} kHz`, `${Math.round(1.5 * m)} kHz`],
+    `Rozhoduje nejvyšší kmitočet ${h} · ${f} = ${m} kHz. Vzorkovací kmitočet musí být <b>vyšší</b> než ${2 * m} kHz, rovnost nestačí.`);
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-vzorkovani', () => M('Co pomůže proti aliasingu?', ['analogová dolní propust před vzorkovačem', 'vyšší vzorkovací kmitočet', 'omezení pásma signálu před převodem'],
+  ['převodník s více bity', 'číslicová dolní propust až po vzorkování', 'menší rozsah vstupu', 'průměrování výsledných kódů', 'přesnější referenční napětí'], 'Aliasing vzniká při vzorkování. Po něm už falešný kmitočet nejde odlišit od skutečného a počet bitů na něj nemá vliv.', { n: 5 }));
+
+add('adPrevod', 0, 3, 'ad-prevod-kvantovani', () => {
+  const N = pick([8, 10, 12, 14, 16]), U = pick([1, 2, 5, 10]), fv = pick([10, 50, 100]), q = U / (2 ** N - 1) * 1000, d = q < 1 ? 4 : 2;
+  return NU(`A/D převodník má ${N} bitů, rozsah 0 až ${U} V a vzorkovací kmitočet ${fv} kHz. Jaký je kvantizační krok?`, q, q * 0.01, 'mV',
+    al(`q &= \\frac{U_{ADC}}{2^N - 1} = \\frac{${U}}{${2 ** N - 1}} = ${tx(q, d)}\\unit{mV}`) + 'Vzorkovací kmitočet na kvantizační krok nemá vliv.');
+});
+
+add('adPrevod', 0, 3, 'ad-prevod-kvantovani', () => {
+  const N = pick([4, 5, 6, 8]), U = pick([5, 10]), L = 2 ** N - 1, q = U / L; let n, x;
+  do { n = 1 + R(L - 1); x = +((n + 0.7 * (Math.random() - 0.5)) * q).toFixed(3) } while (Math.round(x / q) !== n);
+  return TB(`${N}bitový A/D převodník má rozsah 0 až ${U} V a zaokrouhluje na nejbližší úroveň. Na vstupu je ${fmt(x, 3)} V. Doplň.`, ['Veličina', 'Hodnota'],
+    [['kvantizační krok [mV]', { v: q * 1000, tol: q * 10 }], ['číslo úrovně (dekadicky)', { v: n, tol: 0.01 }], ['největší kvantizační chyba [mV]', { v: q * 500, tol: q * 5 }]],
+    al(`q &= \\frac{${U}}{2^{${N}} - 1} = \\frac{${U}}{${L}} = ${tx(q * 1000, 2)}\\unit{mV}`, `n &= \\frac{U}{q} = ${tx(x / q, 2)} \\to ${n}`, `\\frac{q}{2} &= ${tx(q * 500, 2)}\\unit{mV}`) + `Výstupní kód je ${bin(n, N)}.`);
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-kvantovani', () => {
+  let U, r, N;
+  do { U = pick([1, 2, 5, 10]); r = pick([0.1, 0.5, 1, 2, 5]); N = Math.ceil(Math.log2(U * 1000 / r + 1)) } while (N < 8 || N > 17);
+  return NU(`Napětí v rozsahu 0 až ${U} V se má rozlišit po ${fmt(r, 1)} mV nebo jemněji. Kolik bitů musí převodník nejméně mít?`, N, 0.01, 'bitů',
+    al(`2^N - 1 &\\ge \\frac{U_{ADC}}{q} = \\frac{${U * 1000}}{${tx(r, 1)}} = ${Math.round(U * 1000 / r)}`) + `Pro ${N - 1} bitů vyjde ${2 ** (N - 1) - 1} kroků, to je málo. Pro ${N} bitů ${2 ** N - 1}, to stačí.`);
+});
+
+add('adPrevod', 0, 3, 'ad-prevod-parametry', () => {
+  const N = pick([12, 14, 16]), sn = +(6.02 * N + 1.76 - 2 - 8 * Math.random()).toFixed(1), si = +(sn - 1 - 6 * Math.random()).toFixed(1), e = (si - 1.76) / 6.02;
+  return NU(`${N}bitový převodník má SNR ${fmt(sn, 1)} dB a SINAD ${fmt(si, 1)} dB. Jaký je jeho efektivní počet bitů?`, e, 0.06, 'bitů',
+    al(`\\mathrm{ENOB} &= \\frac{\\mathrm{SINAD} - 1{,}76}{6{,}02} = \\frac{${tx(si, 1)} - 1{,}76}{6{,}02} = ${tx(e, 1)}`) + 'Dosazuje se SINAD, protože zahrnuje šum i zkreslení. SNR zkreslení nezahrnuje.');
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-parametry', () => {
+  const u = pick([0.5, 1, 2, 3]), n = pick([0.1, 0.2, 0.5, 1, 2]), s = 20 * Math.log10(u * 1000 / n);
+  return NU(`Efektivní hodnota signálu je ${fmt(u, 1)} V, efektivní hodnota šumu ${fmt(n, 1)} mV. Jaký je odstup signálu od šumu?`, s, 0.3, 'dB',
+    al(`\\mathrm{SNR} &= 20\\log\\frac{U_{sig}}{U_{\\check{s}um}} = 20\\log\\frac{${tx(u * 1000, 0)}}{${tx(n, 1)}} = ${tx(s, 1)}\\unit{dB}`) + 'Obě napětí musí být ve stejné jednotce. Pro napětí je násobitel 20, pro výkony 10.');
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-chyby', () => cls([
+  ['celá charakteristika je posunutá o stejnou hodnotu', 'chyba nuly'], ['i pro nulové napětí je na výstupu nenulový kód', 'chyba nuly'],
+  ['charakteristika má jiný sklon než ideální', 'chyba zesílení'], ['chyba roste úměrně se vstupním napětím', 'chyba zesílení'],
+  ['jeden kvantizační krok je širší než ostatní', 'DNL'], ['některý kód se na výstupu nikdy neobjeví', 'DNL'],
+  ['charakteristika se prohne proti ideální přímce', 'INL'], ['odchylky jednotlivých kroků se nasčítají', 'INL']
+], ['chyba nuly', 'chyba zesílení', 'DNL', 'INL'], x => `O jakou chybu A/D převodníku jde: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis chybě A/D převodníku.' }));
+
+add('adPrevod', 0, 3, 'ad-prevod-typy', () => cls([
+  ['všechny komparátory porovnávají současně', 'paralelní'], ['osciloskop se vzorkováním 2 GSa/s', 'paralelní'], ['8 bitů vyžaduje 255 komparátorů', 'paralelní'],
+  ['určuje bity od nejvyššího po nejnižší', 'postupná aproximace'], ['převod N bitů trvá N taktů', 'postupná aproximace'], ['ve zpětné vazbě má vícebitový D/A převodník', 'postupná aproximace'],
+  ['výsledek je poměr dvou dob', 'dvojí integrace'], ['přesný multimetr s dobou měření v násobcích 20 ms', 'dvojí integrace'], ['integruje střídavě měřené a referenční napětí', 'dvojí integrace'],
+  ['výstup komparátoru je řada jednotlivých bitů s proměnnou hustotou jedniček', 'sigma-delta'], ['za smyčkou je decimační filtr', 'sigma-delta'], ['rozlišení až 24 bitů pro zvuk a snímače', 'sigma-delta']
+], ADT, x => `Ke kterému typu A/D převodníku patří: <i>${x}</i>?`, p => `${p[0]} → ${p[1]}`, { keep: true, mq: 'Přiřaď popis typu A/D převodníku.' }));
+
+add('adPrevod', 0, 2, 'ad-prevod-typy', () => {
+  const by = pick([['rychlosti od nejrychlejšího', ['paralelní', 'postupná aproximace', 'dvojí integrace'], 'Paralelní převádí v jednom taktu, postupná aproximace v N taktech, dvojí integrace potřebuje desítky milisekund.'], ['obvyklého rozlišení od nejmenšího', ['paralelní', 'postupná aproximace', 'sigma-delta'], 'Paralelní mívá 6 až 8 bitů, postupná aproximace 8 až 18, sigma-delta 16 až 24.']]);
+  return OR(`Seřaď A/D převodníky podle ${by[0]}.`, by[1], by[2]);
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-flash', () => {
+  const N = 3 + R(8), n = 2 ** N - 1;
+  return NU(`Kolik komparátorů potřebuje ${N}bitový paralelní A/D převodník?`, n, 0.1, 'komparátorů', al(`2^N - 1 &= 2^{${N}} - 1 = ${n}`) + 'Každá hranice mezi dvěma úrovněmi má svůj komparátor.');
+});
+
+add('adPrevod', 0, 4, 'ad-prevod-sar', () => {
+  const w = pick([0.5, 1, 2]), u = +((R(16) + 0.15 + 0.7 * Math.random()) * w).toFixed(1); let acc = 0; const s = [8, 4, 2, 1].map(k => { const t = acc + k * w, b = t <= u ? 1 : 0; acc += b * k * w; return { t, b } }), f = x => fmt(x, 1);
+  return TB(`4bitový převodník s postupnou aproximací má váhy bitů ${[8, 4, 2, 1].map(k => f(k * w)).join('; ')} V. Měří ${f(u)} V. Doplň, jaké napětí se v každém kroku zkouší a jaký bit vyjde.`, ['Krok', 'Zkoušené napětí [V]', 'Bit'],
+    s.map((r, i) => [String(i + 1), { v: r.t, tol: 0.01 }, { v: r.b, tol: 0.01 }]),
+    s.map((r, i) => `${i + 1}. ${f(r.t)} V ${r.b ? '≤' : '&gt;'} ${f(u)} V, bit ${r.b}`).join('<br>') + `<br>Kód ${s.map(r => r.b).join('')} odpovídá ${f(acc)} V.`);
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-sar', () => {
+  const N = pick([8, 10, 12, 16]), f = pick([1, 2, 4, 5, 10]), t = N / f;
+  return NU(`${N}bitový převodník s postupnou aproximací má hodinový kmitočet ${f} MHz a rozsah 5 V. Jak dlouho trvá jeden převod?`, t, t * 0.01, 'µs', al(`t &= \\frac{N}{f} = \\frac{${N}}{${f}\\cdot10^6} = ${tx(t, 2)}\\unit{\\mu s}`) + 'V každém taktu se určí jeden bit, rozsah dobu převodu neovlivní.');
+});
+
+add('adPrevod', 0, 3, 'ad-prevod-dvoji', () => {
+  const N1 = pick([1000, 2000, 10000, 20000]), Ur = pick([1, 2, 10]), N2 = Math.round(N1 * (0.1 + 0.85 * Math.random())), U = Ur * N2 / N1, f = pick([50, 100, 500]);
+  return NU(`Převodník s dvojí integrací má referenční napětí ${Ur} V a hodiny ${f} kHz. Měřené napětí integruje ${N1} impulzů, při referenčním napětí klesne integrátor na nulu za ${N2} impulzů. Jaké je měřené napětí?`, U, U * 0.005, 'V',
+    al(`U_X &= U_{ref}\\cdot\\frac{N_2}{N_1} = ${Ur}\\cdot\\frac{${N2}}{${N1}} = ${tx(U, 3)}\\unit{V}`) + 'Kmitočet hodin se vykrátí, platí pro obě integrace.');
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-dvoji', () => {
+  const g = pick([20, 40, 60, 100, 200]);
+  return S('Která doba první integrace potlačí rušení ze sítě 50 Hz?', `${g} ms`, ['10 ms', '15 ms', '25 ms', '30 ms', '50 ms', '70 ms'], `Perioda sítě je 1/50 = 20 ms. Doba ${g} ms je její celý násobek, takže integrál rušení je nulový.`);
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-sigma', () => {
+  const Ur = pick([1, 2, 5]), k = pick([-0.8, -0.6, -0.5, -0.2, 0.2, 0.4, 0.5, 0.6, 0.8]), u = +(k * Ur).toFixed(2), p = 50 * (1 + k);
+  return NU(`Sigma-delta převodník má rozsah −${Ur} až +${Ur} V a na vstupu ${sgn(u, 1)} V. Kolik procent bitů z komparátoru jsou jedničky?`, p, 0.5, '%', al(`p &= \\frac{1}{2}\\left(1 + \\frac{U_X}{U_{ref}}\\right)\\cdot100 = ${tx(p, 0)}\\,\\%`) + 'Pro nulové napětí je jedniček 50 %.');
+});
+
+add('adPrevod', 0, 3, 'ad-prevod-da', () => {
+  const N = pick([4, 6, 8]), n = 2 ** (N - 1 - R(2)) + 1 + R(2 ** (N - 2) - 1), Ur = pick([5, 10]), U = Ur * n / (2 ** N - 1), c = bin(n, N);
+  return NU(`${N}bitový D/A převodník má referenční napětí ${Ur} V, které odpovídá samým jedničkám. Jaké napětí dá pro kód ${c}?`, U, U * 0.01, 'V',
+    al(`n &= ${[...c].map((b, i) => b === '1' ? 2 ** (N - 1 - i) : 0).filter(Boolean).join(' + ')} = ${n}`, `U_{out} &= U_{ref}\\cdot\\frac{n}{2^N - 1} = ${Ur}\\cdot\\frac{${n}}{${2 ** N - 1}} = ${tx(U, 3)}\\unit{V}`));
+});
+
+add('adPrevod', 0, 2, 'ad-prevod-da', () => tfPool([
+  ['Síť R-2R potřebuje jen dvě hodnoty odporu.', 1, 'Proto se snadno vyrábí přesně.'],
+  ['U D/A převodníku s váhovými odpory mají všechny rezistory stejnou hodnotu.', 0, 'Každý bit má jiný odpor podle své váhy.'],
+  ['Kvantizační chybu má i dokonalý převodník.', 1, 'Vzniká zaokrouhlením na konečný počet úrovní.'],
+  ['SINAD může být větší než SNR.', 0, 'SINAD zahrnuje navíc zkreslení, takže je nejvýš roven SNR.'],
+  ['Přesnost dvojí integrace závisí na přesné hodnotě R a C integrátoru.', 0, 'Obě integrace používají stejné R a C, takže se vykrátí.'],
+  ['Převodník s postupnou aproximací potřebuje vzorkovač, který napětí podrží.', 1, 'Kdyby se napětí během převodu měnilo, vyšší a nižší bity by patřily jiným hodnotám.'],
+  ['Sigma-delta převodník vzorkuje jen o málo rychleji, než žádá vzorkovací teorém.', 0, 'Vzorkuje mnohonásobně rychleji, výstupní rychlost pak sníží decimační filtr.']
+]));
+
+add('adPrevod', 0, 2, 'ad-prevod-sar', () => {
+  const [name, ch] = pick([['s postupnou aproximací', ['komparátor', 'řídicí logika', 'D/A převodník']], ['sigma-delta', ['integrátor', 'komparátor', 'decimační filtr']], ['paralelního', ['odporový dělič', 'komparátory', 'kodér']]]), i = R(3);
+  return S(`${name === 'paralelního' ? 'Paralelní A/D převodník' : 'A/D převodník ' + name} obsahuje bloky: ${ch.map((b, j) => j === i ? '<b>?</b>' : b).join(', ')}. Který hlavní blok chybí?`, ch[i], shuf(['měřicí transformátor', 'oscilátor řízený napětím', 'usměrňovač', 'výkonový zesilovač', 'hornopropustný filtr']).slice(0, 3),
+    `Hlavní bloky jsou ${ch.join(', ')}.`);
+});
 }
