@@ -76,6 +76,9 @@ Zeptej se najednou, jen na to, co chybí:
 - **Barvy předmětu** (`colors`) musí být odlišné od všech předmětů v `subjects/` – před volbou si projdi jejich `subject.js`.
 - Nadpis kapitoly jako **tvrzení** („ISA-88 oddělí recepturu od zařízení“), ne jen název tématu.
 - Každá kapitola začíná **hlavní myšlenkou** (2–4 věty: k čemu, proč, jak). Detaily do `<details>` – stránka se má dát přečíst „nahrubo“.
+- **Nic dopředu.** Pojem, značka nebo metoda se vysvětlí dřív, než ji výklad nebo ukázka použije. Když pořadí jinak nejde, stačí jedna věta česky a odkaz na kapitolu, kde se vykládá. Souhrnné tabulky plné názvů patří na konec, ne na začátek. Nový příklad začni situací (co se děje, co měříš, co hledáš) a teprve pak rovnicí.
+- **Ukaž, nevysvětluj.** Jedna ukázka = jedna myšlenka, kterou je vidět z grafu bez čtení. Před ni patří jedna až dvě věty (co se do soustavy pouští a co sledovat), za ni závěr. Srovnáváš-li varianty, dej je vedle sebe. Co myšlence neslouží (pomocné veličiny, tabulky, posuvníky, vedlejší jevy jako vychýlení), do ukázky nepatří.
+- **Neproklikávat.** Náhodu neukazuj posuvníkem „číslo pokusu“, ale typickým průběhem a pásem z mnoha opakování. Když je pointa ve srovnání několika málo variant (metody, druhy šumu), ukaž je všechny najednou v malých grafech vedle sebe a pod každým verdikt. Přepínačem smí zůstat jedna podmínka, za které se srovnává (třeba typ šumu), ne to, co se srovnává. Verdikt nesmí záviset na jednom vylosovaném šumu.
 - **Vlastními slovy.** Žádné kopírování textu, slajdů ani obrázků z podkladů (autorská práva). Zdroje uváděj jménem v řádku se zdroji; co je doplněné mimo podklady, označ.
 - Penzum označuj vždy (`data-req="1"`, odznak `req`) – student podle toho třídí.
 - Barvy: výchozí paleta je společná (červená VUT, modrá FEKT, namodrale černá). Předmět mění nanejvýš akcenty v `subject.js`, neutrální tóny ne.
