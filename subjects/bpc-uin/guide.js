@@ -404,6 +404,37 @@ if($('#knnW')){const r0=rng(9),D=[];for(let i=0;i<14;i++)D.push([1.5+gauss(r0)*.
    g.circle(p.x,p.y,.17,{fill:cls==='A'?'c1':'c4',c:'ink',w:2});if(knSt)knSt.innerHTML=`<b>k = ${p.k}:</b> mezi sousedy ${nA}× A a ${p.k-nA}× B → <b>třída ${cls}</b>`}});
  knSt=statLine(null,KA.side);statLine(null,KA.side,'mut').innerHTML='Modře třída A, oranžově třída B. Velký bod s černým okrajem je nový bod (barva = přidělená třída), čárkovaná kružnice ohraničuje jeho k nejbližších sousedů. Liché k brání remíze.';KA.paint()}
 
+/* ===== self-attention on two sentences with the same word; made-up 2D embeddings, W_Q = W_K = W_V = I ===== */
+if($('#atW')){const E={'Klíč':[.2,2.2],'otevřel':[.5,1.6],'starý':[.6,.6],'zámek':[1.2,1.2],'Král':[2.2,.2],'koupil':[.9,.5]},SE=[['Klíč','otevřel','starý','zámek'],['Král','koupil','starý','zámek']];let sel=3;
+ const host=$('#atW'),mk=(p,c)=>{const e=document.createElement('div');if(c)e.className=c;p.append(e);return e},cb=mk(host),g=mk(host,'g2'),a=mk(g),b=mk(g),st=statLine(host,host);
+ const v=S.ui.controls(cb,[{id:'s',label:'Věta',options:[['0','Klíč otevřel starý zámek.'],['1','Král koupil starý zámek.']],value:'0'}],()=>{sel=3;draw()});
+ function draw(){const w=SE[+v.s],q=E[w[sel]],e=w.map(x=>Math.exp((q[0]*E[x][0]+q[1]*E[x][1])/Math.SQRT2)),z=e.reduce((m,n)=>m+n,0),W=e.map(x=>x/z),o=[0,1].map(i=>w.reduce((m,x,j)=>m+W[j]*E[x][i],0)),X=j=>54+j*104;
+  let s='';w.forEach((x,j)=>{if(j===sel)return;const m=(X(j)+X(sel))/2,h=150-Math.abs(X(j)-X(sel))*.62;s+=`<path d="M${X(sel)},148 Q${m},${h-60} ${X(j)},148" style="fill:none;stroke:var(--c4);stroke-width:${(1+22*W[j]).toFixed(1)};stroke-opacity:.55"/>`});
+  w.forEach((x,j)=>{const on=j===sel;s+=`<g data-j="${j}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${x}, váha ${S.num(W[j],2)}" style="cursor:pointer"><rect x="${X(j)-48}" y="150" width="96" height="36" rx="7" style="fill:var(--${on?'c1':'c4'});fill-opacity:${on?.28:(.05+W[j]*.9).toFixed(2)};stroke:var(--${on?'c1':'c4'});stroke-width:${on?2.4:1.2}"/><text x="${X(j)}" y="173" text-anchor="middle" style="font:${on?700:500} 15px Inter,sans-serif;fill:var(--ink)">${x}</text><text x="${X(j)}" y="207" text-anchor="middle" style="font:700 15px Inter,sans-serif;fill:var(--ink)">${S.num(W[j],2)}</text></g>`});
+  const f=document.activeElement&&a.contains(document.activeElement);a.innerHTML=`<svg viewBox="0 0 420 216" width="100%" style="display:block;max-width:520px;margin:0 auto" role="group" aria-label="Váhy attention: klikni na slovo">${s}</svg>`;if(f)a.querySelector(`[data-j="${sel}"]`).focus();
+  S.plot(b,{h:290,x:{label:'význam: stavba',min:0,max:2.6},y:{label:'význam: dveře',min:0,max:2.6},series:[{data:[q,o],c:1}],marks:[...w.map((x,j)=>({x:E[x][0],y:E[x][1],shape:'dot',c:j===sel?1:4,size:j===sel?7:5})),{x:o[0],y:o[1],shape:'o',c:1,size:9}],notes:[...w.map((x,j)=>({x:E[x][0],y:E[x][1],text:x,c:j===sel?1:4,dx:9,dy:-8})),{x:o[0],y:o[1],text:'po attention',c:1,dx:-14,dy:24}]});
+  const d=o[0]-o[1];st.innerHTML=`<b>${w[sel]}</b>: před attention <span style="white-space:nowrap">(${S.nv(q[0],2)}; ${S.nv(q[1],2)})</span>, po ní <span style="white-space:nowrap">(${S.nv(o[0],2)}; ${S.nv(o[1],2)})</span>. Teď je blíž k: ${S.verdict(null,Math.abs(d)<.15?'ničemu':d>0?'stavbě':'dveřím')}`}
+ const pickW=e=>{const k=e.target.closest('[data-j]');if(k){sel=+k.dataset.j;draw()}};a.addEventListener('click',pickW);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickW(e)}});draw()}
+
+/* ===== a small MLP (tanh hidden layer, sigmoid output, cross-entropy, Adam, full batch) trained live ===== */
+if($('#xorW')){const r0=rng(4),DS={xor:[],kruh:[]};for(const [x,y] of [[-.8,-.8],[.8,.8],[-.8,.8],[.8,-.8]])for(let i=0;i<10;i++)DS.xor.push([x+gauss(r0)*.17,y+gauss(r0)*.17,x*y<0?1:0]);
+ for(let i=0;i<20;i++){const a=2*Math.PI*r0(),q=.5*Math.sqrt(r0());DS.kruh.push([q*Math.cos(a),q*Math.sin(a),1])}for(let i=0;i<28;i++){const a=2*Math.PI*(i+.6*r0())/28,q=1.05+.3*r0();DS.kruh.push([q*Math.cos(a),q*Math.sin(a),0])}
+ let st=null,lossP=null,lastP=0;const sg=z=>1/(1+Math.exp(-z)),
+  out=(n,x,y)=>{let z=n.w[4*n.H];for(let h=0;h<n.H;h++)z+=n.w[3*n.H+h]*Math.tanh(n.w[3*h]*x+n.w[3*h+1]*y+n.w[3*h+2]);return sg(z)},
+  /* weights: per hidden neuron w1, w2, b; then the output weights and the output bias */
+  init=p=>{const H=+p.H,w=[];for(let h=0;h<H;h++){const a=2*Math.PI*Math.random();w.push(.9*Math.cos(a),.9*Math.sin(a),.8*(Math.random()-.5))}for(let h=0;h<H;h++)w.push(1.2*(Math.random()-.5));w.push(0);return {H,w,m:w.map(()=>0),v:w.map(()=>0),n:0,L:[],D:DS[p.d]}},
+  loss=n=>n.D.reduce((s,q)=>{const o=Math.min(1-1e-9,Math.max(1e-9,out(n,q[0],q[1])));return s-(q[2]?Math.log(o):Math.log(1-o))},0)/n.D.length,
+  epoch=n=>{const G=n.w.map(()=>0),H=n.H;for(const [x,y,t] of n.D){const a=[];let z=n.w[4*H];for(let h=0;h<H;h++){a.push(Math.tanh(n.w[3*h]*x+n.w[3*h+1]*y+n.w[3*h+2]));z+=n.w[3*H+h]*a[h]}const d=(sg(z)-t)/n.D.length;G[4*H]+=d;for(let h=0;h<H;h++){G[3*H+h]+=d*a[h];const e=d*n.w[3*H+h]*(1-a[h]*a[h]);G[3*h]+=e*x;G[3*h+1]+=e*y;G[3*h+2]+=e}}
+   n.n++;n.w=n.w.map((w,i)=>{n.m[i]=.9*n.m[i]+.1*G[i];n.v[i]=.999*n.v[i]+.001*G[i]*G[i];return w-.04*(n.m[i]/(1-.9**n.n))/(Math.sqrt(n.v[i]/(1-.999**n.n))+1e-8)});if(n.n%4===0&&n.L.length<2000)n.L.push([n.n,loss(n)])};
+ const say=(n,force)=>{if(!st)return;const bad=n.D.filter(q=>(out(n,q[0],q[1])>.5?1:0)!==q[2]).length;st.innerHTML=`Epocha ${S.nv(n.n,0,{w:4})}, chyba ${S.nv(loss(n),3,{w:5})}<br>Špatně zařazených: ${S.nv(bad,0,{w:2})} z ${n.D.length} ${S.verdict(bad?(n.n>400?false:null):true,bad?(n.n>400?'nejde jí to':'ještě se učí'):'naučeno')}`;
+  const now=performance.now();if(!force&&now-lastP<150)return;lastP=now;const sp={h:170,x:{label:'epocha',min:0,max:Math.max(400,n.n)},y:{label:'chyba',min:0,max:1},series:[{data:n.L.length?n.L:[[0,loss(n)]],c:2}]};lossP?lossP.update(sp):lossP=S.plot(pl,sp)};let pl=null;
+ const A=S.sim($('#xorW'),{world:[-1.6,1.6,-1.6,1.6],side:true,dt:.02,resetOnChange:true,controls:[{id:'d',label:'úloha',options:[['xor','XOR'],['kruh','kruh uvnitř prstence']],value:'xor'},{id:'H',label:'počet skrytých neuronů',min:1,max:8,step:1,int:true,value:4}],init,
+  step(n,dt){n.q=(n.q||0)+dt;while(n.q>.0099){n.q-=.01;epoch(n)}},
+  draw(g,n){const N=40,s=3.2/N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const o=out(n,-1.6+(i+.5)*s,-1.6+(j+.5)*s);g.rect(-1.6+i*s,-1.6+j*s,s,s,{fill:o>.5?'c4':'c1',stroke:false,alpha:.05+.6*Math.abs(o-.5)})}
+   for(let h=0;h<n.H;h++){const [a,b,c]=[n.w[3*h],n.w[3*h+1],n.w[3*h+2]],q=a*a+b*b;if(q<1e-6)continue;const x=-a*c/q,y=-b*c/q,l=5/Math.sqrt(q);g.line(x-b*l,y+a*l,x+b*l,y-a*l,{c:'mut',w:1.4,dash:[6,4]})}
+   for(const q of n.D)g.circle(q[0],q[1],.055,{fill:q[2]?'c4':'c1',c:'ink',w:1.2});say(n,n.n===0)}});
+ st=statLine(null,A.side);pl=document.createElement('div');A.side.append(pl);statLine(null,A.side,'mut').innerHTML='Barva plochy = co by síť odpověděla, čárkovaně přímky skrytých neuronů. Tlačítko ↺ začne s novými náhodnými vahami.';A.paint()}
+
 /* ===== convolution: the kernel slides over the image ===== */
 if($('#convW')){const I=[[1,2,0,3,1,0],[0,1,2,1,3,1],[2,0,1,0,2,2],[1,3,0,2,1,0],[0,1,2,3,0,1],[2,2,1,0,1,3]];
  const KER={lap:[[0,1,0],[1,-4,1],[0,1,0]],edge:[[-1,0,1],[-2,0,2],[-1,0,1]],blur:[[1,1,1],[1,1,1],[1,1,1]],sharp:[[0,-1,0],[-1,5,-1],[0,-1,0]]},NAME={lap:'Laplace',edge:'Sobel (svislé hrany)',blur:'součet 3 × 3 (rozmazání)',sharp:'zaostření'};let pos=0,ker='lap';
