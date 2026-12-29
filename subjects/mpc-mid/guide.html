@@ -152,12 +152,13 @@
 <dt>K čemu je</dt><dd>první odhad řádu, zpoždění a rychlosti, start pro přesnější metody</dd>
 </dl></div>
 <h3 id="skok-ukazka">Odečítání z grafu, i když je zašuměný</h3>
-<p>Program dělá to, co člověk s pravítkem: prokládá šum od oka hladkou křivkou, na ní najde ustálenou hodnotu a význačné body a z nich dopočítá parametry. Přidej šum a sleduj, která čísla se rozjedou první. Křivka přitom může pořád vypadat dobře. Potom zvyš počet zprůměrovaných skoků.</p>
+<p>Všechno se odečítá přímo z oranžového průběhu, tak jak je nakreslený. Začni s jedním skokem a podívej se, jak moc jsou konstanty vedle. Pak zvyšuj <b>počet zprůměrovaných skoků</b>: průběh se vyčistí a stejný odečet začne sedět.</p>
 <div id="w-skok"></div>
 <ul>
-<li>Nejcitlivější je <b>inflexní bod</b>, protože se hledá největší sklon a derivace šum zesiluje.</li>
-<li>Zesílení a <i>T</i> u 1. řádu vydrží nejvíc.</li>
-<li>Vyhlazení jednoho záznamu pomůže jen trochu. Když vyhladíš víc, změníš i tvar odezvy. Víc pomáhá <b>zopakovat pokus a zprůměrovat</b>: šum klesne s odmocninou z počtu. Nebo zvětšit skok, pokud soustava zůstane lineární.</li>
+<li><b>Časová konstanta vyjde z jednoho skoku moc malá.</b> Zuby šumu se dotknou 63 % dřív než skutečná odezva.</li>
+<li><b>Řád z inflexního bodu</b> je na tom nejhůř. Hledá se největší sklon a derivace šum zesiluje.</li>
+<li><b>Zesílení</b> vydrží i jeden skok, protože ho bereš jako střed celého ustáleného konce.</li>
+<li>Průměr z <i>N</i> skoků zmenší šum \( \sqrt N \)krát a tvar odezvy nezkreslí. Podobně pomůže větší skok, pokud soustava zůstane lineární. Vyhlazením jednoho záznamu šum zmenšíš taky, ale snadno změníš i tvar.</li>
 </ul>
 <h3 id="odecitani">Co z čeho odečíst</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Jak odezva vypadá</th><th>Model</th><th>Co odečíst</th></tr></thead><tbody>
@@ -198,7 +199,7 @@
 <ul class="take">
 <li>Tvar určí typ modelu, dva až tři body parametry.</li>
 <li>Derivace a inflexe jsou na šum nejcitlivější.</li>
-<li>Pomáhá větší skok a průměr z opakování, ne vyhlazení jednoho záznamu.</li>
+<li>Z jednoho zašuměného skoku konstanty nesedí. Zprůměruj víc skoků nebo skok zvětši.</li>
 </ul>
 </div>
 </section>
