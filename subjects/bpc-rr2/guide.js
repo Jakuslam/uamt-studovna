@@ -101,7 +101,7 @@ const NLP={sat:'M-36,16H-14L14,-16H36',dz:'M-36,18L-12,0H12L36,-18',relay:'M-36,
 for(const c of D.querySelectorAll('[data-nl]')){const k=c.dataset.nl;c.innerHTML=`<svg viewBox="-44 -26 88 52" width="106" height="62" role="img" aria-label="Charakteristika: ${NLF[k].n}"><path d="M-42,0H42M0,24V-24" class="pl-zero"/><path d="${NLP[k]}" class="pl-s c1"/>${k==='hyst'?'<path d="M12,-4l-4,7h8zM-12,4l-4,-7h8z" class="ph-hd" style="fill:var(--c1)"/>':k==='backlash'?'<path d="M20,0l-7,2 6,6zM-20,0l7,-2 -6,-6z" class="ph-hd" style="fill:var(--c1)"/>':''}</svg>`}
 
 /* ---------- 0: legend of the portraits ---------- */
-hot('w-legenda',h=>S.phase(h,{f:(x,y)=>[y,x-x*x*x-.35*y],x:[-2,2],y:[-1.5,1.5],traj:[[-1.6,1.1]],T:22,h:270,alt:null,legend:()=>[['c1','trajektorie'],['<svg viewBox="-10 -8 20 16" width="20" height="16" aria-hidden="true"><path d="M-9,3L7,-3" class="pl-s thin" style="stroke:var(--mut)"/><path d="M4,-7L10,-4L5,1Z" style="fill:var(--mut)"/></svg>','kam to stav táhne']]}));
+hot('w-legenda',h=>S.phase(h,{f:(x,y)=>[y,x-x*x*x-.35*y],x:[-2,2],y:[-1.5,1.5],init:[[-1.6,1.1]],time:false,T:22,h:270,alt:null,legend:()=>[['c1','trajektorie (bod jde přetáhnout)'],['<svg viewBox="-10 -8 20 16" width="20" height="16" aria-hidden="true"><path d="M-9,3L7,-3" class="pl-s thin" style="stroke:var(--mut)"/><path d="M4,-7L10,-4L5,1Z" style="fill:var(--mut)"/></svg>','kam to stav táhne']]}));
 
 /* ---------- 1: nonlinearities ---------- */
 hot('w-nel',host=>{const box=mk(host),g=mk(host,'ph-grid'),a=mk(g),b=mk(g),out=line(host);const P=L.LP(a,{alt:'Statická převodní charakteristika'}),Q=L.LP(b,{alt:'Vstup a výstup v čase'}),lg=mk(b,'pl-leg ph-leg');lg.innerHTML='<span><i class="c4"></i>vstup e(t)</span><span><i class="c1"></i>výstup f(e)</span>';
