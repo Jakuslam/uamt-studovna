@@ -815,6 +815,32 @@
 <li><b>Odkud se index bere:</b> světlo rozkmitá náboje v látce. Proto závisí na jejích elektrických a magnetických vlastnostech, \( n = \sqrt{\varepsilon_r\mu_r} \). U průhledných látek je \( \mu_r \doteq 1 \). Permitivita ale závisí na frekvenci, a právě to je disperze.</li>
 </ul>
 
+<h4 id="duha">Duha: proč je zrovna na 42°</h4>
+<p>Na kapku svítí spousta rovnoběžných paprsků. Každý se zlomí dovnitř, odrazí od zadní stěny a zlomí ven. Protože je kapka kulatá, každý se vrátí <b>pod jiným úhlem</b>. Posouvej jedním paprskem od středu kapky k okraji:</p>
+<div id="w-duha-ctl"></div>
+<div class="g2"><div id="w-duha" style="align-self:start"></div><div id="w-duha-h"></div></div>
+<p class="res" id="w-duha-out" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Dopad</th><th>0,2</th><th>0,5</th><th>0,7</th><th>0,8</th><th>0,86</th><th>0,9</th><th>0,95</th><th>1</th></tr></thead><tbody>
+<tr><td>Úhel</td><td>12°</td><td>28°</td><td>38°</td><td>41,5°</td><td><b>42,4°</b></td><td>41,9°</td><td>39°</td><td>15°</td></tr></tbody></table></div>
+<ol class="steps">
+<li><b>Úhel roste, zastaví se a klesá.</b> Tabulka platí pro vodu a červenou. Víc než 42,4° neudělá žádný paprsek.</li>
+<li><b>U vrcholu se paprsky nahromadí.</b> Je to jako míč vyhozený nahoru: nejdéle se zdrží tam, kde se otáčí. Mezi 0,8 a 0,9 vyjde pořád skoro stejný úhel. Do posledního stupně pod vrcholem se tak vejde <b>pětina</b> všeho vráceného světla, zbylé čtyři pětiny se rozmažou po celé obloze. Ten jasný stupeň je duha.</li>
+<li><b>Proč se úhel vůbec otočí:</b> dál od středu dopadá paprsek šikměji. Kvůli dráze uvnitř kapky se vrací pod větším úhlem, kvůli lomu na povrchu pod menším. Do 0,86 vyhrává první vliv, u okraje druhý.</li>
+<li><b>Proč zrovna 42:</b> žádná magie, je to vlastnost <b>vody</b> s indexem lomu 1,33. Skleněné kuličky (1,5) by dělaly duhu na 23°.</li>
+</ol>
+<p><b>A proto je barevná:</b> každá barva má ve vodě trochu jiný index, takže i vrchol jinde, červená na 42,4° a fialová na 40,5°. <b>A proto je to oblouk:</b> svítí všechny kapky, které vidíš 42° od stínu své hlavy. Slunce máš přitom v zádech.</p>
+<details id="duha-vypocet"><summary>Výpočet úhlu</summary><div>
+<div id="w-duha-p"></div>
+<ol class="steps">
+<li><b>Tři zlomy:</b> při vstupu se paprsek stočí o \( \theta_1-\theta_2 \), při odrazu o \( 180^\circ-2\theta_2 \), při výstupu zase o \( \theta_1-\theta_2 \).</li>
+<li><b>Součet</b> je \( 180^\circ + 2\theta_1 - 4\theta_2 \). Od zpátečního směru tedy odejde pod úhlem
+\[ \varphi = 4\theta_2 - 2\theta_1,\qquad \sin\theta_1 = n\sin\theta_2 \]</li>
+<li><b>Největší \( \varphi \)</b> najdeš z nulové derivace podle \( \theta_1 \):
+\[ \cos\theta_1 = \sqrt{\frac{n^2-1}{3}} \]</li>
+<li><b>Voda, červená</b> (\( n = 1{,}331 \)): \( \theta_1 = 59{,}5^\circ \), \( \theta_2 = 40{,}4^\circ \), \( \varphi = 42{,}4^\circ \).</li>
+</ol>
+<p>Uvnitř oblouku je obloha světlejší, protože menší úhly vznikají taky. Vně žádné světlo z jednoho odrazu nepřijde. Slabší <b>druhá duha</b> kolem 51° má v kapce odrazy dva a barvy obráceně.</p></div></details>
+
 <h3 id="cocky">Tenká čočka</h3>
 <p>Čočka je zakřivená tak, aby se všechny paprsky z jednoho bodu zase sešly v jednom bodě. Stačí nakreslit dva z nich.</p>
 <div id="w-coc"></div>

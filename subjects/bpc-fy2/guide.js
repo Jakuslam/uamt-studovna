@@ -345,6 +345,24 @@ hot('w-lom',host=>{const calc=p=>{const t=p.a*PI/180,s=p.n1/p.n2*Math.sin(t);if(
    if(q.t2!=null){const d2=[Math.sin(q.t2),-Math.cos(q.t2)];beam(d2,b*Math.cos(q.t2)/Math.max(.02,Math.cos(q.t)),l0/p.n2,-1,'c3',Math.sqrt(1-q.R));g.line(0,0,d2[0]*L,d2[1]*L,{c:'c3',w:3});g.arrow(d2[0]*1.05,d2[1]*1.05,d2[0]*1.4,d2[1]*1.4,{c:'c3',w:3})}
    const E=g.WX/2-.15;g.text(E,.3,`n₁ = ${nf(p.n1,2)}`,{bold:true,align:'right'});g.text(E,-.3,`n₂ = ${nf(p.n2,2)}`,{bold:true,align:'right'});leg(g,-E,-.1,[['dopadá','c4'],['odráží se','c2'],['láme se','c3']])}});upd(A.p)});
 
+/* ---------- rainbow: one inner reflection in a drop (radius 1), b = impact parameter; water: red 1.331, violet 1.344 ---------- */
+hot('w-duha',host=>{const NR=1.331,NV=1.344,CR=rgb([1,.12,.1]),ph=(b,n)=>(4*Math.asin(b/n)-2*Math.asin(b))*180/PI,mx=n=>{const c=Math.acos(Math.sqrt((n*n-1)/3));return ph(Math.sin(c),n)};let A;
+ const v=ctl('w-duha-ctl',[{id:'b',label:'kam paprsek dopadne (0 = střed, 1 = okraj)',min:0,max:.99,step:.01,value:.5,digits:2}],()=>upd());
+ /* entry, back and exit point, the direction of the outgoing ray */
+ const path=(b,n)=>{const i=Math.asin(b),r=Math.asin(b/n),a1=PI-i,c=PI-2*r,q=[a1,a1-c,a1-2*c].map(a=>[Math.cos(a),Math.sin(a)]),f=4*r-2*i;return {q,d:[-Math.cos(f),-Math.sin(f)]}};
+ /* share of the returned light in every degree below the largest angle; the amount of light that hits a ring grows with b */
+ const hist=n=>{const m=mx(n),N=6000,H=new Array(Math.ceil(m)+1).fill(0);for(let i=0;i<N;i++){const b=(i+.5)/N,k=Math.floor(m-Math.min(m,Math.abs(ph(b,n))));H[k]+=200*b/N}const P=[[m,0]];H.forEach((y,k)=>{P.push([m-k,y],[Math.max(0,m-k-1),y])});return P.filter(q=>q[0]>=0)};
+ const hR=hist(NR),hV=hist(NV);
+ const upd=()=>{const R=ph(v.b,NR),V=ph(v.b,NV),d=mx(NR)-R;
+  S.plot($('w-duha-h'),{h:innerWidth>779?385:330,x:{label:'úhel návratu [°]',min:0,max:50},y:{label:'světla v každém stupni [%]',min:0,max:25},legend:true,series:[{data:hR,c:2,area:true,label:'červená'},{data:hV,c:5,label:'fialová'}],lines:[{x:R,c:1,label:'tvůj paprsek'}]});
+  S.plot($('w-duha-p'),{h:260,x:{label:'kam paprsek dopadne (1 = okraj kapky)',min:0,max:1},y:{label:'úhel návratu φ [°]',min:0,max:50},legend:true,series:[{fn:b=>ph(Math.min(b,.99999),NR),n:300,c:2,label:'červená'},{fn:b=>ph(Math.min(b,.99999),NV),n:300,c:5,label:'fialová'}],marks:[{x:v.b,y:R,shape:'dot',c:2,size:7},{x:v.b,y:V,shape:'dot',c:5,size:7}]});
+  say('w-duha-out',`Tvůj paprsek se vrací pod ${nv(R,1,{w:4})}°. Duha je na ${nf(mx(NR),1)}° (červená) až ${nf(mx(NV),1)}° (fialová). ${S.verdict(d<.8?true:null,d<.8?'trefil ses do duhy':'mimo duhu')}`);if(A)A.paint()};
+ A=wide(host,{fit:[-2.75,1.35],mid:true,minW:4.6,h:330,alt:'Průchod paprsků kapkou vody',draw(g){const n=NR,L=g.WX/2+.2,sx=.35,at=p=>[p[0]+sx,p[1]];g.circle(sx,0,1,{fill:'c1',c:'c1',w:1.5,alpha:.16});g.circle(sx,0,1,{c:'c1',w:2});
+  const ray=(b,n,c,w,al)=>{const {q,d}=path(b,n),o={c,w,alpha:al};g.line(-L,b,...at(q[0]),o);g.line(...at(q[0]),...at(q[1]),o);g.line(...at(q[1]),...at(q[2]),o);g.line(...at(q[2]),q[2][0]+sx+6*d[0],q[2][1]+6*d[1],o)};
+  for(let i=1;i<40;i++)ray(i/40,n,CR,1,.34);
+  ray(v.b,n,'c1',3,1);const E=-L+.35;g.arrow(E+.5,v.b,E+.75,v.b,{c:'c1',w:3});g.text(E,1.18,'od Slunce',{size:12,c:'ink'});const {q,d}=path(v.b,n);g.text(q[2][0]+sx+.75*d[0],q[2][1]+.75*d[1],'k tobě',{size:12,c:'ink',dx:14,dy:12})}});
+ upd()});
+
 /* ---------- Fermat's principle ---------- */
 hot('w-fer',host=>{const L=6,H=3,v=ctl('w-fer-ctl',[{id:'x',label:'kde překročí rozhraní',min:0,max:6,step:.05,value:2,unit:'m'},{id:'n',label:'\\(n\\) dole',min:1,max:2.4,step:.05,value:1.5}],()=>draw());let A;
  const T=x=>(Math.hypot(x,H)+v.n*Math.hypot(L-x,H))/.2998,opt=()=>{let a=0,b=L;for(let i=0;i<60;i++){const c=a+(b-a)/3,d=b-(b-a)/3;T(c)<T(d)?b=d:a=c}return (a+b)/2};
