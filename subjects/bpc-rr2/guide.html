@@ -1437,8 +1437,10 @@ Oba členy jsou záporné, přímka funguje všude.</li>
 </ul>
 <h3 id="rmnc">Průběžná metoda a zapomínání</h3>
 <p>Místo přepočítávání všeho se odhad po každém vzorku jen <b>opraví podle chyby předpovědi</b>: nový odhad = starý + váha · (měření − předpověď). Přesné vzorce jsou <a href="#rmnc-vzorce">níž</a>. Soustava se v polovině změní (\( a_1 \) skočí z −0,8 na −0,6). Koeficient zapomínání \( \lambda \) říká, jak rychle stará data ztrácejí váhu.</p>
+<p>Nahoře je vstup, pod ním výstup soustavy. Po změně ji stejný vstup rozhýbe méně. Dole je odhad, který z těch dvou signálů vzorek po vzorku vzniká.</p>
 <div id="w-ident"></div>
 <ul>
+<li><b>Začátek:</b> odhad startuje z nuly a postupně dojede ke skutečným hodnotám. Rozjezd je tu schválně zpomalený malou počáteční nejistotou \( \mathbf P(0) = 0{,}2\,\mathbf I \). S obvyklou velkou by trval jen pár vzorků a nebyl by vidět.</li>
 <li><b>\( \lambda = 1 \):</b> všechna data stejně. Klidný odhad, ale změnu zachytí strašně pomalu.</li>
 <li><b>\( \lambda = 0{,}9 \):</b> změnu chytí hned, odhad ale kolísá se šumem.</li>
 <li>Obvyklý kompromis je kolem 0,95.</li>
@@ -1456,7 +1458,7 @@ Oba členy jsou záporné, přímka funguje všude.</li>
 \[ \mathbf P(k) = \frac{1}{\lambda}\left[\mathbf I - \mathbf K(k)\,\boldsymbol\varphi^{\mathsf T}(k)\right]\mathbf P(k-1) \]</li>
 </ol>
 <ul>
-<li><b>Start:</b> \( \hat{\boldsymbol\theta}(0) = \mathbf 0 \), \( \mathbf P(0) = 1000\,\mathbf I \). Velké číslo znamená „zatím nevím nic“, první vzorky proto odhad změní hodně.</li>
+<li><b>Start:</b> \( \hat{\boldsymbol\theta}(0) = \mathbf 0 \), \( \mathbf P(0) = 1000\,\mathbf I \). Velké číslo znamená „zatím nevím nic“, první vzorky proto odhad změní hodně. Malé číslo by znamenalo, že nule na startu věříš, a odhad by se rozjížděl pomalu.</li>
 <li><b>Nic se neinvertuje.</b> Ve jmenovateli zisku je obyčejné číslo, takže metodu zvládne i malý procesor.</li>
 <li><b>Paměť</b> je zhruba \( 1/(1-\lambda) \) vzorků: pro 0,95 asi 20, pro 0,99 asi 100.</li>
 <li><b>Při \( \lambda = 1 \)</b> je \( \mathbf P(k) \approx (\boldsymbol\Phi^{\mathsf T}\boldsymbol\Phi)^{-1} \) a vyjde prakticky totéž co z jednorázového vzorce.</li>
