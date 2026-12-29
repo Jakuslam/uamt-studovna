@@ -1,6 +1,7 @@
 /* Glossary of terms. A key is the exact form used in the text; other word forms have their own key. */
 {
 const G={},t=(forms,text)=>forms.split('|').forEach(f=>G[f]=text);
+t('lineárně závislé','Jeden sloupec jde složit z ostatních, třeba je jeho násobkem. Nepřináší pak žádnou novou informaci.');
 t('PRBS','Pseudonáhodný binární signál. Přepíná mezi dvěma hodnotami, vypadá náhodně, ale jde přesně zopakovat.');
 t('bílý šum|Bílý šum|bílého šumu|bílým šumem','Náhodný signál, jehož vzorky spolu nijak nesouvisejí. Minulost nic neřekne o budoucnosti.');
 t('barevný šum|Barevný šum|barevného šumu','Šum, jehož sousední vzorky spolu souvisejí. Vznikne průchodem bílého šumu filtrem.');

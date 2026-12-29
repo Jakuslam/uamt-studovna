@@ -3,7 +3,7 @@ Studovna.guide={
 required:[],
 exam:[
  ['Bez struktury modelu',[['Z odezvy na skok urči typ soustavy a její parametry','odecitani'],['Z překmitu urči tlumení a vlastní frekvenci','kmitava'],['Vysvětli, proč korelační metoda potlačí šum, a spočítej impulsní odezvu pro bílý vstup','wiener-hopf'],['Popiš frekvenční analýzu s násobením sinem a kosinem a dopočítej parametry','vylepsena'],['Vysvětli, proč se spektrální odhad musí vyhladit a co se tím ztratí','okno-ukazka']]],
- ['Vstupní signál',[['Ukaž, proč z konstantního vstupu nejde určit dynamika','udoli'],['Urči stupeň perzistentního buzení zadaného signálu','stupen-pb'],['Nakresli generátor PRBS, urči periodu a střední hodnotu','generator'],['Zvol délku registru a takt pro danou dobu náběhu','prbs-volba']]],
+ ['Vstupní signál',[['Ukaž, proč z konstantního vstupu nejde určit dynamika','udoli'],['Ukaž na příkladu, kdy jde určit jen součet nebo podíl parametrů','spolu-prehled'],['Urči stupeň perzistentního buzení zadaného signálu','stupen-pb'],['Vysvětli, který parametr prozradí pomalé a který rychlé změny vstupu','tempo'],['Nakresli generátor PRBS, urči periodu a střední hodnotu','generator'],['Zvol délku registru a takt pro danou dobu náběhu','prbs-volba']]],
  ['Nejmenší čtverce',[['Sestav matice pro zadaný model a data a spočítej odhad','mnc-zapis'],['Odvoď vzorec a vysvětli geometrický význam','geometrie'],['Vysvětli rozdíl mezi rozptylem a vychýlením','mrak'],['Ukaž, proč šum na snímači odhad vychýlí','proc-vychyleni']]],
  ['Modely a rekurze',[['Porovnej struktury ARX, ARMAX, ARARX a OE','struktury'],['Vysvětli rozdíl mezi lineární a pseudolineární regresí','regrese'],['Proveď jeden krok rekurzivních nejmenších čtverců','krokovani'],['Vysvětli zapomínání a navíjení matice P','zapominani'],['Vysvětli, proč se používá rozklad UD nebo odmocninová filtrace','odmocniny']]],
  ['Barevný šum',[['Uveď podmínky pro pomocné proměnné a obě volby pomocného signálu','iv-podminky'],['Sestav matici Z pro zpožděné výstupy','ivd'],['Spočítej odhad ručně, i když jeden vzorek chybí','rucni-vypocet'],['Porovnej metody založené na vybělení chyby predikce','vyb-prehled'],['Vyhodnoť test bělosti','bila-rezidua']]],
@@ -21,7 +21,9 @@ cards:[
  ['nepar',0,'Co se stane s hrubým podílem spekter, když přidáš data?','Nic. Přibudou frekvence, rozptyl na každé z nich zůstane.'],
  ['nepar',0,'Co udělá užší korelační okno?','Křivka je hladší, ale ostré rezonance se zploští.'],
  ['vstup',0,'Co jde zjistit z ustáleného konstantního vstupu?','Jen statické zesílení. Všechny dvojice se stejným b/(1 + a) sedí stejně.'],
- ['vstup',0,'Kdy je vstup perzistentně budící stupně n?','Když je matice autokorelací R<sub>u</sub>(n) pozitivně definitní.'],
+ ['vstup',0,'Kdy je vstup perzistentně budící stupně n?','Když ze vstupu a jeho posunutých kopií nejde žádnou z prvních n složit z ostatních. Matice autokorelací R<sub>u</sub>(n) je pak pozitivně definitní.'],
+ ['vstup',0,'Co znamená, že jsou sloupce Φ lineárně závislé?','Dva vlivy se v datech mění pořád spolu. Zjistíš jen jejich kombinaci, ne každý zvlášť.'],
+ ['vstup',0,'Vozík s třením: co prozradí pomalá a co rychlá změna síly?','Pomalá tření, rychlá hmotnost. Oboje najednou frekvence kolem 1/T.'],
  ['vstup',0,'Jaký stupeň má skok, sinus a PRBS s periodou M?','1, 2 a M.'],
  ['vstup',0,'Jaký stupeň buzení potřebuje přenos n-tého řádu?','Bezpečně 2n, protože má 2n parametrů.'],
  ['vstup',0,'Jaká je nejdelší perioda PRBS z n buněk?','2<sup>n</sup> − 1. Stav samých nul se nesmí objevit.'],
@@ -40,6 +42,7 @@ cards:[
  ['rek',0,'Co znamená matice P?','Míru nejistoty odhadu. Velká P = velké opravy.'],
  ['rek',0,'Proč se v rekurzi nic neinvertuje?','Ve jmenovateli zisku je jediné číslo λ + φ<sup>T</sup>Pφ.'],
  ['rek',0,'Jak dlouhou paměť má λ = 0,98?','Zhruba 1/(1 − λ) = 50 vzorků.'],
+ ['rek',0,'Zrychlíš vzorkování desetkrát a necháš stejné λ. Co se stane?','Paměť v sekundách se desetkrát zkrátí. Vzorec: λ = e<sup>−Ts/Tλ</sup>.'],
  ['rek',0,'Co je navíjení P?','Při zapomínání bez nové informace P exponenciálně roste a odhad pak vystřelí.'],
  ['rek',0,'Proč rozklad UD?','Matice P z něj nikdy nevyjde záporná, ani s krátkými čísly.'],
  ['sum',0,'Co musí splnit pomocná proměnná?','Souviset s regresorem a nesouviset s chybou rovnice.'],
@@ -164,6 +167,18 @@ const pl=(h,s)=>S.plot(h,{left:58,...s});
 const TRUE={c:3,dash:'dash'};
 /* sampled signals are drawn as stairs (value held until the next sample), only continuous ones as a smooth line */
 const ST={step:true};
+/* small multiples: every variant is on the page at once, nothing to click through. rows / cols = [[key, name], …]; cell(box, say, row, col, last)
+   draws one panel. A phone picks the row (pick = label of the choice) or stacks everything; always:true picks the row on a computer too, starting with `start`. Cells are computed one after another so the page does not freeze. */
+const panels=(host,{rows=[['','']],cols,h,note=1,pick=false,always=false,start=rows[0][0],cell})=>{const nar=innerWidth<760,one=(nar||always)&&pick&&rows.length>1,sel=one?S.ui.controls(mk(host),[{id:'r',label:pick,value:start,options:rows.map(([k,n])=>[k,n.replace(/<[^>]*>/g,'')])}],()=>run()):null,C=[];
+ (one?[rows[0]]:rows).forEach(([,name])=>{if(name&&!one){const p=mk(host,'','p');p.style.cssText='margin:1.1em 0 .1em;max-width:none';p.innerHTML=`<b>${name}</b>`}const g=mk(host);g.style.cssText=nar?'':`display:grid;grid-template-columns:repeat(${cols.length},minmax(0,1fr));gap:0 16px`;
+  C.push(cols.map(()=>{const d=mk(g),p=mk(d),q=mk(d,'','p');p.style.cssText=`margin:8px 0 0;min-height:${h+34}px`;q.style.cssText=`margin:0 0 .5em;font-size:14.5px;line-height:1.7;min-height:${note*2}em`;return [p,x=>{if(q._h!==x){q.innerHTML=x;q._h=x}}]}))});
+ let job=0;const run=()=>{const id=++job,Q=[];C.forEach((r,i)=>r.forEach((c,j)=>Q.push(()=>cell(c[0],c[1],one?sel.r:rows[i][0],cols[j][0],i===C.length-1))));const next=()=>{if(id!==job||!host.isConnected)return;const f=Q.shift();if(f){f();setTimeout(next,0)}};next()};run();return run};
+/* median and the band of the middle 80 % of repeated runs, in points denser at the start; R = runs, each a list of curves values[curve][point] */
+const PTS=(N,n=40)=>[...new Set(Array.from({length:n+1},(_,i)=>R0(2+(N-3)*(i/n)**2)))];
+const spread=(R,j)=>R[0][j].map((_,i)=>{const s=R.map(r=>r[j][i]).map(x=>isFinite(x)?x:0).sort((a,b)=>a-b),n=s.length;return {lo:s[R0(.1*(n-1))],mid:s[n>>1],hi:s[R0(.9*(n-1))]}});
+const bandOf=(X,q,c,[y0,y1])=>[1,2].flatMap(()=>q.slice(1).map((s,i)=>({x0:X[i],x1:X[i+1],y0:clamp(s.lo,y0,y1),y1:clamp(s.hi,y0,y1),c})));
+const midOf=(X,q)=>q.map((s,i)=>[X[i],clamp(s.mid,-3,3)]);
+const legend=(host,L)=>{const p=mk(host,'','p');p.style.cssText='margin:.2em 0 .4em;max-width:none;font-size:14.5px';p.innerHTML=L.map(([c,t,d])=>`<span style="display:inline-flex;align-items:center;gap:7px;margin-right:18px"><span style="width:20px;border-top:${d?'2px dashed':'3px solid'} var(--c${c})"></span><span>${t}</span></span>`).join('')};
 /* randomly switched ±1 input (p = probability of a change) */
 const tele=(N,r,p=.35)=>{let c=1;return Array.from({length:N},()=>{if(r.u()<p)c=-c;return c})};
 const S1={a:[1,-.8],b:[0,.5]},S2={a:[1,-1.5,.7],b:[0,.12,.08]};
@@ -184,39 +199,55 @@ const sgl=(id,label,min,max,value,digits,o={})=>({id,label,min,max,value,step:ns
 const pc=x=>S.num(100*x,0);
 
 /* ================= map: one experiment, eight attempts ================= */
-hot('w-pribeh',host=>{const nar=innerWidth<720,two=mk(host),nav=mk(two,'sim-bar'),right=mk(two),c=mk(right),info=mk(right),N=300,r=rng(4),u=tele(N,r,.2),d=data({...S2,u,s:.3,kind:'oe',r}),n0=data({...S2,u,s:0,kind:'oe',r:rng(5)}),K=40,tr=stepR(S2,K),big=(()=>{const q=rng(9),w=tele(3000,q,.2);return data({...S2,u:w,s:.3,kind:'oe',r:q})})();
- const q=rng(12),one=tr.map(v=>v+.3*std(d.y0)*q.g());
- const cor=(()=>{const M=30,F=[],Y=[];for(let k=M;k<N;k++){F.push(Array.from({length:M},(_,i)=>u[k-i]));Y.push(d.y[k])}let s=0;return lsq(F,Y).map(g=>s+=g)})();
- const TRY=[['Pustíš do soustavy skok a čteš z grafu',one,'Na výstupu je šum snímače. Průběh se vlní, tečnu ani ustálenou hodnotu nejde odečíst.','Zopakuj skok a výsledek je pokaždé jiný.','Skok opakovat a zprůměrovat, nebo budit déle a šum odstranit výpočtem.','prechodova'],
-  ['Budíš náhodně a počítáš korelaci',cor,'Šum se průměruje, tvar odezvy je vidět. Výsledek je ale 30 čísel, ne přenos.','Pro návrh regulátoru potřebuješ pár parametrů, ne tabulku.','Zvolit strukturu modelu a hledat jen její parametry.','korelace'],
-  ['Metoda nejmenších čtverců, data bez šumu',stepR(EST.ls(n0.u,n0.y,2,2),K),'Žádný. Čtyři parametry sedí přesně.','Zkouška na simulovaných datech, kde pravdu znáš.','Zkusit totéž na zašuměných datech.','mnc'],
-  ['Stejná metoda, data se šumem snímače',stepR(EST.ls(d.u,d.y,2,2),K),'Model je vedle: nekmitá a má jiné zesílení.','Simulace modelu nesedí s měřením, chyby predikce nejsou bílý šum.','Napadne tě změřit víc dat.','vychyleni'],
-  ['Desetkrát víc dat, pořád nejmenší čtverce',stepR(EST.ls(big.u,big.y,2,2),K),'Vyjde skoro stejně špatně. Chyba není náhoda, je systematická (vychýlení).','Větší <i>N</i> odhad neposunulo.','Změnit metodu. V regresoru jsou staré výstupy i s jejich šumem.','vychyleni'],
-  ['Pomocné proměnné ze zpožděných výstupů',stepR(EST.ivd(d.u,d.y,2,2,2),K),'Vychýlení zmizelo, ale odhad je rozkolísaný.','Opakované pokusy dávají dost různé výsledky.','Vzít pomocný signál, který víc souvisí s regresorem.','pomocne'],
-  ['Pomocné proměnné z modelu',stepR(EST.ivm(d.u,d.y,2,2),K),'Skoro žádný. Nevíš jen, jak vypadá samotný šum.','Odezva sedí, opakování dává podobné výsledky.','Potřebuješ i model šumu, nebo nejmenší rozptyl? Pak identifikuj obojí.','pomocne'],
-  ['Metoda na míru šumu (chyba výstupu)',stepR(EST.oe(d.u,d.y,2,2),K),'Nejpřesnější. Musíš ale vědět, že šum vzniká až na snímači.','Chyby predikce jsou bílé, nezůstala v nich žádná informace.','Hotovo. Ověřit na jiných datech.','overeni']];
+hot('w-pribeh',host=>{const nar=innerWidth<720,two=mk(host),nav=mk(two,'sim-bar'),right=mk(two),c=mk(right),info=mk(right),N=300,run=(seed,n=N,s=.3)=>{const r=rng(seed),u=tele(n,r,.2);return data({...S2,u,s,kind:'oe',r})},d=run(12),K=40,tr=stepR(S2,K);
+ const one=seed=>{const q=rng(seed);return tr.map(v=>v+.3*std(d.y0)*q.g())};
+ const cor=d=>{const M=30,F=[],Y=[];for(let k=M;k<N;k++){F.push(Array.from({length:M},(_,i)=>d.u[k-i]));Y.push(d.y[k])}let s=0;return lsq(F,Y).map(g=>s+=g)};
+ /* what each attempt gives for one seed; the band = middle 80 % of 40 repeats, counted when first shown */
+ const CALC=[one,k=>cor(run(k)),k=>stepR(EST.ls(...uy(run(k,N,0)),2,2),K),k=>stepR(EST.ls(...uy(run(k)),2,2),K),k=>stepR(EST.ls(...uy(run(k,10*N)),2,2),K),k=>stepR(EST.ivd(...uy(run(k)),2,2,2),K),k=>stepR(EST.ivm(...uy(run(k)),2,2),K),k=>stepR(EST.oe(...uy(run(k)),2,2),K)],uy=d=>[d.u,d.y],memo=[];
+ const res=k=>memo[k]||(memo[k]=(()=>{const f=CALC[k],R=Array.from({length:40},(_,i)=>f(101+i)),y=f(12);return {y,band:y.map((_,i)=>{const c=R.map(q=>q[i]).sort((a,b)=>a-b);return [c[4],c[35]]})}})());
+ const TRY=[['Pustíš do soustavy skok a čteš z grafu','Na výstupu je šum snímače. Průběh se vlní, tečnu ani ustálenou hodnotu nejde odečíst.','Pás je široký: zopakuješ skok a výsledek je jiný.','Skok opakovat a zprůměrovat, nebo budit déle a šum odstranit výpočtem.','prechodova'],
+  ['Budíš náhodně a počítáš korelaci','Šum se průměruje, tvar odezvy je vidět. Výsledek je ale 30 čísel, ne přenos.','Pro návrh regulátoru potřebuješ pár parametrů, ne tabulku.','Zvolit strukturu modelu a hledat jen její parametry.','korelace'],
+  ['Metoda nejmenších čtverců, data bez šumu','Žádný. Hledají se čtyři čísla, se kterými se model na datech nejmíň plete, a sedí přesně.','Zkouška na simulovaných datech, kde pravdu znáš.','Zkusit totéž na zašuměných datech.','mnc'],
+  ['Stejná metoda, data se šumem snímače','Model je vedle: nekmitá a má jiné zesílení.','Skutečná odezva leží skoro všude mimo pás. Nešlo o jeden nepovedený pokus.','Napadne tě změřit víc dat.','vychyleni'],
+  ['Desetkrát víc dat, pořád nejmenší čtverce','Vyjde skoro stejně špatně. Metoda míří pokaždé stejně vedle, říká se tomu vychýlení.','Pás se zúžil, ale pořád leží mimo skutečnou odezvu.','Změnit metodu. Tahle počítá ze starých výstupů, jako by byly přesné, a v nich je taky šum.','vychyleni'],
+  ['Pomocné proměnné ze zpožděných výstupů','Už nemíří vedle, ale výsledek je rozkolísaný.','Skutečná odezva už leží v pásu, ale pás je široký.','Staré výstupy nahradit něčím, co se skutečnému výstupu podobá víc.','pomocne'],
+  ['Pomocné proměnné z modelu','Jeden pokus se pořád může o pár procent netrefit, hlavně v ustálené hodnotě.','Pás leží kolem skutečné odezvy a je užší než minule.','Když víš, kde šum vzniká, jde to ještě přesněji.','pomocne'],
+  ['Metoda na míru šumu (chyba výstupu)','Nejpřesnější. Musíš ale vědět, že šum vzniká až na snímači.','Pás je nejužší a skutečná odezva leží v něm.','Hotovo. Ověřit na jiných datech.','overeni']];
  info.style.minHeight=innerWidth<620?'19.5em':'12.5em';
  /* a list to pick from, not a playback: names beside the chart, only the numbers on a phone */
  const NAME=['Skok a čtení z grafu','Korelace','Nejmenší čtverce bez šumu','Nejmenší čtverce se šumem','Totéž, desetkrát víc dat','Zpožděné výstupy','Pomocný model','Chyba výstupu'];
  if(!nar)two.style.cssText='display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start';
  nav.setAttribute('role','group');nav.setAttribute('aria-label','Pokusy');nav.style.cssText=nar?'gap:5px;margin:0 0 10px':'flex-direction:column;align-items:stretch;gap:6px;margin:0';
  const btn=NAME.map((t,k)=>{const b=mk(nav,'','button');b.type='button';b.setAttribute('aria-label',`${k+1}. ${t}`);b.style.cssText=nar?'flex:1 1 0;min-width:0;padding:4px 0;min-height:42px':'text-align:left;padding:7px 12px;line-height:1.3';b.textContent=nar?k+1:`${k+1}. ${t}`;b.onclick=()=>pick(k);return b});
- const pick=k=>{const s=TRY[k];btn.forEach((b,i)=>{const on=i===k;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--acc)':'';b.style.color=on?'var(--on-acc)':'';b.style.borderColor=on?'var(--acc)':''});pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:K-1},y:{label:'odezva na skok',min:-.3,max:1.8,step:.5},series:[{data:xy(tr),...ST,...TRUE,label:'skutečná soustava'},{data:cut(xy(s[1]),-.6,2.1),...ST,c:1,label:'co vyšlo'}],legend:true});
-  info.innerHTML=`<p style="margin:.4em 0"><b>${k+1}. ${s[0]}</b></p><div class="idea"><dl><dt>Problém</dt><dd>${s[2]}</dd><dt>Jak se pozná</dt><dd>${s[3]}</dd><dt>Co dál</dt><dd>${s[4]} <a href="#${s[5]}">Kapitola</a></dd></dl></div>`};pick(0)});
+ const pick=k=>{const s=TRY[k],q=res(k);btn.forEach((b,i)=>{const on=i===k;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--acc)':'';b.style.color=on?'var(--on-acc)':'';b.style.borderColor=on?'var(--acc)':''});pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:K-1},y:{label:'odezva na skok',min:-.3,max:1.8,step:.5},areas:[1,2,3].flatMap(()=>q.band.map(([a,b],i)=>({x0:i,x1:i+1,y0:clamp(a,-.3,1.8),y1:clamp(b,-.3,1.8),c:1}))),series:[{data:cut(xy(q.y),-.6,2.1),...ST,c:1,label:'jeden pokus (pás: 80 % opakování)'},{data:xy(tr),...ST,...TRUE,label:'skutečná soustava'}],legend:true});
+  info.innerHTML=`<p style="margin:.4em 0"><b>${k+1}. ${s[0]}</b></p><div class="idea"><dl><dt>Problém</dt><dd>${s[1]}</dd><dt>Jak se pozná</dt><dd>${s[2]}</dd><dt>Co dál</dt><dd>${s[3]} <a href="#${s[4]}">Kapitola</a></dd></dl></div>`};pick(0)});
+
+/* ================= first-order difference equation computed line by line ================= */
+hot('w-dif',host=>{const box=mk(host),two=mk(host);two.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:6px 26px;align-items:center';const c=mk(two),t=mk(two),out=line(host,2),N=30;keep(host.children[2],74);const v=S.ui.controls(box,[sgl('p','co zbyde ze starého výstupu',0,.9,.8,2),sgl('b','co přidá vstup',.1,.5,.5,2)],()=>draw());
+ function draw(){const p=v.p,b=v.b,y=[0];for(let k=1;k<=N;k++)y[k]=p*y[k-1]+b;const K=b/(1-p),n=x=>S.num(x,2);
+  pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:N},y:{label:'výstup y(k)',min:0,max:5,step:1},series:[{data:xy(y),...ST,c:1,label:'výstup'}],marks:y.slice(0,6).map((q,k)=>({x:k,y:q,shape:'dot',c:1,size:6})),lines:[{y:K,c:3}],legend:false});
+  t.innerHTML=`<div class="scroll"><table style="font-variant-numeric:tabular-nums"><thead><tr><th>k</th><th>u(k)</th><th>výpočet</th><th>y(k)</th></tr></thead><tbody>${[0,1,2,3,4,5].map(k=>`<tr><td>${k}</td><td>1</td><td>${k?`${n(p)} · ${n(y[k-1])} + ${n(b)} · 1`:'začátek'}</td><td><b>${n(y[k])}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const T=p>.02?-1/Math.log(p):0;out(`Ustálí se na ${nv(K,2,{w:5})}. Na 63 % je asi za ${nv(T,1,{w:4})} vzorku, to je časová konstanta <i>T</i>/<i>T</i><sub>s</sub>.`)}draw()});
 
 /* ================= step response ================= */
 const RY=[[.30,0],[.28,.0435],[.26,.0837],[.24,.128],[.22,.1838],[.20,.2639],[.18,.4031],[.1611,1]];
 const RN=[[2,.104,.264],[3,.218,.327],[4,.319,.353],[5,.41,.371],[6,.493,.384],[7,.57,.394],[8,.642,.401],[9,.709,.407],[10,.773,.413]];
 const fact=n=>n<2?1:n*fact(n-1);
 const RESP={r1:t=>1-Math.exp(-t/2),r2:t=>1-(3*Math.exp(-t/3)-.8*Math.exp(-t/.8))/2.2,rn:t=>{let s=0;for(let i=0;i<4;i++)s+=t**i/fact(i);return 1-Math.exp(-t)*s},os:t=>{const x=.25,w=1.2,wd=w*Math.sqrt(1-x*x);return 1-Math.exp(-x*w*t)*(Math.cos(wd*t)+x/Math.sqrt(1-x*x)*Math.sin(wd*t))}};
-hot('w-skok',host=>{const box=mk(host),c=mk(host),out=line(host,3);keep(c,372);keep(host.children[2],112);const v=S.ui.controls(box,[{id:'s',label:'soustava',value:'r1',options:[['r1','1. řád'],['r2','dvě různé časové konstanty'],['rn','čtyři stejné časové konstanty'],['os','kmitavá']]},sgl('z','šum snímače',0,.15,.03,3),{id:'n',label:'počet zprůměrovaných skoků',min:1,max:40,value:1,int:true,step:1}],()=>draw());
- function draw(){const K=2,E={r1:12,r2:18,rn:14,os:18}[v.s],dt=.05,n=R0(E/dt),r=rng(21),f=RESP[v.s],z=v.z/Math.sqrt(R0(v.n)),y=Array.from({length:n+1},(_,k)=>K*(f(k*dt)+z*r.g()));
-  const tail=y.slice(R0(n*(v.s==='os'?.85:.8))),K1=mean(tail),h=y.map(x=>x/K1),cross=q=>{for(let k=1;k<=n;k++)if(h[k]>=q)return k*dt;return E};let est,mod,mark=[],lines=[{y:K1,c:0}],ex=[];
-  if(v.s==='r1'){const T=cross(.632);mod=t=>1-Math.exp(-t/T);mark=[{x:T,y:.632*K1,shape:'dot',c:2,label:'63 %'}];lines.push({x:T,c:2});est=`<i>T</i> = ${nv(T,2)} s (správně 2,00 s)`}
-  if(v.s==='r2'){const t1=cross(.72),Ts=t1/1.2564,t2=.3574*Ts,y2=h[clamp(R0(t2/dt),0,n)],yy=clamp(y2,.1611,.3);let q=1;for(let i=1;i<RY.length;i++)if(yy>=RY[i][0]){const [a,p]=RY[i-1],[b,s]=RY[i];q=p+(s-p)*(a-yy)/(a-b);break}const T1=Ts/(1+q),T2=Ts-T1;mod=t=>Math.abs(T1-T2)<1e-3?1-Math.exp(-t/T1)*(1+t/T1):1-(T1*Math.exp(-t/T1)-T2*Math.exp(-t/Math.max(T2,1e-6)))/(T1-T2);mark=[{x:t1,y:.72*K1,shape:'dot',c:2,label:'72 %'},{x:t2,y:y2*K1,shape:'dot',c:2,label:'y₂'}];est=`<i>T</i><sub>1</sub> = ${nv(T1,2)} s, <i>T</i><sub>2</sub> = ${nv(T2,2)} s (správně 3,00 s a 0,80 s)`}
-  if(v.s==='rn'){let b=0,ki=1;const w=4;for(let k=w;k<=n-w;k++){const s=(h[k+w]-h[k-w])/(2*w*dt);if(s>b){b=s;ki=k}}const ti=ki*dt,yi=h[ki],Tu=Math.max(.001,ti-yi/b),Tn=1/b,ra=Tu/Tn;let q=RN[0];for(const e of RN)if(Math.abs(e[1]-ra)<Math.abs(q[1]-ra))q=e;const T=ti/(q[0]-1);mod=t=>{let s=0;for(let i=0;i<q[0];i++)s+=(t/T)**i/fact(i);return 1-Math.exp(-t/T)*s};ex=[{data:[[Tu,0],[Tu+Tn,K1]],c:2,thin:true,label:'tečna v inflexním bodě'}];mark=[{x:ti,y:yi*K1,shape:'dot',c:2,label:'inflexe'}];est=`řád ${nv(q[0],0,{w:2})}, <i>T</i> = ${nv(T,2)} s (správně 4 a 1,00 s)`}
-  if(v.s==='os'){let k1=0;for(let k=0;k<=n;k++)if(h[k]>h[k1])k1=k;let k2=k1;for(let k=k1;k<=Math.min(n,R0(2.6*k1));k++)if(h[k]<h[k2]||k===k1)k2=k;const M1=Math.max(.02,h[k1]-1),M2=Math.max(.001,1-h[k2]),M=clamp(M2/M1,.02,.98),l=Math.log(M),x=-l/Math.sqrt(PI*PI+l*l),Th=Math.max(dt,(k2-k1)*dt),w=Math.sqrt(PI*PI+l*l)/Th,wd=w*Math.sqrt(1-x*x);mod=t=>1-Math.exp(-x*w*t)*(Math.cos(wd*t)+x/Math.sqrt(1-x*x)*Math.sin(wd*t));mark=[{x:k1*dt,y:h[k1]*K1,shape:'dot',c:2,label:'maximum'},{x:k2*dt,y:h[k2]*K1,shape:'dot',c:2,label:'minimum'}];est=`<i>ξ</i> = ${nv(x,2)}, <i>ω</i><sub>0</sub> = ${nv(w,2)} rad/s (správně 0,25 a 1,20)`}
-  const top=v.s==='os'?4:3;pl(c,{h:320,x:{label:'t [s]',min:0,max:E},y:{label:'y',min:-.5,max:top,step:.5},series:[{data:xy(y,0,dt),...ST,c:4,thin:true,label:'měření'},{data:lin(0,E,220).map(t=>[t,K1*mod(t)]),c:1,label:'model z odečtených hodnot'},...ex],marks:mark,lines,legend:true});
+/* reading by eye: at every point a local cubic through the neighbours within ±w seconds; gives value and slope */
+const smooth=(y,dt,w)=>{const m=R0(w/dt);return y.map((_,k)=>{const F=[],Y=[];for(let i=Math.max(0,k-m);i<=Math.min(y.length-1,k+m);i++){const t=(i-k)*dt;F.push([1,t,t*t,t*t*t]);Y.push(y[i])}return lsq(F,Y)})};
+const HALF={r1:1.1,r2:1.3,rn:2.2,os:1.8};
+const readStep=(s,y,dt)=>{
+  const n=y.length-1,K1=mean(y.slice(R0(n*(s==='os'?.7:.8)))),fit=smooth(y.map(x=>x/K1),dt,HALF[s]),h=fit.map(p=>p[0]),cross=q=>{for(let k=1;k<=n;k++)if(h[k]>=q)return (k-(h[k]-q)/Math.max(h[k]-h[k-1],1e-9))*dt;return n*dt};let est,mod,mark=[],lines=[{y:K1,c:0}],ex=[];
+  if(s==='r1'){const T=cross(.632);mod=t=>1-Math.exp(-t/T);mark=[{x:T,y:.632*K1,shape:'dot',c:2,label:'63 %'}];lines.push({x:T,c:2});est=`<i>T</i> = ${nv(T,2)} s (správně 2,00 s)`}
+  if(s==='r2'){const t1=cross(.72),Ts=t1/1.2564,t2=.3574*Ts,y2=h[clamp(R0(t2/dt),0,n)],yy=clamp(y2,.1611,.3);let q=1;for(let i=1;i<RY.length;i++)if(yy>=RY[i][0]){const [a,p]=RY[i-1],[b,s]=RY[i];q=p+(s-p)*(a-yy)/(a-b);break}const T1=Ts/(1+q),T2=Ts-T1;mod=t=>Math.abs(T1-T2)<1e-3?1-Math.exp(-t/T1)*(1+t/T1):1-(T1*Math.exp(-t/T1)-T2*Math.exp(-t/Math.max(T2,1e-6)))/(T1-T2);mark=[{x:t1,y:.72*K1,shape:'dot',c:2,label:'72 %'},{x:t2,y:y2*K1,shape:'dot',c:2,label:'y₂'}];est=`<i>T</i><sub>1</sub> = ${nv(T1,2)} s, <i>T</i><sub>2</sub> = ${nv(T2,2)} s (správně 3,00 s a 0,80 s)`}
+  if(s==='rn'){let b=0,ki=1;for(let k=R0(HALF.rn/dt);k<=.6*n;k++){const g=fit[k][1];if(g>b){b=g;ki=k}}const ti=ki*dt,yi=h[ki],Tu=Math.max(.001,ti-yi/b),Tn=1/b,ra=Tu/Tn;let q=RN[0];for(const e of RN)if(Math.abs(e[1]-ra)<Math.abs(q[1]-ra))q=e;const T=ti/(q[0]-1);mod=t=>{let s=0;for(let i=0;i<q[0];i++)s+=(t/T)**i/fact(i);return 1-Math.exp(-t/T)*s};ex=[{data:[[Tu,0],[Tu+Tn,K1]],c:2,thin:true,label:'tečna v inflexním bodě'}];mark=[{x:ti,y:yi*K1,shape:'dot',c:2,label:'inflexe'}];est=`řád ${nv(q[0],0,{w:2})}, <i>T</i> = ${nv(T,2)} s (správně 4 a 1,00 s)`}
+  if(s==='os'){let k1=0;for(let k=0;k<=n;k++)if(h[k]>h[k1])k1=k;let k2=k1;for(let k=k1;k<=Math.min(n,R0(2.6*k1));k++)if(h[k]<h[k2]||k===k1)k2=k;const M1=Math.max(.02,h[k1]-1),M2=Math.max(.001,1-h[k2]),M=clamp(M2/M1,.02,.98),l=Math.log(M),x=-l/Math.sqrt(PI*PI+l*l),Th=Math.max(dt,(k2-k1)*dt),w=Math.sqrt(PI*PI+l*l)/Th,wd=w*Math.sqrt(1-x*x);mod=t=>1-Math.exp(-x*w*t)*(Math.cos(wd*t)+x/Math.sqrt(1-x*x)*Math.sin(wd*t));mark=[{x:k1*dt,y:h[k1]*K1,shape:'dot',c:2,label:'maximum'},{x:k2*dt,y:h[k2]*K1,shape:'dot',c:2,label:'minimum'}];est=`<i>ξ</i> = ${nv(x,2)}, <i>ω</i><sub>0</sub> = ${nv(w,2)} rad/s (správně 0,25 a 1,20)`}
+  return {K1,mod,mark,lines,ex,est}};
+hot('w-skok',host=>{const box=mk(host),c=mk(host),out=line(host,3);keep(c,innerWidth<620?396:372);keep(host.children[2],112);const v=S.ui.controls(box,[{id:'s',label:'soustava',value:'r1',options:[['r1','1. řád'],['r2','dvě různé časové konstanty'],['rn','čtyři stejné časové konstanty'],['os','kmitavá']]},sgl('z','šum snímače',0,.15,.03,3),{id:'n',label:'počet zprůměrovaných skoků',min:1,max:40,value:1,int:true,step:1}],()=>draw());
+ function draw(){const K=2,E={r1:12,r2:18,rn:14,os:18}[v.s],dt=.05,n=R0(E/dt),r=rng(37),f=RESP[v.s],z=v.z/Math.sqrt(R0(v.n)),y=Array.from({length:n+1},(_,k)=>K*(f(k*dt)+z*r.g()));
+  const {K1,mod,mark,lines,ex,est}=readStep(v.s,y,dt);
+  const top=v.s==='os'?4:3;pl(c,{h:320,x:{label:'t [s]',min:0,max:E},y:{label:'y',min:-.5,max:top,step:.5},series:[{data:xy(y,0,dt),...ST,c:4,thin:true,label:'měření'},{data:lin(0,E,220).map(t=>[t,K1*mod(t)]),c:1,label:'model z odečtených hodnot'},{data:lin(0,E,220).map(t=>[t,K*f(t)]),...TRUE,label:'skutečná odezva'},...ex],marks:mark,lines,legend:true});
   let e=0;for(let k=0;k<=n;k++)e=Math.max(e,Math.abs(K1*mod(k*dt)-K*f(k*dt)));out(`Zesílení ${nv(K1,2)} (správně 2,00), ${est}. Největší odchylka modelu od skutečné odezvy: ${nv(100*e/K,1,{w:5})} %.`)}draw()});
 
 /* ================= correlation ================= */
@@ -254,6 +285,47 @@ hot('w-udoli',host=>{const box=mk(host),c=mk(host),out=line(host,2);keep(c,392);
   const flat=c0>1e4;if(flat)ser.push({data:[[x0,2.5*(1+x0)],[x1,2.5]],c:2,label:'dno údolí: b = 2,5·(1 + a)',tip:false});
   pl(c,{h:340,x:{label:'parametr a',min:x0,max:x1,step:.2},y:{label:'parametr b',min:y0,max:y1,step:.2},series:ser,marks:[{x:-.8,y:.5,shape:'x',c:3,label:'skutečnost',size:7},...(t&&!flat?[{x:t[0],y:t[1],shape:'dot',c:1,size:8}]:[])],legend:true,tip:false});
   out(`${vd(flat?false:c0>150?null:true,flat?'jednoznačné minimum neexistuje':c0>150?'minimum leží v dlouhém žlabu':'minimum je jediné a ostré')} Nejstrmější směr údolí je proti nejplošímu ${flat?'<b class="nv" style="min-width:6ch">     ∞</b>':nv(c0,0,{w:6})}krát strmější.`)}draw()});
+
+/* ================= two unknowns seen only together: receipts for coffee and cake (50 and 30 Kč) ================= */
+const crossing=(p,q)=>{const d=p[0]*q[1]-p[1]*q[0];return Math.abs(d)<1e-9?null:[(p[2]*q[1]-p[1]*q[2])/d,(p[0]*q[2]-p[2]*q[0])/d]};
+hot('w-ucet',host=>{const box=mk(host),c=mk(host),txt=mk(host),out=line(txt,3.2),SET={s:[[1,1],[3,3]],n:[[10,10],[10,11]],r:[[1,1],[3,1]]};keep(txt,178);
+ const v=S.ui.controls(box,[{id:'p',label:'co je na účtenkách',value:'s',options:[['s','vždy stejný poměr'],['n','skoro stejný poměr'],['r','pokaždé jinak']]},sgl('e','2. účtenka přečtená vedle o [%]',0,4,0,1)],()=>draw());
+ function draw(){const [n1,n2]=SET[v.p],A=[...n1,n1[0]*50+n1[1]*30],B=[...n2,(n2[0]*50+n2[1]*30)*(1+v.e/100)],L=q=>lin(0,100,101).map(x=>[x,(q[2]-q[0]*x)/q[1]]).filter(p=>p[1]>-20&&p[1]<120),x=crossing(A,B),same=!x&&v.e<1e-9,item=(n,a,b)=>`${n} ${n===1?a:b}`,rc=q=>`${item(q[0],'káva',q[0]<5?'kávy':'káv')} + ${item(q[1],'koláč',q[1]<5?'koláče':'koláčů')} = ${S.num(q[2],0)} Kč`;
+  pl(c,{h:320,x:{label:'cena kávy [Kč]',min:0,max:100,step:20},y:{label:'cena koláče [Kč]',min:0,max:100,step:20},series:[{data:L(A),c:4,label:'1. účtenka',tip:false},{data:L(B),c:1,dash:'dash',label:'2. účtenka',tip:false}],marks:[{x:50,y:30,shape:'x',c:3,size:9,label:'skutečné ceny'},...(x?[{x:x[0],y:x[1],shape:'dot',c:1,size:7}]:[])],legend:true,tip:false});
+  const far=x&&Math.hypot(x[0]-50,x[1]-30)>12;
+  out(`1. účtenka: ${rc(A)}<br>2. účtenka: ${rc(B)}<br>${x?`Z průsečíku vychází káva ${nv(x[0],0,{w:3})} Kč a koláč ${nv(x[1],0,{w:3})} Kč. ${vd(far?false:true,far?'malá chyba, úplně jiné ceny':'ceny sedí')}`:same?vd(false,'přímky leží na sobě, vyhoví každý jejich bod'):vd(false,'přímky jsou rovnoběžné, nevyhoví žádné ceny')}`)}draw()});
+
+/* ================= mass on a spring: two models that agree at one frequency and part at another ================= */
+hot('w-pruzina',host=>{const nar=innerWidth<620,anim=mk(host),txt=mk(host),out=line(txt,3),F0=4.2,TM=6.3,A={m:1,k:46},B={m:2,k:50};keep(txt,nar?112:62);
+ /* steady motion under F0·sin(ωt), always below resonance, so force and position have the same sign */
+ const amp=(s,w)=>F0/(s.k-s.m*w*w),cm=x=>nv(100*x,0,{w:3});let key='';
+ const say=w=>{if(key===w)return;key=w;const a=amp(A,w),b=amp(B,w);out(w<3?`Závaží se vychýlí o ${cm(b)} cm, podle modelu A o ${cm(a)} cm a podle modelu B o ${cm(b)} cm.<br>${vd(false,'sedí oba, nevíš, který je správný')}`:`Závaží se vychýlí o ${cm(b)} cm, podle modelu A o ${cm(a)} cm a podle modelu B o ${cm(b)} cm.<br>${vd(true,'sedí jen model B')}`)};
+ const H=nar?6.6:3.6,mid=H*.46,am=nar?2:1.12,Y=x=>mid+x/.25*am,gx=nar?4.5:3.75,gw=10-gx-.2,X=u=>gx+gw*u/TM,mh=nar?.4:.25;
+ S.sim(anim,{world:[0,10,0,H],...(nar?{h:250}:{}),alt:'Dvě různá závaží na pružinách kmitají pod stejnou silou, vedle průběh jejich polohy a měření',tmax:TM,dt:.02,resetOnChange:true,init:()=>({}),step(){},
+  controls:[{id:'w',label:'jak rychle síla kmitá',value:'2',options:[['2','1. pokus: pomalu'],['4','2. pokus: dvakrát rychleji']]}],
+  draw(g,st,p,t){const w=+p.w;say(w);const top=H-.2,x=s=>amp(s,w)*Math.sin(w*t);
+   [[A,'A','c1',nar?1.05:.85],[B,'B','c6',nar?3.05:2.45]].forEach(([s,n,c,cx])=>{const y=Y(x(s));g.ground(cx-.55,cx+.55,top,{});g.spring(cx,top,cx,y+mh,{coils:7,width:nar?.22:.15,c:'ink'});g.rect(cx-mh*1.4,y-mh,mh*2.8,2*mh,{c,fill:'line'});g.text(cx,y,n,{align:'center',bold:true,size:15,c});g.text(cx,nar?.55:.34,`${s.m} kg`,{align:'center',size:13});g.text(cx,nar?.12:.1,`${s.k} N/m`,{align:'center',size:13});
+    g.line(cx+mh*1.4,y,X(t),y,{c,w:1,dash:[2,4]})});
+   g.line(gx,mid,X(TM),mid,{c:'line',w:1});
+   const cv=(s,o)=>g.path(Array.from({length:253},(_,i)=>[X(i*.025),Y(amp(s,w)*Math.sin(w*i*.025))]),o);
+   cv(A,{c:'c1',w:2.6});cv(B,{c:'c6',w:2.6,dash:[7,6]});for(let i=0;i<=31;i++){const u=i*.2;g.dot(X(u),Y(amp(B,w)*Math.sin(w*u)),{c:'c4',size:3.4})}
+   g.line(X(t),mid-am,X(t),mid+am,{c:'mut',w:1});
+   const ly=nar?.12:.1,l2=nar?.6:ly;g.text(gx,l2,'● měření',{c:'c4',size:13});g.text(gx,l2,'model A',{c:'c1',size:13,dx:78});g.text(gx,ly,'model B (čárkovaně)',{c:'c6',size:13,dx:nar?0:148});g.text(X(TM),H-.25,'poloha závaží v čase',{align:'right',c:'mut',size:12})}})});
+
+/* ================= cart F = m·a + b·v, three inputs of different pace: input with response, convergence of the estimates below ================= */
+hot('w-tempo',host=>{const nar=innerWidth<760,box=mk(host),M=20,B=20,F0=10,T=120,dt=.1,TOL=.1,X=[['Pomalý vstup',.1,40],['Akorát',1,4],['Rychlý vstup',10,.4]],HD=['<b>Vstup a odezva</b>','<b>Odhad po každém vzorku</b> (zelený pás: ±10 % od správné hodnoty)'];
+ const v=nar?S.ui.controls(box,[{id:'x',label:'vstup',value:'0',options:X.map((x,i)=>[String(i),x[0]])}],()=>draw()):null;
+ const rows=HD.map((h,i)=>{const p=mk(host,'','p');p.style.cssText=`margin:${i?'.7em':'.4em'} 0 .3em;max-width:none`;p.innerHTML=h;const g=mk(host);g.style.cssText=nar?'':'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px';return (nar?[0]:X).map(()=>{const d=mk(g);return [mk(d),mk(d,'','p')]})});
+ /* steady motion under F = F0·cos(ωt) */
+ const mo=(w,t)=>{const V=F0/Math.hypot(B,w*M),f=w*t-Math.atan2(w*M,B);return {v:V*Math.cos(f),a:-V*w*Math.sin(f)}};
+ /* recursive least squares on clean data, started from zero with a finite P: every sample pulls the estimate towards the truth by as much as it says about the parameter, so the curves are smooth */
+ const run=w=>{let P=[[10,0],[0,10]],t=[0,0];const m=[[0,0]],b=[[0,0]];for(let k=0;k<T/dt;k++){const q=mo(w,k*dt),y=M*q.a+B*q.v,p=P.map(z=>z[0]*q.a+z[1]*q.v),d=1+q.a*p[0]+q.v*p[1],e=y-q.a*t[0]-q.v*t[1];t=t.map((z,i)=>z+p[i]/d*e);P=P.map((z,i)=>z.map((u,j)=>u-p[i]*p[j]/d));m.push([(k+1)*dt,t[0]]);b.push([(k+1)*dt,t[1]])}return {m,b}};
+ /* time after which the estimate stays within the tolerance */
+ const settle=s=>{let k=s.length-1;while(k>=0&&Math.abs(s[k][1]/20-1)<=TOL)k--;return k===s.length-1?null:s[k+1][0]};
+ function draw(){(nar?[+v.x]:[0,1,2]).forEach((i,j)=>{const [name,w,st]=X[i],E=4*PI/w,ts=lin(0,E,161),f=h=>ts.map(t=>[t,h(mo(w,t))]),q=run(w);
+   pl(rows[0][j][0],{h:200,title:name,x:{label:'čas [s]',min:0,max:E,step:st},y:{label:'',min:-15,max:15,step:5},series:[{data:f(z=>M*z.a+B*z.v),c:4,label:'síla F [N]'},{data:f(z=>10*z.v),c:1,label:'rychlost v [dm/s]'}],legend:true});
+   pl(rows[1][j][0],{h:230,x:{label:'čas [s]',min:0,max:T,step:40},y:{label:'',min:0,max:25,step:5},areas:[1,2,3].map(()=>({y0:20*(1-TOL),y1:20*(1+TOL),c:3})),series:[{data:q.m,c:6,label:'hmotnost m [kg]'},{data:q.b,c:5,label:'tření b [N·s/m]'}],lines:[{y:20,c:3}],legend:true});
+   const o=rows[1][j][1],tx=(n,s)=>{const t=settle(s);return `${n} ustálená ${t==null?vd(false,'nestihne se'):`za ${nv(t,t<10?1:0,{w:4})} s`}`};o.style.cssText='margin:.3em 0 0;font-size:15px;line-height:1.7';o.innerHTML=tx('hmotnost',q.m)+'<br>'+tx('tření',q.b).replace('ustálená','ustálené')})}draw()});
 
 /* ================= persistent excitation: matrix R_u(n) ================= */
 const PB={k:['konstanta (skok)',m=>1,()=>1],i:['jeden impuls',m=>0,k=>k===3?1:0],s:['jedna sinusovka',m=>.5*Math.cos(1*m),k=>Math.sin(k)],d:['dvě sinusovky',m=>.5*Math.cos(.7*m)+.5*Math.cos(2*m),k=>Math.sin(.7*k)+Math.sin(2*k)],p:['PRBS s periodou 7',m=>m%7===0?1:-1/7,k=>prbs(3,60)[k]],b:['bílý šum',m=>m?0:1,(k,x)=>x[k]]};
@@ -300,8 +372,11 @@ const cloudPlot=(c,sets,h=330,win=[-1,-.5,.3,.8])=>{const [x0,x1,y0,y1]=win;pl(c
 const stat=P=>{const a=P.map(p=>p[0]),b=P.map(p=>p[1]);return {ma:mean(a),mb:mean(b),sa:std(a),sb:std(b),bias:Math.hypot(mean(a)+.8,mean(b)-.5),spread:Math.hypot(std(a),std(b))}};
 hot('w-rozptyl',host=>{const box=mk(host),c=mk(host),out=line(host,2);const v=S.ui.controls(box,[{id:'N',label:'počet vzorků \\(N\\)',min:30,max:1500,value:100,step:50,int:true},sgl('z','šum / signál',0.05,1,.4,2)],()=>draw());
  function draw(){const P=cloudData('ls',{N:R0(v.N),s:v.z,kind:'arx'}),q=stat(P);cloudPlot(c,[{P,c:1,label:'100 opakovaných pokusů'}],330);out(`Průměr odhadů: <i>a</i> = ${nv(q.ma,3,{sign:true})}, <i>b</i> = ${nv(q.mb,3,{sign:true})} (správně −0,800 a +0,500). Rozptýlení mraku ${nv(q.spread,3)}.`)}draw()});
-hot('w-mrak',host=>{const box=mk(host),c=mk(host),out=line(host,2);const v=S.ui.controls(box,[{id:'k',label:'odkud je šum',value:'oe',options:NOPT},sgl('z','šum / signál',0,1,.4,2),{id:'N',label:'počet vzorků \\(N\\)',min:50,max:1500,value:200,step:50,int:true}],()=>draw());
- function draw(){const P=cloudData('ls',{N:R0(v.N),s:v.z,kind:v.k}),q=stat(P);cloudPlot(c,[{P,c:2,label:'100 odhadů nejmenšími čtverci'}],340,[-1,-.3,.3,.8]);const big=q.bias>1.2*q.spread&&q.bias>.004;out(`Průměr: <i>a</i> = ${nv(q.ma,3,{sign:true})}, <i>b</i> = ${nv(q.mb,3,{sign:true})}. Posun středu mraku ${nv(q.bias,3)}, jeho rozptýlení ${nv(q.spread,3)}: ${vd(!big,big?'odhad je vychýlený':'mrak leží na skutečnosti')}`)}draw()});
+hot('w-mrak',host=>{const box=mk(host);const v=S.ui.controls(box,[sgl('z','šum / signál',0,1,.4,2),{id:'N',label:'počet vzorků \\(N\\)',min:50,max:1500,value:200,step:50,int:true}],()=>go());
+ legend(host,[[2,'100 odhadů nejmenšími čtverci'],[3,'skutečnost',1]]);
+ const go=panels(host,{cols:NOPT.map(([k])=>[k]),h:270,cell(c,say,_,k){const P=cloudData('ls',{N:R0(v.N),s:v.z,kind:k}),q=stat(P),W=[-1,-.3,.3,.8],big=k!=='arx'&&v.z>0,n=NOPT.find(x=>x[0]===k)[1];
+  pl(c,{h:270,title:n[0].toUpperCase()+n.slice(1),x:{label:'odhad a',min:W[0],max:W[1],step:.2},y:{label:'odhad b',min:W[2],max:W[3],step:.1},series:[],marks:[...P.filter(p=>p[0]>W[0]&&p[0]<W[1]&&p[1]>W[2]&&p[1]<W[3]).map(p=>({x:p[0],y:p[1],shape:'dot',c:2,size:3.2})),{x:-.8,y:.5,shape:'x',c:3,size:9}],lines:[{x:-.8,c:3},{y:.5,c:3}],legend:false,tip:false});
+  say(`Střed vedle o ${nv(q.bias,3)} ${vd(!big,big?'vychýlený':'míří správně')}`)}})});
 
 /* ================= model structures ================= */
 const STR={arx:{n:'ARX',e:'A\\,y = B\\,u + e',g:'\\frac BA',h:'\\frac1A',w:'Šum prochází stejnou dynamikou jako vstup, třeba náhodné poruchy uvnitř procesu.',m:'nejmenší čtverce',a:'mnc'},
@@ -365,37 +440,43 @@ hot('w-ivit',host=>{const box=mk(host),c=mk(host),out=line(host,3);const v=S.ui.
   const n=x=>nv(x,1,{w:5});out(`Typická chyba odezvy na skok: nejmenší čtverce ${n(a[0][1])} %, po 1. kole ${n(a[1][1])} %, po 3. kole ${n(a[3][1])} %, po 6. kole ${n(a[6][1])} %. S filtrem po 6. kole ${n(b[6][1])} %.`)}draw()});
 
 /* ================= recursive instrumental variables ================= */
-hot('w-rekurze',host=>{const box=mk(host),c=mk(host),out=line(host,2),N=600,ME=[['ls','nejmenší čtverce',2],['ivd','zpožděné výstupy',4],['ivm','pomocný model',1]];const v=S.ui.controls(box,[{id:'k',label:'odkud je šum',value:'oe',options:NOPT},sgl('z','šum / signál',0,1.5,.6,2),{id:'s',label:'rozběh nejmenšími čtverci [vzorků]',min:0,max:100,value:20,step:5,int:true},{id:'r',label:'číslo pokusu',min:1,max:12,value:1,step:1,int:true}],()=>draw());
- function draw(){const r=rng(40+R0(v.r)),u=tele(N,r),d=data({...S1,u,s:v.z,kind:v.k,r}),X=ME.map(([k])=>{const q=recursive({kind:k,d:1,start:R0(v.s)}),A=[];for(let i=0;i<N;i++){q.step(d.y[i],u[i]);A.push([i,q.th[0]])}return A});
-  pl(c,{h:290,x:{label:'k (vzorek)',min:0,max:N},y:{label:'odhad a',min:-1.4,max:.2,step:.2},series:[...X.map((A,i)=>({...ST,data:cut(A,-3,3),c:ME[i][2],label:ME[i][1]})),{data:[[0,-.8],[N,-.8]],...TRUE,label:'skutečnost'}],legend:true});
-  out(`Odhad <i>a</i> na konci: ${ME.map((m,i)=>`${m[1]} ${nv(clamp(X[i][N-1][1],-9,9),3,{sign:true})}`).join(', ')} (správně −0,800).`)}draw()});
+hot('w-rekurze',host=>{const box=mk(host),N=600,X=PTS(N);const v=S.ui.controls(box,[{id:'k',label:'odkud je šum',value:'oe',options:NOPT},sgl('z','šum / signál',0,1.5,.6,2),{id:'s',label:'rozběh nejmenšími čtverci [vzorků]',min:0,max:100,value:20,step:5,int:true}],()=>go());
+ legend(host,[[1,'typický odhad <i>a</i>, pás: 80 % ze 40 pokusů'],[3,'skutečnost −0,8',1]]);
+ const go=panels(host,{cols:['ls','ivd','ivm'].map(k=>[k]),h:240,cell(c,say,_,m){const R=[];for(let i=0;i<40;i++){const r=rng(41+i),u=tele(N,r),d=data({...S1,u,s:v.z,kind:v.k,r}),q=recursive({kind:m,d:1,start:R0(v.s)}),A=[];for(let k=0;k<N;k++){q.step(d.y[k],u[k]);A.push(q.th[0])}R.push([X.map(k=>A[k])])}
+  const q=spread(R,0),e=q[q.length-1],W=[-1.4,.2];pl(c,{h:240,title:{ls:'Nejmenší čtverce',ivd:'Zpožděné výstupy',ivm:'Pomocný model'}[m],x:{label:'k (vzorek)',min:0,max:N,step:200},y:{label:'odhad a',min:-1.4,max:.2,step:.4},areas:bandOf(X,q,1,W),series:[{data:midOf(X,q),c:1}],lines:[{y:-.8,c:3}],legend:false});
+  say(`Na konci <i>a</i> = ${nv(e.mid,2,{sign:true})} ± ${nv((e.hi-e.lo)/2,2,{w:4})}`)}})});
 
 /* ================= whitening: parameters of the noise model ================= */
-hot('w-vyb',host=>{const box=mk(host),c=mk(host),out=line(host,2),N=1500,ME={els:['rozšířené nejmenší čtverce','c'],ml:['maximální věrohodnost','c'],oe:['chyba výstupu',''],gls:['zobecněné nejmenší čtverce','d']},TN={arx:[0,0],oe:[-.8,null],armax:[.8,null],ararx:[null,-.85]};keep(host.children[1],362);const v=S.ui.controls(box,[{id:'m',label:'metoda',value:'els',options:Object.entries(ME).map(([k,x])=>[k,x[0]])},{id:'k',label:'odkud je šum',value:'armax',options:NOPT},sgl('z','šum / signál',.05,1.5,.6,2),{id:'r',label:'číslo pokusu',min:1,max:12,value:1,step:1,int:true}],()=>draw());
- function draw(){const nc=v.m==='oe'?0:1,r=rng(70+R0(v.r)),u=tele(N,r),d=data({...S1,u,s:v.z,kind:v.k,r}),q=recursive({kind:v.m,nc,start:24}),l=recursive({kind:'ls'}),A=[],B=[],C=[],L=[];for(let i=0;i<N;i++){q.step(d.y[i],u[i]);l.step(d.y[i],u[i]);if(i%3)continue;A.push([i,q.th[0]]);B.push([i,q.th[1]]);if(nc)C.push([i,q.th[2]]);L.push([i,l.th[0]])}
-  const p=ME[v.m][1],ct=p==='c'?TN[v.k][0]:p==='d'?TN[v.k][1]:null,cl=nc?q.th[2]:NaN;
-  pl(c,{h:310,x:{label:'k (vzorek)',min:0,max:N},y:{label:'odhad parametrů',min:-1.2,max:1.2,step:.4},series:[{...ST,data:cut(A,-3,3),c:1,label:'a'},{...ST,data:cut(B,-3,3),c:4,label:'b'},...(nc?[{...ST,data:cut(C,-3,3),c:3,label:p+' (model šumu)'}]:[]),{...ST,data:cut(L,-3,3),c:2,thin:true,label:'a z nejmenších čtverců'}],lines:[{y:-.8,c:1},{y:.5,c:4},...(ct==null?[]:[{y:ct,c:3}])],legend:true});
-  const er=Math.hypot(q.th[0]+.8,q.th[1]-.5);out(`Na konci <i>a</i> = ${nv(q.th[0],3,{sign:true})}, <i>b</i> = ${nv(q.th[1],3,{sign:true})}, parametr šumu ${nc?nv(cl,2,{sign:true}):'<b class="nv" style="min-width:5ch">    –</b>'} (správně ${ct==null?'v tomto modelu neexistuje':S.num(ct,2,{sign:true})}). ${vd(er<.03?true:er<.08?null:false,er<.03?'odhad sedí':er<.08?'malá odchylka':'odhad je vedle')}`)}draw()});
+hot('w-vyb',host=>{const N=1500,X=PTS(N),ME=[['els','Rozšířené nejmenší čtverce'],['ml','Maximální věrohodnost'],['oe','Chyba výstupu'],['gls','Zobecněné nejmenší čtverce']],TN={arx:[0,0],oe:[-.8,null],armax:[.8,null],ararx:[null,-.85]},W=[-1.2,1.2],memo={};
+ legend(host,[[1,'<i>a</i>'],[4,'<i>b</i>'],[6,'parametr šumu'],[3,'správné hodnoty',1]]);
+ panels(host,{rows:NOPT,cols:ME,h:250,pick:'odkud je šum',always:true,start:'oe',cell(c,say,k,m){const nc=m==='oe'?0:1,R=memo[k+m]||(memo[k+m]=[]);for(let i=R.length;i<40;i++){const r=rng(71+i),u=tele(N,r),d=data({...S1,u,s:.6,kind:k,r}),q=recursive({kind:m,nc,start:24}),T=[[],[],[]];let p=0;for(let j=0;j<N;j++){q.step(d.y[j],u[j]);if(j===X[p]){q.th.forEach((x,n)=>T[n].push(x));p++}}R.push(T.slice(0,2+nc))}
+  const Q=R[0].map((_,j)=>spread(R,j)),ct=nc?TN[k][m==='gls'?1:0]:null,e=Q[0][Q[0].length-1],ok=e.lo<=-.8&&e.hi>=-.8;
+  pl(c,{h:250,left:40,title:ME.find(x=>x[0]===m)[1],x:{label:'k (vzorek)',min:0,max:N,step:500},y:{label:'',min:-1.2,max:1.2,step:.4},areas:Q.flatMap((q,j)=>bandOf(X,q,[1,4,6][j],W)),series:Q.map((q,j)=>({data:midOf(X,q),c:[1,4,6][j]})),lines:[{y:-.8,c:3},{y:.5,c:3},...(ct==null?[]:[{y:ct,c:3}])],legend:false,tip:false});
+  say(`<i>a</i> = ${S.num(e.mid,2,{sign:true})} ± ${S.num((e.hi-e.lo)/2,2)} ${vd(ok,ok?'sedí':`vedle o ${S.num(100*Math.abs(e.mid+.8)/.8,0)} %`)}`)}})});
 
 /* ================= whiteness test ================= */
-hot('w-bel',host=>{const box=mk(host),c=mk(host),out=line(host,2);const v=S.ui.controls(box,[{id:'m',label:'metoda',value:'ls',options:['ls','ivm','els','oe','gls'].map(k=>[k,MET[k][0]])},{id:'k',label:'odkud je šum',value:'oe',options:NOPT},{id:'N',label:'počet vzorků \\(N\\)',min:100,max:2000,value:600,step:100,int:true}],()=>draw());
- function draw(){const N=R0(v.N),r=rng(55),u=tele(2*N,r),d=data({...S1,u,s:.4,kind:v.k,r}),m=EST[v.m](u.slice(0,N),d.y.slice(0,N),1,1),e=resid(m,u.slice(N),d.y.slice(N),v.m==='oe'?'oe':''),me=mean(e),R=q=>{let s=0;for(let k=q;k<N;k++)s+=(e[k]-me)*(e[k-q]-me);return s},r0=R(0),b=1.8/Math.sqrt(N),M=20,A=Array.from({length:M+1},(_,q)=>[q,R(q)/r0]),bad=A.slice(1).filter(p=>Math.abs(p[1])>b).length,far=A.slice(1).some(p=>Math.abs(p[1])>2*b);
-  pl(c,{h:270,x:{label:'posun i (vzorek)',min:0,max:M+.5,step:2},y:{label:'normovaná korelace',min:-.6,max:1.05,step:.2},series:A.map(p=>({data:[[p[0],0],p],c:p[0]&&Math.abs(p[1])>b?2:1,tip:false})),marks:A.map(p=>({x:p[0],y:p[1],shape:'dot',c:p[0]&&Math.abs(p[1])>b?2:1})),areas:[{y0:-b,y1:b,c:3}],legend:false,tip:false});
-  out(`Zelený pás má šířku ±${nv(b,3)}. Mimo něj je ${nv(bad,0,{w:2})} z 20 hodnot (náhodou smí být asi 1 až 2): ${vd(far||bad>4?false:bad<=2?true:null,far||bad>4?'v chybách zůstala struktura':bad<=2?'chyby jsou bílé, model nic nevynechal':'hraniční výsledek')}`)}draw()});
+hot('w-bel',host=>{const N=600,b=1.8/Math.sqrt(N),M=20,ME=[['els','Rozšířené nejmenší čtverce: šum odhadují'],['gls','Zobecněné nejmenší čtverce: šum odhadují'],['ls','Nejmenší čtverce: čekají bílý šum v rovnici'],['oe','Chyba výstupu: čeká bílý šum na snímači'],['ivm','Pomocný model: šum neřeší vůbec']],
+ /* noises for which a, b come out right (property of the method, not of this one record) */
+ GOOD={els:['arx','oe','armax'],gls:['arx','ararx'],ls:['arx'],oe:['arx','oe','armax','ararx'],ivm:['arx','oe','armax','ararx']};
+ legend(host,[[1,'autokorelace chyby predikce'],[2,'hodnota mimo mez'],[3,'mez pro bílý šum']]);
+ panels(host,{rows:ME,cols:NOPT,h:165,note:2,pick:'metoda',cell(c,say,m,k,last){const r=rng(55),u=tele(2*N,r),d=data({...S1,u,s:.4,kind:k,r}),t=EST[m](u.slice(0,N),d.y.slice(0,N),1,1),e=resid(t,u.slice(N),d.y.slice(N),m==='oe'?'oe':''),me=mean(e),R=q=>{let s=0;for(let k=q;k<N;k++)s+=(e[k]-me)*(e[k-q]-me);return s},r0=R(0),A=Array.from({length:M+1},(_,q)=>[q,R(q)/r0]),bad=A.slice(1).filter(p=>Math.abs(p[1])>b).length,far=A.slice(1).some(p=>Math.abs(p[1])>2*b),no=far||bad>4;
+  pl(c,{h:165,left:40,title:'Šum: '+NOPT.find(x=>x[0]===k)[1],x:{label:last?'posun i (vzorek)':'',min:0,max:M+.5,step:5},y:{label:'',min:-.6,max:1.05,step:.4,ticks:[-.5,0,.5,1]},series:A.map(p=>({data:[[p[0],0],p],c:p[0]&&Math.abs(p[1])>b?2:1,tip:false})),areas:[1,2].map(()=>({y0:-b,y1:b,c:3})),legend:false,tip:false});
+  const g=GOOD[m].includes(k);say(`chyba predikce ${vd(no?null:bad<=2?true:null,no?'není bílá':bad<=2?'bílá':'hraniční')}<br>odhad <i>a</i>, <i>b</i> ${vd(g,g?'sedí':'vychýlený')}`)}})});
 
 /* ================= choice of the order ================= */
 hot('w-rad',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host,2);keep(host.children[1],282);const v=S.ui.controls(box,[{id:'n',label:'řád modelu \\(n\\)',min:1,max:12,value:2,step:1,int:true},sgl('z','šum / signál',.02,.6,.25,2),{id:'N',label:'počet vzorků na odhad',min:40,max:600,value:70,step:20,int:true}],()=>draw());
- function draw(){const N=R0(v.N),r=rng(27),u=tele(N+500,r,.3),sy={a:[1,-1.5,.7],b:[0,.12,.08]},d=data({...sy,u,s:v.z,kind:'arx',r}),ut=u.slice(0,N),yt=d.y.slice(0,N),uv=u.slice(N),yv=d.y.slice(N),J=[],V=[];let sel=null;
+ function draw(){const N=R0(v.N),r=rng(29),u=tele(N+500,r,.3),sy={a:[1,-1.5,.7],b:[0,.12,.08]},d=data({...sy,u,s:v.z,kind:'arx',r}),ut=u.slice(0,N),yt=d.y.slice(0,N),uv=u.slice(N),yv=d.y.slice(N),J=[],V=[];let sel=null;
   for(let n=1;n<=12;n++){const m=EST.ls(ut,yt,n,n);const f=(u,y)=>{const e=resid(m,u,y,'').slice(12);return Math.sqrt(mean(e.map(x=>x*x)))};J.push([n,f(ut,yt)]);V.push([n,f(uv,yv)]);if(n===R0(v.n))sel=m}
   const A=[...J,...V].map(p=>p[1]).filter(x=>x>0&&x<9),G=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10],y0=G.filter(q=>q<=Math.min(...A)*.97).pop()||.001,y1=G.find(q=>q>=Math.max(...A)*1.05)||10;pl(a,{h:230,x:{label:'řád modelu',min:.5,max:12.5,ticks:[1,2,3,4,5,6,7,8,9,10,11,12]},y:{label:'chyba predikce (log)',name:'chyba predikce',log:true,min:y0,max:y1,ticks:G.filter(q=>q>=y0&&q<=y1),fmt:x=>G.includes(x)?String(x).replace('.',','):S.num(x,3)},series:[{data:J,c:4,label:'na datech pro odhad'},{data:V,c:1,label:'na jiných datech'}],marks:[...J.map(p=>({x:p[0],y:p[1],shape:'dot',c:4})),...V.map(p=>({x:p[0],y:p[1],shape:'dot',c:1}))],lines:[{x:R0(v.n),c:2,label:'zvolený řád'}],legend:true});
   const K=50,t=stepR(sy,K),e=stepR(sel,K);pl(b,{h:210,x:{label:'k (vzorek)',min:0,max:K},y:{label:'odezva na skok',min:-1,max:2.5,step:.5},series:[{...ST,data:xy(t),...TRUE,label:'skutečnost (2. řád)'},{...ST,data:cut(xy(e),-1,3),c:1,label:'model zvoleného řádu'}],legend:true});
   let bi=0;V.forEach((p,i)=>{if(p[1]<V[bi][1])bi=i});out(`Na datech pro odhad chyba s řádem jen klesá. Na jiných datech je nejmenší pro řád ${nv(V[bi][0],0,{w:2})}. Zvolený řád má chybu ${nv(J[R0(v.n)-1][1],3)} a na jiných datech ${nv(V[R0(v.n)-1][1],3,{w:6})}.`)}draw()});
 
 /* ================= one-step prediction against simulation ================= */
-hot('w-volny',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host,2);const v=S.ui.controls(box,[{id:'m',label:'model z metody',value:'ls',options:[['ls',MET.ls[0]],['oe',MET.oe[0]]]},sgl('z','šum snímače / signál',0,.1,.05,3)],()=>draw());
- function draw(){const N=400,r=rng(4),u=tele(2*N,r,.05),d=data({a:[1,-1.8,.82],b:[0,.012,.008],u,s:v.z,kind:'oe',r}),m=EST[v.m](u.slice(0,N),d.y.slice(0,N),2,2),uv=u.slice(N),yv=d.y.slice(N),y0=d.y0.slice(N),one=yv.map((_,k)=>{let s=0;for(let i=1;i<=2;i++)s+=-m.a[i]*at(yv,k-i)+m.b[i]*at(uv,k-i);return s}),sim=filt(m.b,tame(m.a),uv),K=120,sp=std(yv),e1=std(one.map((x,k)=>x-yv[k]).slice(20))/sp,e2=std(sim.map((x,k)=>x-yv[k]).slice(20))/sp,R=rng2(yv.slice(40,40+K),[-2.5,2.5],0);
-  const f=(h,z,l)=>pl(h,{h:200,x:{label:h===b?'k (vzorek)':'',min:0,max:K},y:{label:'y',...R},series:[{...ST,data:xy(yv.slice(40,40+K)),c:4,thin:true,label:'měření'},{...ST,data:xy(z.slice(40,40+K)),c:1,label:l}],legend:true});f(a,one,'předpověď o jeden krok');f(b,sim,'simulace jen ze vstupu');
-  out(`Chyba vůči rozkmitu signálu: předpověď o krok ${nv(100*e1,0,{w:3})} %, simulace ${nv(100*e2,0,{w:3})} %. Samotný šum měření dělá ${nv(100*std(yv.map((x,k)=>x-y0[k]))/sp,0,{w:3})} %.`)}draw()});
+hot('w-volny',host=>{const box=mk(host);const v=S.ui.controls(box,[sgl('z','šum snímače / signál',0,.1,.05,3)],()=>go());
+ legend(host,[[4,'měření'],[1,'model']]);
+ const go=panels(host,{rows:[['p','Předpověď o jeden krok'],['s','Simulace jen ze vstupu']],cols:[['ls',MET.ls[0]],['oe',MET.oe[0]]],h:205,cell(c,say,w,meth,last){const N=400,r=rng(4),u=tele(2*N,r,.05),d=data({a:[1,-1.8,.82],b:[0,.012,.008],u,s:v.z,kind:'oe',r}),m=EST[meth](u.slice(0,N),d.y.slice(0,N),2,2),uv=u.slice(N),yv=d.y.slice(N),z=w==='p'?yv.map((_,k)=>{let s=0;for(let i=1;i<=2;i++)s+=-m.a[i]*at(yv,k-i)+m.b[i]*at(uv,k-i);return s}):filt(m.b,tame(m.a),uv),K=120,R=rng2(yv.slice(40,40+K),[-2.5,2.5],0);
+  pl(c,{h:205,title:'Model: '+MET[meth][0],x:{label:last?'k (vzorek)':'',min:0,max:K},y:{label:'y',...R},series:[{...ST,data:xy(yv.slice(40,40+K)),c:4,thin:true,label:'měření'},{...ST,data:xy(z.slice(40,40+K)),c:1,label:'model'}],legend:false});
+  say(`Chyba ${nv(100*std(z.map((x,k)=>x-yv[k]).slice(20))/std(yv),0,{w:3})} % rozkmitu signálu`)}})});
 
 /* ================= one complete hand calculation, also with a sensor dropout ================= */
 hot('w-ruc',host=>{const box=mk(host),bar=mk(host),two=mk(host),L0=mk(two),t1=mk(L0,'scroll'),t2=mk(L0,'scroll'),info=mk(two),out=line(info),nar=innerWidth<620;two.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px;margin-top:10px';info.style.minHeight=nar?'300px':'0';L0.style.minHeight=nar?'398px':'445px';t2.style.marginTop='14px';
@@ -464,6 +545,15 @@ hot('w-smycka',host=>{const box=mk(host),two=mk(host);two.style.cssText='display
   const sb=q.length?Math.sqrt(q.reduce((s,p)=>s+(p[1]-B0)**2,0)/q.length):0,bad=sb>.15;
   const W={0:'Všechny body leží na jedné přímce. Vstup a výstup se mění vždycky spolu, takže nejde poznat, co způsobil který z nich.',w:'Změny <i>w</i> posouvají vstup, i když je výstup stejný. Body vystoupí z přímky a vliv vstupu je vidět zvlášť.',2:'Ke stejnému výstupu teď patří dva různé vstupy. Vpravo má každé zesílení svou přímku a oběma vyhoví jen průsečík.',d:'Vstup závisí i na <i>y</i>(<i>k</i>−2), které v rovnici soustavy není. Pro stejné <i>y</i>(<i>k</i>−1) proto vychází různý.'}[flat?0:v.m];
   out(`${W}<br>${flat?vd(false,'parametry nejde určit'):bad?vd(null,'jde určit, ale jen hrubě'):vd(true,'parametry jde určit')} ${flat?'Správně může být kterýkoli bod červené přímky.':`Modré tečky jsou výsledky ${RUNS} opakovaných měření, <i>b</i> se liší typicky o ${nv(sb,2)}.${inn.length<q.length?` Mimo graf jich leží ${q.length-inn.length}.`:''}`}`)}draw()});
+
+/* ================= instrumental variables in closed loop, sensor noise, u = f·(w − y) ================= */
+hot('w-ivsm',host=>{const box=mk(host),c=mk(host),txt=mk(host),out=line(txt,3),f=.8;keep(txt,150);const v=S.ui.controls(box,[sgl('z','šum / signál',0,1.4,.8,2),sgl('w','velikost změn \\(w\\)',.2,2,1,1),{id:'N',label:'počet vzorků \\(N\\)',min:100,max:1500,value:300,step:50,int:true}],()=>draw());
+ const fit=(y,u,h,g)=>{const F=[],Y=[],Z=[];for(let k=1;k<y.length;k++){F.push(row(y,u,k,1,1));Z.push(row(h,g,k,1,1));Y.push(y[k])}return pack(normal(Z,F,Y).x,1,1)};
+ function draw(){const N=R0(v.N),A=[],B=[],C=[];for(let i=0;i<100;i++){const r=rng(700+i),w=tele(N,r,.2).map(x=>x*v.w),y=[],u=[];let x=0;for(let k=0;k<N;k++){if(k)x=.8*x+.5*u[k-1];y[k]=x+.5*v.z*r.g();u[k]=f*(w[k]-y[k])}
+   const l=EST.ls(u,y,1,1);let m=l,q=l;for(let j=0;j<4;j++){m=fit(y,u,filt(m.b,tame(m.a),u),u)||m;const h=[0],g=[f*w[0]];for(let k=1;k<N;k++){h[k]=clamp(-q.a[1]*h[k-1]+q.b[1]*g[k-1],-50,50);g[k]=f*(w[k]-h[k])}q=fit(y,u,h,g)||q}
+   for(const [P,e] of [[A,l],[B,m],[C,q]])P.push([e.a[1],e.b[1]])}
+  cloudPlot(c,[{P:A,c:2,label:'nejmenší čtverce'},{P:B,c:4,label:'pomocný model ze změřeného u'},{P:C,c:1,label:'simulace celé smyčky z w'}],340);
+  const g=P=>nv(mean(P.map(p=>p[1])),2,{w:4});out(`Průměrné <i>b</i> (správně 0,50): nejmenší čtverce ${g(A)}, pomocný model ze změřeného <i>u</i> ${g(B)}, simulace celé smyčky ${g(C)}.`)}draw()});
 
 /* ================= numerical optimisation on the error surface ================= */
 /* contour lines on a grid (marching squares) as one broken line */
