@@ -159,17 +159,22 @@ hot('w-linz',h=>S.phase(h,{f:(x,y)=>[y,-Math.sin(x)-.1*y],alt:{f:(x,y)=>[y,-x-.1
 
 /* ---------- 5: eigenvalues ---------- */
 hot('w-typy',host=>{const bar=mk(host,'siso-btns');bar.style.marginBottom='8px';let r=[[-.4,1.5],[-.4,-1.5]],drag=-1;
- const PRE=[['stabilní ohnisko',[[-.4,1.5],[-.4,-1.5]]],['stabilní uzel',[[-.6,0],[-1.8,0]]],['střed',[[0,1.4],[0,-1.4]]],['sedlo',[[1,0],[-1.3,0]]],['nestabilní ohnisko',[[.25,1.5],[.25,-1.5]]],['nestabilní uzel',[[.5,0],[1.5,0]]]];
- for(const [n,q] of PRE){const b=mk(bar,'','button');b.type='button';b.textContent=n;b.onclick=()=>{r=q.map(z=>[...z]);upd()}}
+ const PRE=[['stabilní ohnisko',[[-.4,1.5],[-.4,-1.5]]],['stabilní uzel',[[-.6,0],[-1.8,0]]],['střed',[[0,1.4],[0,-1.4]]],['sedlo',[[1,0],[-1.3,0]]],['nestabilní ohnisko',[[.25,1.5],[.25,-1.5]],[-.3,.3]],['nestabilní uzel',[[.5,0],[1.5,0]],[-.3,-.1]]];
+ for(const [n,q,i=[-1.6,1.8]] of PRE){const b=mk(bar,'','button');b.type='button';b.textContent=n;b.onclick=()=>{r=q.map(z=>[...z]);upd({init:[i],...span(i)})}}
  const tr=()=>r[0][0]+r[1][0],dt=()=>r[0][1]?r[0][0]**2+r[0][1]**2:r[0][0]*r[1][0];
- const w=mk(host),A=S.phase(w,{f:(x,y)=>[y,-dt()*x+tr()*y],x:[-3,3],y:[-3,3],init:[[-1.6,1.8]],T:12,time:[{label:'x_1(t)',y:[{f:x=>x}],lim:[-12,12]}]});
+ const F=(x,y)=>[y,-dt()*x+tr()*y];
+ /* shown time: 12 s, or until the state leaves the window for good, so the time never runs on without the moving point */
+ const span=i=>{const q=PH.run(F,i[0],i[1],{T:12,X:[-3,3],Y:[-3,3]});let k=q.t.length-1;const far=j=>Math.max(Math.abs(q.x[j]),Math.abs(q.y[j]))>3;if(!far(k))return {T:12,sec:8};while(k>0&&far(k))k--;const T=clamp(Math.floor(q.t[k]*20)/20,.1,12);return {T,sec:Math.max(3,T/1.5)}};
+ let T0=12;const fit=()=>{const o=span(A.inits[0]);if(o.T!==T0)set(o)},set=o=>{if(o.T)T0=o.T;A.set(o)};
+ const w=mk(host),A=S.phase(w,{f:F,x:[-3,3],y:[-3,3],init:[[-1.6,1.8]],T:12,time:[{label:'x_1(t)',y:[{f:x=>x}],lim:[-12,12]}]});
  const e=D.createElement('div');A.right.prepend(e);const P=L.LP(e,{alt:'Rovina vlastních čísel'}),out=line(host);
  const name=()=>{const t=tr(),d=dt(),z=1e-3;if(d<-z)return ['sedlo',false];if(Math.abs(d)<=z)return ['neizolované stavy',null];const s=Math.abs(t)<z?0:t<0?1:-1;if(r[0][1])return s===0?['střed',null]:s>0?['stabilní ohnisko',true]:['nestabilní ohnisko',false];return s>0?['stabilní uzel',true]:['nestabilní uzel',false]};
  function pl(){P.layout({x:{min:-2.6,max:2.6,label:'Re vlastních čísel (křížky jde přetáhnout)',fmt:tk},y:{min:-2.2,max:2.2,label:'Im',fmt:tk},h:230,shade:{x0:-9,x1:0},ml:58});P.begin();r.forEach((q,i)=>P.mark('r'+i,q[0],q[1],'x','lp-drag '+(q[0]<-1e-3?'c3':q[0]>1e-3?'c2':'c4'),{size:7,hit:true}));P.end()}
- function upd(){pl();A.redraw();const [n,s]=name();out(`Vlastní čísla ${r[0][1]?nv(r[0][0],2,{sign:true})+' ± j ·'+nv(Math.abs(r[0][1]),2):nv(r[0][0],2,{sign:true})+' a '+nv(r[1][0],2,{sign:true})}, stopa ${nv(tr(),2,{sign:true})}, determinant ${nv(dt(),2,{sign:true})}: ${vd(s,n)}`)}
+ /* a new system starts paused from t = 0, like after any control */
+ function upd(o={}){pl();set(o);const [n,s]=name();out(`Vlastní čísla ${r[0][1]?nv(r[0][0],2,{sign:true})+' ± j ·'+nv(Math.abs(r[0][1]),2):nv(r[0][0],2,{sign:true})+' a '+nv(r[1][0],2,{sign:true})}, stopa ${nv(tr(),2,{sign:true})}, determinant ${nv(dt(),2,{sign:true})}: ${vd(s,n)}`)}
  const snap=x=>Math.abs(x)<.06?0:x;
  P.onDown=q=>{let b=-1,m=30;r.forEach((z,i)=>{const d=Math.hypot(P.fx(z[0])-q.px,P.fy(z[1])-q.py);if(d<m){m=d;b=i}});if(b<0)return false;drag=b;return true};
- P.onMove=q=>{if(drag<0)return;const x=snap(clamp(q.x,-2.4,2.4)),y=Math.abs(q.y)<.14?0:clamp(q.y,-2,2),o=1-drag;if(y){r[drag]=[x,y];r[o]=[x,-y]}else{if(r[drag][1])r[o]=[r[o][0],0];r[drag]=[x,0]}upd()};P.onUp=()=>drag=-1;P.onResize=pl;upd()});
+ P.onMove=q=>{if(drag<0)return;const x=snap(clamp(q.x,-2.4,2.4)),y=Math.abs(q.y)<.14?0:clamp(q.y,-2,2),o=1-drag;if(y){r[drag]=[x,y];r[o]=[x,-y]}else{if(r[drag][1])r[o]=[r[o][0],0];r[drag]=[x,0]}upd()};P.onUp=()=>{drag=-1;fit()};P.onResize=pl;for(const e of ['pointerup','click'])A.plane.svg.addEventListener(e,fit);upd()});
 
 /* ---------- 5b: separatrices of the pendulum ---------- */
 hot('w-separatrisa',h=>{const f=(x,y)=>[y,-Math.sin(x)-.25*y],l=-.125-Math.sqrt(.125*.125+1),o={X:[-7.4,7.4],Y:[-3.4,3.4],T:14,back:true,far:.8};
