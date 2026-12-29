@@ -218,7 +218,7 @@ Studovna.guide = {
     ['registry', 1, 'Co říká polynom x⁴ + x³ + 1?', 'Registr má 4 bity a na vstup jde q3 ⊕ q2. Exponent k je odbočka za k-tým klopným obvodem.'],
     ['registry', 1, 'Čím se liší LFSR typu Fibonacci a Galois?', 'Fibonacci má hradla XOR ve zpětné vazbě, Galois mezi klopnými obvody, takže je rychlejší. Výstup mohou mít stejný.'],
     ['citace', 1, 'Čím se liší asynchronní a synchronní čítač?', 'V asynchronním taktuje výstup jednoho klopného obvodu další, bity se mění postupně. V synchronním mají všechny společné hodiny a příští stav připraví logika.'],
-    ['citace', 1, 'Kterými stavy projde asynchronní čítač při přechodu 011 → 100?', '011 → 010 → 000 → 100. Celé číslo platí nejpozději za N · t_pd.'],
+    ['citace', 1, 'Kterými stavy projde asynchronní čítač při přechodu 011 → 100?', '011 → 010 → 000 → 100. Celé číslo platí nejpozději za \\(N\\cdot t_{pd}\\).'],
     ['citace', 1, 'Jak navrhneš synchronní čítač z obvodů D?', 'Tabulka současný stav → příští stav, příští stav je přímo D. Pro každé D mapa, nepracovní stavy jsou neurčené, nakonec jejich kontrola.'],
     ['citace', 1, 'Kdy se v binárním čítači vpřed překlopí bit?', 'Když jsou všechny nižší bity 1.'],
     ['citace', 1, 'Proč na konci cyklu porovnávat &lt; 9, a ne = 9?', 'V pracovních stavech je to stejné. Z nepracovního stavu se ale čítač s &lt; vrátí na nulu hned na další hraně.'],
@@ -249,6 +249,8 @@ const S = Studovna, $ = s => document.querySelector(s);
 const parts = (id, n) => { const h = $(id); if (!h) return null; return [...Array(n)].map(() => h.appendChild(document.createElement('div'))) };
 const srcLine = id => { const p = document.createElement('p'); p.className = 'src'; $(id).append(p); return p };
 const chk = (id, label, value = false) => ({ id, label, type: 'check', value });
+/* note with fixed variants, see .los-var in guide.html; returns show(index) */
+const noteOf = (id, texts) => { const p = srcLine(id); p.classList.add('los-var'); p.innerHTML = texts.map(t => `<span>${t}</span>`).join(''); return k => [...p.children].forEach((s, i) => s.classList.toggle('on', i === k)) };
 const nvb = v => `<b class="nv">${+v}</b>`;
 const and = a => a.every(Boolean), or = a => a.some(Boolean), xor = a => a.filter(Boolean).length % 2 === 1;
 const GATE = { and, or, xor, nand: a => !and(a), nor: a => !or(a), xnor: a => !xor(a), not: a => !a[0] };
@@ -340,8 +342,9 @@ const kW = (d, on) => `<path class="sch-w${on ? ' hot' : ''}" d="${d}"/>`, kDot 
     const draw = () => { const one = [], zero = []; y.forEach((v, s) => (v ? one : zero).push(s));
       P[0].querySelectorAll('tbody tr').forEach((tr, s) => { tr.className = y[s] ? 'hi' : ''; const b = tr.querySelector('button'); b.textContent = y[s]; b.setAttribute('aria-label', `řádek ${s}, y = ${y[s]}, přepnout`); tr.lastElementChild.textContent = y[s] ? 'minterm do ÚDNF' : 'maxterm do ÚKNF' });
       const mi = s => bits(s, 3).map((b, i) => neg(2 - i, !b)).join('\\,'), ma = s => '(' + bits(s, 3).map((b, i) => neg(2 - i, b)).join('+') + ')';
-      const four = (a, sep) => a.length > 4 ? `\\begin{aligned}&${a.slice(0, 4).join(sep)}\\\\&${sep}${a.slice(4).join(sep)}\\end{aligned}` : a.join(sep);
-      P[1].innerHTML = `\\[ \\text{ÚDNF: }y=\\sum(${one.join(',')})=${one.length ? four(one.map(mi), '+') : '0'} \\]\\[ \\text{ÚKNF: }y=\\prod(${zero.join(',')})=${zero.length ? four(zero.map(ma), '\\cdot') : '1'} \\]`; S.typeset(P[1]) };
+      const rows = (a, sep, n) => { const R = []; for (let k = 0; k < a.length; k += n) R.push(a.slice(k, k + n).join(sep)); return R.join(`\\\\&\\quad${sep}`) };
+      const form = (name, sign, list, terms) => `\\[ \\begin{aligned}\\text{${name}: }y&=\\${sign}(${list.join(',')})\\\\&=${terms}\\end{aligned} \\]`;
+      P[1].innerHTML = form('ÚDNF', 'sum', one, one.length ? rows(one.map(mi), '+', 3) : '0') + form('ÚKNF', 'prod', zero, zero.length ? rows(zero.map(ma), '\\cdot ', 2) : '1'); S.typeset(P[1]) };
     P[0].addEventListener('click', e => { const b = e.target.closest('button'); if (b) { y[b.dataset.s] ^= 1; draw() } });
     S.typeset(P[0]); draw();
   }
@@ -749,11 +752,11 @@ const hazPairs = (A, set, n) => set.flatMap(m => [...Array(n).keys()].filter(b =
 /* ---------- inertial × transport delay ---------- */
 { const P = parts('#hzDelay', 3);
   if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
-    const note = srcLine('#hzDelay'), pulse = (at, w) => [...Array(20).keys()].map(i => +(i >= at && i < at + w)).join('');
+    const note = noteOf('#hzDelay', ['Impuls je kratší než zpoždění: setrvačné ho pohltí, dopravní jen posune.', 'Impuls není kratší než zpoždění, projde oběma.']), pulse = (at, w) => [...Array(20).keys()].map(i => +(i >= at && i < at + w)).join('');
     const draw = v => { const ok = v.w >= v.d;
       S.wave(P[1], { cell: 24, labelW: 90, tick: 't [ns]', every: 2, alt: 'Impuls po dopravním a setrvačném zpoždění', signals: [{ name: 'vstup', d: pulse(3, v.w), c: 1 }, { name: 'dopravní', d: pulse(3 + v.d, v.w), c: 3 }, { name: 'setrvačné', d: ok ? pulse(3 + v.d, v.w) : '0'.repeat(20), c: 2 }] });
       P[2].innerHTML = `impuls ${S.nv(v.w, 0)} ns, zpoždění ${S.nv(v.d, 0)} ns`;
-      note.textContent = ok ? 'Impuls není kratší než zpoždění, projde oběma.' : 'Impuls je kratší než zpoždění: setrvačné ho pohltí, dopravní jen posune.' };
+      note(+ok) };
     draw(S.ui.controls(P[0], [{ id: 'w', label: 'Délka impulsu [ns]', min: 1, max: 8, step: 1, value: 2 }, { id: 'd', label: 'Zpoždění [ns]', min: 1, max: 6, step: 1, value: 4 }], draw));
   }
 }
@@ -862,14 +865,14 @@ const hazPairs = (A, set, n) => set.flatMap(m => [...Array(n).keys()].filter(b =
 /* ---------- register that samples a settled output ---------- */
 { const P = parts('#hzReg', 3);
   if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite');
-    const note = srcLine('#hzReg'), V = [1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1], N = 32;
+    const note = noteOf('#hzReg', ['Na každé náběžné hraně je y ustálené. Výstup registru q je čistý, jen o periodu zpožděný.', 'Hrana přišla dřív, než se y ustálilo. Registr uložil falešný impuls nebo starou hodnotu a drží ji celou periodu.']), V = [1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1], N = 32;
     /* half-unit cells; edge at the start of every period, y: old value, false pulse in the third unit, then settled */
     const draw = v => { const t = v.t, y = u => { const k = Math.floor(u / t), w = u % t, now = V[k], was = V[k - 1] ?? now; return w < 2 ? was : w < 3 ? (was === now ? 1 - now : was) : now };
       const clk = [], ys = [], q = []; let bad = 0; for (let h = 0; h < 2 * N; h++) { const u = Math.floor(h / 2); clk.push(+(h % (2 * t) < t)); ys.push(y(u)); const e = Math.floor((h - 1) / (2 * t)); q.push(e < 1 ? 'x' : y(e * t - 1)) }
       const edges = []; for (let e = t; e <= N - 1; e += t) { edges.push(e); if (y(e - 1) !== V[e / t - 1]) bad++ }
       S.wave(P[1], { cell: 9, labelW: 60, marks: edges.map(e => ({ at: 2 * e, c: 4 })), alt: 'Hodiny, výstup kombinačního obvodu a výstup registru', signals: [{ name: 'clk', d: clk.join(''), c: 1 }, { name: 'y', d: ys.join(''), c: 2 }, { name: 'q', d: q.join(''), c: 3 }] });
       P[2].innerHTML = `perioda ${S.nv(t, 0)}, ustálení za ${S.nv(3, 0)}, chybně uložených hodnot ${S.nv(bad, 0, { w: 2 })} z ${S.nv(edges.length, 0, { w: 2 })}`;
-      note.textContent = bad ? 'Hrana přišla dřív, než se y ustálilo. Registr uložil falešný impuls nebo starou hodnotu a drží ji celou periodu.' : 'Na každé náběžné hraně je y ustálené. Výstup registru q je čistý, jen o periodu zpožděný.' };
+      note(+!!bad) };
     draw(S.ui.controls(P[0], [{ id: 't', label: 'Perioda hodin', min: 3, max: 8, step: 1, value: 6 }], draw));
   }
 }
@@ -1041,7 +1044,7 @@ const codeBox = (h, lines, on) => { h.innerHTML = `<div class="pp-code">${lines.
       codeBox(P[1], ['t_i(0) <= d(0);', ...[...Array(n - 1)].map((_, i) => `t_i(${i + 1}) <= t_i(${i}) XOR d(${i + 1});   -- n = ${i + 1}`), `odd <= t_i(${n - 1});`], [...Array(n - 1).keys()].map(i => i + 1));
       for (let k = 1; k < n; k++) { const x = 150 * k - 50, y = 40 + 10 * k; nodes['x' + k] = { t: 'xor', x, y }; nodes['d' + k] = { t: 'in', x: k > 1 ? x - 14 : 70, y: y + 10 + (k > 1 ? 0 : 4), label: `d(${k})` }; wires.push(['d' + k, `x${k}.1`]); if (k > 1) wires.push(['x' + (k - 1), `x${k}.0`]) }
       nodes.odd = { t: 'out', x: 150 * (n - 1) + 40, y: 40 + 10 * (n - 1) }; wires.push(['x' + (n - 1), 'odd']);
-      P[2].style.setProperty('--w', W + 'px'); S.logic(P[2], { w: W, h: 80 + 10 * n, style: 'iec', sim: true, nodes, wires, alt: 'Řetěz hradel XOR' });
+      P[2].style.setProperty('--w', W + 'px'); S.logic(P[2], { w: W, h: 140, style: 'iec', sim: true, nodes, wires, alt: 'Řetěz hradel XOR' });
       note.innerHTML = `Počet hradel XOR: ${S.nv(n - 1, 0)}. Každý průchod cyklem přidal jedno.` };
     draw(S.ui.controls(P[0], [{ id: 'n', label: 'BITS', min: 2, max: 6, step: 1, value: 4 }], draw));
   }
@@ -1164,23 +1167,23 @@ const nandLatch = (p, x, d, e) => ({
 
 /* ---------- setup and hold window ---------- */
 { const P = parts('#klMeta', 3);
-  if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = srcLine('#klMeta'), n = 34, e = 14, su = 4, ho = 2;
+  if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = noteOf('#klMeta', ['Změna přišla až po uplynutí přesahu, uloží se stará hodnota 0.', 'Předstih je dodržený, uloží se nová hodnota 1.', 'Změna padla do zakázaného okna. Výstup může být metastabilní, výslednou hodnotu ani dobu ustálení nejde předpovědět.']), n = 34, e = 14, su = 4, ho = 2;
     const draw = v => { const at = e + v.x, k = v.x <= -su ? 1 : v.x >= ho ? 0 : 2, q = [...Array(n).keys()].map(i => i < e + 3 ? '0' : k < 2 ? k : i < e + 13 ? 'x' : ' ').join('');
       S.wave(P[1], { cell: 15, labelW: 50, marks: [{ at: e - su, c: 3, label: 't_{su}' }, { at: e, c: 1 }, { at: e + ho, c: 3, label: 't_h' }], alt: 'Změna D vůči hraně hodin', signals: [{ name: 'clk', d: [...Array(n).keys()].map(i => +(i >= e && i < e + 12)).join(''), c: 1 }, { name: 'D', d: [...Array(n).keys()].map(i => +(i >= at)).join(''), c: 2 }, { name: 'Q', d: q, c: 4 }] });
       P[2].innerHTML = `D se mění ${S.nv(v.x, 0, { sign: true, w: 3 })} ns od hrany, t<sub>su</sub> = ${su} ns, t<sub>h</sub> = ${ho} ns, Q = <b class="nv">${k < 2 ? k : '?'}</b>`;
-      note.textContent = k === 1 ? 'Předstih je dodržený, uloží se nová hodnota 1.' : k === 0 ? 'Změna přišla až po uplynutí přesahu, uloží se stará hodnota 0.' : 'Změna padla do zakázaného okna. Výstup může být metastabilní, výslednou hodnotu ani dobu ustálení nejde předpovědět.' };
+      note(k) };
     draw(S.ui.controls(P[0], [{ id: 'x', label: 'Změna D vůči hraně [ns]', min: -10, max: 10, step: 1, value: -6 }], draw));
   }
 }
 
 /* ---------- register – logic – register: does the period suffice? ---------- */
 { const P = parts('#klFmax', 3);
-  if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = srcLine('#klFmax'), e = 6, n = 32;
+  if (P) { P[1].className = 'scroll'; P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = noteOf('#klFmax', ['Data jsou ustálená před začátkem předstihu (čára před další hranou). Obvod funguje.', 'Data se ustálí pozdě, druhý registr může uložit špatnou hodnotu. Pomůže delší perioda nebo kratší logika.'].map(t => t + ' Čas 0 je začátek obrázku, první hrana je v 6 ns.')), e = 6, n = 32;
     const draw = v => { const sum = v.p + v.k + v.s, bus = (a, x) => [...Array(n).keys()].map(i => i === 0 || i === a + x ? '=' : i < a ? '.' : i < a + x ? 'x' : '.').join('');
       S.wave(P[1], { cell: 17, labelW: 90, tick: 't [ns]', every: 2, marks: [{ at: e, c: 1, label: 'hrana' }, { at: e + v.T - v.s, c: 3 }, { at: e + v.T, c: 1, label: 'další hrana' }], alt: 'Cesta dat mezi dvěma registry v jedné periodě', signals: [{ name: 'clk', d: [...Array(n).keys()].map(i => +(i >= e && (i - e) % v.T < v.T / 2)).join(''), c: 1 }, { name: 'výstup 1', d: bus(e + v.p, 0), data: ['staré', 'nové'], c: 2 }, { name: 'vstup 2', d: bus(e + v.p, v.k), data: ['staré', 'nové'], c: 4 }] });
       P[2].innerHTML = `t<sub>pd</sub> + t<sub>komb</sub> + t<sub>su</sub> = ${S.nv(sum, 0, { w: 2 })} ns, rezerva = ${S.nv(v.T - sum, 0, { sign: true, w: 3 })} ns, f<sub>max</sub> = ${S.nv(1000 / sum, 1, { w: 5 })} MHz`;
-      note.textContent = (v.T >= sum ? 'Data jsou ustálená před začátkem předstihu (čára před další hranou). Obvod funguje.' : 'Data se ustálí pozdě, druhý registr může uložit špatnou hodnotu. Pomůže delší perioda nebo kratší logika.') + ' Čas 0 je začátek obrázku, první hrana je v 6 ns.' };
-    draw(S.ui.controls(P[0], [{ id: 'p', label: 't_pd [ns]', min: 1, max: 4, step: 1, value: 2 }, { id: 'k', label: 't_komb [ns]', min: 1, max: 12, step: 1, value: 6 }, { id: 's', label: 't_su [ns]', min: 1, max: 3, step: 1, value: 2 }, { id: 'T', label: 'Perioda [ns]', min: 6, max: 20, step: 1, value: 12 }], draw));
+      note(+(v.T < sum)) };
+    draw(S.ui.controls(P[0], [{ id: 'p', label: 't<sub>pd</sub> [ns]', min: 1, max: 4, step: 1, value: 2 }, { id: 'k', label: 't<sub>komb</sub> [ns]', min: 1, max: 12, step: 1, value: 6 }, { id: 's', label: 't<sub>su</sub> [ns]', min: 1, max: 3, step: 1, value: 2 }, { id: 'T', label: 'Perioda [ns]', min: 6, max: 20, step: 1, value: 12 }], draw));
   }
 }
 
@@ -1256,13 +1259,13 @@ const planTab = (h, cur, plan) => { const K = Object.keys(cur), c = (v, on) => `
 
 /* ---------- unwanted latch ---------- */
 { const P = parts('#prLatch', 3);
-  if (P) { P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = srcLine('#prLatch'); let y = 0;
+  if (P) { P[2].className = 'out'; P[2].setAttribute('aria-live', 'polite'); const note = noteOf('#prLatch', ['Neproběhlo žádné přiřazení. Výstup drží poslední hodnotu, ať se vstupy a, b mění jakkoli. Syntéza vloží latch.', 'Žádná z podmínek neplatí a výstup má přesto určenou hodnotu. Obvod je kombinační.', 'Proběhla zvýrazněná větev, výstup sleduje vybraný vstup.']); let y = 0;
     const core = ['    IF s = "00" THEN', '        y <= a;', '    ELSIF s = "01" THEN', '        y <= b;'], V = { miss: [...core, '    END IF;'], els: [...core, '    ELSE', "        y <= '0';", '    END IF;'], def: ["    y <= '0';", ...core, '    END IF;'] };
     const draw = v => { const L = ['PROCESS(ALL)', 'BEGIN', ...V[v.z], 'END PROCESS;'], o = v.z === 'def' ? 3 : 2, k = v.s === '00' ? 0 : v.s === '01' ? 1 : 2, keep = k === 2 && v.z === 'miss';
       if (k < 2) y = +(k ? v.b : v.a); else if (!keep) y = 0;
       codeBox(P[1], L, [...(v.z === 'def' ? [2] : []), ...(k < 2 ? [o + 2 * k + 1] : v.z === 'els' ? [o + 5] : [])]);
       P[2].innerHTML = `s = <b class="nv">${v.s}</b>, a = ${nvb(v.a)}, b = ${nvb(v.b)}, y = ${nvb(y)}`;
-      note.textContent = keep ? 'Neproběhlo žádné přiřazení. Výstup drží poslední hodnotu, ať se vstupy a, b mění jakkoli. Syntéza vloží latch.' : k === 2 ? 'Žádná z podmínek neplatí a výstup má přesto určenou hodnotu. Obvod je kombinační.' : 'Proběhla zvýrazněná větev, výstup sleduje vybraný vstup.' };
+      note(keep ? 0 : k === 2 ? 1 : 2) };
     draw(S.ui.controls(P[0], [{ id: 'z', label: 'Zápis', value: 'miss', options: [['miss', 'bez ELSE'], ['els', 's větví ELSE'], ['def', 's výchozí hodnotou']] }, { id: 's', label: 's', value: '00', options: ['00', '01', '10', '11'].map(x => [x, x]) }, chk('a', 'a', true), chk('b', 'b')], draw));
   }
 }
@@ -1380,11 +1383,11 @@ const nvs = s => `<b class="nv">${s}</b>`;
 
 /* ---------- LFSR: taps and the period ---------- */
 { const P = parts('#rgPer', 3), SUP = '⁰¹²³⁴⁵⁶⁷⁸';
-  if (P) { P[1].className = 'out'; P[1].setAttribute('aria-live', 'polite'); P[2].className = 'rg-stream'; const note = srcLine('#rgPer');
+  if (P) { P[1].className = 'out'; P[1].setAttribute('aria-live', 'polite'); P[2].className = 'rg-stream'; const note = noteOf('#rgPer', ['Největší možná perioda: registr projde všechny nenulové stavy.', 'Bez další odbočky je to obyčejný kruhový registr.', 'Zbylé nenulové stavy leží v jiných cyklech. Zkus jiné odbočky.']);
     const draw = v => { const n = v.n, T = [n, ...[7, 6, 5, 4, 3, 2, 1].filter(k => k < n && v['t' + k])], taps = T.reduce((m, k) => m | 1 << k - 1, 0), st = []; let s = 1; do { st.push(s); s = lfsr(s, n, taps) } while (s !== 1); const max = 2 ** n - 1;
       P[1].innerHTML = `perioda ${S.nv(st.length, 0, { w: 3 })} z nejvýš ${S.nv(max, 0, { w: 3 })}`;
       P[2].innerHTML = `<div>polynom: ${T.map(k => 'x' + (k > 1 ? SUP[k] : '')).join(' + ')} + 1</div><div>d = ${T.map(k => 'q' + (k - 1)).join(' ⊕ ')}</div><div>výstup q${n - 1}: ${st.slice(0, 64).map(x => x >> n - 1).join('')}${st.length > 64 ? '…' : ''}</div>`;
-      note.textContent = st.length === max ? 'Největší možná perioda: registr projde všechny nenulové stavy.' : T.length === 1 ? 'Bez další odbočky je to obyčejný kruhový registr.' : 'Zbylé nenulové stavy leží v jiných cyklech. Zkus jiné odbočky.' };
+      note(st.length === max ? 0 : T.length === 1 ? 1 : 2) };
     draw(S.ui.controls(P[0], [{ id: 'n', label: 'Počet bitů N', min: 3, max: 8, step: 1, value: 4 }, ...[1, 2, 3, 4, 5, 6, 7].map(k => ({ ...chk('t' + k, `odbočka ${k} (q${k - 1})`, k === 3), when: v => k < v.n }))], draw));
   }
 }
@@ -1460,7 +1463,7 @@ const EXC = { D: (q, n) => [n], T: (q, n) => [q ^ n], JK: (q, n) => q ? ['–', 
       tab.innerHTML = `<table class="truth"><thead><tr><th>q₂q₁q₀</th><th class="sep">příště</th>${cols.map(f => `<th${f.j ? '' : ' class="sep"'}>${f.n}</th>`).join('')}</tr></thead><tbody>${[...seq, ...dc].map(s => `<tr><td>${bstr(s, 3)}</td><td class="sep${!i ? ' hi' : ''}">${ok(s) ? bstr(nx(s), 3) : end ? bstr(ev(s), 3) : '–'}</td>${cols.map(f => `<td class="${f.j ? '' : 'sep'}${i === 1 || f === F[k] ? ' hi' : ''}">${i ? f.f(s) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       S.kmap(map, { vars: ['q₂', 'q₁', 'q₀'], f: cur.n, ones: cur.on, dc: cur.dc, idx: true, groups: i > 1 ? cur.sol.map(c => ({ cells: cellsOf(c, 3) })) : [], alt: 'Karnaughova mapa funkce ' + cur.n }); map.appendChild(eq);
       eq.innerHTML = F.slice(0, Math.max(0, i - 1)).map(f => `\\[ ${f.tex}=${formTex(f.sol, 3).replace(/x_/g, 'q_')} \\]`).join(''); S.typeset(eq);
-      note.textContent = !i ? 'Řádky jdou v pořadí, v jakém čítač stavy prochází. Příští stav je tedy vždy v dalším řádku a poslední vede na první.' + (dc.length ? ' Dole jsou nepracovní stavy.' : '')
+      note.textContent = !i ? 'Řádky jdou v pořadí, v jakém čítač stavy prochází. Příští stav je tedy vždy v dalším řádku a poslední vede na první.' + (dc.length ? ' Dole jsou nepracovní stavy.' : ' Nepracovní stavy tu nejsou.')
         : i === 1 ? { D: 'Obvod D: budicí signál je přímo příští hodnota bitu.', T: 'Obvod T: jednička patří tam, kde se bit mění.', JK: 'Obvod JK: při q = 0 rozhoduje jen J, při q = 1 jen K. Druhý vstup je neurčený, odtud pomlčky.' }[v.k]
         : !end ? `Mapa pro ${cur.n}. Neurčené stavy (v mapě X) se do smyčky berou, jen když ji zvětší.` : !dc.length ? 'Všech osm stavů je pracovních, není co kontrolovat.'
         : 'Kontrola nepracovních stavů: rovnice jim nějaký příští stav přidělily. ' + dc.map(s => { const w = [s]; while (!ok(w.at(-1)) && w.length < 9) w.push(ev(w.at(-1))); return w.map(x => bstr(x, 3)).join(' → ') + (ok(w.at(-1)) ? '' : ' (nevrátí se!)') }).join(', ') + '.' };
@@ -1502,7 +1505,8 @@ const EXC = { D: (q, n) => [n], T: (q, n) => [q ^ n], JK: (q, n) => q ? ['–', 
     const draw = v => { const [nm, f] = FN[v.f], on = [0, 1].flatMap(u => st.filter(q => f(u, q)).map(q => 8 * u + q)), dc = [6, 7, 14, 15], sol = coversOf(on, primesOf(on, dc, 4), 4)[0];
       tab.innerHTML = `<table class="truth"><thead><tr><th rowspan="2">q₂q₁q₀</th><th class="sep" colspan="2">dir = 1 (nahoru)</th><th class="sep" colspan="2">dir = 0 (dolů)</th></tr><tr><th class="sep">příště</th><th>${nm}</th><th class="sep">příště</th><th>${nm}</th></tr></thead><tbody>${st.map(q => `<tr><td>${bstr(q, 3)}</td>${[1, 0].map(u => `<td class="sep">${bstr(nx(u, q), 3)}</td><td class="hi">${f(u, q)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       S.kmap(map, { vars: ['dir ', 'q₂', 'q₁', 'q₀'], f: nm, ones: on, dc, idx: true, groups: sol.map(c => ({ cells: cellsOf(c, 4) })), alt: 'Karnaughova mapa funkce ' + nm }); map.appendChild(eq);
-      eq.innerHTML = `\\[ ${v.f === 'TC' ? 'TC' : 'D_' + v.f[1]}=${formTex(sol, 4).replace(/x_3/g, 'dir').replace(/x_/g, 'q_')} \\]`; S.typeset(eq) };
+      const tm = sol.map(c => termTex(c, 4).replace(/x_3/g, 'dir').replace(/x_/g, 'q_')), cut = tm.length > 3 ? 2 : tm.length;
+      eq.innerHTML = `\\[ \\begin{aligned}${v.f === 'TC' ? 'TC' : 'D_' + v.f[1]}&=${tm.slice(0, cut).join('+')}${cut < tm.length ? '\\\\&\\quad+' + tm.slice(cut).join('+') : ''}\\end{aligned} \\]`; S.typeset(eq) };
     note.textContent = 'Stavy 110 a 111 nenastanou, v mapě jsou neurčené (X). Když se do nich obvod přesto dostane, vrátí se do cyklu nejvýš po dvou hranách.';
     draw(S.ui.controls(P[0], [{ id: 'f', label: 'Funkce', value: 'D2', options: [['D2', 'D₂'], ['D1', 'D₁'], ['D0', 'D₀'], ['TC', 'TC']] }], draw));
   }
@@ -1534,13 +1538,13 @@ const EXC = { D: (q, n) => [n], T: (q, n) => [q ^ n], JK: (q, n) => q ? ['–', 
 
 /* ---------- PWM: counter, comparator, optional holding register ---------- */
 { const P = parts('#ctPwm', 4);
-  if (P) { P[2].className = 'scroll'; P[3].className = 'out'; P[3].setAttribute('aria-live', 'polite'); const note = srcLine('#ctPwm');
+  if (P) { P[2].className = 'scroll'; P[3].className = 'out'; P[3].setAttribute('aria-live', 'polite'); const note = noteOf('#ctPwm', ['Registr převzal nové d až na začátku třetí periody, každá perioda je celá podle jediné hodnoty.', 'Druhá perioda obsahuje dva impulsy: jeden podle starého d, druhý podle nového.', 'Nové d platí hned. V druhé periodě se míchá stará a nová hodnota, i když tady to na tvaru impulsu nemusí být vidět.']);
     const draw = v => { const M = v.M, n = 4 * M, ch = M + (M >> 1), T = [...Array(n).keys()], cnt = T.map(t => t % M), d = T.map(t => (v.reg ? t - t % M : t) >= ch ? v.d2 : v.d1), y = T.map(t => +(cnt[t] < d[t])), st = a => a.flatMap((q, t) => [[t, q], [t + 1, q]]);
       S.plot(P[1], { h: 230, legend: true, x: { label: 'čas [takty]', min: 0, max: n }, y: { label: 'hodnota [–]', min: 0, max: 9 }, series: [{ data: st(cnt), c: 1, label: 'čítač' }, { data: st(d), c: 2, label: 'd u komparátoru' }] });
-      S.wave(P[2], { cell: Math.max(16, Math.round(560 / n)), labelW: 60, tick: 'takt', every: M, marks: [{ at: ch, c: 2, label: 'nové d' }], signals: [{ name: 'PWM', d: y.join(''), c: 3 }], alt: 'Výstup pulzně šířkové modulace' });
+      S.wave(P[2], { cell: 560 / n, labelW: 60, tick: 'takt', every: M, marks: [{ at: ch, c: 2, label: 'nové d' }], signals: [{ name: 'PWM', d: y.join(''), c: 3 }], alt: 'Výstup pulzně šířkové modulace' });
       const pct = x => S.nv(100 * Math.min(1, x / M), 1, { w: 5 }), p2 = y.slice(M, 2 * M), up = p2.filter((q, i) => q && !(i ? p2[i - 1] : 0)).length;
       P[3].innerHTML = `střída před změnou ${pct(v.d1)} %, po změně ${pct(v.d2)} %, při f<sub>clk</sub> = 1 MHz je f<sub>PWM</sub> = ${S.nv(1000 / M, 1, { w: 5 })} kHz`;
-      note.textContent = v.reg ? 'Registr převzal nové d až na začátku třetí periody, každá perioda je celá podle jediné hodnoty.' : up > 1 ? 'Druhá perioda obsahuje dva impulsy: jeden podle starého d, druhý podle nového.' : 'Nové d platí hned. V druhé periodě se míchá stará a nová hodnota, i když tady to na tvaru impulsu nemusí být vidět.' };
+      note(v.reg ? 0 : up > 1 ? 1 : 2) };
     draw(S.ui.controls(P[0], [{ id: 'M', label: 'Modulo M', min: 4, max: 8, step: 1, value: 8 }, { id: 'd1', label: 'd před změnou', min: 0, max: 8, step: 1, value: 2 }, { id: 'd2', label: 'd po změně', min: 0, max: 8, step: 1, value: 6 }, chk('reg', 'záchytný registr')], draw));
   }
 }

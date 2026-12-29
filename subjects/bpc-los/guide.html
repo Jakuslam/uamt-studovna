@@ -80,6 +80,14 @@
 </section>
 
 <style>
+/* two columns whose rows line up: caption above, table or picture below */
+.g2.los-pair>div{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0;min-width:0}.g2.los-pair>div>*{min-width:0}
+/* note with several variants: all lie on top of each other, so the height is always that of the longest one */
+/* a truth table next to a map or a circuit starts at the same height */
+.sim :is(.g2,.kl-tabs) table.truth{margin-top:0}.sim :is(.g2,.kl-tabs):has(table.truth){padding-top:9px}
+.los-var{display:grid}.los-var>span{grid-area:1/1}.los-var>span:not(.on){visibility:hidden}
+/* formulas next to each other, below each other on a narrow screen */
+.los-eqs{display:flex;flex-wrap:wrap;gap:0 40px;max-width:760px;justify-content:center}.los-eqs>*{max-width:100%}.los-eqs>.tex.d{padding:2px 3px}
 .los-pre{font-size:15px;color:var(--mut)}.los-pre b{color:var(--ink)}
 .los-try>li{margin:0 0 1em}.los-try details,.los-err details{margin:8px 0}.los-try details>div,.los-err details>div{overflow-x:auto}
 .box.los-err::before{content:"Najdi chybu"}.box.los-park::before{content:"Průběžný příklad: parkoviště"}
@@ -114,7 +122,7 @@
 </tbody></table></div>
 <h4>2. Přepiš spojky na znaménka</h4>
 <p>„A zároveň“ se píše jako <b>součin</b> (krát), „nebo“ jako <b>součet</b> (plus). S nulami a jedničkami dávají násobení a sčítání stejný výsledek jako tyto spojky:</p>
-<div class="g2">
+<div class="g2 los-pair">
 <div><p><b>„A zároveň“ je krát.</b> Musí platit obojí. Stačí jedna nula a výsledek je 0.</p>
 <div class="scroll"><table><thead><tr><th>automatika · horko</th><th>slovy</th></tr></thead><tbody>
 <tr><td>\(0\cdot 0=0\)</td><td>vypnutá, není horko: ne</td></tr>
@@ -164,7 +172,7 @@
 <div class="box example"><p>TTL při 5 V: výstup nejvýš 0,4 V pro L a aspoň 2,4 V pro H, vstup rozlišuje 0,8 V a 2,0 V. Rezerva je na obou stranách 0,4 V.</p></div>
 </div>
 </div>
-<p>Rušení na vodiči napětí mění, proto musí být výstup přísnější než vstup. <b>Šumová rezerva</b> říká, o kolik se napětí smí změnit, než ho další obvod přečte špatně:\[ \Delta U_\mathrm{H}=U_\mathrm{OHmin}-U_\mathrm{Hmin},\qquad \Delta U_\mathrm{L}=U_\mathrm{Lmax}-U_\mathrm{OLmax} \]Při stejných mezích by hodnotu změnilo i nepatrné rušení. Každé hradlo navíc na výstupu obnoví plnou úroveň, takže se rušení od hradla k hradlu nesčítá. To je hlavní výhoda číslicových obvodů proti analogovým.</p>
+<p>Rušení na vodiči napětí mění, proto musí být výstup přísnější než vstup. <b>Šumová rezerva</b> říká, o kolik se napětí smí změnit, než ho další obvod přečte špatně:</p><div class="los-eqs">\[ \Delta U_\mathrm{H}=U_\mathrm{OHmin}-U_\mathrm{Hmin} \]\[ \Delta U_\mathrm{L}=U_\mathrm{Lmax}-U_\mathrm{OLmax} \]</div><p>Při stejných mezích by hodnotu změnilo i nepatrné rušení. Každé hradlo navíc na výstupu obnoví plnou úroveň, takže se rušení od hradla k hradlu nesčítá. To je hlavní výhoda číslicových obvodů proti analogovým.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Obvod</th><th>Podle čeho určí výstup</th><th>Příklad</th></tr></thead><tbody>
 <tr><td data-l="Obvod"><b>Kombinační</b></td><td data-l="Závisí na">jen na současných hodnotách vstupů</td><td data-l="Příklad">hradlo, multiplexor, sčítačka</td></tr>
 <tr><td data-l="Obvod"><b>Sekvenční</b></td><td data-l="Závisí na">podle vstupů a podle toho, co bylo předtím. Má paměť, její obsah je <b>stav</b>.</td><td data-l="Příklad">klopný obvod, čítač, automat</td></tr>
@@ -356,8 +364,8 @@
 <tr class="hi"><td>7</td><td class="sep">1</td><td>1</td><td>1</td><td class="sep"><b>1</b></td><td class="sep">\(x_2\cdot x_1\cdot x_0\)</td><td>\(\overline{x_2}+\overline{x_1}+\overline{x_0}\)</td></tr>
 </tbody></table></div>
 <ol class="steps">
-<li>Jedničky jsou v řádcích 3, 5, 6, 7. Sečti jejich mintermy:<div class="los-eq">\[ y=\sum(3,5,6,7)=\overline{x_2}x_1x_0+x_2\overline{x_1}x_0+x_2x_1\overline{x_0}+x_2x_1x_0 \]</div></li>
-<li>Nuly jsou v řádcích 0, 1, 2, 4. Vynásob jejich maxtermy:<div class="los-eq">\[ y=\prod(0,1,2,4)=(x_2+x_1+x_0)(x_2+x_1+\overline{x_0})(x_2+\overline{x_1}+x_0)(\overline{x_2}+x_1+x_0) \]</div></li>
+<li>Jedničky jsou v řádcích 3, 5, 6, 7. Sečti jejich mintermy:<div class="los-eq">\[ \begin{aligned} y&=\sum(3,5,6,7)\\ &=\overline{x_2}x_1x_0+x_2\overline{x_1}x_0+x_2x_1\overline{x_0}+x_2x_1x_0 \end{aligned} \]</div></li>
+<li>Nuly jsou v řádcích 0, 1, 2, 4. Vynásob jejich maxtermy:<div class="los-eq">\[ \begin{aligned} y&=\prod(0,1,2,4)\\ &=(x_2+x_1+x_0)(x_2+x_1+\overline{x_0})\\ &\quad\cdot(x_2+\overline{x_1}+x_0)(\overline{x_2}+x_1+x_0) \end{aligned} \]</div></li>
 <li>Kontrola: každý řádek je právě v jednom ze seznamů, dohromady jich je \(2^3=8\).</li>
 </ol>
 <h4 id="funkce-doplneni">Z kratšího výrazu do úplné formy</h4>
@@ -386,8 +394,8 @@
 <div class="box example" data-t="hlasování jen z NAND a jen z NOR"><p>Navaž na předchozí příklad.</p></div>
 <ol class="steps">
 <li>Zjednoduš součtový tvar. Minterm 7 použij třikrát (idempotence) a spoj ho s každým ze zbylých, například \(\overline{x_2}x_1x_0+x_2x_1x_0=x_1x_0\):<div class="los-eq">\[ y=x_2x_1+x_2x_0+x_1x_0 \]</div></li>
-<li>Dvojí negace a De Morgan dají tři dvouvstupové NANDy a jeden třívstupový:<div class="los-eq">\[ y=\overline{\overline{x_2x_1+x_2x_0+x_1x_0}}=\overline{\overline{x_2x_1}\cdot\overline{x_2x_0}\cdot\overline{x_1x_0}} \]</div></li>
-<li>Stejně ze součinového tvaru (maxterm 0 použitý třikrát) vyjdou samé NORy:<div class="los-eq">\[ y=(x_2+x_1)(x_2+x_0)(x_1+x_0)=\overline{\overline{x_2+x_1}+\overline{x_2+x_0}+\overline{x_1+x_0}} \]</div></li>
+<li>Dvojí negace a De Morgan dají tři dvouvstupové NANDy a jeden třívstupový:<div class="los-eq">\[ \begin{aligned}y&=\overline{\overline{x_2x_1+x_2x_0+x_1x_0}}\\&=\overline{\overline{x_2x_1}\cdot\overline{x_2x_0}\cdot\overline{x_1x_0}}\end{aligned} \]</div></li>
+<li>Stejně ze součinového tvaru (maxterm 0 použitý třikrát) vyjdou samé NORy:<div class="los-eq">\[ \begin{aligned} y&=(x_2+x_1)(x_2+x_0)(x_1+x_0)\\ &=\overline{\overline{x_2+x_1}+\overline{x_2+x_0}+\overline{x_1+x_0}} \end{aligned} \]</div></li>
 </ol>
 <p>Struktura zapojení zůstává, mění se jen typ hradel. Přepínej realizaci, klikej na vstupy a dej Krok nebo ▶. Pod schématem je <b>časový průběh</b>: čas běží zleva doprava, čára nahoře je 1 a dole 0. Výstup prvního stupně se změní o jedno zpoždění dřív než \(y\).</p>
 <p>U NAND a NOR mají vnitřní signály \(p_1\) až \(p_3\) jinou hodnotu než u AND a OR, ale \(y\) vyjde vždy stejně.</p>
@@ -551,7 +559,7 @@
 <details id="minimalizace-petrick"><summary>Petrickova funkce: když žádný implikant není nesporný</summary><div>
 <p>Někdy nemá žádný sloupec jedinou značku. U funkce \(\sum(0,1,2,5,6,7)\) tří proměnných má každý sloupec značky dvě. Přímé implikanty: \(A\) (0, 1), \(B\) (0, 2), \(C\) (1, 5), \(D\) (2, 6), \(E\) (5, 7), \(F\) (6, 7). Podmínky pokrytí se zapíšou jako výraz: písmeno je 1, když implikant vybereš.</p>
 <ol class="steps">
-<li>Řádek 0 pokryje \(A\) nebo \(B\), řádek 1 \(A\) nebo \(C\) a tak dál. Všechno musí platit zároveň, takže závorky vynásob:<div class="los-eq">\[ P=(A+B)(A+C)(B+D)(C+E)(D+F)(E+F) \]</div></li>
+<li>Řádek 0 pokryje \(A\) nebo \(B\), řádek 1 \(A\) nebo \(C\) a tak dál. Všechno musí platit zároveň, takže závorky vynásob:<div class="los-eq">\[ \begin{aligned} P&=(A+B)(A+C)(B+D)\\ &\quad\cdot(C+E)(D+F)(E+F) \end{aligned} \]</div></li>
 <li>Spoj závorky se společným písmenem podle \((A+B)(A+C)=A+BC\):<div class="los-eq">\[ P=(A+BC)(D+BF)(E+CF) \]</div></li>
 <li>Po roznásobení a absorpci je každý člen jedno možné pokrytí. Nejkratší jsou \(ADE\) a \(BCF\), funkce má tedy dvě rovnocenné MDNF.</li>
 </ol>
@@ -561,7 +569,7 @@
 <p>Nejdřív na papír, postup odkryj až potom.</p>
 <ol class="los-try">
 <li><p>Najdi MDNF i MKNF funkce \(y=\sum(0,1,4,5,10,14)\) čtyř proměnných.</p><details><summary>Postup</summary><div><p>Z jedniček: smyčka 0, 1, 4, 5 dá \(\overline{x_3}\,\overline{x_1}\), smyčka 10, 14 dá \(x_3x_1\overline{x_0}\), takže \(y=\overline{x_3}\,\overline{x_1}+x_3x_1\overline{x_0}\).<br>Z nul: 2, 3, 6, 7 dá \(x_3+\overline{x_1}\), pole 8, 9, 12, 13 dají \(\overline{x_3}+x_1\). Na 11 a 15 zbývají dvě stejně dobré smyčky, například 3, 7, 11, 15: \(y=(x_3+\overline{x_1})(\overline{x_3}+x_1)(\overline{x_1}+\overline{x_0})\). S druhou smyčkou, 9, 11, 13, 15, je poslední závorka \(\overline{x_3}+\overline{x_0}\). Správné jsou obě.</p></div></details></li>
-<li><p>Na vstupu je číslice 0 až 9. Výstup má být 1, když je dělitelná třemi (nulu počítej také). Kombinace 10 až 15 nenastanou. Najdi MDNF.</p><details><summary>Postup</summary><div><p>Jedničky jsou 0, 3, 6, 9. Nula nemá jedničkového ani neurčeného souseda, zůstane sama: \(\overline{x_3}\,\overline{x_2}\,\overline{x_1}\,\overline{x_0}\). Trojka se spojí s 11, šestka se 14, devítka s 11, 13 a 15:\[ y=\overline{x_3}\,\overline{x_2}\,\overline{x_1}\,\overline{x_0}+\overline{x_2}x_1x_0+x_2x_1\overline{x_0}+x_3x_0 \]Pole 10 a 12 zůstala nepoužitá, žádnou smyčku by nezvětšila.</p></div></details></li>
+<li><p>Na vstupu je číslice 0 až 9. Výstup má být 1, když je dělitelná třemi (nulu počítej také). Kombinace 10 až 15 nenastanou. Najdi MDNF.</p><details><summary>Postup</summary><div><p>Jedničky jsou 0, 3, 6, 9. Nula nemá jedničkového ani neurčeného souseda, zůstane sama: \(\overline{x_3}\,\overline{x_2}\,\overline{x_1}\,\overline{x_0}\). Trojka se spojí s 11, šestka se 14, devítka s 11, 13 a 15:\[ \begin{aligned} y&=\overline{x_3}\,\overline{x_2}\,\overline{x_1}\,\overline{x_0}+\overline{x_2}x_1x_0\\ &\quad+x_2x_1\overline{x_0}+x_3x_0 \end{aligned} \]Pole 10 a 12 zůstala nepoužitá, žádnou smyčku by nezvětšila.</p></div></details></li>
 </ol>
 <div class="box warning los-err"><p>Jedničky v polích 1, 3 a 7 obtáhnu jednou smyčkou. Společné mají \(x_3=0\) a \(x_0=1\), takže \(y=\overline{x_3}x_0\).</p><details><summary>Kde je chyba</summary><div><p>Smyčka smí mít jen 1, 2, 4, 8 nebo 16 polí. Term \(\overline{x_3}x_0\) pokrývá i pole 5, kde má být nula. Správně jsou dvě překryté dvojice: \(y=\overline{x_3}\,\overline{x_2}x_0+\overline{x_3}x_1x_0\).</p></div></details></div>
 <div class="box note los-park"><p>Pravidlo závory má pro \((a,b,p)\) seznam \(z=\sum(2,3,4,6,7)\). Mapa vrátí \(z=a\overline{p}+b\), kratší tvar neexistuje. Z nul 0, 1, 5 vyjde \(z=(a+b)(b+\overline{p})\).</p></div>
@@ -603,9 +611,11 @@
 <li><b>Setrvačné</b> (inertial) navíc pohltí impulsy kratší než zpoždění. Tak se chová hradlo.</li>
 </ul>
 <div class="sim" id="hzDelay"></div>
+<details id="hazardy-vhdl"><summary>Zpoždění ve VHDL</summary><div>
 <p>Ve VHDL (výklad začíná v <a href="#vhdl">osmé kapitole</a>) je bez uvedení druhu zpoždění setrvačné. První řádek znamená „y1 je zpožděná kopie a“. Zápis slouží jen pro simulaci, syntéza ho ignoruje:</p>
 <pre><code class="language-vhdl">y1 &lt;= a AFTER 3 ns;             -- setrvačné
 y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
+</div></details>
 
 <h3 id="hazardy-glitch">Proč během přechodu neplatí a + ā = 1</h3>
 <p>V algebře platí \(a+\overline{a}=1\) vždy, v obvodu ne. Negaci vyrábí invertor se zpožděním a po jeho dobu mají \(a\) i \(\overline{a}\) <b>stejnou</b> hodnotu:</p>
@@ -820,12 +830,15 @@ y2 &lt;= TRANSPORT a AFTER 3 ns;   -- dopravní</code></pre>
 <tr><td>o 4 (<i>s</i>₂)</td><td class="sep"><b>7</b></td><td><b>7</b></td><td><b>7</b></td><td><b>7</b></td><td>7</td><td>6</td><td>5</td><td>4</td></tr>
 </tbody></table></div>
 <p>Tučné sedmičky jsou doplněné znaménko. Bit 7 stupně nemění, znaménko je proto vždy na stejném místě. Celkem je potřeba \(3\cdot8=24\) multiplexorů 2 : 1 a signál projde třemi za sebou. Osm multiplexorů 8 : 1 udělá totéž, ale každý se skládá ze sedmi malých, tedy celkem 56.</p>
+<details id="bloky-posouvac-vhdl"><summary>Posouvač ve VHDL</summary><div>
+<p>Zápis vysvětlují <a href="#vhdl">základy VHDL</a> a <a href="#popis-soubezne">souběžné příkazy</a>.</p>
 <pre><code class="language-vhdl">-- d, p1, p2, y : std_logic_vector(7 DOWNTO 0), s : std_logic_vector(2 DOWNTO 0)
 p1 &lt;= d(7) &amp; d(7 DOWNTO 1)                        WHEN s(0) = '1' ELSE d;
 p2 &lt;= p1(7) &amp; p1(7) &amp; p1(7 DOWNTO 2)              WHEN s(1) = '1' ELSE p1;
 y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2) = '1' ELSE p2;</code></pre>
 <p>S knihovnou <code>numeric_std</code> stačí jeden řádek. Pro typ <code>signed</code> doplňuje <code>shift_right</code> znaménko, pro <code>unsigned</code> nuly:</p>
 <pre><code class="language-vhdl">y &lt;= std_logic_vector(shift_right(signed(d), to_integer(unsigned(s))));</code></pre>
+</div></details>
 
 <h3 id="bloky-koder">Prioritní kodér: vyhrává aktivní vstup s nejvyšší prioritou</h3>
 <p>Obyčejný <b>kodér</b> je opak dekodéru: aktivní je jeden vodič a na výstupu je jeho číslo. U kodéru 4 na 2 je bit \(y_1\) roven 1 u čísel 2 a 3 (10, 11), bit \(y_0\) u čísel 1 a 3 (01, 11). Proto \(y_1=x_3+x_2\) a \(y_0=x_3+x_1\).</p>
@@ -840,7 +853,7 @@ y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2
 </tbody></table></div>
 <p>Výstup <b>platnosti</b> z (valid) je 1, když je aktivní aspoň jeden vstup. Bez něj bys nerozlišil „aktivní je \(x_0\)“ od „není aktivní nic“, obojí by dalo 00. Při \(z=0\) nemají \(y_1y_0\) význam.</p>
 <p>Pomlčky na vstupech tabulku zkracují: řádek 1––– zastupuje osm kombinací, 01–– čtyři, 001– dvě a poslední dva řádky po jedné, dohromady všech 16.</p>
-<p><b>Odvození.</b> Výstup \(y_1\) je 1 v prvních dvou řádcích: \(y_1=x_3+\overline{x_3}x_2=x_3+x_2\). Výstup \(y_0\) je 1 v prvním a třetím: \(y_0=x_3+\overline{x_3}\,\overline{x_2}x_1=x_3+\overline{x_2}x_1\). Obě úpravy jsou absorpce negace. Když na výstupu místo pomlček zvolíš nuly, vyjde:\[ y_1=x_3+x_2,\qquad y_0=x_3+\overline{x_2}\,x_1,\qquad z=x_3+x_2+x_1+x_0 \]</p>
+<p><b>Odvození.</b> Výstup \(y_1\) je 1 v prvních dvou řádcích: \(y_1=x_3+\overline{x_3}x_2=x_3+x_2\). Výstup \(y_0\) je 1 v prvním a třetím: \(y_0=x_3+\overline{x_3}\,\overline{x_2}x_1=x_3+\overline{x_2}x_1\). Obě úpravy jsou absorpce negace. Když na výstupu místo pomlček zvolíš nuly, vyjde:</p><div class="los-eqs">\[ y_1=x_3+x_2 \]\[ y_0=x_3+\overline{x_2}\,x_1 \]\[ z=x_3+x_2+x_1+x_0 \]</div>
 <p>Od obyčejného kodéru se liší jen členem \(\overline{x_2}\) u \(x_1\): vstup 1 se uplatní, jen když není aktivní důležitější vstup 2. V ukázce jsou aktivní oba a výsledek je správně 2.</p>
 <div class="sim" id="blPri"></div>
 <p><b>Totéž z multiplexorů.</b> Priorita je řada podmínek: při aktivním \(x_3\) je výstup 11, jinak při aktivním \(x_2\) 10 a tak dál. Každou podmínku realizuje jeden MUX 2 : 1. Multiplexory jsou za sebou, nejdůležitější vstup řídí ten nejblíž výstupu. Tak syntéza realizuje podmíněné přiřazení ve VHDL.</p>
@@ -953,7 +966,7 @@ y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2
 <div class="box def" data-t="HA"><div data-logic='{"w":280,"h":90,"style":"iec","alt":"Blok HA: vstupy A a B, výstupy součet S a přenos C","nodes":{"U":{"t":"box","x":100,"y":10,"w":80,"title":"HA","l":["A","B"],"r":["S","C"]},"s":{"t":"out","x":215,"y":38,"label":"Sₙ"},"c":{"t":"out","x":215,"y":58,"label":"Cₙ₊₁"},"i0":{"t":"in","x":60,"y":38,"label":"Aₙ"},"i1":{"t":"in","x":60,"y":58,"label":"Bₙ"}},"wires":[["U.S","s"],["U.C","c"],["i0","U.A"],["i1","U.B"]]}'></div><p>\[ S_n=A_n\oplus B_n \]\[ C_{n+1}=A_nB_n \]</p></div>
 <div class="box def" data-t="FA"><div data-logic='{"w":280,"h":110,"style":"iec","alt":"Blok FA: vstupy A, B a přenos zprava, výstupy součet S a přenos C","nodes":{"U":{"t":"box","x":100,"y":10,"w":80,"title":"FA","l":["A","B","Ci"],"r":["S","C"]},"s":{"t":"out","x":215,"y":38,"label":"Sₙ"},"c":{"t":"out","x":215,"y":58,"label":"Cₙ₊₁"},"i0":{"t":"in","x":60,"y":38,"label":"Aₙ"},"i1":{"t":"in","x":60,"y":58,"label":"Bₙ"},"i2":{"t":"in","x":60,"y":78,"label":"Cₙ"}},"wires":[["U.S","s"],["U.C","c"],["i0","U.A"],["i1","U.B"],["i2","U.Ci"]]}'></div><p>\[ S_n=A_n\oplus B_n\oplus C_n \]\[ C_{n+1}=A_nB_n+C_n(A_n\oplus B_n) \]</p></div>
 </div>
-<div class="g2">
+<div class="g2 los-pair">
 <div><p><b>Uvnitř HA</b> jsou dvě hradla: XOR počítá součet, AND přenos.</p><div class="scroll"><div data-logic='{"w":280,"h":130,"style":"iec","alt":"Poloviční sčítačka z hradel XOR a AND","nodes":{"A":{"t":"in","x":40,"y":30,"label":"Aₙ"},"B":{"t":"in","x":40,"y":50,"label":"Bₙ"},"p":{"t":"pt","x":80,"y":30},"q":{"t":"pt","x":100,"y":50},"x":{"t":"xor","x":130,"y":40},"a":{"t":"and","x":130,"y":100},"S":{"t":"out","x":215,"y":40,"label":"Sₙ"},"C":{"t":"out","x":215,"y":100,"label":"Cₙ₊₁"}},"wires":[["A","p"],["p","x.0"],["p","a.0",{"via":[[80,90]]}],["B","q"],["q","x.1"],["q","a.1",{"via":[[100,110]]}],["x","S"],["a","C"]]}'></div></div></div>
 <div><p><b>Uvnitř FA</b> jsou dva bloky HA a hradlo OR.</p><div class="scroll los-fa"><div data-logic='{"w":450,"h":160,"style":"iec","alt":"Úplná sčítačka ze dvou bloků HA a hradla OR","nodes":{"A":{"t":"in","x":40,"y":38,"label":"Aₙ"},"B":{"t":"in","x":40,"y":58,"label":"Bₙ"},"Ci":{"t":"in","x":40,"y":100,"label":"Cₙ"},"H":{"t":"box","x":80,"y":10,"w":60,"title":"HA","l":["A","B"],"r":["S","C"]},"K":{"t":"box","x":215,"y":10,"w":60,"title":"HA","l":["A","B"],"r":["S","C"]},"o":{"t":"or","x":325,"y":130},"S":{"t":"out","x":400,"y":38,"label":"Sₙ"},"C":{"t":"out","x":400,"y":130,"label":"Cₙ₊₁"}},"wires":[["A","H.A"],["B","H.B"],["H.S","K.A"],["Ci","K.B",{"via":[[185,100],[185,58]]}],["H.C","o.1",{"via":[[168,58],[168,140]]}],["K.C","o.0",{"via":[[305,58],[305,120]]}],["K.S","S"],["o","C"]]}'></div></div></div>
 </div>
@@ -977,6 +990,8 @@ y  &lt;= p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7) &amp; p2(7 DOWNTO 4) WHEN s(2
 <div class="sim" id="arFa"></div>
 <p>První poloviční sčítačka sečte \(A_n\) a \(B_n\), druhá přičte \(C_n\). Přenos nikdy nevznikne v obou: při 1 + 1 je součet první 0 a druhá už přenos nevytvoří. Proto stačí přenosy spojit hradlem OR.</p>
 <p>Klikni na \(A_n\) a krokuj. \(S_n\) se ustálí po dvou hradlech, \(C_{n+1}\) až po třech.</p>
+<details id="aritmetika-scitacka-vhdl"><summary>Úplná sčítačka ve VHDL</summary><div>
+<p>Entitu a architekturu vysvětluje <a href="#vhdl-stavba">stavba popisu ve VHDL</a>.</p>
 <pre><code class="language-vhdl" data-file="Full_adder.vhd">ENTITY Full_adder IS
     PORT(a, b, cin: IN  std_logic;
          sum, cout: OUT std_logic);
@@ -987,7 +1002,8 @@ BEGIN
     sum  &lt;= a XOR b XOR cin;
     cout &lt;= (a AND b) OR (cin AND (a XOR b));
 END Dataflow;</code></pre>
-<p>Před každou entitu v této kapitole patří knihovna <code>ieee</code> s balíky <code>std_logic_1164</code> a <code>numeric_std</code>.</p>
+<p>Před entitu patří knihovna <code>ieee</code> s balíky <code>std_logic_1164</code> a <code>numeric_std</code>.</p>
+</div></details>
 <p><b>Sčítačka s postupným přenosem</b> (ripple-carry) je \(n\) úplných sčítaček v řadě. Je malá, ale každý stupeň čeká na přenos z předchozího. Zpoždění v hradlech:</p>
 <ol class="steps">
 <li>V nejnižším stupni jde signál z \(A_0\) na \(C_1\) přes XOR, AND a OR: 3 hradla.</li>
@@ -1005,6 +1021,7 @@ END Dataflow;</code></pre>
 <div class="box example" data-t="7 − 3 a 3 − 7"><p>\(7-3\): 0111 + 1100 + 1 = 1 0100. Výsledek je 0100, tedy 4, a \(C_4=1\) říká, že výpůjčka nebyla potřeba (\(A\ge B\)).</p><p>\(3-7\): 0011 + 1000 + 1 = 0 1100. Výsledek je 1100, tedy −4, a \(C_4=0\) hlásí \(A\lt B\).</p></div>
 <p>Výchozí stav ukázky počítá \(3-7\), každý stupeň FA má zpoždění 2 jednotky. Nejdelší šíření přenosu: nastav \(A=1111\), \(B=0000\), \(M=0\), nech obvod ustálit, změň \(b_0\) na 1 a krokuj. Přenosy \(C_1\) až \(C_4\) se v průbězích mění jeden po druhém.</p>
 <div class="sim" id="arAdd"></div>
+<details id="aritmetika-odcitacka-vhdl"><summary>Sčítačka a odčítačka ve VHDL</summary><div>
 <pre><code class="language-vhdl" data-file="Add_sub.vhd">ENTITY Add_sub IS
     PORT(a, b: IN  std_logic_vector(3 DOWNTO 0);
          sub:  IN  std_logic;                      -- 0: A + B, 1: A - B
@@ -1036,6 +1053,7 @@ BEGIN
     v &lt;= (r(3) XOR a(3)) AND (r(3) XOR b(3) XOR sub);
 END Behavioral;</code></pre>
 <p>Signál <code>sub</code> je M ze schématu. Architektura <code>Structural</code> skládá obvod podle schématu, <code>Behavioral</code> popisuje jen výpočet. I před tuto entitu patří knihovna <code>ieee</code> s oběma balíky. <code>PORT MAP</code> vysvětluje <a href="#popis-hierarchie">hierarchie</a>, <code>GENERATE</code> <a href="#popis-generic">popis pro libovolnou šířku</a>.</p>
+</div></details>
 <h4 id="aritmetika-porovnani">Odčítačka umí i porovnávat</h4>
 <p>Čísla porovnáš odečtením. Procesor to dělá stejně, místo zvláštního komparátoru mu stačí příznaky:</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Podmínka</th><th>Bez znaménka</th><th>Se znaménkem</th></tr></thead><tbody>
@@ -1053,7 +1071,7 @@ END Behavioral;</code></pre>
 </ul>
 <p>Když jsou oba bity 0, je \(G_n=P_n=0\) a přenos tu skončí.</p>
 <p>Přenos ven je \(C_{n+1}=G_n+P_nC_n\). Za \(C_n\) dosazuj stejný vzorec pro nižší bit, dokud nezbude jen vstupní \(C_0\):</p>
-<div class="los-eq">\[ \begin{aligned} C_1&=G_0+P_0C_0\\ C_2&=G_1+P_1G_0+P_1P_0C_0\\ C_3&=G_2+P_2G_1+P_2P_1G_0+P_2P_1P_0C_0\\ C_4&=G_3+P_3G_2+P_3P_2G_1+P_3P_2P_1G_0+P_3P_2P_1P_0C_0 \end{aligned} \]</div>
+<div class="los-eq">\[ \begin{aligned} C_1&=G_0+P_0C_0\\ C_2&=G_1+P_1G_0+P_1P_0C_0\\ C_3&=G_2+P_2G_1+P_2P_1G_0+P_2P_1P_0C_0\\ C_4&=G_3+P_3G_2+P_3P_2G_1+P_3P_2P_1G_0\\ &\quad+P_3P_2P_1P_0C_0 \end{aligned} \]</div>
 <p>\(C_4\) je 1, když přenos některý bit vyrobil a všechny bity nad ním ho pustily, nebo když prošel až od \(C_0\). Součet je \(S_n=P_n\oplus C_n\).</p>
 <div class="box example" data-t="A = 1011, B = 0110, C₀ = 0"><p>Stejná čísla jako v tabulce na začátku kapitoly.</p></div>
 <ol class="steps">
@@ -1069,7 +1087,7 @@ END Behavioral;</code></pre>
 <tr><td><b>Největší počet vstupů hradla</b></td><td data-l="Postupný">2</td><td data-l="CLA">5</td></tr>
 </tbody></table></div>
 <details id="aritmetika-skupiny"><summary>Víc bitů: skupiny po čtyřech</summary><div>
-<p>Vyšší přenosy potřebují hradla s mnoha vstupy, proto se CLA staví po skupinách, obvykle po čtyřech bitech. Skupina přenos buď sama vyrobí (\(G_g\)), nebo ho pustí skrz (\(P_g\)):\[ P_g=P_3P_2P_1P_0,\qquad G_g=G_3+P_3G_2+P_3P_2G_1+P_3P_2P_1G_0 \]Přenos ze skupiny je \(C_4=G_g+P_gC_0\).</p>
+<p>Vyšší přenosy potřebují hradla s mnoha vstupy, proto se CLA staví po skupinách, obvykle po čtyřech bitech. Skupina přenos buď sama vyrobí (\(G_g\)), nebo ho pustí skrz (\(P_g\)):</p><div class="los-eqs">\[ P_g=P_3P_2P_1P_0 \]\[ G_g=G_3+P_3G_2+P_3P_2G_1+P_3P_2P_1G_0 \]</div><p>Přenos ze skupiny je \(C_4=G_g+P_gC_0\).</p>
 <ul>
 <li><b>Skupiny za sebou:</b> každá další přidá 2 hradla. Pro \(k\) skupin je to \(2k+2\) hradel.</li>
 <li><b>Druhá úroveň CLA:</b> ze čtyř dvojic \(P_g,G_g\) spočítá přenosy mezi skupinami stejný obvod. Sčítačka 16 bitů má pak zpoždění 8 hradel.</li>
@@ -1109,7 +1127,7 @@ END Behavioral;</code></pre>
 <div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednáška 7 (vnitřní zapojení hradel DTL, TTL a CMOS, otevřený kolektor), přednášky 10 a 11 (třístavové budiče, sběrnice, SRAM, I²C, vstupně-výstupní buňka). Příklady jsou vlastní. Doplněné jsou ztráty v CMOS, výpočet pull-up rezistoru, arbitráž na I²C a postup proti konfliktu.</span></div>
 <h2>Společný vodič smí v každém okamžiku budit jen jeden, nebo musí všichni umět jen nulu</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Běžný výstup hradla připojí vodič buď na napájení (1), nebo na zem (0). Když spojíš dva takové výstupy s různými hodnotami, vznikne zkrat. Sdílený vodič, tedy <b>sběrnice</b>, proto potřebuje jiné výstupy. <b>Třístavový</b> výstup se umí od vodiče odpojit. <b>Otevřený kolektor</b> umí jen stáhnout vodič na nulu a jedničku dodá rezistor.</div>
-<p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednášky 7, 10 a 11. Potřebuješ znát: NAND, NOR a De Morganův zákon. Ukázky VHDL tu slouží jen jako náhled, výklad je v <a href="#vhdl">základech VHDL</a>.</p>
+<p class="los-pre"><b>Než začneš.</b> Asi 20 minut čtení bez ukázek, přednášky 7, 10 a 11. Potřebuješ znát: NAND, NOR a De Morganův zákon. Zápisy ve VHDL jsou rozbalovací a při prvním čtení je přeskoč, výklad je v <a href="#vhdl">základech VHDL</a>.</p>
 
 <h3 id="sbernice-hradla">Uvnitř hradla: dva spínače, které se střídají</h3>
 <p>Hradlo se skládá z několika tranzistorů, které pracují jako spínače ovládané napětím. Technologie (CMOS, TTL, DTL) se liší typem tranzistorů a tím, co drží výstup v jedničce.</p>
@@ -1199,8 +1217,10 @@ END Behavioral;</code></pre>
 <tr><td><b>Otevřený kolektor</b></td><td data-l="Umí">0, Z</td><td data-l="Spojit">ano, kdykoli</td><td data-l="Vlastnosti">pomalá náběžná hrana, trvalý proud při nule, konflikt nehrozí</td></tr>
 <tr><td><b>Třístavový</b></td><td data-l="Umí">0, 1, Z</td><td data-l="Spojit">ano, povolený nejvýš jeden</td><td data-l="Vlastnosti">obě hrany rychlé, potřebuje řízení, které konflikt vyloučí</td></tr>
 </tbody></table></div>
+<details id="sbernice-tristav-vhdl"><summary>Třístavový výstup ve VHDL</summary><div>
 <p>Ve VHDL je vysoká impedance hodnota <code>'Z'</code> typu <code>std_logic</code>. Následující řádek přivede na vodič data, když je povoleno, jinak výstup odpojí. Zápis vysvětlí kapitola o <a href="#popis-soubezne">souběžných příkazech</a>.</p>
 <pre><code class="language-vhdl">bus_line &lt;= data WHEN en = '1' ELSE 'Z';</code></pre>
+</div></details>
 <p>Uvnitř dnešních FPGA třístavové vodiče obvykle nejsou, mají je jen vývody pouzdra. Vnitřní sběrnice se proto dělá multiplexorem.</p>
 
 <h3 id="sbernice-pripojeni">Připojení zařízení na sběrnici: kdo, kam a kterým směrem</h3>
@@ -1252,9 +1272,11 @@ END Behavioral;</code></pre>
 </ul>
 <p>V ukázce je dole druhé zařízení s daty D₂ a povolením E₂. Při T = 1 a E₂ = 1 buňka přijímá. Při T = 0 a E₂ = 0 vysílá a na O čte vlastní data. Při T = 0 a E₂ = 1 s různými daty nastane konflikt.</p>
 <div class="sim" id="sbIob"></div>
+<details id="sbernice-iob-vhdl"><summary>Obousměrný vývod ve VHDL</summary><div>
 <p>Ve VHDL má takový vývod režim <code>INOUT</code> (<a href="#vhdl-stavba">režimy portů</a>). Pro I²C se chová jako otevřený kolektor: jednička se nebudí, vodič se jen pustí:</p>
 <pre><code class="language-vhdl">sda_in &lt;= SDA;
 SDA    &lt;= '0' WHEN sda_out = '0' ELSE 'Z';</code></pre>
+</div></details>
 <p>Když jeden vodič pustí a druhý ho stáhne, je na něm nula. Obvod čte skutečný stav vodiče. Když SDA pustil, a přesto přečte 0, drží ho jiné zařízení. Na tom stojí ACK i arbitráž.</p>
 <p>Buňka mívá navíc registry na vstupu, na výstupu i na řízení třístavu, zapínatelný pull-up nebo pull-down, volbu otevřeného kolektoru, nastavení proudu, strmosti hran a zpoždění. V návrhu se volí i napěťový standard, například LVCMOS, LVTTL nebo rozdílový LVDS.</p>
 
@@ -1264,9 +1286,7 @@ SDA    &lt;= '0' WHEN sda_out = '0' ELSE 'Z';</code></pre>
 <li><p>Na jeden vodič s pull-up rezistorem jsou připojené dva výstupy s otevřeným kolektorem: NAND se vstupy \(a\), \(b\) a invertor se vstupem \(c\). Jaká funkce na vodiči vznikne? Co se změní bez rezistoru?</p><details><summary>Postup</summary><div><p>Vodič je 1, jen když ho pustí oba: \(y=\overline{ab}\cdot\overline{c}=\overline{ab+c}\). Bez rezistoru funguje jen nula, místo jedničky vodič plave.</p></div></details></li>
 <li><p>Napájení je 3,3 V, výstup unese 3 mA při 0,3 V. Vodič má 100 pF a hrana z 30 % na 70 % smí trvat nejvýš 300 ns. Vyber pull-up.</p><details><summary>Postup</summary><div><p>Dolní mez: \((3{,}3-0{,}3)/0{,}003=1\) kΩ. Horní mez: \(300\cdot10^{-9}/(0{,}85\cdot100\cdot10^{-12})\approx3{,}5\) kΩ. Vyhoví například 2,2 kΩ.</p></div></details></li>
 </ol>
-<div class="box warning los-err"><p>Dva zdroje na jednom vodiči:</p>
-<pre><code class="language-vhdl">bus_line &lt;= d0 WHEN sel = '0' ELSE '0';
-bus_line &lt;= d1 WHEN sel = '1' ELSE '0';</code></pre><details><summary>Kde je chyba</summary><div><p>Nevybraný budič se neodpojí, ale dál budí nulu. Když má vybraný poslat 1, vznikne konflikt a v simulaci 'X'. Na konci obou řádků má být 'Z'.</p></div></details></div>
+<div class="box warning los-err"><p>Na jeden vodič jsou připojené dva zdroje a signál <i>sel</i> vybírá, který vysílá. Vybraný dává na výstup svá data, nevybraný dává 0, takže nepřekáží.</p><details><summary>Kde je chyba</summary><div><p>Nevybraný budič se neodpojí, ale dál budí nulu. Když má vybraný poslat 1, vznikne konflikt. Nevybraný výstup musí být ve stavu Z.</p></div></details></div>
 <div class="box note los-park"><p>Čidla, závora i displej umějí ohlásit poruchu. Sdílejí jeden vodič aktivní v nule s otevřeným kolektorem a jediným pull-up rezistorem. Stáhnout ho smí kdokoli kdykoli a zkrat nehrozí. Kdo poruchu hlásí, se z něj ale nepozná.</p></div>
 </div>
 </section>
@@ -1629,7 +1649,7 @@ END Parking;</code></pre></div>
 <style>
 .pp-code{font:14px/1.6 ui-monospace,"Cascadia Code",Consolas,monospace;font-variant-ligatures:none;white-space:pre;overflow-x:auto;border:1px solid var(--line);border-radius:8px;padding:8px 0;margin:8px 0;background:var(--bg)}
 .pp-code div{padding:0 12px;min-width:max-content;border-left:3px solid transparent}.pp-code .on{background:color-mix(in srgb,var(--acc) 16%,transparent);border-left-color:var(--acc)}
-#ppPri svg.logic{min-width:560px}#ppFa svg.logic{min-width:560px}#ppGen svg.logic{min-width:var(--w)}#ppTb svg.wave{min-width:520px}
+#ppPri svg.logic{min-width:560px}#ppFa svg.logic{min-width:560px}#ppGen svg.logic{min-width:var(--w)}#ppGen .pp-code{min-height:calc(7*1.6em + 18px)}#ppTb svg.wave{min-width:520px}
 .pp-con{min-height:5.2em}
 @media(min-width:760px){#popis td code{white-space:nowrap}}
 </style>
@@ -1929,7 +1949,7 @@ y &lt;= p WHEN s = '1' ELSE a XOR c;</code></pre><details><summary>Postup</summa
 <div><h4>T: překlop, nebo nech</h4><table class="truth"><thead><tr><th>T</th><th class="sep">\(Q_t\)</th></tr></thead><tbody><tr><td>0</td><td class="sep">\(Q_{t-1}\)</td></tr><tr class="hi"><td>1</td><td class="sep">\(\overline{Q_{t-1}}\)</td></tr></tbody></table></div>
 </div>
 <p>JK je RS, u kterého má zakázaná kombinace význam: J je set, K reset a obě jedničky stav překlopí. T (toggle) je JK se spojenými vstupy, umí tedy jen překlopit a podržet. <b>Charakteristické rovnice</b> určují stav po hraně:</p>
-\[ D:\ Q_t=D\qquad\quad JK:\ Q_t=J\,\overline{Q_{t-1}}+\overline{K}\,Q_{t-1}\qquad\quad T:\ Q_t=T\oplus Q_{t-1} \]
+<div class="los-eqs">\[ D:\ Q_t=D \]\[ JK:\ Q_t=J\,\overline{Q_{t-1}}+\overline{K}\,Q_{t-1} \]\[ T:\ Q_t=T\oplus Q_{t-1} \]</div>
 <p>JK i T používají vlastní výstup jako vstup, proto musí být řízené <b>hranou</b>. Pro \(T=1\) se výstup překlopí jednou za takt. Na jednu celou periodu tak potřebuje dva takty a má poloviční kmitočet než hodiny. Z toho se staví <b>čítače</b>.</p>
 <p><b>Jeden typ z druhého.</b> Do rovnice \(Q_t=D\) dosaď pravou stranu požadovaného typu a dostaneš logiku před vstupem D: pro T je to \(D=T\oplus Q\), pro JK \(D=J\overline{Q}+\overline{K}Q\). Opačně to jde bez zpětné vazby: obvod D z JK dostaneš zapojením \(J=D\), \(K=\overline{D}\), obvod T z JK zapojením \(J=K=T\).</p>
 <div class="sim" id="klJkt"></div>
@@ -2284,7 +2304,10 @@ END IF;</code></pre><details><summary>Kde je chyba</summary><div><p>Přiřazení
 <style>
 #registry svg.logic{min-width:560px}#registry svg.wave{min-width:460px}#registry svg.fsm{min-width:var(--w,480px)}
 .rg-cells{font:600 20px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.25em}
-.rg-stream{font:14px/1.7 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;min-height:7em}
+/* taps that the chosen N does not have keep their place, so the demo does not change its height */
+#rgPer label.chk{visibility:visible}#rgPer label.chk[hidden],#rgPer label.chk[style*="none"]{display:flex!important;visibility:hidden}
+#rgPer .sim-ctl{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}#rgPer .sim-ctl label:first-child{grid-column:1/-1}
+.rg-stream{font:14px/1.7 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;min-height:7em}@media(max-width:700px){.rg-stream{min-height:8.5em}}
 </style>
 <section id="registry" class="band" data-req="1">
 <div class="in">
@@ -2480,7 +2503,7 @@ y &lt;= g(3);</code></pre>
 <p>Pro modulo 6 z obvodů D vyjde toto zapojení. Impulsy prochází 0 až 5:</p>
 <div class="sim" id="ctMod6"></div>
 <p>U plného binárního čítače platí jednoduché pravidlo: <b>bit se překlopí, když jsou všechny nižší bity 1</b>, tedy když mají přetéct.</p>
-\[ D_0=\overline{q_0},\qquad D_1=q_1\oplus q_0,\qquad D_2=q_2\oplus(q_1\,q_0) \]
+<div class="los-eqs">\[ D_0=\overline{q_0} \]\[ D_1=q_1\oplus q_0 \]\[ D_2=q_2\oplus(q_1\,q_0) \]</div>
 <p>Je to <a href="#aritmetika-scitacka">sčítačka</a>, která přičítá jedničku. Kmitočet omezuje <a href="#klopne-fmax">nejdelší cesta</a> mezi registry, tady tedy přenos do nejvyššího bitu:</p>
 \[ T_{clk}\ \ge\ t_{pd}+t_{komb}+t_{su} \]
 <div class="scroll"><table class="stack"><thead><tr><th></th><th>Asynchronní</th><th>Synchronní</th></tr></thead><tbody>
@@ -2492,7 +2515,7 @@ y &lt;= g(3);</code></pre>
 </tbody></table></div>
 <h4 id="citace-vhdl">Totéž ve VHDL: stačí přičíst jedničku</h4>
 <p>Místo rovnic napíšeš <code>+ 1</code> a logiku vytvoří syntéza. Paměť a výpočet můžeš oddělit, nebo spojit do jednoho procesu. Výsledný obvod je stejný:</p>
-<div class="g2">
+<div class="g2 los-pair">
 <div><p><b>Odděleně</b></p>
 <pre><code class="language-vhdl">PROCESS(clk)              -- paměť
 BEGIN
@@ -2535,7 +2558,7 @@ END IF;</code></pre>
 <li><b>TC</b> (terminal count), konec cyklu: čítač je na své nejvyšší hodnotě. Závisí jen na stavu.</li>
 <li><b>CEO</b> (clock enable output), přetečení: čítač na <b>příští hraně opravdu přeteče</b>. Vede na CE dalšího řádu.</li>
 </ul>
-\[ TC=(q=MAX)\qquad\qquad CEO=TC\cdot CE \]
+<div class="los-eqs">\[ TC=(q=MAX) \]\[ CEO=TC\cdot CE \]</div>
 <p>TC a CEO se liší, když první čítač nepočítá v každém taktu. Může totiž na nejvyšší hodnotě stát: TC je 1, ale čítač ještě nepřetéká. Vyzkoušej všechna tři zapojení s oběma průběhy CE. Oba čítače jsou modulo 4:</p>
 <div class="sim" id="ctCas"></div>
 <pre><code class="language-vhdl">PROCESS(clk)
@@ -2581,12 +2604,12 @@ ceo &lt;= '1' WHEN cnt_i = MAX AND ce = '1' ELSE '0';</code></pre>
 <div class="sim" id="ctGray"></div>
 <p>V Grayově kódu se mění jen jeden bit, takže se přečte buď předchozí, nebo nové číslo, nikdy jiné. Proto se jím předává poloha zápisu a čtení v pamětech <b>FIFO</b> mezi dvěma hodinovými doménami. Každý bit přitom pořád projde <a href="#klopne-vzorkovac">dvojitým vzorkovačem</a>. Na krychli, jejíž vrcholy jsou tříbitová čísla, přechází tento čítač jen po hranách.</p>
 <p>Přičítat přímo v Grayově kódu je nepohodlné. Obvod proto stav převede do binárního, přičte jedničku a převede ho zpět:</p>
-\[ b_{N-1}=g_{N-1},\qquad b_i=g_i\oplus b_{i+1}\qquad\qquad g_{N-1}=b_{N-1},\qquad g_i=b_i\oplus b_{i+1} \]
+<div class="los-eqs">\[ b_{N-1}=g_{N-1},\qquad b_i=g_i\oplus b_{i+1} \]\[ g_{N-1}=b_{N-1},\qquad g_i=b_i\oplus b_{i+1} \]</div>
 <p>V registru musí zůstat <b>Grayův</b> kód. Kdybys uložil binární stav a převáděl až výstup, změní se vstupy hradel XOR najednou a na výstupu se objeví hazardy.</p>
 
 <h3 id="citace-pwm">PWM: čítač a komparátor řídí střední hodnotu</h3>
 <p><b>Pulzně šířková modulace</b> (PWM, Pulse-Width Modulation) nastavuje střední hodnotu výstupu, který umí jen 0 a 1. Výstup se rychle spíná a poměr doby zapnutí k periodě se jmenuje <b>střída</b>. LED zapnutá polovinu času svítí pro oko polovičním jasem. Čítač dokola počítá od 0 a komparátor porovnává jeho stav se zadanou hodnotou \(d\): dokud je stav menší, výstup je 1.</p>
-\[ \text{střída}=\frac{d}{M}\quad(d\le M)\qquad\qquad f_{PWM}=\frac{f_{clk}}{M} \]
+<div class="los-eqs">\[ \text{střída}=\frac{d}{M}\quad(d\le M) \]\[ f_{PWM}=\frac{f_{clk}}{M} \]</div>
 <p>V ukázce se \(d\) změní uprostřed druhé periody. Porovnej průběh bez záchytného registru a s ním:</p>
 <div class="sim" id="ctPwm"></div>
 <ul>
@@ -2709,7 +2732,7 @@ END IF;</code></pre>
 <tr><td>S₀</td><td class="sep">S₀</td><td>S₁</td><td class="sep">0</td><td>0</td></tr><tr><td>S₁</td><td class="sep">S₂</td><td>S₁</td><td class="sep">0</td><td>0</td></tr><tr><td>S₂</td><td class="sep">S₀</td><td>S₁</td><td class="sep">0</td><td>1</td></tr></tbody></table></div>
 </div>
 <p><b>Soustava rovnic</b> vypíše každé pole zvlášť, například pro stav S₂:</p>
-\[ \text{Moore: }\ \delta(S_2,1)=S_3,\quad \lambda(S_3)=1\qquad\qquad \text{Mealy: }\ \delta(S_2,1)=S_1,\quad \lambda(S_2,1)=1 \]
+<div class="los-eqs">\[ \text{Moore: }\ \delta(S_2,1)=S_3,\quad \lambda(S_3)=1 \]\[ \text{Mealy: }\ \delta(S_2,1)=S_1,\quad \lambda(S_2,1)=1 \]</div>
 <p>Všechny tři zápisy jsou rovnocenné. Diagram je nejlepší pro návrh chování, tabulka pro kontrolu úplnosti a pro návrh obvodu.</p>
 
 <h3 id="automaty-navrh">Návrhová tabulka vede od stavů k hradlům</h3>
@@ -2836,7 +2859,7 @@ y &lt;= run_i;</code></pre>
 </tbody></table></div>
 <p><b>Budicí funkce.</b> Kód 11 se nepoužívá, takže je v mapách celý neurčený. Mapy jsou nejzajímavější pro \(J_1\) a \(K_0\):</p>
 <div class="kl-tabs"><div id="apB2"></div><div id="apB3"></div></div>
-\[ J_1=q_0\,\overline{v}\,z\qquad K_1=1\qquad J_0=z\qquad K_0=v+z\qquad y=q_1 \]
+<div class="los-eqs">\[ J_1=q_0\,\overline{v}\,z\qquad K_1=1 \]\[ J_0=z\qquad K_0=v+z \]\[ y=q_1 \]</div>
 <p><b>Schéma:</b></p>
 <div class="sim" id="apB4"></div>
 <pre><code class="language-vhdl">-- TYPE state_t IS (S0, S1, S2);  SIGNAL state: state_t;
