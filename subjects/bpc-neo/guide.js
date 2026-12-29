@@ -1472,6 +1472,19 @@ const row=(...it)=>it.map(t=>`<span style="white-space:nowrap">${t}</span>`).joi
   $('#lmOut2').innerHTML=row(`P = ${nv(P,1,{w:4})} W`,`T<sub>j</sub> = ${nv(Tj,0,{w:4})} °C`,`tepelná ochrana ${tag(Tj>125?'vypíná':'v klidu',7)}`)};
  draw()}}
 
+/* ===== 16b2. Buck converter in the steady state (ideal switch and diode, 12 V, 100 kHz, 4 Ω, smooth output voltage) ===== */
+{const c=$('#bkCtl');if(c){const U1=12,f=.1/* MHz */,R=4,T=1/f;
+ const v=S.ui.controls(c,[{id:'s',label:'Střída s',min:.1,max:.9,step:.01,value:.5,digits:2},{id:'L',label:'Cívka L',min:4,max:100,step:1,value:33,unit:'µH',int:false}],()=>draw());
+ const draw=()=>{const s=v.s,L=v.L,K=2*L*f/R,cont=K>=1-s,U2=cont?s*U1:U1*2/(1+Math.sqrt(1+4*K/s/s)),I=U2/R,dI=(U1-U2)*s*T/L,lo=cont?I-dI/2:0,hi=lo+dI,s2=cont?1-s:dI*L/(U2*T),u=[],i=[];
+  for(let k=0;k<3;k++){const t=k*T;u.push([t,U1],[t+s*T,U1],[t+s*T,0],[t+(s+s2)*T,0]);i.push([t,lo],[t+s*T,hi],[t+(s+s2)*T,lo]);if(!cont){u.push([t+(s+s2)*T,U2],[t+T,U2]);i.push([t+T,0])}if(k<2)u.push([t+T,U1])}
+  const x={min:0,max:3*T},top=Math.max(3,Math.ceil(hi+.2));
+  S.plot($('#bkPlot'),{h:180,left:46,legend:true,x:{...x,label:''},y:{label:'napětí [V]',min:0,max:14,step:4},series:[{data:u,c:1,label:'před cívkou'},{data:[[0,U2],[3*T,U2]],c:4,label:'výstup U₂'}]});
+  S.plot($('#bkPlot2'),{h:180,left:46,legend:true,x:{...x,label:'t [µs]'},y:{label:'proud [A]',min:0,max:top},series:[{data:i,c:3,label:'cívkou'},{data:[[0,I],[3*T,I]],c:4,dash:'dash',label:'zátěží I₂'}]});
+  const tag=(t,w)=>`<b class="nv" style="min-width:${w}ch">${t}</b>`;
+  $('#bkOut').innerHTML=row(`U<sub>2</sub> = ${nv(U2,2,{w:5})} V`,`I<sub>2</sub> = ${nv(I,2,{w:4})} A`,`ΔI = ${nv(dI,2,{w:4})} A`,`proud cívkou ${tag(cont?'nepřetržitý':'přerušovaný',12)}`);
+  $('#bkOut2').innerHTML='Lineární stabilizátor: '+row(`ztráta ${nv((U1-U2)*I,1,{w:4})} W`,`účinnost ${nv(U2/U1*100,0,{w:2})} %`)};
+ draw()}}
+
 /* ===== 16c. Transformerless supply: current of the series capacitor (230 V, 50 Hz, single-pulse rectifier, 12 V Zener) ===== */
 {const c=$('#bzCtl');if(c){
  const v=S.ui.controls(c,[

@@ -2632,6 +2632,31 @@ Proud báze teče do 78xx také, proto se odečítá. V praxi \( R_1 = 0{,}7 \) 
 <tr><td>reakce na změnu zátěže</td><td>rychlá</td><td>pomalejší (filtr LC)</td></tr>
 <tr><td>výstup</td><td>jen nižší než vstup</td><td>nižší, vyšší i opačný</td></tr>
 </tbody></table></div>
+<div class="g2" id="buck" style="margin-top:16px">
+<div class="card"><h4>Interaktivně: snižující měnič 12 V</h4>
+<div class="dia" style="padding:6px"><svg class="sch" viewBox="0 0 460 190" width="100%" style="display:block;max-width:460px;margin:0 auto" role="img" aria-label="Snižující měnič: spínač, dioda, cívka, kondenzátor a zátěž">
+ <path class="sch-w" d="M50 80V40H104M136 40H220M260 40H410V80M180 40V80M180 120V160M330 40V80M330 120V160M50 120V160H410V120M104 40L134 22"/>
+ <use href="#sch-vsrc" x="50" y="80"/><use href="#sch-diode" x="180" y="80" transform="rotate(180 180 100)"/><use href="#sch-ind" x="220" y="40" transform="rotate(-90 220 40)"/><use href="#sch-cap" x="330" y="80"/><use href="#sch-res" x="410" y="80"/>
+ <g class="sch-n"><circle cx="104" cy="40" r="3"/><circle cx="136" cy="40" r="3"/><circle cx="180" cy="40" r="2.6"/><circle cx="330" cy="40" r="2.6"/><circle cx="180" cy="160" r="2.6"/><circle cx="330" cy="160" r="2.6"/></g>
+ <text x="72" y="104">12 V</text><text class="sch-tag" x="120" y="16" text-anchor="middle">tranzistor</text><text class="sch-tag" x="194" y="104">D</text><text class="sch-tag" x="240" y="26" text-anchor="middle">L</text><text class="sch-tag" x="346" y="104">C</text><text class="sch-tag" x="424" y="104">4 Ω</text>
+</svg></div>
+<div id="bkCtl"></div><div id="bkPlot"></div><div id="bkPlot2"></div><p class="out" id="bkOut" aria-live="polite"></p><p class="out" id="bkOut2" aria-live="polite"></p></div>
+<div>
+<ul>
+<li><b>Tranzistor sepnutý:</b> před cívkou je 12 V, proud cívkou roste a cívka si ukládá energii.</li>
+<li><b>Tranzistor rozepnutý:</b> proud cívkou skočit nemůže, otevře si cestu diodou. Klesá a energie z cívky jde do zátěže.</li>
+<li><b>Střída</b> nastaví výstup: polovina času dá polovinu napětí. Cívka a kondenzátor vyberou z obdélníku průměr.</li>
+<li><b>Zmenši cívku:</b> proud se víc vlní. Když spadne až na nulu, vztah \( U_2 = s\,U_1 \) přestane platit a napětí je vyšší.</li>
+</ul>
+<details id="buck-vypocet"><summary>Odkud je U₂ = s·U₁ a jak velké je zvlnění</summary><div>
+<p>V ustáleném stavu musí proud cívkou skončit periodu tam, kde začal. O kolik vzroste, o tolik klesne:</p>
+\[ \frac{U_1-U_2}{L}\,sT = \frac{U_2}{L}\,(1-s)T \;\Rightarrow\; U_2 = s\,U_1 \]
+<p>Levá strana je zároveň zvlnění proudu:</p>
+\[ \Delta I = \frac{(U_1-U_2)\,s}{f\,L} \]
+<p>Pro \( s = 0{,}5 \), \( f = 100\unit{kHz} \) a \( L = 33\unit{µH} \) je \( \Delta I = 0{,}91\unit{A} \). Vyšší kmitočet dovolí menší cívku, proto se spíná co nejrychleji. Platí se za to ztrátami při každém přepnutí.</p>
+<p>Ukázka počítá s ideálním tranzistorem i diodou. Skutečný měnič něco ztratí na nich, na odporu cívky a při přepínání.</p></div></details>
+</div>
+</div>
 <details><summary>Tři základní měniče s cívkou</summary><div>
 <div class="scroll"><table class="stack"><thead><tr><th>Měnič</th><th>\( U_2/U_1 \)</th><th>Při střídě 0,5</th></tr></thead><tbody>
 <tr><td>snižující (step-down, buck)</td><td>\( \dfrac{T_s}{T_s + T_r} = s \)</td><td>0,5</td></tr>
