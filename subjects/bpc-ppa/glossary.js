@@ -66,7 +66,7 @@ Studovna.glossary={
 'STEP':'Vstup driveru krokového motoru – každý impulz = jeden (mikro)krok.',
 'DIR':'Vstup driveru – logická úroveň určuje směr otáčení.',
 'ENABLE':'Vstup driveru – povolení koncového stupně (proud do vinutí).',
-'skluz':'Poměrný rozdíl otáček pole a rotoru asynchronního motoru: s = (nₛ − n)/nₛ.',
+'skluz':'Poměrný rozdíl otáček pole a rotoru asynchronního motoru: s = (n<sub>s</sub> − n)/n<sub>s</sub>.',
 'komutátor':'Segmenty na hřídeli DC motoru, které přes kartáče obracejí proud v rotorovém vinutí.',
 'stykač':'Elektromagneticky ovládaný spínač pro velké proudy (motory) s hlavními a pomocnými kontakty.',
 'samodržení':'Zapojení, kdy relé po sepnutí drží svou cívku pod napětím přes vlastní NO kontakt.',
