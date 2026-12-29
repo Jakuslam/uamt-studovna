@@ -168,8 +168,10 @@ const ST={step:true};
 const tele=(N,r,p=.35)=>{let c=1;return Array.from({length:N},()=>{if(r.u()<p)c=-c;return c})};
 const S1={a:[1,-.8],b:[0,.5]},S2={a:[1,-1.5,.7],b:[0,.12,.08]};
 /* playback over whole steps: back, forward, play / pause, restart, slider. Starts paused, stops off the screen. */
-const player=(host,{max,ms=300,at:k0=0,draw,unit='krok'})=>{const bar=mk(host,'sim-bar'),B=(t,l,w)=>{const b=mk(bar,'','button');b.type='button';b.textContent=t;if(l)b.setAttribute('aria-label',l);if(w)b.style.minWidth=w+'px';return b};
+/* play:false = steps to read, only back and forward */
+const player=(host,{max,ms=300,at:k0=0,draw,unit='krok',play=true})=>{const bar=mk(host,'sim-bar'),B=(t,l,w)=>{const b=mk(bar,'','button');b.type='button';b.textContent=t;if(l)b.setAttribute('aria-label',l);if(w)b.style.minWidth=w+'px';return b};
  const pb=B('▶ Přehrát','',112),bk=B('◀','O krok zpět'),fw=B(unit+' ▶','O krok vpřed'),rs=B('↺','Znovu od začátku'),r=mk(bar,'','input');Object.assign(r,{type:'range',min:0,step:1});r.setAttribute('aria-label','Pozice');r.style.cssText='flex:1 1 140px;min-width:120px;width:auto;padding:0;border:0;background:none;min-height:30px;accent-color:var(--acc2)';
+ if(!play)pb.remove();
  const A={k:k0,max,run:false};let t=0;const show=()=>{r.max=A.max;r.value=A.k;bk.disabled=A.k<=0;fw.disabled=A.k>=A.max;draw(A.k)};
  A.set=k=>{A.k=clamp(R0(k),0,A.max);show()};A.stop=()=>{A.run=false;clearInterval(t);pb.textContent='▶ Přehrát'};
  A.play=()=>{if(A.k>=A.max)A.set(0);A.run=true;pb.textContent='❚❚ Pauza';t=setInterval(()=>{if(!pb.isConnected)return A.stop();A.set(A.k+1);if(A.k>=A.max)A.stop()},ms)};
@@ -182,7 +184,7 @@ const sgl=(id,label,min,max,value,digits,o={})=>({id,label,min,max,value,step:ns
 const pc=x=>S.num(100*x,0);
 
 /* ================= map: one experiment, eight attempts ================= */
-hot('w-pribeh',host=>{const c=mk(host),info=mk(host),N=300,r=rng(4),u=tele(N,r,.2),d=data({...S2,u,s:.3,kind:'oe',r}),n0=data({...S2,u,s:0,kind:'oe',r:rng(5)}),K=40,tr=stepR(S2,K),big=(()=>{const q=rng(9),w=tele(3000,q,.2);return data({...S2,u:w,s:.3,kind:'oe',r:q})})();
+hot('w-pribeh',host=>{const nar=innerWidth<720,two=mk(host),nav=mk(two,'sim-bar'),right=mk(two),c=mk(right),info=mk(right),N=300,r=rng(4),u=tele(N,r,.2),d=data({...S2,u,s:.3,kind:'oe',r}),n0=data({...S2,u,s:0,kind:'oe',r:rng(5)}),K=40,tr=stepR(S2,K),big=(()=>{const q=rng(9),w=tele(3000,q,.2);return data({...S2,u:w,s:.3,kind:'oe',r:q})})();
  const q=rng(12),one=tr.map(v=>v+.3*std(d.y0)*q.g());
  const cor=(()=>{const M=30,F=[],Y=[];for(let k=M;k<N;k++){F.push(Array.from({length:M},(_,i)=>u[k-i]));Y.push(d.y[k])}let s=0;return lsq(F,Y).map(g=>s+=g)})();
  const TRY=[['Pustíš do soustavy skok a čteš z grafu',one,'Na výstupu je šum snímače. Průběh se vlní, tečnu ani ustálenou hodnotu nejde odečíst.','Zopakuj skok a výsledek je pokaždé jiný.','Skok opakovat a zprůměrovat, nebo budit déle a šum odstranit výpočtem.','prechodova'],
@@ -193,9 +195,14 @@ hot('w-pribeh',host=>{const c=mk(host),info=mk(host),N=300,r=rng(4),u=tele(N,r,.
   ['Pomocné proměnné ze zpožděných výstupů',stepR(EST.ivd(d.u,d.y,2,2,2),K),'Vychýlení zmizelo, ale odhad je rozkolísaný.','Opakované pokusy dávají dost různé výsledky.','Vzít pomocný signál, který víc souvisí s regresorem.','pomocne'],
   ['Pomocné proměnné z modelu',stepR(EST.ivm(d.u,d.y,2,2),K),'Skoro žádný. Nevíš jen, jak vypadá samotný šum.','Odezva sedí, opakování dává podobné výsledky.','Potřebuješ i model šumu, nebo nejmenší rozptyl? Pak identifikuj obojí.','pomocne'],
   ['Metoda na míru šumu (chyba výstupu)',stepR(EST.oe(d.u,d.y,2,2),K),'Nejpřesnější. Musíš ale vědět, že šum vzniká až na snímači.','Chyby predikce jsou bílé, nezůstala v nich žádná informace.','Hotovo. Ověřit na jiných datech.','overeni']];
- info.style.minHeight=innerWidth<620?'19.5em':'10.5em';
- const P=player(host,{max:TRY.length-1,ms:4500,unit:'pokus',draw:k=>{const s=TRY[k];pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:K-1},y:{label:'odezva na skok',min:-.3,max:1.8,step:.5},series:[{data:xy(tr),...ST,...TRUE,label:'skutečná soustava'},{data:cut(xy(s[1]),-.6,2.1),...ST,c:1,label:'co vyšlo'}],legend:true});
-  info.innerHTML=`<p style="margin:.4em 0"><b>${k+1}. ${s[0]}</b></p><div class="idea"><dl><dt>Problém</dt><dd>${s[2]}</dd><dt>Jak se pozná</dt><dd>${s[3]}</dd><dt>Co dál</dt><dd>${s[4]} <a href="#${s[5]}">Kapitola</a></dd></dl></div>`}});P.show()});
+ info.style.minHeight=innerWidth<620?'19.5em':'12.5em';
+ /* a list to pick from, not a playback: names beside the chart, only the numbers on a phone */
+ const NAME=['Skok a čtení z grafu','Korelace','Nejmenší čtverce bez šumu','Nejmenší čtverce se šumem','Totéž, desetkrát víc dat','Zpožděné výstupy','Pomocný model','Chyba výstupu'];
+ if(!nar)two.style.cssText='display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start';
+ nav.setAttribute('role','group');nav.setAttribute('aria-label','Pokusy');nav.style.cssText=nar?'gap:5px;margin:0 0 10px':'flex-direction:column;align-items:stretch;gap:6px;margin:0';
+ const btn=NAME.map((t,k)=>{const b=mk(nav,'','button');b.type='button';b.setAttribute('aria-label',`${k+1}. ${t}`);b.style.cssText=nar?'flex:1 1 0;min-width:0;padding:4px 0;min-height:42px':'text-align:left;padding:7px 12px;line-height:1.3';b.textContent=nar?k+1:`${k+1}. ${t}`;b.onclick=()=>pick(k);return b});
+ const pick=k=>{const s=TRY[k];btn.forEach((b,i)=>{const on=i===k;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--acc)':'';b.style.color=on?'var(--on-acc)':'';b.style.borderColor=on?'var(--acc)':''});pl(c,{h:270,x:{label:'k (vzorek)',min:0,max:K-1},y:{label:'odezva na skok',min:-.3,max:1.8,step:.5},series:[{data:xy(tr),...ST,...TRUE,label:'skutečná soustava'},{data:cut(xy(s[1]),-.6,2.1),...ST,c:1,label:'co vyšlo'}],legend:true});
+  info.innerHTML=`<p style="margin:.4em 0"><b>${k+1}. ${s[0]}</b></p><div class="idea"><dl><dt>Problém</dt><dd>${s[2]}</dd><dt>Jak se pozná</dt><dd>${s[3]}</dd><dt>Co dál</dt><dd>${s[4]} <a href="#${s[5]}">Kapitola</a></dd></dl></div>`};pick(0)});
 
 /* ================= step response ================= */
 const RY=[[.30,0],[.28,.0435],[.26,.0837],[.24,.128],[.22,.1838],[.20,.2639],[.18,.4031],[.1611,1]];
@@ -417,7 +424,7 @@ hot('w-ruc',host=>{const box=mk(host),bar=mk(host),two=mk(host),L0=mk(two),t1=mk
    const CUT=';color:var(--mut);opacity:.6;text-decoration:line-through;text-decoration-color:var(--c2)';let cu=false;const c=(x,o,b)=>`<td style="${CSS};min-width:${innerWidth<620?46:56}px${b?';'+red:cu?CUT:''}">${o?x:'·'}</td>`;
    t2.innerHTML=T([1,2,3,4,5,6,7].map(k=>{const on=ks.includes(k),o=lv>=1&&on,cut=lv>=2&&on&&bad(k),q=(i,x)=>i===X&&X?'×':x;cu=cut;return `<tr><td style="${CSS};color:var(--mut)">${k}</td>${c(q(k,fx(y[k])),o,o&&k===X)}${c(q(k-1,fx(-y[k-1])),o,o&&k-1===X)}${c(u[k-1],o)}${m==='ls'?'':c(m==='ivd'?(k>1?q(k-2,fx(-y[k-2])):'·'):fx(-ym[k-1],2),o&&ZZ,o&&m==='ivd'&&k-2===X)+c(u[k-1],o&&ZZ)}</tr>`}).join(''),`<thead><tr><th style="${CSS}">k</th><th style="${CSS}">Y</th><th style="${CSS}" colspan="2">Φ</th>${m==='ls'?'':`<th style="${CSS}" colspan="2">Z</th>`}</tr></thead>`);
    out(txt)};
-  cur=show;if(!P)P=player(bar,{max:0,ms:6000,draw:k=>cur(k)});P.stop();P.max=st.length-1;P.set(0)}
+  cur=show;if(!P)P=player(bar,{max:0,play:false,draw:k=>cur(k)});P.stop();P.max=st.length-1;P.set(0)}
  re()});
 /* ================= sampling period ================= */
 /* two time constants 1 s and 0.3 s behind a zero-order hold */
