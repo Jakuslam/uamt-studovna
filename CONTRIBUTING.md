@@ -73,7 +73,7 @@ Studovna.defineSubject({
 ## Vzhled a režimy
 
 - Celá studovna drží barvy VUT / FEKT a namodrale černé neutrální tóny z `engine/tokens.css`. Oficiální logo do repozitáře nedávej – jde o studentský projekt.
-- Výchozí je **tmavý režim**. Přepínač (sluníčko / měsíc) a celá obrazovka jsou na rozcestníku vlevo dole, v okně předmětu a na stránce komponent dole v levém panelu. Volba režimu platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
+- První návštěva převezme **režim z prohlížeče** (`prefers-color-scheme`), po prvním kliknutí na přepínač platí volba návštěvníka. Přepínač (sluníčko / měsíc) a celá obrazovka jsou na rozcestníku vlevo dole, v okně předmětu a na stránce komponent dole v levém panelu. Volba režimu platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
 - **Výběr akcentů** v levém panelu nabízí původní barvy předmětu, 12 společných palet a vlastní dvojici akcentů se samostatnými odstíny pro světlý a tmavý režim. Volba se ukládá v prohlížeči a platí pro celou studovnu. Barvy datových řad a neutrální tóny zůstávají společné.
 - Osm fakultních palet používá barvu fakulty a červenou VUT. Světlé odstíny vycházejí z [manuálu vizuální identity VUT, kapitola 02.02](https://arc.fce.vutbr.cz/wp-content/uploads/sites/28/2023/07/manual_JVS_VUT.pdf#page=5); vybrané tmavé varianty jsou zesvětlené kvůli kontrastu a zachovávají původní odstín.
 - Palety CEITEC, ÚSI a CESA používají zelenou CEITEC, fialovou ÚSI a tyrkysovou CESA s červenou VUT. Tmavá fialová ÚSI má pro tmavý režim světlejší odstín; červená VUT zůstává stejná v obou režimech. Paleta VUT kombinuje červenou VUT s modrou `#0066CC`, která je v tmavém režimu světlejší.

@@ -90,7 +90,7 @@ Kalkulačku otevřeš v kterémkoli předmětu tlačítkem **Kalkulačka** nebo 
 
 ### Vzhled a ukládání
 
-- Výchozí je tmavý režim. Sdílená paleta vychází z barev VUT a FEKT; lze přepnout režim, zvolit jednu z 12 palet nebo nastavit vlastní akcenty se samostatnými barvami pro světlý a tmavý režim.
+- Výchozí režim se převezme z prohlížeče. Sdílená paleta vychází z barev VUT a FEKT; lze přepnout režim, zvolit jednu z 12 palet nebo nastavit vlastní akcenty se samostatnými barvami pro světlý a tmavý režim.
 - Rozhraní se přizpůsobuje mobilu i počítači. K dispozici je také zobrazení na celou obrazovku.
 - Statistiky, checklisty, pozice v příručce, zvolené filtry a vzhled se ukládají pouze lokálně v prohlížeči uživatele; nepřenášejí se mezi zařízeními.
 

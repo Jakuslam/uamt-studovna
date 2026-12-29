@@ -28,7 +28,10 @@ addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof
 const TK='studovna:theme',root=document.documentElement;
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-const readTheme=()=>{try{const v=localStorage.getItem(TK);return v==='light'?'light':'dark'}catch(e){return 'dark'}};
+/* the visitor's own choice; before the first use of the switch the setting of the browser / system decides, live */
+const sysLight=matchMedia('(prefers-color-scheme: light)');
+const savedTheme=()=>{try{const v=localStorage.getItem(TK);return v==='light'||v==='dark'?v:''}catch(e){return ''}};
+const readTheme=()=>savedTheme()||(sysLight.matches?'light':'dark');
 function paint(){const t=root.dataset.theme==='light'?'light':'dark';document.querySelectorAll('[data-theme-toggle]').forEach(b=>{b.innerHTML=t==='dark'?SUN:MOON;const l=t==='dark'?'Přepnout na světlý režim':'Přepnout na tmavý režim';b.setAttribute('aria-label',l);b.title=l})}
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* all same-origin windows of this page (hub → subject → guide/drill), top first; on file:// only this one */
@@ -50,6 +53,7 @@ if(S.inFrame)root.classList.add('in-frame');
 /* inside the subject frame the frame controls the theme */
 S.onMessage('theme',d=>S.theme.set(d.v||readTheme(),false));
 addEventListener('storage',e=>{if(e.key===TK)S.theme.set(readTheme(),false)});
+if(sysLight.addEventListener)sysLight.addEventListener('change',()=>{if(!savedTheme())S.theme.set(readTheme(),false)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-theme-toggle]');if(b){e.preventDefault();S.theme.toggle()}});
 /* ---------- shared subject accent palettes ----------
    Each accent has light/dark shades. The default keeps the subject's own colours. */
