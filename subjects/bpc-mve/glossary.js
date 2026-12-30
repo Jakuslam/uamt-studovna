@@ -130,5 +130,20 @@ Studovna.glossary = {
   'Vzájemná indukčnost': 'Míra vazby dvou cívek v henry.',
   'vzájemná indukčnost': 'Míra vazby dvou cívek v henry.',
   'Činitel vazby': 'Poměr vzájemné indukčnosti k největší možné hodnotě, od 0 do 1.',
-  'činitel vazby': 'Poměr vzájemné indukčnosti k největší možné hodnotě, od 0 do 1.'
+  'činitel vazby': 'Poměr vzájemné indukčnosti k největší možné hodnotě, od 0 do 1.',
+  'DDS': 'Přímá číslicová syntéza: průběh se čte z paměti a převádí D/A převodníkem.',
+  'PLL': 'Fázový závěs: smyčka, která udržuje oscilátor na násobku referenčního kmitočtu.',
+  'VCO': 'Oscilátor, jehož kmitočet řídí napětí.',
+  'arbitrary': 'Generátor s průběhem, který zadá uživatel.',
+  'Arbitrary': 'Generátor s průběhem, který zadá uživatel.',
+  'výstupní impedanci': 'Vnitřní impedance generátoru, obvykle 50 Ω.',
+  'fázový detektor': 'Obvod, který porovná fázi dvou signálů a vytvoří napětí úměrné rozdílu.',
+  'Fázový akumulátor': 'Registr, ke kterému se v každém taktu přičte stejné číslo. Udává polohu v periodě.',
+  'fázový akumulátor': 'Registr, ke kterému se v každém taktu přičte stejné číslo. Udává polohu v periodě.',
+  'delta registru': 'Registr s číslem, které určuje kmitočet DDS.',
+  'jitter': 'Náhodný časový posun hran nebo průchodů nulou.',
+  'Koherentní': 'Se všemi kmitočty odvozenými od jednoho zdroje.',
+  'monostabilní': 'Klopný obvod, který po spuštění vytvoří jeden impulz dané délky.',
+  'součet modulo 2': 'Součet bez přenosu: stejné bity dají 0, různé 1.',
+  'spektrální hustotu': 'Výkon signálu připadající na jednotku šířky pásma.'
 };

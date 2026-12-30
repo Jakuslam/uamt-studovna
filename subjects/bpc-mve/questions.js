@@ -2,8 +2,9 @@
 {
 const { R, pick, shuf, fmt, S, SA, M, MT, OR, NU, TB, cls, tfPool, add, topics, sections } = Studovna.drill;
 
-topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost' });
+topics({ zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost', generatory: 'Zdroje a generátory' });
 sections({
+  'generatory': 'Zdroje a generátory', 'generatory-druhy': 'Druhy generátorů', 'generatory-vystup': 'Výstup 50 Ω a zátěž', 'generatory-parametry': 'Parametry generátorů', 'generatory-zdroj': 'Zdroj stejnosměrného napětí', 'generatory-nf': 'Nízkofrekvenční generátor', 'generatory-funkcni': 'Analogový funkční generátor', 'generatory-syntezatory': 'Kmitočtové syntezátory', 'generatory-dds': 'Přímá číslicová syntéza DDS', 'generatory-pll': 'Fázový závěs PLL', 'generatory-srovnani': 'Srovnání DDS a PLL', 'generatory-arbitrary': 'Arbitrary generátor', 'generatory-pulzni': 'Pulzní generátor', 'generatory-sum': 'Šumový generátor', 'generatory-registr': 'Posuvný registr se zpětnou vazbou',
   'odpor-prehled': 'Přehled metod měření odporu', 'odpor-ohmova': 'Ohmova metoda', 'odpor-srovnavaci': 'Srovnávací metoda', 'odpor-wheatstone': 'Wheatstoneův můstek', 'odpor-ctyrvodic': 'Dvouvodičové a čtyřvodičové připojení', 'odpor-thomson': 'Thomsonův můstek', 'impedance-pojmy': 'Impedance a reaktance', 'impedance-schemata': 'Náhradní schémata, D a Q', 'impedance-vlivy': 'Podmínky měření impedance', 'impedance-mustky': 'Střídavé můstky', 'impedance-rezonance': 'Rezonanční metoda', 'impedance-wattmetr': 'Impedance z U, I a P', 'impedance-lcr': 'LCR metr', 'vzajemna-indukcnost': 'Vzájemná indukčnost', 'vzajemna-indukcnost-prima': 'Přímá metoda', 'vzajemna-indukcnost-diferencni': 'Diferenční metoda', 'vzajemna-indukcnost-nakratko': 'Metoda naprázdno a nakrátko',
   'trifazovy-vykon-soustava': 'Fázové a sdružené napětí', 'trifazovy-vykon-vztahy': 'Výkon trojfázové zátěže', 'trifazovy-vykon-blondel': 'Blondelův teorém', 'trifazovy-vykon-jeden': 'Jeden wattmetr a umělá nula', 'trifazovy-vykon-tri': 'Tři wattmetry', 'trifazovy-vykon-aron': 'Aronovo zapojení', 'trifazovy-vykon-aron-udaje': 'Údaje v Aronově zapojení', 'trifazovy-vykon-nejistota': 'Nejistota trojfázového výkonu', 'trifazovy-vykon-jalovy': 'Jalový výkon v trojfázové síti',
   'proud-prehled': 'Způsoby měření proudu', 'proud-bocnik': 'Bočník', 'proud-mtp': 'Měřicí transformátor proudu', 'proud-kleste': 'Klešťový ampérmetr', 'proud-maly': 'Malé proudy', 'vykon-stridavy': 'Činný, jalový a zdánlivý výkon', 'vykon-ucinik': 'Účiník', 'vykon-nesinus': 'Výkon nesinusových průběhů', 'vykon-wattmetr': 'Princip wattmetru', 'vykon-zapojeni': 'Zapojení wattmetru', 'vykon-oprava': 'Oprava o spotřebu přístrojů', 'vykon-chyba': 'Rozsah a chyba wattmetru', 'vykon-jalovy': 'Jalový výkon', 'vykon-tri': 'Tři voltmetry a tři ampérmetry',
@@ -1283,4 +1284,107 @@ add('vzajemna', 0, 2, 'vzajemna-indukcnost-diferencni', () => { const L1 = pick(
   return TB(`Cívky mají ${L1} mH a ${L2} mH, činitel vazby je ${fmt(k, 1)}. Jaké indukčnosti naměříš v sérii?`, ['Veličina', 'Hodnota'], [['vzájemná indukčnost [mH]', { v: M, tol: M * 0.01 }], ['toky se sčítají [mH]', { v: L1 + L2 + 2 * M, tol: 0.05 }], ['toky se odečítají [mH]', { v: L1 + L2 - 2 * M, tol: 0.05 }]], al(`M &= k\\sqrt{L_1 L_2} = ${tx(k, 1)}\\cdot${g} = ${tx(M, 2)}\\unit{mH}`, `L_a &= L_1 + L_2 + 2M = ${tx(L1 + L2 + 2 * M, 2)}\\unit{mH}`, `L_b &= L_1 + L_2 - 2M = ${tx(L1 + L2 - 2 * M, 2)}\\unit{mH}`)) });
 
 
+
+/* ================= signal generators ================= */
+const chain = (q, B, wrong, expl) => { const i = R(B.length); return S(`${q} ${B.map((b, j) => j === i ? '<b>?</b>' : b).join(' → ')}`, B[i], wrong, expl) };
+add('generatory', 0, 4, 'generatory-vystup', () => {
+  const Un = pick([0.5, 1, 2, 3, 5]), Rz = pick([25, 75, 100, 150, 200, 450, 600]), U = 2 * Un * Rz / (Rz + 50);
+  return NU(`Generátor s výstupní impedancí 50 Ω má na displeji nastaveno ${raw(Un)} V pro přizpůsobenou zátěž. Připojíš zátěž ${Rz} Ω. Jaké napětí na ní bude?`, U, U * 0.01, 'V', al(`U_0 &= 2\\cdot U_{nast} = 2\\cdot${txr(Un)} = ${txr(2 * Un)}\\unit{V}`, `U_2 &= U_0\\cdot\\frac{R_Z}{R_Z + 50} = ${txr(2 * Un)}\\cdot\\frac{${Rz}}{${Rz} + 50} = ${tx(U, 2)}\\unit{V}`));
+});
+add('generatory', 0, 3, 'generatory-vystup', () => {
+  const U = pick([0.5, 1, 2, 3, 5]), hi = Math.random() < 0.6;
+  return SA(`Generátor s výstupem 50 Ω má nastaveno ${raw(U)} V. Co ukáže osciloskop se vstupem ${hi ? '1 MΩ' : '50 Ω'}?`, raw(hi ? 2 * U : U) + ' V', [U / 2, U, 2 * U, 4 * U].map(x => raw(x) + ' V'), hi ? 'Na velké zátěži nevzniká úbytek na výstupní impedanci, zůstane celé vnitřní napětí, tedy dvojnásobek nastaveného.' : 'Zátěž je přizpůsobená, displej ukazuje právě napětí na 50 Ω.');
+});
+add('generatory', 0, 3, 'generatory-parametry', () => {
+  const f = pick([1, 5, 10, 20, 50, 100]), d = pick([0.5, 1, 2, 5]), D = f * d;
+  return NU(`Generátor má dlouhodobou stabilitu kmitočtu ${raw(d)}·10<sup>−6</sup> a kolísání amplitudy 1 %. Je nastavený na ${f} MHz. O kolik se může kmitočet nejvýš změnit?`, D, D * 0.01, 'Hz', al(`\\Delta f &= \\delta_f\\cdot f`, `&= ${txr(d)}\\cdot10^{-6}\\cdot${f}\\cdot10^6 = ${txr(D)}\\unit{Hz}`) + 'Kolísání amplitudy s kmitočtem nesouvisí.');
+});
+add('generatory', 0, 2, 'generatory-parametry', () => {
+  const Um = pick([2, 4, 5, 10]), dU = pick([20, 30, 50, 80, 100]), NL = dU / Um / 10;
+  return NU(`Trojúhelníkový signál má amplitudu ${Um} V a mezivrcholovou hodnotu ${2 * Um} V. Největší odchylka od přímky je ${dU} mV. Jaká je linearita?`, NL, NL * 0.01, '%', al(`NL &= \\frac{\\Delta U}{U_m}\\cdot100 = \\frac{${txr(dU / 1000)}}{${Um}}\\cdot100 = ${tx(NL, 2)}\\unit{\\%}`) + 'Vztahuje se k amplitudě, ne k mezivrcholové hodnotě.');
+});
+add('generatory', 0, 2, 'generatory-parametry', () => MT('Přiřaď parametr generátoru k jeho významu.', shuf([['fázový šum', 'náhodný posun průchodů nulou'], ['dlouhodobá stabilita', 'změna kmitočtu za čas delší než 1 s'], ['krátkodobá stabilita', 'změna kmitočtu za čas kratší než 1 s'], ['SFDR', 'odstup od nejvyšší rušivé složky'], ['THD', 'velikost vyšších harmonických'], ['střída', 'podíl impulzu na periodě'], ['doba náběhu', 'trvání hrany z 10 % na 90 %']]).slice(0, 4), 'Stabilita se dělí podle délky sledovaného času, hranice je 1 s.'));
+add('generatory', 0, 4, 'generatory-zdroj', () => {
+  let Us, Il, Rz; do { Us = pick([5, 9, 12, 15, 24]); Il = pick([0.5, 1, 1.5, 2]); Rz = pick([4, 5, 6, 8, 10, 15, 20, 30, 40]) } while (Math.abs(Us / Rz - Il) < 0.05);
+  const I0 = Us / Rz, cc = I0 > Il, I = cc ? Il : I0, U = I * Rz;
+  return TB(`Laboratorní zdroj je nastavený na ${Us} V s omezením proudu ${raw(Il)} A. Připojíš zátěž ${Rz} Ω. Co ukáže voltmetr a ampérmetr zdroje?`, ['Veličina', 'Údaj'], [['napětí [V]', { v: U, tol: U * 0.01 }], ['proud [A]', { v: I, tol: I * 0.015 }]],
+    al(`I &= \\frac{${Us}}{${Rz}} = ${tx(I0, 2)}\\unit{A}`, ...(cc ? [`U &= I_{max}\\cdot R_Z = ${txr(Il)}\\cdot${Rz} = ${tx(U, 1)}\\unit{V}`] : [])) + (cc ? 'Zátěž by odebírala víc, než dovolí omezení. Zdroj pracuje jako zdroj proudu.' : 'Proud je menší než omezení, zdroj drží nastavené napětí.'));
+});
+add('generatory', 0, 3, 'generatory-zdroj', () => chain('Který blok stabilizovaného zdroje chybí?', ['transformátor', 'usměrňovač', 'filtr', 'stabilizátor'], ['fázový detektor', 'D/A převodník', 'tvarovač', 'směšovač', 'oscilátor'], 'Transformátor zmenší napětí, usměrňovač ho usměrní, filtr vyhladí a stabilizátor udrží stálé.'));
+add('generatory', 0, 2, 'generatory-zdroj', () => {
+  const U = pick([5, 12, 15]), I = pick([1, 2, 4]), d = pick([8, 10, 20, 30, 40]), Ri = d / I;
+  return NU(`Zdroj s omezením proudu 5 A má naprázdno ${fmt(U, 3)} V, při odběru ${I} A ${fmt(U - d / 1000, 3)} V. Jaký je jeho vnitřní odpor?`, Ri, Ri * 0.02, 'mΩ', al(`R_i &= \\frac{\\Delta U}{\\Delta I} = \\frac{${tx(U, 3)} - ${tx(U - d / 1000, 3)}}{${I}} = ${tx(Ri / 1000, 4)}\\unit{Ω}`, `&= ${tx(Ri, 1)}\\unit{mΩ}`) + 'Omezení proudu se nepoužije, zdroj ho nedosáhl.');
+});
+add('generatory', 0, 2, 'generatory-nf', () => cls([['Colpittsův oscilátor', 'LC'], ['Hartleyův oscilátor', 'LC'], ['oscilátor s Wienovým členem', 'RC']], ['LC', 'RC', 'krystalový'], x => `Jakého typu je ${x}?`, p => `${p[0]}: ${p[1]}.`, { pm: 0 }));
+add('generatory', 0, 3, 'generatory-funkcni', () => {
+  const Rk = pick([1, 2.5, 5, 10, 20, 25, 50]), C = pick([1, 2, 5, 10, 20]), f = 1e3 / (4 * Rk * C);
+  return NU(`Analogový funkční generátor má integrátor s odporem ${raw(Rk)} kΩ a kapacitou ${C} nF. Překlápěcí úrovně komparátoru jsou stejné jako amplituda obdélníku 5 V. Jaký je kmitočet?`, f, f * 0.01, 'kHz', al(`T &= 4\\cdot R_1\\cdot C_1`, `&= 4\\cdot${txr(Rk)}\\cdot10^3\\cdot${C}\\cdot10^{-9} = ${txr(+(4 * Rk * C / 1000).toFixed(4))}\\unit{ms}`, `f &= \\frac{1}{T} = ${tx(f, 2)}\\unit{kHz}`) + 'Amplituda se zkrátí, na kmitočet nemá vliv.');
+});
+add('generatory', 0, 3, 'generatory-funkcni', () => MT('Na výstupu kterého bloku analogového funkčního generátoru je daný průběh?', [['obdélník', 'komparátor'], ['trojúhelník', 'integrátor'], ['sinus', 'tvarovač']], 'Komparátor přepíná mezi dvěma úrovněmi, integrátor z nich vytvoří přímky a tvarovač zaoblí trojúhelník.', ['výstupní dělič']));
+const DDSB = ['delta registr', 'fázový akumulátor', 'paměť průběhu', 'D/A převodník', 'dolní propust'];
+add('generatory', 0, 4, 'generatory-dds', () => chain('Který blok generátoru DDS chybí?', DDSB, ['fázový detektor', 'napětím řízený oscilátor', 'A/D převodník', 'směšovač', 'usměrňovač'], 'Akumulátor přičítá číslo z delta registru, výsledek je adresa do paměti, vzorek převede D/A převodník a schody vyhladí dolní propust.'));
+add('generatory', 0, 4, 'generatory-dds', () => {
+  const n = pick([24, 28, 32]), fr = pick([10, 20, 50, 100]), K = Math.round(2 ** n * (0.002 + 0.1 * Math.random())), f = K / 2 ** n * fr * 1000;
+  return NU(`Generátor DDS má ${n}bitový fázový akumulátor, 14bitový D/A převodník a hodiny ${fr} MHz. V delta registru je číslo ${th(K)}. Jaký je kmitočet výstupu?`, f, f * 0.005, 'kHz', al(`f_0 &= \\frac{\\Delta\\varphi}{2^n}\\cdot f_{ref}`, `&= \\frac{${txh(K)}}{2^{${n}}}\\cdot${fr}\\cdot10^6`, `&= ${tx(f, 1)}\\unit{kHz}`) + 'Počet bitů D/A převodníku ovlivní kvantizační šum, ne kmitočet.');
+});
+add('generatory', 0, 3, 'generatory-dds', () => {
+  const n = pick([20, 24, 28, 32]), fr = pick([10, 25, 50, 100, 200]), d = fr * 1e6 / 2 ** n, dd = Math.max(2, 2 - Math.floor(lg(d)));
+  return NU(`Generátor DDS má ${n}bitový fázový akumulátor, 12bitový D/A převodník a hodiny ${fr} MHz. Jaký je nejmenší krok ladění?`, d, d * 0.02, 'Hz', al(`\\Delta f &= \\frac{f_{ref}}{2^n} = \\frac{${fr}\\cdot10^6}{2^{${n}}} = ${tx(d, dd)}\\unit{Hz}`) + 'Rozhoduje počet bitů akumulátoru, ne převodníku.');
+});
+add('generatory', 0, 3, 'generatory-dds', () => {
+  const n = pick([16, 20, 24]), fr = pick([10, 20, 50, 100]), f = pick([0.1, 0.2, 0.5, 1, 2]), K = f / fr * 2 ** n;
+  return NU(`Generátor DDS má ${n}bitový fázový akumulátor a hodiny ${fr} MHz. Jaké číslo zapíšeš do delta registru pro kmitočet ${raw(f)} MHz?`, K, Math.max(1, K * 0.005), '', al(`\\Delta\\varphi &= \\frac{f_0}{f_{ref}}\\cdot2^n = \\frac{${txr(f)}}{${fr}}\\cdot2^{${n}}`, `&\\doteq ${txh(K)}`) + 'Registr obsahuje celé číslo, výsledek se zaokrouhlí.');
+});
+add('generatory', 0, 2, 'generatory-dds', () => {
+  const s = pick([4, 5, 8, 10, 20, 25, 50]), f = pick([0.5, 1, 2, 4]), fr = s * f;
+  return NU(`Generátor DDS s hodinami ${raw(fr)} MHz a 32bitovým akumulátorem vytváří sinus ${raw(f)} MHz. Z kolika vzorků se skládá jedna perioda na výstupu D/A převodníku?`, s, 0.05, '', al(`\\frac{f_{ref}}{f_0} &= \\frac{${txr(fr)}}{${txr(f)}} = ${s}`) + 'V každém taktu hodin vznikne jeden vzorek. Podle vzorkovacího teorému musí být na periodu víc než dva.');
+});
+add('generatory', 0, 2, 'generatory-dds', () => OR('Seřaď, co se v generátoru DDS stane po jednom taktu hodin.', ['k fázi se přičte hodnota delta registru', 'fáze se použije jako adresa paměti', 'z paměti se přečte vzorek', 'vzorek převede D/A převodník na napětí', 'dolní propust vyhladí schody'], 'Fáze určuje místo v periodě, paměť k němu dá hodnotu průběhu.'));
+add('generatory', 0, 4, 'generatory-pll', () => {
+  const B = ['fázový detektor', 'dolní propust', 'VCO', 'dělič N'], i = R(4), b = B.map((x, j) => j === i ? '<b>?</b>' : x);
+  return S(`Který blok fázového závěsu chybí? f<sub>ref</sub> → ${b[0]} → ${b[1]} → ${b[2]} → f<sub>out</sub>, zpětná vazba z výstupu: ${b[3]} → druhý vstup prvního bloku.`, B[i], ['fázový akumulátor', 'paměť průběhu', 'D/A převodník', 'usměrňovač', 'komparátor'], 'Detektor porovná fázi, propust vyhladí jeho napětí a to řídí oscilátor. Dělič N vrací vydělený kmitočet k porovnání.');
+});
+add('generatory', 0, 4, 'generatory-pll', () => {
+  const fr = pick([5, 10, 20]), Mx = pick([10, 20, 50, 100, 200]), N = 105 + R(900), f = N / Mx * fr;
+  return NU(`Fázový závěs má referenční kmitočet ${fr} MHz, dělič referenčního kmitočtu M = ${Mx} a dělič ve zpětné vazbě N = ${N}. Jaký je výstupní kmitočet v ustáleném stavu?`, f, f * 0.003, 'MHz', al(`f_{out} &= \\frac{N}{M}\\cdot f_{ref} = \\frac{${N}}{${Mx}}\\cdot${fr} = ${tx(f, 2)}\\unit{MHz}`));
+});
+add('generatory', 0, 3, 'generatory-pll', () => {
+  const [fr, Mx] = pick([[10, 100], [10, 50], [10, 200], [20, 100], [5, 100], [1, 10]]), k = fr / Mx, N = 200 + R(1800), f = +(N * k).toFixed(3);
+  return TB(`Fázový závěs s referenčním kmitočtem ${fr} MHz a děličem M = ${Mx} má dát ${raw(f)} MHz.`, ['Veličina', 'Hodnota'], [['nejmenší krok ladění [kHz]', { v: k * 1000, tol: k * 5 }], ['dělič N [-]', { v: N, tol: 0.5 }]], al(`\\frac{f_{ref}}{M} &= \\frac{${fr}}{${Mx}} = ${txr(k)}\\unit{MHz}`, `N &= \\frac{${txr(f)}}{${txr(k)}} = ${N}`));
+});
+add('generatory', 0, 4, 'generatory-srovnani', () => cls([['velmi jemný krok ladění', 'DDS'], ['okamžité přeladění', 'DDS'], ['libovolný tvar signálu', 'DDS'], ['paměť s jednou periodou průběhu', 'DDS'], ['rušivé složky od D/A převodníku', 'DDS'], ['fázový akumulátor', 'DDS'], ['kmitočty až desítky GHz', 'PLL'], ['zpětnovazební smyčka', 'PLL'], ['napětím řízený oscilátor', 'PLL'], ['pomalejší přeladění', 'PLL'], ['vyšší fázový šum', 'PLL'], ['výstup jen podle tvaru oscilátoru', 'PLL']], ['DDS', 'PLL'], x => `Která syntéza kmitočtu se vyznačuje touto vlastností: ${x}?`, p => `${p[0]}: ${p[1]}. DDS počítá vzorky, PLL dolaďuje oscilátor smyčkou.`, { pm: 0 }));
+add('generatory', 0, 3, 'generatory-srovnani', () => M('Co platí pro přímou číslicovou syntézu DDS?', ['přelaďuje bez skoku fáze', 'přesnost kmitočtu určuje referenční oscilátor', 'nejvyšší kmitočet omezuje vzorkovací teorém', 'umí vytvořit libovolný tvar', 'krok ladění závisí na počtu bitů akumulátoru'], ['potřebuje napětím řízený oscilátor', 'obsahuje fázový detektor', 'dosahuje desítek GHz', 'po změně kmitočtu se dlouho ustaluje', 'pracuje bez D/A převodníku'], 'Oscilátor řízený napětím, fázový detektor a dlouhé ustalování patří k PLL.', { n: 5 }));
+add('generatory', 0, 2, 'generatory-syntezatory', () => MT('Přiřaď druh syntézy k tomu, čím kmitočet vytváří.', [['přímá analogová', 'násobiče, děliče a filtry'], ['přímá číslicová', 'paměť vzorků a D/A převodník'], ['nepřímá', 'oscilátor ve zpětnovazební smyčce']], 'Všechny odvozují kmitočet od přesného krystalového oscilátoru.', ['usměrňovač a stabilizátor']));
+add('generatory', 0, 3, 'generatory-arbitrary', () => {
+  const N = pick([200, 500, 1000, 2000, 4000]), fs = pick([0.1, 0.5, 1, 2, 10]), b = pick([12, 14, 16]), f = fs * 1000 / N;
+  return NU(`Arbitrary generátor má v paměti jednu periodu průběhu, ${th(N)} vzorků po ${b} bitech. Čte je všechny postupně rychlostí ${raw(fs)} MSa/s. Jaký je kmitočet průběhu?`, f, f * 0.01, 'kHz', al(`f &= \\frac{f_s}{N} = \\frac{${txr(fs)}\\cdot10^6}{${txh(N)}} = ${txr(+f.toFixed(4))}\\unit{kHz}`) + 'Počet bitů určuje jemnost napětí, ne kmitočet.');
+});
+add('generatory', 0, 2, 'generatory-arbitrary', () => M('Jak může uživatel zadat průběh do arbitrary generátoru?', ['bod po bodu na přístroji', 'výběrem z průběhů od výrobce', 'nahráním souboru se vzorky'], ['změnou dělicího poměru N', 'výměnou krystalu', 'nastavením omezení proudu', 'změnou odporu zátěže'], 'Průběh je uložený v paměti vzorků, ta se plní ručně, z knihovny výrobce nebo ze souboru.', { n: 5 }));
+add('generatory', 0, 3, 'generatory-druhy', () => cls([['napodobení signálu EKG', 'arbitrary generátor'], ['záznam skutečného rušení přehrávaný do obvodu', 'arbitrary generátor'], ['zkouška číslicového obvodu impulzy s nastavitelnou šířkou', 'pulzní generátor'], ['impulz s nastavitelným zpožděním po spuštění', 'pulzní generátor'], ['buzení obvodu všemi kmitočty najednou', 'šumový generátor'], ['naprogramovaná posloupnost na 16 výstupech sběrnice', 'generátor slov'], ['zkouška paralelní sběrnice kódy', 'generátor slov']], ['arbitrary generátor', 'pulzní generátor', 'šumový generátor', 'generátor slov'], x => `Který generátor je pro tento úkol určený: ${x}?`, p => `${p[0]}: ${p[1]}.`));
+add('generatory', 0, 2, 'generatory-pulzni', () => {
+  const a = pick([0.5, 1, 1.5, 2]), w = pick([3, 4, 5]), tr = 0.8 * a;
+  return TB(`Lichoběžníkový impulz roste lineárně z 0 na plnou výšku ${raw(a)} µs, na ní zůstane ${w} µs a ${raw(a)} µs lineárně klesá. Urči jeho parametry.`, ['Parametr', 'Hodnota [µs]'], [['doba náběhu', { v: tr, tol: tr * 0.02 }], ['šířka impulzu', { v: w + a, tol: 0.03 }]], al(`t_r &= (0{,}9 - 0{,}1)\\cdot${txr(a)} = ${txr(+tr.toFixed(2))}\\unit{µs}`, `t_w &= ${w} + 2\\cdot\\frac{${txr(a)}}{2} = ${txr(w + a)}\\unit{µs}`) + 'Náběh se měří mezi 10 % a 90 %, šířka v polovině výšky.');
+});
+add('generatory', 0, 2, 'generatory-pulzni', () => chain('Který blok pulzního generátoru chybí?', ['zdroj spouštěcích impulzů', 'obvod zpoždění', 'obvod šířky impulzu', 'zesilovač'], ['fázový detektor', 'paměť průběhu', 'usměrňovač', 'směšovač', 'A/D převodník'], 'Konec zpoždění spustí obvod, který určí šířku impulzu.'));
+add('generatory', 0, 2, 'generatory-sum', () => MT('Přiřaď zdroj šumu k principu.', [['tepelný', 'pohyb nábojů v rezistoru'], ['diodový', 'výstřelový jev'], ['výbojkový', 'výboj v plynu'], ['číslicový', 'výpočet pseudonáhodných čísel']], 'První tři jsou analogové a skutečně náhodné, číslicový šum se po čase opakuje.'));
+add('generatory', 0, 3, 'generatory-registr', () => {
+  const s = 1 + R(15), b = bin(s, 4), nx = (+b[2] ^ +b[3]) + b.slice(0, 3), all = [nx, (1 - nx[0]) + b.slice(0, 3), b.slice(1) + (+b[2] ^ +b[3]), b.slice(1) + b[0], b[3] + b.slice(0, 3), ...['0110', '1001', '1100', '0011', '1010']];
+  return S(`Čtyřbitový registr se posouvá doprava, na první místo přichází součet modulo 2 třetího a čtvrtého bitu. Stav Q<sub>1</sub>Q<sub>2</sub>Q<sub>3</sub>Q<sub>4</sub> je ${b}. Jaký bude po jednom taktu?`, nx, all.slice(1).filter(x => x !== nx), `Zpětná vazba: ${b[2]} + ${b[3]} → ${nx[0]}. První tři bity ${b.slice(0, 3)} se posunou doprava, výsledek je ${nx}.`);
+});
+add('generatory', 0, 2, 'generatory-registr', () => {
+  const n = 3 + R(8);
+  return NU(`Generátor pseudonáhodného binárního šumu má ${n}stupňový posuvný registr se zpětnou vazbou nastavenou na nejdelší posloupnost. Po kolika taktech se začne opakovat?`, 2 ** n - 1, 0.5, 'taktů', al(`2^n - 1 &= 2^{${n}} - 1 = ${txh(2 ** n - 1)}`) + 'Stav samých nul se nepoužívá, registr by v něm zůstal.');
+});
+add('generatory', 0, 3, 'generatory', () => tfPool([
+  ['Napětí na displeji generátoru platí pro zátěž 50 Ω.', true, 'Na jiné zátěži se mění podle děliče s výstupní impedancí.'],
+  ['Generátor nastavený na 1 V dá do zátěže 1 MΩ přibližně 0,5 V.', false, 'Dá přibližně 2 V, na výstupní impedanci nevzniká úbytek.'],
+  ['Laboratorní zdroj při omezení proudu sníží výstupní napětí.', true, 'Napětí klesne tak, aby zátěží tekl nastavený proud.'],
+  ['Krystalový oscilátor lze plynule přelaďovat v širokém rozsahu.', false, 'Je stabilní, ale nepřeladitelný. Proto se používá syntéza.'],
+  ['V generátoru DDS se kmitočet mění přepsáním čísla v delta registru.', true, 'Hodinový kmitočet zůstává stálý.'],
+  ['Větší číslo v delta registru dá víc vzorků na periodu.', false, 'Kroky pamětí jsou delší, vzorků na periodu je méně.'],
+  ['V ustáleném stavu PLL mají oba vstupy fázového detektoru stejný kmitočet.', true, 'Proto je výstup N-krát vyšší než porovnávaný kmitočet.'],
+  ['Synchronní binární šum mění hodnotu jen v taktu hodin.', true, 'Asynchronní se může změnit kdykoli.'],
+  ['Pseudonáhodný šum z posuvného registru se nikdy neopakuje.', false, 'Opakuje se nejpozději po 2<sup>n</sup> − 1 taktech.'],
+  ['Tvarovač ve funkčním generátoru vytváří z trojúhelníku sinus.', true, 'Trojúhelník vzniká v integrátoru, obdélník v komparátoru.']
+]));
 }

@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost', generatory: 'Zdroje a generátory' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -113,7 +113,17 @@ Studovna.guide = {
     ['impedance', 0, "Jak pracuje LCR metr?", "Budí součástku sinusovým signálem, změří napětí, proud a fázi a z nich vypočítá L, C, R, Q a D."],
     ['vzajemna', 0, "Jak se vzájemná indukčnost změří přímo?", "\\( M = U_2/(2\\pi f I_1) \\), proud první cívkou a napětí na druhé."],
     ['vzajemna', 0, "Jak pracuje diferenční metoda?", "Dvě sériová zapojení, toky se sčítají a odečítají: \\( M = (L_a - L_b)/4 \\)."],
-    ['vzajemna', 0, "Která tři měření potřebuje metoda naprázdno a nakrátko?", "\\( L_1 \\) a \\( L_2 \\) při rozpojené druhé cívce, \\( L_{1k} \\) při zkratované. \\( M^2 = L_2(L_1 - L_{1k}) \\)."]
+    ['vzajemna', 0, "Která tři měření potřebuje metoda naprázdno a nakrátko?", "\\( L_1 \\) a \\( L_2 \\) při rozpojené druhé cívce, \\( L_{1k} \\) při zkratované. \\( M^2 = L_2(L_1 - L_{1k}) \\)."],
+    ['generatory', 0, "Proč osciloskop s 1 MΩ ukáže dvojnásobek nastaveného napětí?", "Displej generátoru počítá se zátěží 50 Ω, která tvoří s výstupní impedancí dělič 1 : 2. Velká zátěž napětí nezmenší."],
+    ['generatory', 0, "Z jakých bloků se skládá stabilizovaný zdroj?", "Transformátor, usměrňovač, filtr, stabilizátor."],
+    ['generatory', 0, "Co udělá laboratorní zdroj při překročení nastaveného proudu?", "Přejde do režimu zdroje proudu: sníží napětí tak, aby tekl jen nastavený proud."],
+    ['generatory', 0, "Jak vznikají průběhy v analogovém funkčním generátoru?", "Komparátor dává obdélník, integrátor z něj trojúhelník a tvarovač z trojúhelníku sinus."],
+    ['generatory', 0, "Z jakých bloků se skládá generátor DDS?", "Delta registr, fázový akumulátor, paměť průběhu, D/A převodník, dolní propust."],
+    ['generatory', 0, "Jaký je kmitočet a krok ladění DDS?", "\\( f_0 = \\Delta\\varphi\\cdot f_{ref}/2^n \\), krok \\( \\Delta f = f_{ref}/2^n \\)."],
+    ['generatory', 0, "Jak pracuje fázový závěs?", "Fázový detektor porovná referenční a vydělený výstupní kmitočet, přes dolní propust řídí VCO. Po ustálení \\( f_{out} = N\\cdot f_{ref}/M \\)."],
+    ['generatory', 0, "Kdy DDS a kdy PLL?", "DDS pro libovolný tvar, jemné ladění a rychlé přeladění do stovek MHz. PLL pro kmitočty až desítky GHz."],
+    ['generatory', 0, "Co je arbitrary generátor?", "Generátor, který čte z paměti průběh zadaný uživatelem."],
+    ['generatory', 0, "Jak vzniká pseudonáhodný binární šum?", "Posuvným registrem, na jehož vstup se vrací součet modulo 2 vybraných bitů. Opakuje se nejpozději po \\( 2^n - 1 \\) taktech."]
   ]
 };
 
@@ -601,4 +611,100 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
 }
 
 
+
+/* generator output: 2 V set on the display, 50 Ω output resistance */
+{ const c = $('#gzCtl');
+  if (c) {
+    const u = r => 4 * r / (r + 50);
+    const draw = () => {
+      S.plot($('#gzPlot'), { h: 250, legend: true, tip: false, x: { label: 'R_Z [Ω]', min: 0, max: 500, step: 50 }, y: { label: 'U_2 [V]', min: 0, max: 4, step: 1 }, series: [{ data: S.linspace(0, 500, 251).map(r => [r, u(r)]), c: 1, label: 'skutečné napětí' }, { data: [[0, 2], [500, 2]], c: 2, dash: 'dash', label: 'nastavené napětí' }], marks: [{ x: v.r, y: u(v.r), shape: 'dot', c: 1 }] });
+      $('#gzOut').innerHTML = `R<sub>Z</sub> = ${nv(v.r, 0, { w: 3 })} Ω, U<sub>2</sub> = ${nv(u(v.r), 2)} V, rozdíl proti nastavení ${nv((u(v.r) / 2 - 1) * 100, 0, { sign: true, w: 3 })} %`;
+    };
+    const v = S.ui.controls(c, [{ id: 'r', label: 'Odpor zátěže', min: 10, max: 500, step: 5, value: 200, unit: 'Ω' }], draw);
+    draw();
+  }
+}
+
+/* bench supply: 12 V with current limit */
+{ const c = $('#vaCtl');
+  if (c) {
+    const draw = () => {
+      const cc = 12 / v.r > v.i, I = cc ? v.i : 12 / v.r, U = I * v.r, e = Math.min(2.5, 14 / v.r);
+      S.plot($('#vaPlot'), { h: 260, legend: true, tip: false, x: { label: 'I [A]', min: 0, max: 2.5, step: 0.5 }, y: { label: 'U [V]', min: 0, max: 14, step: 2 }, series: [{ data: [[0, 12], [v.i, 12], [v.i, 0]], c: 1, label: 'zdroj' }, { data: [[0, 0], [e, e * v.r]], c: 2, dash: 'dash', label: 'zátěž' }], marks: [{ x: I, y: U, shape: 'dot', c: 4 }] });
+      $('#vaOut').innerHTML = `U = ${nv(U, 2, { w: 5 })} V, I = ${nv(I, 2)} A, pracuje jako <b class="nv">${cc ? 'zdroj proudu' : 'zdroj napětí'}</b>`;
+    };
+    const v = S.ui.controls(c, [{ id: 'r', label: 'Odpor zátěže', min: 2, max: 50, step: 0.5, value: 20, unit: 'Ω' }, { id: 'i', label: 'Omezení proudu', min: 0.3, max: 2, step: 0.1, value: 1, unit: 'A' }], draw);
+    draw();
+  }
+}
+
+/* analog function generator: comparator ±5 V, integrator with C = 10 nF, thresholds ±5 V → T = 4RC */
+{ const c = $('#fgCtl');
+  if (c) {
+    const draw = () => {
+      const T = 4 * v.r * 0.01, sq = [], tr = [];
+      for (let k = 0; k * T / 2 < 2; k++) {
+        const a = k * T / 2, b = a + T / 2, s = k % 2 ? -1 : 1, e = Math.min(b, 2);
+        sq.push([a, 5 * s], [e, 5 * s]);
+        tr.push([a, 5 * s], [e, 5 * s * (1 - 4 * (e - a) / T)]);
+      }
+      S.plot($('#fgPlot'), { h: 250, legend: true, tip: false, x: { label: 't [ms]', min: 0, max: 2, step: 0.5 }, y: { label: 'u [V]', min: -6, max: 6, step: 2 }, series: [{ data: sq, c: 2, label: 'komparátor' }, { data: tr, c: 1, label: 'integrátor' }] });
+      $('#fgOut').innerHTML = `Perioda ${nv(T, 2)} ms, kmitočet ${nv(1 / T, 2)} kHz`;
+    };
+    const v = S.ui.controls(c, [{ id: 'r', label: 'Odpor R₁', min: 5, max: 50, step: 0.5, value: 20, unit: 'kΩ' }], draw);
+    draw();
+  }
+}
+
+/* DDS: 5-bit phase accumulator, clock 3.2 MHz */
+{ const c = $('#ddCtl');
+  if (c) {
+    const draw = () => {
+      const K = v.k, X = Array.from({ length: 33 }, (_, i) => i), x = { min: 0, max: 32, step: 4 }, sin = p => Math.sin(2 * Math.PI * p / 32);
+      S.plot($('#ddA'), { h: 190, tip: false, left: 62, x, y: { label: 'akumulátor [-]', min: 0, max: 32, step: 8 }, series: [{ data: X.map(i => [i, K * i % 32]), c: 2, step: true }] });
+      S.plot($('#ddB'), { h: 230, tip: false, left: 62, legend: true, x: { ...x, label: 'takt [-]' }, y: { label: 'u [-]', min: -1.2, max: 1.2, step: 0.4 }, series: [{ data: X.map(i => [i, sin(K * i)]), c: 1, step: true, label: 'D/A převodník' }, { data: S.linspace(0, 32, 641).map(t => [t, sin(K * (t - 0.5))]), c: 3, dash: 'dash', label: 'za dolní propustí' }] });
+      $('#ddOut').innerHTML = `Δφ = ${nv(K, 0, { w: 2 })}, vzorků na periodu ${nv(32 / K, 1, { w: 4 })}, f<sub>0</sub> = ${nv(K / 10, 1)} MHz`;
+    };
+    const v = S.ui.controls(c, [{ id: 'k', label: 'Δφ v delta registru', min: 1, max: 12, step: 1, value: 2, int: true }], draw);
+    draw();
+  }
+}
+
+/* PLL: second-order response of the output frequency to a change of N (damping 0.6) */
+{ const c = $('#plCtl');
+  if (c) {
+    const z = 0.6, w = 0.06, wd = w * Math.sqrt(1 - z * z), h = t => t < 0 ? 0 : 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t));
+    const draw = () => {
+      S.plot($('#plPlot'), { h: 260, legend: true, tip: false, x: { label: 't [µs]', min: 0, max: 200, step: 20 }, y: { label: 'f_{out} [MHz]', min: 0, max: 25, step: 5 }, series: [{ data: [[0, 10], [20, 10], [20, v.n], [200, v.n]], c: 2, dash: 'dash', label: 'požadovaný kmitočet' }, { data: S.linspace(0, 200, 401).map(t => [t, 10 + (v.n - 10) * h(t - 20)]), c: 1, label: 'výstup VCO' }] });
+      $('#plOut').innerHTML = `Po ustálení f<sub>out</sub> = ${nv(v.n, 0, { w: 2 })} MHz, za děličem N ${nv(1, 0)} MHz`;
+    };
+    const v = S.ui.controls(c, [{ id: 'n', label: 'Dělič N', min: 5, max: 20, step: 1, value: 16, int: true }], draw);
+    draw();
+  }
+}
+
+/* pulse generator: trigger → delay → width; trapezoidal pulse with its times */
+{ const el = $('#puW');
+  if (el) S.wave(el, { labelW: 110, cell: 30, alt: 'Pulzní generátor: spouštěcí impulz spustí zpoždění, jeho konec spustí výstupní impulz', signals: [{ name: 'spuštění', d: '010000001000' }, { name: 'zpoždění', d: '011000001100', c: 2 }, { name: 'výstup', d: '000111000011', c: 3 }] });
+  const p = $('#puPlot');
+  if (p) S.plot(p, { h: 260, tip: false, x: { label: 't [µs]', min: 0, max: 8, step: 1 }, y: { label: 'u [V]', min: 0, max: 6, step: 1 },
+    series: [{ data: [[0, 0], [1, 0], [2, 5], [5, 5], [6.5, 0], [8, 0]], c: 1 }, { data: [[1.1, 0.5], [1.9, 0.5]], c: 2 }, { data: [[5.15, 0.5], [6.35, 0.5]], c: 2 }, { data: [[1.9, 0.5], [1.9, 4.5]], c: 2, dash: 'dot' }, { data: [[5.15, 0.5], [5.15, 4.5]], c: 2, dash: 'dot' }, { data: [[1.5, 2.5], [5.75, 2.5]], c: 3 }],
+    marks: [{ x: 1.1, y: 0.5, shape: 'dot', c: 2 }, { x: 1.9, y: 4.5, shape: 'dot', c: 2 }, { x: 5.15, y: 4.5, shape: 'dot', c: 2 }, { x: 6.35, y: 0.5, shape: 'dot', c: 2 }],
+    notes: [{ x: 1.1, y: 1, text: 'náběh', c: 2, anchor: 'end', dx: -8 }, { x: 6.5, y: 1, text: 'sestup', c: 2, anchor: 'start', dx: 8 }, { x: 3.6, y: 2.8, text: 'šířka', c: 3, anchor: 'middle' }] });
+}
+
+/* 4-bit shift register, feedback Q3 xor Q4 */
+{ const c = $('#lrCtl');
+  if (c) {
+    const st = [[1, 0, 0, 0]];
+    for (let i = 0; i < 18; i++) { const q = st[i]; st.push([q[2] ^ q[3], q[0], q[1], q[2]]); }
+    const draw = () => {
+      const q = st[v.k];
+      S.wave($('#lrW'), { labelW: 80, cell: 26, tick: 'takt', every: 3, alt: 'Výstup posuvného registru po taktech', signals: [{ name: 'výstup', d: st.map((s, i) => i <= v.k ? s[3] : ' ').join('') }], marks: [{ at: 15, label: 'opakování' }] });
+      $('#lrOut').innerHTML = `Stav Q<sub>1</sub>Q<sub>2</sub>Q<sub>3</sub>Q<sub>4</sub> = <b class="nv">${q.join('')}</b>, součet mod 2: ${nv(q[2], 0)} + ${nv(q[3], 0)} → ${nv(q[2] ^ q[3], 0)}, další stav <b class="nv">${st[v.k + 1].join('')}</b>`;
+    };
+    const v = S.ui.controls(c, [{ id: 'k', label: 'Takt', min: 0, max: 17, step: 1, value: 3, int: true }], draw);
+    draw();
+  }
+}
 }

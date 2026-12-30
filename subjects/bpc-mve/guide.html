@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a>, <a href="#trifazovy-vykon">Trojfázový výkon</a>, <a href="#odpor">Měření odporu</a>, <a href="#impedance">Impedance</a> a <a href="#vzajemna-indukcnost">Vzájemná indukčnost</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a>, <a href="#trifazovy-vykon">Trojfázový výkon</a>, <a href="#odpor">Měření odporu</a>, <a href="#impedance">Impedance</a>, <a href="#vzajemna-indukcnost">Vzájemná indukčnost</a> a <a href="#generatory">Zdroje a generátory</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#odpor">Měření odporu</a><a href="#impedance">Impedance</a><a href="#vzajemna-indukcnost">Vzájemná indukčnost</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#odpor">Měření odporu</a><a href="#impedance">Impedance</a><a href="#vzajemna-indukcnost">Vzájemná indukčnost</a><a href="#generatory">Zdroje a generátory</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -1974,6 +1974,218 @@
 <li>Diferenčně: \( M = (L_a - L_b)/4 \).</li>
 <li>Naprázdno a nakrátko: \( M^2 = L_2(L_1 - L_{1k}) \).</li>
 <li>Kontrola výsledku: \( M \) nesmí být větší než \( \sqrt{L_1 L_2} \).</li>
+</ul>
+</div>
+</section>
+
+
+<!-- ===================== 19. GENERÁTORY ===================== -->
+<section id="generatory" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 11 (zdroje stejnosměrného napětí, generátory signálů). Příklady a ukázky vlastní, doplněn vztah pro kmitočet funkčního generátoru, výpočet napětí na jiné zátěži a posloupnost čtyřbitového registru.</span></div>
+<h2>Generátor dodá signál, jehož tvar, velikost a kmitočet přesně známe</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Obvod se zkouší tak, že se na vstup přivede známý signál a měří se odezva. Současné generátory odvozují kmitočet od jednoho přesného krystalového oscilátoru, a to dvěma způsoby.
+<dl><dt>DDS</dt><dd>Čte vzorky průběhu z paměti a převádí je na napětí. Libovolný tvar, okamžité přeladění.</dd>
+<dt>PLL</dt><dd>Smyčka udržuje oscilátor na násobku přesného kmitočtu. Rozsah do desítek GHz.</dd></dl></div>
+
+<h3 id="generatory-druhy">Druhy zdrojů a generátorů</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Druh</th><th>Výstup</th><th>Použití</th></tr></thead><tbody>
+<tr><td><b>zdroj stejnosměrného napětí</b></td><td>nastavitelné napětí s omezením proudu</td><td>napájení obvodů</td></tr>
+<tr><td><b>nízkofrekvenční generátor</b></td><td>sinus s malým zkreslením, jednotky Hz až jednotky MHz</td><td>dnes málo používaný</td></tr>
+<tr><td><b>funkční generátor</b></td><td>sinus, trojúhelník, pila, obdélník</td><td>běžná měření</td></tr>
+<tr><td><b>generátor programovatelného průběhu</b> (arbitrary)</td><td>libovolný průběh zadaný uživatelem</td><td>napodobení skutečných signálů, například EKG nebo rušení</td></tr>
+<tr><td><b>pulzní generátor</b></td><td>impulzy s nastavitelnou šířkou a hranami</td><td>zkoušení číslicových obvodů</td></tr>
+<tr><td><b>šumový generátor</b></td><td>náhodné napětí</td><td>kmitočtové charakteristiky</td></tr>
+</tbody></table></div>
+
+<h3 id="generatory-vystup">Nastavené napětí platí jen pro zátěž 50 Ω</h3>
+<p>Generátor má <b>výstupní impedanci</b> 50 Ω. Se zátěží tvoří dělič napětí:</p>
+<svg class="sch" viewBox="0 0 330 200" style="width:100%;max-width:396px" role="img" aria-label="Generátor s vnitřním napětím U0 a výstupní impedancí 50 ohmů připojený k zátěži"><rect x="18" y="8" width="142" height="184" rx="4" fill="none" stroke="var(--mut)" stroke-dasharray="5 4"/><path class="sch-w" d="M50 80V40H85M125 40H270V80M270 120V160H50V120M205 58V136"/><g class="sch-n"><path d="M205 144L200 133H210Z"/></g><use href="#sch-acsrc" x="50" y="80"/><use href="#sch-res" class="hot" x="85" y="40" transform="rotate(-90 85 40)"/><use href="#sch-res" x="270" y="80"/><use href="#sch-term" x="180" y="40"/><use href="#sch-term" x="180" y="160"/><text x="105" y="26" text-anchor="middle">50 Ω</text><text x="74" y="105">U<tspan dy="3" font-size="11">0</tspan></text><text x="214" y="105">U<tspan dy="3" font-size="11">2</tspan></text><text x="284" y="105">R<tspan dy="3" font-size="11">Z</tspan></text><text x="89" y="183" text-anchor="middle">generátor</text></svg>
+\[ U_2 = U_0\cdot\frac{R_Z}{R_Z + 50} \qquad U_0 = 2\cdot U_{nast} \]
+<p>\( U_{nast} \) je napětí nastavené na displeji a \( R_Z \) odpor zátěže v ohmech. Displej počítá se zátěží 50 Ω, na které zůstane právě polovina napětí \( U_0 \).</p>
+<div class="box example"><p>Na generátoru je nastaveno \( U_{nast} = 2\unit{V} \), tedy \( U_0 = 4\unit{V} \).</p>
+<ol class="steps">
+<li>Osciloskop se vstupem 50 Ω:
+\[ U_2 = 4\cdot\frac{50}{50 + 50} = 2\unit{V} \]</li>
+<li>Osciloskop se vstupem 1 MΩ:
+\[ U_2 = 4\cdot\frac{10^6}{10^6 + 50} \doteq 4\unit{V} \]</li>
+</ol>
+<p>Osciloskop s velkým vstupním odporem ukáže <b>dvojnásobek</b> nastavené hodnoty. Generátor není vadný.</p></div>
+<div class="card"><h4>Interaktivně: vliv zátěže</h4>
+<p>Na generátoru je nastaveno 2 V. Měň odpor zátěže a sleduj, kdy skutečné napětí souhlasí s nastaveným.</p>
+<div id="gzCtl"></div><div id="gzPlot"></div><p class="out" id="gzOut" aria-live="polite"></p></div>
+
+<h3 id="generatory-parametry">Parametry popisují, jak se signál liší od ideálního</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Parametr</th><th>Význam</th></tr></thead><tbody>
+<tr><td><b>kmitočtový rozsah, výstupní napětí</b></td><td>meze, ve kterých lze signál nastavit</td></tr>
+<tr><td><b>kolísání amplitudy</b></td><td>změna amplitudy při přelaďování, obvykle 1 %</td></tr>
+<tr><td><b>stabilita kmitočtu</b></td><td>největší relativní změna kmitočtu za daný čas: dlouhodobá nad 1 s, krátkodobá pod 1 s</td></tr>
+<tr><td><b>fázový šum</b> (jitter)</td><td>náhodný posun průchodů signálu nulou, způsobuje ho šum v oscilátoru</td></tr>
+<tr><td><b>harmonické zkreslení</b></td><td>sinus: velikost vyšších harmonických, udává se jako <a href="#spektrum-zkresleni">THD</a></td></tr>
+<tr><td><b>SFDR</b></td><td>sinus: odstup základní harmonické od nejvyšší rušivé složky ve spektru</td></tr>
+<tr><td><b>linearita</b></td><td>trojúhelník: největší odchylka od přímky \( \Delta U \) vůči amplitudě \( U_m \)</td></tr>
+<tr><td><b>doba náběhu a sestupu, střída</b></td><td>obdélník: strmost hran a podíl impulzu na periodě</td></tr>
+</tbody></table></div>
+<p>Stabilita a linearita se počítají jako poměr:</p>
+\[ \delta_f = \frac{\Delta f}{f} \qquad NL = \frac{\Delta U}{U_m}\cdot100\ [\%] \]
+<div class="box example"><p>Generátor se stabilitou \( \delta_f = 2\cdot10^{-6} \) je nastavený na 10 MHz. Kmitočet se může změnit nejvýš o</p>
+\[ \Delta f = \delta_f\cdot f = 2\cdot10^{-6}\cdot10\cdot10^6 = 20\unit{Hz} \]</div>
+
+<h3 id="generatory-zdroj">Stejnosměrný zdroj drží napětí, nebo omezí proud</h3>
+<div class="dg-wide" data-blocks='{"w":880,"h":110,"alt":"Stabilizovaný zdroj: transformátor, usměrňovač, filtr, stabilizátor","nodes":{"x":{"x":16,"y":62,"t":"io","label":"230 V"},"t":{"x":155,"y":62,"label":"transformátor"},"u":{"x":345,"y":62,"label":"usměrňovač"},"f":{"x":535,"y":62,"label":"filtr"},"s":{"x":725,"y":62,"label":"stabilizátor","hot":true},"y":{"x":864,"y":62,"t":"io","label":"U","side":"right"}},"edges":[["x","t"],["t","u"],["u","f"],["f","s"],["s","y"]]}'></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Blok</th><th>Co dělá</th></tr></thead><tbody>
+<tr><td><b>transformátor</b></td><td>zmenší síťové napětí a galvanicky oddělí výstup od sítě</td></tr>
+<tr><td><b>usměrňovač</b></td><td>ze střídavého napětí vytvoří napětí jedné polarity</td></tr>
+<tr><td><b>filtr</b></td><td>vyhladí zvlnění usměrněného napětí</td></tr>
+<tr><td><b>stabilizátor</b></td><td>udrží stálé napětí při změnách sítě i odběru</td></tr>
+</tbody></table></div>
+<p>Takový zdroj má účinnost jen desítky procent. Laboratorní zdroj pracuje ve dvou režimech:</p>
+<ul>
+<li><b>Zdroj napětí:</b> odběr je menší než nastavené omezení, na výstupu je nastavené napětí.</li>
+<li><b>Zdroj proudu:</b> zátěž by odebírala víc, zdroj proto sníží napětí tak, aby tekl jen omezený proud.</li>
+</ul>
+<div class="card"><h4>Interaktivně: napětí, nebo proud?</h4>
+<p>Napětí je nastavené na 12 V. Pracovní bod leží tam, kde přímka zátěže protne charakteristiku zdroje. Zmenšuj odpor zátěže, až zdroj přejde do omezení proudu.</p>
+<div id="vaCtl"></div><div id="vaPlot"></div><p class="out" id="vaOut" aria-live="polite"></p></div>
+<p>Hlavní parametry jsou největší napětí a proud, činitel stabilizace, vnitřní odpor a zbytkové střídavé napětí. <b>Vnitřní odpor</b> udává, o kolik napětí klesne při větším odběru:</p>
+\[ R_i = \frac{\Delta U}{\Delta I} \]
+<div class="box example"><p>Bez zátěže je na výstupu 12,000 V, při odběru 2 A 11,980 V:</p>
+\[ R_i = \frac{12{,}000 - 11{,}980}{2 - 0} = 0{,}010\unit{Ω} = 10\unit{mΩ} \]</div>
+<p>Zdroje <b>pevných napětí</b> (±5 V, ±15 V) nemívají pravoúhlou charakteristiku. Při překročení proudu jejich napětí výrazně klesne.</p>
+
+<h3 id="generatory-nf">Nízkofrekvenční generátor: sinus přímo z oscilátoru</h3>
+<div class="dg-wide" data-blocks='{"w":880,"h":210,"alt":"Nízkofrekvenční generátor: laditelný oscilátor, zesilovač, výstupní dělič, voltmetr a tvarovač","nodes":{"o":{"x":95,"y":60,"label":"oscilátor","hot":true},"z":{"x":290,"y":60,"label":"zesilovač"},"p":{"x":392,"y":60,"t":"pt"},"d":{"x":495,"y":60,"label":"výstupní dělič"},"y":{"x":650,"y":60,"t":"io","label":"sinus","side":"right"},"v":{"x":290,"y":155,"label":"voltmetr"},"q":{"x":392,"y":155,"t":"pt"},"t":{"x":495,"y":155,"label":"tvarovač"},"e":{"x":690,"y":155,"label":"výstupní dělič"},"w":{"x":855,"y":155,"t":"io","label":"obdélník","side":"right"}},"edges":[["o","z"],["z","p"],["p","d"],["d","y"],["p","q"],["q","v"],["q","t"],["t","e"],["e","w"]]}'></div>
+<p>Laditelný oscilátor je typu <b>LC</b> (Colpittsův, Hartleyův) nebo <b>RC</b> (s Wienovým členem). Voltmetr ukazuje výstupní napětí, tvarovač ze sinu vytvoří obdélník. Zkreslení je pod 1 %, kmitočet a napětí ale nejsou příliš stálé. Výstupní impedance bývá 50 Ω nebo 600 Ω.</p>
+
+<h3 id="generatory-funkcni">Analogový funkční generátor: základem je trojúhelník</h3>
+<div class="dg-wide" data-blocks='{"w":1040,"h":215,"alt":"Analogový funkční generátor: smyčka komparátor a integrátor, tvarovač, přepínač, zesilovač a výstupní dělič","nodes":{"k":{"x":80,"y":105,"label":"komparátor","hot":true},"i":{"x":260,"y":105,"label":"integrátor","hot":true},"p":{"x":345,"y":105,"t":"pt"},"q":{"x":345,"y":180,"t":"pt"},"t":{"x":430,"y":105,"label":"tvarovač"},"s":{"x":610,"y":105,"label":"přepínač"},"z":{"x":780,"y":105,"label":"zesilovač"},"d":{"x":945,"y":105,"label":"dělič"},"y":{"x":1030,"y":105,"t":"io","label":"","side":"right"}},"edges":[["k","i"],["i","p"],["p","t"],["t","s",{"label":"sinus"}],["p","q"],["q","k",{"via":[[80,180]]}],["q","s",{"via":[[610,180]],"label":"trojúhelník"}],["k","s",{"via":[[80,40],[610,40]],"label":"obdélník"}],["s","z"],["z","d"],["d","y"]]}'></div>
+<ol class="steps">
+<li>Integrátor dostává stálé napětí, jeho výstup proto roste nebo klesá po přímce.</li>
+<li>Když výstup dosáhne překlápěcí úrovně, komparátor obrátí znaménko a směr se změní.</li>
+<li>Na výstupu komparátoru je <b>obdélník</b>, na výstupu integrátoru <b>trojúhelník</b>. Tvarovač zaoblí trojúhelník na <b>sinus</b>.</li>
+</ol>
+<p>Kmitočet určuje časová konstanta integrátoru. Když překlápěcí úrovně odpovídají amplitudě obdélníku, platí</p>
+\[ f = \frac{1}{4\cdot R_1\cdot C_1} \]
+<p>\( R_1 \) je odpor [Ω] a \( C_1 \) kapacita [F] integrátoru.</p>
+<div class="box example"><p>\( R_1 = 10\unit{kΩ} \), \( C_1 = 10\unit{nF} \):</p>
+\[ f = \frac{1}{4\cdot10^4\cdot10^{-8}} = 2500\unit{Hz} = 2{,}5\unit{kHz} \]</div>
+<details><summary>Odvození</summary><div>
+<p>Komparátor dává napětí \( \pm U_m \), překlápí při \( \pm U_m \). Výstup integrátoru se mění rychlostí \( U_m/(R_1 C_1) \). Za půl periody projde z \( -U_m \) na \( +U_m \):</p>
+\[ \begin{aligned} \frac{T}{2} &= \frac{2U_m}{U_m/(R_1 C_1)} = 2R_1 C_1 \\[10pt] T &= 4R_1 C_1 \end{aligned} \]</div></details>
+<div class="card"><h4>Interaktivně: časová konstanta a kmitočet</h4>
+<p>Kapacita je 10 nF. Větší odpor zpomalí integrátor, trojúhelník má menší sklon a perioda se prodlouží.</p>
+<div id="fgCtl"></div><div id="fgPlot"></div><p class="out" id="fgOut" aria-live="polite"></p></div>
+<p>Přesnost kmitočtu i linearita trojúhelníku jsou jen jednotky procent. Rozsah bývá do 20 MHz. Napětím lze řídit kmitočet nebo amplitudu, a tak vytvořit <a href="#spektrum-am">AM</a> a <a href="#spektrum-fm">FM</a>.</p>
+
+<h3 id="generatory-syntezatory">Syntezátor: stabilní jako krystal, a přesto laditelný</h3>
+<p>Krystalový oscilátor je velmi stabilní, ale nejde přeladit. <b>Kmitočtový syntezátor</b> proto z jeho kmitočtu \( f_{ref} \) odvozuje jiné kmitočty:</p>
+<ul>
+<li><b>Přímá analogová syntéza:</b> násobiče, děliče, směšovače a filtry. Přelaďuje se rychle, ale obvod je složitý, drahý a signál mírně zkreslený.</li>
+<li><b>Přímá číslicová syntéza</b> (DDS): vzorky z paměti a D/A převodník.</li>
+<li><b>Nepřímá syntéza</b> (PLL): laditelný oscilátor ve zpětnovazební smyčce.</li>
+</ul>
+<p><b>Hybridní</b> syntezátor přímou a nepřímou syntézu kombinuje. <b>Koherentní</b> syntezátor odvozuje všechny kmitočty od jediného zdroje, nekoherentní od několika nezávislých.</p>
+
+<h3 id="generatory-dds">DDS: čtení průběhu z paměti</h3>
+<div class="dg-wide" data-blocks='{"w":1080,"h":205,"alt":"Přímá číslicová syntéza: delta registr, fázový akumulátor, paměť průběhu, D/A převodník, dolní propust","nodes":{"r":{"x":95,"y":60,"label":"delta registr"},"a":{"x":310,"y":60,"label":"fázový akumulátor","hot":true},"m":{"x":525,"y":60,"label":"paměť průběhu"},"d":{"x":740,"y":60,"label":"D/A převodník"},"f":{"x":955,"y":60,"label":"dolní propust"},"y":{"x":1070,"y":60,"t":"io","label":"","side":"right"},"c":{"x":30,"y":160,"t":"io","label":"f_{ref}"},"p":{"x":310,"y":160,"t":"pt"}},"edges":[["r","a"],["a","m"],["m","d"],["d","f"],["f","y"],["c","p"],["p","a"],["p","d",{"via":[[740,160]]}]]}'></div>
+<p>V paměti je jedna perioda průběhu. V každém taktu hodin \( f_{ref} \) se stane toto:</p>
+<ol class="steps">
+<li><b>Fázový akumulátor</b> přičte ke své hodnotě číslo \( \Delta\varphi \) z delta registru.</li>
+<li>Výsledek je adresa do paměti, tedy poloha v periodě.</li>
+<li>Z paměti se přečte vzorek a D/A převodník ho změní na napětí.</li>
+</ol>
+<p>Když akumulátor dosáhne hodnoty \( 2^n \), přeteče: \( 2^n \) se odečte, zbytek zůstane a začne další perioda. <b>Dolní propust</b> vyhladí schody. Větší \( \Delta\varphi \) znamená delší kroky pamětí, méně vzorků na periodu a vyšší kmitočet:</p>
+\[ f_0 = \frac{\Delta\varphi}{2^n}\cdot f_{ref} \]
+<p>\( n \) je počet bitů akumulátoru (obvykle 24, 32 nebo 48), \( \Delta\varphi \) celé číslo a \( f_{ref} \) kmitočet hodin v Hz. Nejmenší krok ladění odpovídá změně \( \Delta\varphi \) o 1:</p>
+\[ \Delta f = \frac{f_{ref}}{2^n} \]
+<div class="card"><h4>Interaktivně: fázový akumulátor</h4>
+<p>Akumulátor má pro názornost jen 5 bitů, tedy 32 stavů. Hodiny mají 3,2 MHz. Zvětšuj \( \Delta\varphi \) a sleduj, jak ubývá schodů na periodu.</p>
+<div id="ddCtl"></div><div id="ddA"></div><div id="ddB"></div><p class="out" id="ddOut" aria-live="polite"></p></div>
+<div class="box example"><p>\( n = 32 \), \( f_{ref} = 100\unit{MHz} \), požadovaný kmitočet \( f_0 = 1\unit{MHz} \).</p>
+<ol class="steps">
+<li>Hodnota pro delta registr:
+\[ \begin{aligned} \Delta\varphi &= \frac{f_0}{f_{ref}}\cdot2^n \\[10pt] &= \frac{10^6}{100\cdot10^6}\cdot2^{32} \doteq 42\,949\,673 \end{aligned} \]</li>
+<li>Krok ladění:
+\[ \Delta f = \frac{100\cdot10^6}{2^{32}} = 0{,}023\unit{Hz} \]</li>
+</ol></div>
+<p><b>Výhody:</b> velmi jemné ladění, okamžité přeladění bez skoku fáze, snadná modulace a libovolný tvar. <b>Nevýhody:</b> podle <a href="#ad-prevod-vzorkovani">vzorkovacího teorému</a> musí být \( f_0 \) menší než \( f_{ref}/2 \) a kvantování v D/A převodníku přidává do spektra rušivé složky.</p>
+
+<h3 id="generatory-pll">PLL: smyčka, která násobí kmitočet</h3>
+<div class="dg-wide" data-blocks='{"w":930,"h":215,"alt":"Fázový závěs: dělič M, fázový detektor, dolní propust, napětím řízený oscilátor a dělič N ve zpětné vazbě","nodes":{"x":{"x":40,"y":60,"t":"io","label":"f_{ref}","pos":"side"},"m":{"x":145,"y":60,"label":"dělič M"},"d":{"x":345,"y":60,"label":"fázový detektor"},"f":{"x":545,"y":60,"label":"dolní propust"},"v":{"x":745,"y":60,"label":"VCO","hot":true},"p":{"x":855,"y":60,"t":"pt"},"y":{"x":890,"y":60,"t":"io","label":"f_{out}","side":"right","pos":"side"},"n":{"x":545,"y":165,"label":"dělič N"}},"edges":[["x","m"],["m","d"],["d","f"],["f","v"],["v","p"],["p","y"],["p","n",{"via":[[855,165]]}],["n","d",{"via":[[345,165]]}]]}'></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Blok</th><th>Co dělá</th></tr></thead><tbody>
+<tr><td><b>fázový detektor</b></td><td>porovná fázi obou vstupů a vytvoří napětí úměrné rozdílu</td></tr>
+<tr><td><b>dolní propust</b></td><td>vyhladí toto napětí</td></tr>
+<tr><td><b>VCO</b></td><td>napětím řízený oscilátor, z něj je výstupní signál</td></tr>
+<tr><td><b>dělič N</b></td><td>vydělí výstupní kmitočet před porovnáním</td></tr>
+</tbody></table></div>
+<p>Smyčka mění napětí pro VCO tak dlouho, až mají oba vstupy detektoru stejný kmitočet i fázi. V tomto ustáleném stavu platí</p>
+\[ \frac{f_{ref}}{M} = \frac{f_{out}}{N} \quad\Rightarrow\quad f_{out} = \frac{N}{M}\cdot f_{ref} \]
+<p>\( N \) a \( M \) jsou celá čísla. Kmitočet se ladí změnou \( N \), nejmenší krok je \( f_{ref}/M \).</p>
+<div class="box example"><p>\( f_{ref} = 10\unit{MHz} \), \( M = 100 \), požadovaný kmitočet 98,7 MHz:</p>
+\[ \begin{aligned} \frac{f_{ref}}{M} &= \frac{10}{100} = 0{,}1\unit{MHz} \\[10pt] N &= \frac{f_{out}}{f_{ref}/M} = \frac{98{,}7}{0{,}1} = 987 \end{aligned} \]</div>
+<div class="card"><h4>Interaktivně: přeladění chvíli trvá</h4>
+<p>Na detektor přichází 1 MHz. V čase 20 µs se dělič přepne z 10 na zvolené N. Sleduj, jak se výstup ustaluje na novém kmitočtu. Průběh je zjednodušený model smyčky.</p>
+<div id="plCtl"></div><div id="plPlot"></div><p class="out" id="plOut" aria-live="polite"></p></div>
+
+<h3 id="generatory-srovnani">DDS a PLL vedle sebe</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Vlastnost</th><th>DDS (přímá syntéza)</th><th>PLL (nepřímá syntéza)</th></tr></thead><tbody>
+<tr><td><b>princip</b></td><td>výpočet vzorků, bez zpětné vazby</td><td>zpětnovazební smyčka</td></tr>
+<tr><td><b>rozsah</b></td><td>do stovek MHz, omezuje ho D/A převodník</td><td>stovky MHz až desítky GHz</td></tr>
+<tr><td><b>krok ladění</b></td><td>velmi jemný</td><td>hrubší</td></tr>
+<tr><td><b>přeladění</b></td><td>okamžité</td><td>pomalé, smyčka se ustaluje</td></tr>
+<tr><td><b>tvar signálu</b></td><td>libovolný</td><td>jen podle VCO, sinus nebo obdélník</td></tr>
+<tr><td><b>spektrum</b></td><td>nízký fázový šum, ale rušivé složky</td><td>vyšší fázový šum, rušivé složky potlačené</td></tr>
+<tr><td><b>použití</b></td><td>funkční a arbitrary generátory</td><td>vysokofrekvenční technika</td></tr>
+</tbody></table></div>
+
+<h3 id="generatory-arbitrary">Arbitrary generátor: průběh určí uživatel</h3>
+<p>Princip je stejný jako u DDS, paměť vzorků ale může uživatel přepsat. Průběh se zadá jedním ze tří způsobů:</p>
+<ul>
+<li>bod po bodu přímo na přístroji, včetně způsobu proložení,</li>
+<li>výběrem z průběhů uložených výrobcem,</li>
+<li>nahráním souboru se vzorky, například z Matlabu.</li>
+</ul>
+<p>Když se čtou všechny vzorky jeden po druhém, je kmitočet průběhu dán rychlostí čtení \( f_s \) a počtem vzorků periody \( N \):</p>
+\[ f = \frac{f_s}{N} \]
+<div class="box example"><p>Perioda signálu EKG má 1000 vzorků, čte se rychlostí 1200 vzorků za sekundu:</p>
+\[ f = \frac{1200}{1000} = 1{,}2\unit{Hz} \]
+<p>To odpovídá 72 tepům za minutu.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Generátor</th><th>Průběhy</th><th>Rozsah</th><th>Modulace</th></tr></thead><tbody>
+<tr><td><b>analogový funkční</b></td><td>sinus, obdélník, trojúhelník</td><td>do 20 MHz</td><td>omezená</td></tr>
+<tr><td><b>číslicový funkční</b></td><td>navíc impulzy, šum</td><td>kolem 120 MHz</td><td>více typů</td></tr>
+<tr><td><b>arbitrary</b></td><td>libovolný</td><td>jako číslicový funkční</td><td>více typů</td></tr>
+</tbody></table></div>
+
+<h3 id="generatory-pulzni">Pulzní generátor: nastavitelné zpoždění, šířka a hrany</h3>
+<div class="dg-wide" data-blocks='{"w":880,"h":110,"alt":"Pulzní generátor: zdroj spouštěcích impulzů, obvod zpoždění, obvod šířky, zesilovač","nodes":{"o":{"x":95,"y":62,"label":"zdroj impulzů"},"z":{"x":290,"y":62,"label":"zpoždění","hot":true},"s":{"x":485,"y":62,"label":"šířka","hot":true},"a":{"x":680,"y":62,"label":"zesilovač"},"y":{"x":850,"y":62,"t":"io","label":"impulzy","side":"right"}},"edges":[["o","z"],["z","s"],["s","a"],["a","y"]]}'></div>
+<p>Zpoždění a šířku určují dva monostabilní klopné obvody. První po spuštění vytvoří zpoždění, jeho konec spustí druhý. Spouštět lze i vnějším signálem, polaritu obrátí invertor.</p>
+<div id="puW"></div>
+<p>Skutečný impulz nemá svislé hrany. Doba náběhu a sestupu se měří mezi 10 % a 90 % amplitudy, šířka v polovině:</p>
+<div id="puPlot"></div>
+<p><b>Generátor slov</b> (pattern) vytváří naprogramovanou posloupnost na mnoha výstupech najednou (8, 16, 32…). Zkouší se s ním logické obvody a sběrnice.</p>
+
+<h3 id="generatory-sum">Šumový generátor: náhodné napětí</h3>
+<p>Šum má v požadovaném pásmu <b>stálou spektrální hustotu</b>, obsahuje tedy všechny kmitočty stejně. Jedním měřením se tak získá celá kmitočtová charakteristika obvodu.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Zdroj šumu</th><th>Princip</th></tr></thead><tbody>
+<tr><td><b>tepelný</b></td><td>tepelný pohyb nábojů v rezistoru</td></tr>
+<tr><td><b>diodový</b></td><td>výstřelový jev ve vakuové diodě v nasycení</td></tr>
+<tr><td><b>výbojkový</b></td><td>výboj v nízkotlaké výbojce, často s argonem</td></tr>
+<tr><td><b>číslicový</b></td><td>vypočítaná pseudonáhodná čísla, nižší kmitočty</td></tr>
+</tbody></table></div>
+<p>Velikost šumu má obvykle Gaussovo rozdělení. <b>Binární šum</b> nabývá jen dvou hodnot, obě jsou stejně pravděpodobné. <b>Asynchronní</b> se mění kdykoli, <b>synchronní</b> jen v taktu hodin. Náhodný binární šum vznikne tak, že komparátor porovnává zesílený šum s nulou.</p>
+<h4 id="generatory-registr">Pseudonáhodný šum z posuvného registru</h4>
+<div class="dg-wide" data-blocks='{"w":760,"h":205,"alt":"Čtyřbitový posuvný registr s lineární zpětnou vazbou ze třetího a čtvrtého stupně","nodes":{"a":{"x":120,"y":55,"label":"Q_1"},"b":{"x":250,"y":55,"label":"Q_2"},"c":{"x":380,"y":55,"label":"Q_3"},"p":{"x":455,"y":55,"t":"pt"},"d":{"x":530,"y":55,"label":"Q_4"},"q":{"x":620,"y":55,"t":"pt"},"y":{"x":730,"y":55,"t":"io","label":"výstup","side":"right"},"x":{"x":455,"y":155,"label":"součet mod 2","w":130,"hot":true}},"edges":[["a","b"],["b","c"],["c","p"],["p","d"],["d","q"],["q","y"],["p","x"],["q","x",{"via":[[620,155]]}],["x","a",{"via":[[35,155],[35,55]]}]]}'></div>
+<p>V každém taktu se obsah posune o jedno místo doprava. Na první místo přijde <b>součet modulo 2</b> posledních dvou bitů: 0, když jsou stejné, 1, když se liší.</p>
+<div class="card"><h4>Interaktivně: posuvný registr krok po kroku</h4>
+<p>Registr začíná stavem 1000. Posouvej takt a sleduj výstup. Po 15 taktech se posloupnost opakuje.</p>
+<div id="lrCtl"></div><div id="lrW"></div><p class="out" id="lrOut" aria-live="polite"></p></div>
+<p>Registr s \( n \) stupni projde nejvýš \( 2^n - 1 \) stavů, stav samých nul se vynechává, protože by v něm zůstal. Posloupnost vypadá náhodně, ale opakuje se, proto <b>pseudonáhodná</b>. Pro \( n = 4 \) má délku \( 2^4 - 1 = 15 \) taktů.</p>
+<ul class="take">
+<li>Generátor má výstup 50 Ω. Na velké zátěži je dvojnásobek nastaveného napětí.</li>
+<li>Laboratorní zdroj drží napětí, při překročení proudu přejde do omezení proudu.</li>
+<li>DDS: \( f_0 = \Delta\varphi\cdot f_{ref}/2^n \), libovolný tvar, okamžité přeladění.</li>
+<li>PLL: \( f_{out} = N\cdot f_{ref}/M \), vysoké kmitočty, pomalejší přeladění.</li>
+<li>Arbitrary generátor čte z paměti průběh zadaný uživatelem.</li>
 </ul>
 </div>
 </section>
