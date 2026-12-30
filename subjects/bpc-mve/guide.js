@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost', generatory: 'Zdroje a generátory' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost', generatory: 'Zdroje a generátory', magneticka: 'Magnetická měření' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -123,7 +123,17 @@ Studovna.guide = {
     ['generatory', 0, "Jak pracuje fázový závěs?", "Fázový detektor porovná referenční a vydělený výstupní kmitočet, přes dolní propust řídí VCO. Po ustálení \\( f_{out} = N\\cdot f_{ref}/M \\)."],
     ['generatory', 0, "Kdy DDS a kdy PLL?", "DDS pro libovolný tvar, jemné ladění a rychlé přeladění do stovek MHz. PLL pro kmitočty až desítky GHz."],
     ['generatory', 0, "Co je arbitrary generátor?", "Generátor, který čte z paměti průběh zadaný uživatelem."],
-    ['generatory', 0, "Jak vzniká pseudonáhodný binární šum?", "Posuvným registrem, na jehož vstup se vrací součet modulo 2 vybraných bitů. Opakuje se nejpozději po \\( 2^n - 1 \\) taktech."]
+    ['generatory', 0, "Jak vzniká pseudonáhodný binární šum?", "Posuvným registrem, na jehož vstup se vrací součet modulo 2 vybraných bitů. Opakuje se nejpozději po \\( 2^n - 1 \\) taktech."],
+    ['magneticka', 0, "Jak se z napětí měřicí cívky určí magnetická indukce?", "Pro sinusový průběh \\( B_m = U_{ef}/(4{,}44\\cdot f\\cdot N\\cdot S) \\)."],
+    ['magneticka', 0, "Proč nehybná cívka nezměří stejnosměrné pole?", "Napětí vzniká jen při změně magnetického toku. Stejnosměrné pole změří cívka rotující."],
+    ['magneticka', 0, "Na čem závisí Hallovo napětí?", "\\( U_H = R_H\\cdot I\\cdot B/d \\): na proudu, indukci, tloušťce destičky a Hallově konstantě."],
+    ['magneticka', 0, "Jak pracuje fluxgate se dvěma jádry?", "Jádra jsou buzená proti sobě. Vnější pole poruší souměrnost jejich přesycování a na společné cívce vznikne napětí."],
+    ['magneticka', 0, "Kdy fluxgate a kdy Hallova sonda?", "Fluxgate pro slabá pole do 200 µT, Hallova sonda od 1 mT do desítek tesla."],
+    ['magneticka', 0, "Co mění magnetorezistor AMR?", "Odpor, a to o 2 až 3 % podle úhlu mezi proudem a magnetizací."],
+    ['magneticka', 0, "Co jsou remanentní indukce a koercitivní síla?", "Remanentní indukce zůstane při nulové intenzitě. Koercitivní síla je opačná intenzita, při které je indukce nulová."],
+    ['magneticka', 0, "Jak se na osciloskopu zobrazí hysterezní smyčka?", "Na X napětí na rezistoru v magnetizačním obvodu (úměrné H), na Y integrované napětí měřicího vinutí (úměrné B)."],
+    ['magneticka', 0, "Jak se měří ztráty ve feromagnetiku?", "Wattmetrem s napěťovou částí na měřicím vinutí: \\( P_{Fe} = P^*\\cdot N_1/N_2 \\) minus spotřeba voltmetru a wattmetru. Pro plechy slouží Epsteinův přístroj."],
+    ['magneticka', 0, "Z čeho se skládají ztráty v jádře?", "Ze ztrát hysterezních, ztrát vířivými proudy a zbytkových."]
   ]
 };
 
@@ -690,7 +700,7 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
   if (p) S.plot(p, { h: 260, tip: false, x: { label: 't [µs]', min: 0, max: 8, step: 1 }, y: { label: 'u [V]', min: 0, max: 6, step: 1 },
     series: [{ data: [[0, 0], [1, 0], [2, 5], [5, 5], [6.5, 0], [8, 0]], c: 1 }, { data: [[1.1, 0.5], [1.9, 0.5]], c: 2 }, { data: [[5.15, 0.5], [6.35, 0.5]], c: 2 }, { data: [[1.9, 0.5], [1.9, 4.5]], c: 2, dash: 'dot' }, { data: [[5.15, 0.5], [5.15, 4.5]], c: 2, dash: 'dot' }, { data: [[1.5, 2.5], [5.75, 2.5]], c: 3 }],
     marks: [{ x: 1.1, y: 0.5, shape: 'dot', c: 2 }, { x: 1.9, y: 4.5, shape: 'dot', c: 2 }, { x: 5.15, y: 4.5, shape: 'dot', c: 2 }, { x: 6.35, y: 0.5, shape: 'dot', c: 2 }],
-    notes: [{ x: 1.1, y: 1, text: 'náběh', c: 2, anchor: 'end', dx: -8 }, { x: 6.5, y: 1, text: 'sestup', c: 2, anchor: 'start', dx: 8 }, { x: 3.6, y: 2.8, text: 'šířka', c: 3, anchor: 'middle' }] });
+    notes: [{ x: 1.9, y: 1, text: 'náběh', c: 2, anchor: 'start', dx: 8 }, { x: 5.15, y: 1, text: 'sestup', c: 2, anchor: 'end', dx: -8 }, { x: 3.6, y: 2.8, text: 'šířka', c: 3, anchor: 'middle' }] });
 }
 
 /* 4-bit shift register, feedback Q3 xor Q4 */
@@ -706,5 +716,70 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
     const v = S.ui.controls(c, [{ id: 'k', label: 'Takt', min: 0, max: 17, step: 1, value: 3, int: true }], draw);
     draw();
   }
+}
+
+/* hysteresis model: two shifted tanh branches that meet at ±Hm */
+const hyst = (Hm, Hc, a) => { const B = 1.2, d = (Math.tanh((Hm + Hc) / a) - Math.tanh((Hm - Hc) / a)) / 2, dn = H => B * (Math.tanh((H + Hc) / a) - d); return { dn, up: H => -dn(-H), first: H => dn(Hm) * Math.tanh(H / a) / Math.tanh(Hm / a) }; };
+
+/* tracing the initial curve and one full loop */
+{ const c = $('#hyCtl');
+  if (c) {
+    const Hm = 400, m = hyst(Hm, 80, 150);
+    const at = p => { const s = p / 20; if (s <= 1) return [Hm * s, m.first(Hm * s)]; if (s <= 3) { const H = Hm * (2 - s); return [H, m.dn(H)]; } const H = Hm * (s - 4); return [H, m.up(H)]; };
+    let hc = 0; while (m.dn(-hc) > 0) hc += 0.1;
+    const draw = () => {
+      const [H, B] = at(v.p), P = S.linspace(0, v.p, Math.max(2, Math.ceil(v.p * 4)));
+      S.plot($('#hyPlot'), { h: 300, legend: true, tip: false, x: { label: 'H [A/m]', min: -440, max: 440, step: 200 }, y: { label: 'B [T]', min: -1.5, max: 1.5, step: 0.5 },
+        series: [{ data: P.filter(p => p <= 20).concat(v.p > 20 ? [20] : []).map(at), c: 3, label: 'prvotní magnetizace' }, { data: v.p > 20 ? [20].concat(P.filter(p => p > 20)).map(at) : [[0, 0], [0, 0]], c: 1, label: 'smyčka' }],
+        marks: [{ x: 0, y: m.dn(0), shape: 'o', c: 4 }, { x: -hc, y: 0, shape: 'o', c: 4 }, { x: H, y: B, shape: 'dot', c: 2 }],
+        notes: [{ x: 0, y: m.dn(0), text: 'B_r', c: 4, anchor: 'end', dx: -10, dy: -8 }, { x: -hc, y: 0, text: '−H_c', c: 4, anchor: 'end', dx: -8, dy: -8 }] });
+      $('#hyOut').innerHTML = `H = ${nv(H, 0, { sign: true, w: 4 })} A/m, B = ${nv(B, 2, { sign: true })} T`;
+    };
+    const v = S.ui.controls(c, [{ id: 'p', label: 'Postup magnetování', min: 0, max: 100, step: 1, value: 40, unit: '%' }], draw);
+    draw();
+  }
+  const loop = (id, Hc, a) => { const el = $(id); if (!el) return; const m = hyst(400, Hc, a), X = S.linspace(-400, 400, 201); S.plot(el, { h: 230, tip: false, x: { label: 'H [-]', min: -400, max: 400, ticks: [0] }, y: { label: 'B [T]', min: -1.5, max: 1.5, step: 0.5 }, series: [{ data: X.map(h => [h, m.dn(h)]).reverse().concat(X.map(h => [h, m.up(h)])), c: 1 }] }); };
+  loop('#hyS', 15, 90); loop('#hyH', 220, 70);
+}
+
+/* ranges of the magnetic sensors */
+{ const el = $('#mgR'), N = ['', 'AMR', 'Hall', 'fluxgate', 'cívka'];
+  if (el) S.plot(el, { h: 230, left: 80, tip: false, x: { label: 'B [T]', log: true, min: 1e-10, max: 100 }, y: { min: 0.4, max: 4.6, ticks: [1, 2, 3, 4], fmt: y => N[y] },
+    series: [[1e-6, 1e-2, 1], [1e-3, 30, 2], [1e-10, 2e-4, 3], [1e-7, 10, 4]].map(([a, b, y]) => ({ data: [[a, y], [b, y]], c: y })), marks: [[1e-6, 1e-2, 1], [1e-3, 30, 2], [1e-10, 2e-4, 3], [1e-7, 10, 4]].flatMap(([a, b, y]) => [{ x: a, y, shape: 'dot', c: y }, { x: b, y, shape: 'dot', c: y }]), lines: [{ x: 5e-5, c: 5 }] });
+}
+
+/* rotating coil: 300 turns, diameter 20 mm */
+{ const c = $('#rcCtl');
+  if (c) {
+    const A = Math.PI * 0.02 ** 2 / 4;
+    const draw = () => {
+      const f = v.n / 60, U = 300 * 2 * Math.PI * f * A * v.b / 1000;
+      S.plot($('#rcPlot'), { h: 250, tip: false, x: { label: 't [ms]', min: 0, max: 100, step: 20 }, y: { label: 'u [V]', min: -1.5, max: 1.5, step: 0.5 }, series: [{ data: S.linspace(0, 100, 801).map(t => [t, U * Math.sin(2 * Math.PI * f * t / 1000)]), c: 1 }] });
+      $('#rcOut').innerHTML = `f = ${nv(f, 1, { w: 4 })} Hz, U<sub>max</sub> = ${nv(U, 2)} V, U<sub>ef</sub> = ${nv(U / Math.SQRT2, 2)} V`;
+    };
+    const v = S.ui.controls(c, [{ id: 'n', label: 'Otáčky', min: 900, max: 3000, step: 50, value: 1500, unit: 'ot/min', int: true }, { id: 'b', label: 'Indukce B', min: 20, max: 50, step: 1, value: 40, unit: 'mT' }], draw);
+    draw();
+  }
+}
+
+/* two-core fluxgate: tanh cores excited in opposition, common pick-up coil */
+{ const c = $('#fxCtl');
+  if (c) {
+    const T = S.linspace(0, 2, 401), k = 1.5, h = t => 2 * Math.sin(2 * Math.PI * t), sech2 = x => 1 / Math.cosh(x) ** 2;
+    const draw = () => {
+      const a = t => Math.tanh(k * (v.h + h(t))), b = t => Math.tanh(k * (v.h - h(t))), u = t => -2 * k * Math.cos(2 * Math.PI * t) * (sech2(k * (v.h + h(t))) - sech2(k * (v.h - h(t)))), x = { min: 0, max: 2, step: 0.5 };
+      S.plot($('#fxA'), { h: 230, left: 62, legend: true, tip: false, x, y: { label: 'tok [-]', min: -2, max: 2, step: 1 }, series: [{ data: T.map(t => [t, a(t)]), c: 1, dash: 'dash', label: 'jádro 1' }, { data: T.map(t => [t, b(t)]), c: 3, dash: 'dash', label: 'jádro 2' }, { data: T.map(t => [t, a(t) + b(t)]), c: 2, label: 'součet' }] });
+      S.plot($('#fxB'), { h: 200, left: 62, tip: false, x: { ...x, label: 'čas [perioda buzení]' }, y: { label: 'napětí [-]', min: -3, max: 3, step: 1 }, series: [{ data: T.map(t => [t, u(t)]), c: 4 }] });
+      $('#fxOut').innerHTML = `Vnější pole ${nv(v.h, 2, { sign: true })}, rozkmit napětí ${nv(2 * Math.max(...T.map(t => Math.abs(u(t)))), 2)}`;
+    };
+    const v = S.ui.controls(c, [{ id: 'h', label: 'Vnější pole', min: -0.6, max: 0.6, step: 0.05, value: 0.3 }], draw);
+    draw();
+  }
+}
+
+/* AMR: resistance over the angle between current and magnetisation */
+{ const el = $('#amP');
+  if (el) { const r = x => 3 * Math.cos(x * Math.PI / 180) ** 2;
+    S.plot(el, { h: 240, tip: false, x: { label: 'θ [°]', min: -100, max: 100, ticks: [-90, -45, 0, 45, 90] }, y: { label: 'změna odporu [%]', min: 0, max: 4, step: 1 }, areas: [{ x0: 30, x1: 60, c: 2 }], series: [{ data: S.linspace(-100, 100, 201).map(x => [x, r(x)]), c: 1 }], marks: [{ x: 45, y: r(45), shape: 'dot', c: 2 }], notes: [{ x: 45, y: 3.4, text: 'přímková oblast', c: 2, anchor: 'middle' }] }); }
 }
 }

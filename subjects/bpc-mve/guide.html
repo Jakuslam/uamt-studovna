@@ -22,16 +22,16 @@
 <div>
 <p style="font-size:18px">Jak stránku používat: každá kapitola začíná <b>hlavní myšlenkou</b>, za ní je postup s příkladem. Odvození a doplňky jsou v rozbalovacích blocích <b>+</b>.</p>
 <div class="warn"><b>Zakončení:</b> zápočet a zkouška: laboratoře až 40 b (min. 15 b), písemná zkouška až 60 b (min. 20 b, 90 minut). Laboratorní výuka je povinná.</div>
-<p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
+<p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka pokrývá přednášky 1 až 12, automatizace měření zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a>, <a href="#trifazovy-vykon">Trojfázový výkon</a>, <a href="#odpor">Měření odporu</a>, <a href="#impedance">Impedance</a>, <a href="#vzajemna-indukcnost">Vzájemná indukčnost</a> a <a href="#generatory">Zdroje a generátory</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a>, <a href="#trifazovy-vykon">Trojfázový výkon</a>, <a href="#odpor">Měření odporu</a>, <a href="#impedance">Impedance</a>, <a href="#vzajemna-indukcnost">Vzájemná indukčnost</a>, <a href="#generatory">Zdroje a generátory</a> a <a href="#magneticka">Magnetická měření</a>. Další je v přípravě: automatizace měření (přednáška 13).</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#odpor">Měření odporu</a><a href="#impedance">Impedance</a><a href="#vzajemna-indukcnost">Vzájemná indukčnost</a><a href="#generatory">Zdroje a generátory</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#odpor">Měření odporu</a><a href="#impedance">Impedance</a><a href="#vzajemna-indukcnost">Vzájemná indukčnost</a><a href="#generatory">Zdroje a generátory</a><a href="#magneticka">Magnetická měření</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -2186,6 +2186,169 @@
 <li>DDS: \( f_0 = \Delta\varphi\cdot f_{ref}/2^n \), libovolný tvar, okamžité přeladění.</li>
 <li>PLL: \( f_{out} = N\cdot f_{ref}/M \), vysoké kmitočty, pomalejší přeladění.</li>
 <li>Arbitrary generátor čte z paměti průběh zadaný uživatelem.</li>
+</ul>
+</div>
+</section>
+
+
+<!-- ===================== 20. MAGNETICKÁ MĚŘENÍ ===================== -->
+<section id="magneticka" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 12 (magnetická měření). Příklady a ukázky vlastní, doplněn výpočet B z napětí integračního článku a řádová hodnota koercitivní síly tvrdých materiálů.</span></div>
+<h2>Magnetické pole se měří převodem na napětí nebo odpor</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Magnetická indukce se neměří přímo. Převodník z ní vytvoří elektrickou veličinu, a tu změří voltmetr nebo osciloskop.
+<dl><dt>Pole</dt><dd>Měřicí cívka, fluxgate, Hallova sonda, magnetorezistor.</dd>
+<dt>Materiál</dt><dd>Dvě vinutí na vzorku: z proudu prvního se určí H, z napětí druhého B.</dd>
+<dt>Ztráty</dt><dd>Wattmetr, nejčastěji s Epsteinovým přístrojem.</dd></dl></div>
+
+<h3 id="magneticka-pole">Intenzitu H určuje proud, indukci B i materiál</h3>
+\[ B = \mu_0\cdot\mu_r\cdot H \qquad \mu_0 = 4\pi\cdot10^{-7}\unit{H/m} \]
+<p>\( B \) je <b>magnetická indukce</b> [T], \( H \) <b>intenzita magnetického pole</b> [A/m], \( \mu_0 \) permeabilita vakua a \( \mu_r \) relativní permeabilita materiálu [-]. V uzavřeném jádře s \( N \) závity a střední délkou siločáry \( l_s \) [m] platí</p>
+\[ H = \frac{N\cdot I}{l_s} \]
+<div class="box example"><p>Toroid má \( N = 100 \) závitů, \( l_s = 0{,}2\unit{m} \), \( \mu_r = 4000 \) a teče jím \( I = 0{,}4\unit{A} \):</p>
+\[ \begin{aligned} H &= \frac{100\cdot0{,}4}{0{,}2} = 200\unit{A/m} \\[10pt] B &= 4\pi\cdot10^{-7}\cdot4000\cdot200 = 1{,}01\unit{T} \end{aligned} \]</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Látka</th><th>Relativní permeabilita</th><th>Příklady</th></tr></thead><tbody>
+<tr><td><b>diamagnetická</b></td><td>nepatrně menší než 1</td><td>měď, zlato, inertní plyny</td></tr>
+<tr><td><b>paramagnetická</b></td><td>nepatrně větší než 1</td><td>hliník, sodík, draslík</td></tr>
+<tr><td><b>feromagnetická</b></td><td>mnohem větší než 1</td><td>železo, kobalt, nikl</td></tr>
+</tbody></table></div>
+<p>U feromagnetik není \( \mu_r \) stálá, závisí na \( H \) i na předchozím magnetování.</p>
+
+<h3 id="magneticka-hystereze">Hysterezní smyčka: B závisí na tom, co bylo předtím</h3>
+<ul>
+<li><b>Křivka prvotní magnetizace:</b> začíná z odmagnetovaného stavu, \( H \) jen roste. Končí nasycením, kde \( B \) už téměř neroste.</li>
+<li><b>Remanentní indukce</b> \( B_r \): indukce, která zůstane po snížení \( H \) na nulu.</li>
+<li><b>Koercitivní síla</b> \( H_c \): opačná intenzita potřebná k tomu, aby \( B \) kleslo na nulu.</li>
+<li><b>Komutační křivka:</b> spojuje vrcholy smyček naměřených pro různě velké \( H \).</li>
+</ul>
+<div class="card"><h4>Interaktivně: magnetování vzorku krok za krokem</h4>
+<p>Posouvej postup zleva doprava. Vzorek se nejdřív zmagnetuje z nuly, potom se \( H \) mění mezi kladným a záporným maximem.</p>
+<div id="hyCtl"></div><div id="hyPlot"></div><p class="out" id="hyOut" aria-live="polite"></p></div>
+<p>Plocha smyčky odpovídá energii, která se při jednom přemagnetování změní v teplo.</p>
+<p>Materiály se liší hlavně šířkou smyčky. Osy H obou grafů mají různé měřítko, skutečný rozdíl je mnohem větší:</p>
+<div class="g2">
+<div class="card"><h4>Magneticky měkký materiál</h4><div id="hyS"></div><p>Úzká smyčka, malé ztráty, \( H_c \) jednotky až desítky A/m. Jádra transformátorů a motorů.</p></div>
+<div class="card"><h4>Magneticky tvrdý materiál</h4><div id="hyH"></div><p>Široká smyčka, těžko se přemagnetuje, \( H_c \) desítky až stovky kA/m. Permanentní magnety.</p></div>
+</div>
+
+<h3 id="magneticka-problemy">Proč je magnetické měření obtížné</h3>
+<ul>
+<li>Nelze přesně určit dráhu magnetického toku a plochu, kterou prochází.</li>
+<li>Vzorek se nemagnetuje všude stejně a jeho vlastnosti závisí na směru (<b>anizotropie</b>).</li>
+<li>Vlastnosti mění teplota i mechanické namáhání.</li>
+<li>Při střídavém magnetování vznikají hysterezní ztráty a vířivé proudy.</li>
+<li>Výsledek ovlivní cizí magnetická pole.</li>
+</ul>
+
+<h3 id="magneticka-prevodniky">Převodník se volí podle velikosti pole a kmitočtu</h3>
+<p>Měřicí rozsahy na logaritmické ose. Čárkovaně je pole Země, přibližně 50 µT:</p>
+<div id="mgR"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Převodník</th><th>Rozsah</th><th>Kmitočet</th><th>Princip</th></tr></thead><tbody>
+<tr><td><b>měřicí cívka</b></td><td>0,1 µT až 10 T</td><td>jen střídavé pole, rotující i stejnosměrné</td><td>indukované napětí</td></tr>
+<tr><td><b>fluxgate</b></td><td>100 pT až 200 µT</td><td>0 až 1 kHz</td><td>nesouměrné přesycování jader</td></tr>
+<tr><td><b>Hallova sonda</b></td><td>1 mT až 30 T</td><td>0 až 20 kHz</td><td>Hallovo napětí</td></tr>
+<tr><td><b>magnetorezistor AMR</b></td><td>1 µT až 10 mT</td><td>0 až jednotky MHz</td><td>změna odporu</td></tr>
+</tbody></table></div>
+
+<h3 id="magneticka-civka">Měřicí cívka reaguje jen na změnu toku</h3>
+<p>Napětí se indukuje, když se mění magnetický tok \( \Phi = B\cdot S \) cívkou:</p>
+\[ u(t) = -N\cdot\frac{\mathrm{d}\Phi}{\mathrm{d}t} \]
+<p><b>Stacionární cívka</b> se nehýbe a měří jen střídavé pole. Pro sinusový průběh je amplituda indukce</p>
+\[ B_m = \frac{U_{ef}}{4{,}44\cdot f\cdot N\cdot S} \]
+<p>\( U_{ef} \) je efektivní napětí cívky [V], \( f \) kmitočet [Hz], \( N \) počet závitů a \( S \) plocha závitu [m²]. Číslo 4,44 je \( 2\pi/\sqrt2 \).</p>
+<div class="box example"><p>Cívka má průměr 15 mm a 200 závitů, v poli 50 Hz dává 25 mV:</p>
+\[ \begin{aligned} S &= \frac{\pi d^2}{4} = \frac{\pi\cdot0{,}015^2}{4} = 1{,}767\cdot10^{-4}\unit{m^2} \\[10pt] B_m &= \frac{0{,}025}{4{,}44\cdot50\cdot200\cdot1{,}767\cdot10^{-4}} \\[10pt] &= 3{,}19\unit{mT} \end{aligned} \]</div>
+<h4 id="magneticka-rotujici">Rotující cívka měří i stejnosměrné pole</h4>
+<p>Cívka se otáčí stálou rychlostí, tok se mění díky otáčení. Platí stejný vztah, kmitočet se určí z otáček \( n \) [ot/min]:</p>
+\[ f = \frac{n}{60} \qquad U_{max} = N\cdot2\pi f\cdot S\cdot B \]
+<p>Je přesná, lineární a určí i směr pole. Nevýhodou jsou sběrací kroužky.</p>
+<div class="box example"><p>Cívka s průměrem 20 mm a 300 závity se otáčí 3000 ot/min a dává \( U_{ef} = 0{,}5\unit{V} \):</p>
+\[ \begin{aligned} f &= \frac{3000}{60} = 50\unit{Hz} \\[10pt] S &= \frac{\pi\cdot0{,}02^2}{4} = 3{,}142\cdot10^{-4}\unit{m^2} \\[10pt] B &= \frac{0{,}5}{4{,}44\cdot50\cdot300\cdot3{,}142\cdot10^{-4}} \\[10pt] &= 23{,}9\unit{mT} \end{aligned} \]</div>
+<div class="card"><h4>Interaktivně: napětí rotující cívky</h4>
+<p>Cívka z příkladu ve stejnosměrném poli. Sleduj, že otáčky mění kmitočet i velikost napětí, kdežto pole jen velikost.</p>
+<div id="rcCtl"></div><div id="rcPlot"></div><p class="out" id="rcOut" aria-live="polite"></p></div>
+<p>Pro obecný průběh pole se napětí cívky musí <b>integrovat</b>. Dělá to integrační zesilovač, přístroj se nazývá <b>fluxmetr</b>. Malá stejnosměrná odchylka na jeho vstupu se také integruje a údaj pomalu ujíždí (<b>drift</b>).</p>
+<h4 id="magneticka-rogowski">Rogowského–Chattockův potenciometr</h4>
+<p>Je to měřicí cívka navinutá na ohebném nemagnetickém pásku. Když obepne vodič, měří střídavý proud jako <a href="#proud-kleste">Rogowského cívka</a>. Její napětí je úměrné změně proudu, proto se také integruje.</p>
+
+<h3 id="magneticka-fluxgate">Fluxgate měří velmi slabá stejnosměrná pole</h3>
+<p>Dvě stejná jádra s vysokou permeabilitou mají budicí vinutí zapojená proti sobě. Střídavý proud je přesycuje střídavě na obě strany. Kolem obou je společná snímací cívka:</p>
+<ul>
+<li><b>Bez vnějšího pole</b> jsou toky stejně velké a opačné, součet je nulový a napětí také.</li>
+<li><b>S vnějším polem</b> se jedno jádro přesytí dřív než druhé. Součet toků není nulový a indukuje se napětí úměrné poli.</li>
+</ul>
+<div class="card"><h4>Interaktivně: porušení souměrnosti</h4>
+<p>Nastav vnější pole z nuly na obě strany a sleduj součet toků i napětí snímací cívky.</p>
+<div id="fxCtl"></div><div id="fxA"></div><div id="fxB"></div><p class="out" id="fxOut" aria-live="polite"></p></div>
+<p>Napětí má <b>dvojnásobný kmitočet</b> proti buzení, protože se jádra přesytí dvakrát za periodu. Citlivost komerčních snímačů je kolem 1 nT, přesnost přibližně 0,1 %. Používá se pro kompasy v letadlech a lodích, sledování pole Země a hledání rud.</p>
+
+<h3 id="magneticka-hall">Hallova sonda: malá a vhodná pro silná pole</h3>
+<svg class="sch" viewBox="0 0 380 215" style="width:100%;max-width:456px" role="img" aria-label="Hallova sonda: destička s proudem I, kolmé pole B, Hallovo napětí na bočních hranách"><path d="M70 120L150 70H300L220 120Z" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.8"/><path d="M70 120H220V134H70ZM220 120L300 70V84L220 134Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path class="sch-w" d="M30 95L91.0 95.0"/><g class="sch-n"><path d="M100 95L89.0 100.0L89.0 90.0Z"/></g><text x="26" y="100" text-anchor="end">I</text><path class="sch-w" d="M185 15L185.0 79.0"/><g class="sch-n"><path d="M185 88L180.0 77.0L190.0 77.0Z"/></g><text x="197" y="30">B</text><path class="sch-w" d="M225 70V42H345M145 134V190H345"/><use href="#sch-term" x="345" y="42"/><use href="#sch-term" x="345" y="190"/><path class="sch-w" d="M345 58L345.0 165.0"/><g class="sch-n"><path d="M345 174L340.0 163.0L350.0 163.0Z"/></g><text x="356" y="121">U<tspan dy="3" font-size="11">H</tspan></text><text x="44" y="132" text-anchor="middle">d</text><path class="sch-w" d="M58 120V134M53 120H63M53 134H63"/></svg>
+<p>Destičkou z polovodiče teče stálý proud \( I \). Pole kolmé na destičku vychyluje nosiče náboje (Lorentzova síla) a mezi bočními hranami vznikne <b>Hallovo napětí</b>:</p>
+\[ U_H = \frac{R_H\cdot I\cdot B}{d} \quad\Rightarrow\quad B = \frac{U_H\cdot d}{R_H\cdot I} \]
+<p>\( R_H \) je Hallova konstanta [m³/C], \( I \) napájecí proud [A], \( d \) tloušťka destičky [m].</p>
+<div class="box example"><p>\( R_H = 10^{-4}\unit{m^3/C} \), \( I = 100\unit{mA} \), \( d = 0{,}1\unit{mm} \), naměřeno \( U_H = 50\unit{mV} \):</p>
+\[ B = \frac{0{,}05\cdot10^{-4}}{10^{-4}\cdot0{,}1} = 0{,}5\unit{T} \]</div>
+<p><b>Výhody:</b> rozměry v milimetrech, dobrá linearita, stejnosměrné i střídavé pole, žádné feromagnetické části. <b>Nevýhoda:</b> závislost na teplotě, kterou je třeba kompenzovat. Měří jen složku kolmou na destičku, typicky ve vzduchové mezeře.</p>
+
+<h3 id="magneticka-amr">Magnetorezistor mění s polem odpor</h3>
+<p>Nejběžnější je <b>AMR</b> (anizotropní magnetorezistor): tenká vrstva slitiny permalloy na křemíku. Její odpor závisí na úhlu \( \theta \) mezi proudem a magnetizací, kterou pole natáčí:</p>
+\[ R = R_0 + \Delta R\cdot\cos^2\theta \]
+<p>\( R_0 \) je odpor při kolmém směru a \( \Delta R \) největší změna, jen 2 až 3 % odporu.</p>
+<div id="amP"></div>
+<p>Kolem \( \theta = 0^\circ \) je křivka plochá a malé pole odpor téměř nezmění. Kolem 45° je téměř přímková. Proto se na vrstvu nanášejí šikmé hliníkové proužky (<b>Barber poles</b>), které odkloní proud o 45°.</p>
+<p>AMR je citlivější než Hallova sonda. Čtyři prvky v můstku změří pole od 10 nT. Další typy jsou <b>GMR</b> a <b>SDT</b>. Použití: elektronické kompasy, snímače otáček kol, čtecí hlavy disků, bezkontaktní spínače.</p>
+
+<h3 id="magneticka-vzorky">Vzorek materiálu: uzavřený, nebo otevřený</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Vlastnost</th><th>Uzavřený vzorek</th><th>Otevřený vzorek</th></tr></thead><tbody>
+<tr><td><b>tvar</b></td><td>toroid, stálý průřez bez mezery</td><td>tyč, pásek, váleček</td></tr>
+<tr><td><b>magnetický tok</b></td><td>celý ve feromagnetiku</td><td>vrací se vzduchem</td></tr>
+<tr><td><b>intenzita H</b></td><td>vypočítá se z proudu: \( H = N_1 I/l_s \)</td><td>musí se měřit, například Hallovou sondou u povrchu</td></tr>
+<tr><td><b>indukce B</b></td><td>měřicí vinutí \( N_2 \) a integrace napětí</td><td>stejně jako u uzavřeného</td></tr>
+</tbody></table></div>
+
+<h3 id="magneticka-smycka">Měření smyčky: na ose X je H, na ose Y je B</h3>
+<ul>
+<li><b>Statická smyčka:</b> stejnosměrné magnetování, proud se mění velmi pomalu. Napětí měřicího vinutí integruje fluxmetr.</li>
+<li><b>Dynamická smyčka:</b> střídavé magnetování. Vlivem vířivých proudů má jiný tvar než statická.</li>
+</ul>
+<p>Zapojení pro dynamickou smyčku s osciloskopem v režimu XY:</p>
+<svg class="sch" viewBox="0 0 450 250" style="width:100%;max-width:540px" role="img" aria-label="Měření dynamické hysterezní smyčky: magnetizační obvod s rezistorem R_B, měřicí vinutí s integračním členem RC"><path class="sch-w" d="M40 80V45H95M135 45H220V70M220 110V165H150M110 165H40V120M80 165V215M180 165V215M250 70V45H290M330 45H400M360 45V75M360 115V165M400 165H250V110"/><use href="#sch-acsrc" x="40" y="80"/><use href="#sch-meter" x="95" y="45" transform="rotate(-90 95 45)"/><text x="115" y="50" text-anchor="middle">A</text><use href="#sch-xfmr" class="hot" x="220" y="70"/><use href="#sch-res" x="110" y="165" transform="rotate(-90 110 165)"/><use href="#sch-res" x="290" y="45" transform="rotate(-90 290 45)"/><use href="#sch-cap" x="360" y="75"/><use href="#sch-term" x="80" y="215"/><use href="#sch-term" x="180" y="215"/><use href="#sch-term" x="400" y="45"/><use href="#sch-term" x="400" y="165"/><g class="sch-n"><circle cx="80" cy="165" r="2.6"/><circle cx="180" cy="165" r="2.6"/><circle cx="360" cy="45" r="2.6"/><circle cx="360" cy="165" r="2.6"/></g><text x="208" y="95" text-anchor="end">N<tspan dy="3" font-size="11">1</tspan></text><text x="262" y="95">N<tspan dy="3" font-size="11">2</tspan></text><text x="130" y="151" text-anchor="middle">R<tspan dy="3" font-size="11">B</tspan></text><text x="310" y="30" text-anchor="middle">R</text><text x="344" y="100" text-anchor="end">C</text><path class="sch-w" d="M168 215L101.0 215.0"/><g class="sch-n"><path d="M92 215L103.0 210.0L103.0 220.0Z"/></g><text x="130" y="239" text-anchor="middle">u<tspan dy="3" font-size="11">1</tspan></text><text x="192" y="220">vstup X</text><path class="sch-w" d="M400 60L400.0 141.0"/><g class="sch-n"><path d="M400 150L395.0 139.0L405.0 139.0Z"/></g><text x="410" y="109">u<tspan dy="3" font-size="11">C</tspan></text><text x="412" y="50">Y</text></svg>
+<ol class="steps">
+<li>Napětí na rezistoru \( R_B \) je úměrné magnetizačnímu proudu, tedy \( H \):
+\[ H(t) = \frac{N_1\cdot u_1(t)}{R_B\cdot l_s} \]</li>
+<li>Napětí měřicího vinutí je úměrné změně \( B \). Článek RC ho integruje:
+\[ B(t) = \frac{R\cdot C}{N_2\cdot S}\cdot u_C(t) \]</li>
+</ol>
+<p>\( S \) je průřez vzorku [m²]. Vztah platí, když je časová konstanta \( R\cdot C \) mnohem delší než perioda. Amplitudu \( B \) lze určit i voltmetrem na vinutí \( N_2 \): pro sinus z efektivní hodnoty, pro obecný průběh ze střední hodnoty usměrněného napětí \( U_{sar} \):</p>
+\[ B_m = \frac{U_{ef}}{4{,}44\cdot f\cdot N_2\cdot S} = \frac{U_{sar}}{4\cdot f\cdot N_2\cdot S} \]
+<div class="box example"><p>\( N_1 = 100 \), \( N_2 = 200 \), \( l_s = 0{,}2\unit{m} \), \( S = 1\unit{cm^2} \), \( R_B = 1\unit{Ω} \), \( R = 100\unit{kΩ} \), \( C = 1\unit{µF} \). Největší napětí jsou \( u_1 = 0{,}4\unit{V} \) a \( u_C = 0{,}2\unit{V} \):</p>
+\[ \begin{aligned} H_m &= \frac{100\cdot0{,}4}{1\cdot0{,}2} = 200\unit{A/m} \\[10pt] B_m &= \frac{10^5\cdot10^{-6}}{200\cdot10^{-4}}\cdot0{,}2 = 1\unit{T} \end{aligned} \]</div>
+<p>Celé měření automatizuje <b>hysterezigraf</b>: počítač plynule mění proud elektromagnetu, měří \( H \) i \( B \), vykreslí smyčku a vyznačí \( B_r \) a \( H_c \).</p>
+
+<h3 id="magneticka-ztraty">Ztráty ve feromagnetiku se měří wattmetrem</h3>
+<p>Při střídavém magnetování se materiál ohřívá. Celkové ztráty \( P_{Fe} \) mají tři části:</p>
+<ul>
+<li><b>hysterezní:</b> úměrné ploše hysterezní smyčky,</li>
+<li><b>vířivými proudy:</b> rostou s indukcí, kmitočtem a tloušťkou materiálu, klesají s jeho rezistivitou, proto se jádra skládají z plechů,</li>
+<li><b>zbytkové.</b></li>
+</ul>
+<svg class="sch" viewBox="0 0 470 215" style="width:100%;max-width:564px" role="img" aria-label="Měření ztrát wattmetrem: proudová část v magnetizačním obvodu, napěťová část na měřicím vinutí"><path class="sch-w" d="M40 90V60H100M140 60H200M240 60H300V90M300 130V165H40V130M220 40V22H400V90M330 90V60H400M220 80V195H400V130M330 130V195"/><use href="#sch-acsrc" x="40" y="90"/><use href="#sch-meter" x="100" y="60" transform="rotate(-90 100 60)"/><text x="120" y="65" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="200" y="60"/><text x="220" y="65" text-anchor="middle">W</text><use href="#sch-xfmr" x="300" y="90"/><use href="#sch-meter" x="400" y="90"/><text x="400" y="115" text-anchor="middle">V</text><g class="sch-n"><circle cx="400" cy="60" r="2.6"/><circle cx="330" cy="195" r="2.6"/></g><text x="288" y="115" text-anchor="end">N<tspan dy="3" font-size="11">1</tspan></text><text x="342" y="115">N<tspan dy="3" font-size="11">2</tspan></text><path class="sch-w" d="M440 65L440.0 161.0"/><g class="sch-n"><path d="M440 170L435.0 159.0L445.0 159.0Z"/></g><text x="449" y="121">U<tspan dy="3" font-size="11">2</tspan></text></svg>
+<p>Proudová část wattmetru je v magnetizačním obvodu, napěťová na měřicím vinutí \( N_2 \). Do údaje se tak nezapočítají ztráty v odporu vinutí \( N_1 \). Údaj \( P^* \) se přepočítá poměrem závitů a odečte se spotřeba voltmetru a napěťové části wattmetru:</p>
+\[ P_{Fe} = \frac{N_1}{N_2}\cdot P^* - \frac{U_2^2}{R_V} - \frac{U_2^2}{R_W} \]
+<p>\( P^* \) je údaj wattmetru [W], \( U_2 \) efektivní napětí na \( N_2 \) [V], \( R_V \) odpor voltmetru a \( R_W \) odpor napěťové části wattmetru [Ω].</p>
+<div class="box example"><p>\( N_1 = 200 \), \( N_2 = 100 \), \( P^* = 2{,}5\unit{W} \), \( U_2 = 20\unit{V} \), \( R_V = 100\unit{kΩ} \), \( R_W = 10\unit{kΩ} \):</p>
+\[ \begin{aligned} \frac{N_1}{N_2}\cdot P^* &= \frac{200}{100}\cdot2{,}5 = 5\unit{W} \\[10pt] \frac{U_2^2}{R_V} &= \frac{20^2}{10^5} = 0{,}004\unit{W} \\[10pt] \frac{U_2^2}{R_W} &= \frac{20^2}{10^4} = 0{,}04\unit{W} \\[10pt] P_{Fe} &= 5 - 0{,}004 - 0{,}04 = 4{,}96\unit{W} \end{aligned} \]</div>
+<h4 id="magneticka-epstein">Epsteinův přístroj</h4>
+<svg class="sch" viewBox="0 0 260 235" style="width:100%;max-width:312px" role="img" aria-label="Epsteinův rám: čtyři cívky na stranách čtverce, uvnitř svazky plechů"><rect x="45" y="30" width="170" height="16" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.6"/><rect x="45" y="184" width="170" height="16" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.6"/><rect x="45" y="30" width="16" height="170" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.6"/><rect x="199" y="30" width="16" height="170" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.6"/><rect x="80" y="22" width="100" height="32" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/><path d="M90 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M100 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M110 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M120 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M130 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M140 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M150 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M160 22V54" stroke="var(--acc)" stroke-width="1.4"/><path d="M170 22V54" stroke="var(--acc)" stroke-width="1.4"/><rect x="80" y="176" width="100" height="32" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/><path d="M90 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M100 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M110 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M120 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M130 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M140 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M150 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M160 176V208" stroke="var(--acc)" stroke-width="1.4"/><path d="M170 176V208" stroke="var(--acc)" stroke-width="1.4"/><rect x="37" y="65" width="32" height="100" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/><path d="M37 75H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 85H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 95H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 105H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 115H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 125H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 135H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 145H69" stroke="var(--acc)" stroke-width="1.4"/><path d="M37 155H69" stroke="var(--acc)" stroke-width="1.4"/><rect x="191" y="65" width="32" height="100" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/><path d="M191 75H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 85H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 95H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 105H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 115H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 125H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 135H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 145H223" stroke="var(--acc)" stroke-width="1.4"/><path d="M191 155H223" stroke="var(--acc)" stroke-width="1.4"/><text x="130" y="112" text-anchor="middle">plechy</text><text x="130" y="130" text-anchor="middle">25 × 25 cm</text></svg>
+<p>Vzorky jsou pásy plechu. Zasunou se do dutin čtyř cívek a v rozích se překládají, takže vznikne uzavřený magnetický obvod. Každá cívka má budicí i snímací vinutí. Zapojení a výpočet jsou stejné jako výše. Pracovní indukce \( B_m \) se nastaví podle napětí na \( N_2 \):</p>
+\[ U_2 = 4{,}44\cdot f\cdot N_2\cdot S\cdot B_m \]
+<ul class="take">
+<li>Měřicí cívka: \( B_m = U_{ef}/(4{,}44\,f N S) \), stejnosměrné pole jen při otáčení.</li>
+<li>Fluxgate pro slabá pole, Hallova sonda pro silná, AMR mezi nimi.</li>
+<li>Hallova sonda: \( U_H = R_H I B/d \).</li>
+<li>Smyčka: \( H \) z magnetizačního proudu, \( B \) z integrovaného napětí měřicího vinutí.</li>
+<li>Ztráty: wattmetr s napěťovou částí na \( N_2 \), přepočet \( N_1/N_2 \) a oprava o spotřebu.</li>
 </ul>
 </div>
 </section>
