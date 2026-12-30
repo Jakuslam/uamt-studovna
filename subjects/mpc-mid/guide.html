@@ -987,37 +987,49 @@
 <div class="sh"><span class="noreq">přehled</span><span class="src">Zdroje: přednáška Identifikace v uzavřené smyčce. Ukázka vlastní.</span></div>
 <h2>Regulátor ti bere informaci: vstup je jen přepočítaný výstup</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka</b>
-<p>Dobrý řidič drží v kopcích pořád 90. Kdo z auta vidí jen polohu plynu a rychlost, řekne, že plyn nic nedělá. Regulátor je takový řidič: čím líp pracuje, tím míň je z dat o soustavě poznat.</p>
+<p>Při běžném pokusu volíš vstup ty. Ve smyčce ho volí regulátor podle výstupu, takže ti vstup neřekne nic, co bys neviděl i na výstupu. Zbude <b>jedna rovnice na dvě neznámé</b>.</p>
 <dl>
-<dt>Kdy se tomu nevyhneš</dt><dd>soustava je bez regulátoru nestabilní, nebo ji nejde odstavit z provozu</dd>
-<dt>Co s tím</dt><dd>do smyčky musí přijít něco navíc, o čem víš</dd>
+<dt>Kdy se tomu nevyhneš</dt><dd>soustava je bez regulátoru nestabilní, je součástí běžící smyčky nebo ji regulátor hlídá kvůli bezpečnosti</dd>
+<dt>Co s tím</dt><dd>změnit žádanou hodnotu nebo regulátor, tím získáš druhou rovnici</dd>
 </dl></div>
-<h3 id="smycka-ukazka">Tři různé modely, stejná data</h3>
-<p>Soustava je \( y(k)=0{,}8\,y(k-1)+0{,}5\,u(k-1)+e(k) \), tedy \( a=-0{,}8 \) a \( b=0{,}5 \). Regulátor počítá vstup jen z výstupu, \( u=-0{,}8\,y \). Dosaď ho do tří různých modelů:</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Co tvrdí o vstupu</th><th>Co z něj ve smyčce zbude</th></tr></thead><tbody>
-<tr><td data-l="Model">\( 0{,}8\,y+0{,}5\,u \) (správný)</td><td data-l="O vstupu">má vliv 0,5</td><td data-l="Ve smyčce">\( (0{,}8-0{,}4)\,y=0{,}4\,y \)</td></tr>
-<tr><td data-l="Model">\( 0{,}4\,y+0\,u \)</td><td data-l="O vstupu">nedělá vůbec nic</td><td data-l="Ve smyčce">\( 0{,}4\,y \)</td></tr>
-<tr><td data-l="Model">\( 1{,}2\,y+1\,u \)</td><td data-l="O vstupu">má dvojnásobný vliv</td><td data-l="Ve smyčce">\( (1{,}2-0{,}8)\,y=0{,}4\,y \)</td></tr>
-</tbody></table></div>
-<p>Všechny předpovídají totéž, takže je z dat nerozlišíš, ať je vzorků tisíc nebo milion. Obecně je pro regulátor \( u=-f\,y \) vidět <b>jen součet \( a+bf \)</b>:</p>
-\[ y(k)=-(a+b\,f)\,y(k-1)+e(k) \]
-<h3 id="smycka-reseni">Jak informaci vrátit</h3>
-<p>Aby šel vliv vstupu poznat, musí se <b>vstup někdy změnit jinak, než jak by odpovídalo výstupu</b>. Vyzkoušej tři cesty. Vlevo sleduj, jestli body opustí přímku, vpravo jestli se z přímky modelů stane jedno místo. Červené body vpravo jsou dva nesprávné modely z tabulky.</p>
+<h3 id="smycka-schema">Kdo volí vstup</h3>
+<div class="dia" data-blocks='{"w": 560, "h": 190, "alt": "Uzavřená smyčka: regulátor počítá vstup soustavy z jejího výstupu", "nodes": {"w": {"x": 40, "y": 60, "t": "io", "label": "w"}, "s": {"x": 110, "y": 60, "t": "sum"}, "R": {"x": 215, "y": 60, "label": "regulátor", "w": 104}, "S": {"x": 385, "y": 60, "label": "soustava", "w": 104}, "p": {"x": 480, "y": 60, "t": "pt"}, "y": {"x": 530, "y": 60, "t": "io", "label": "y", "side": "right"}}, "edges": [["w", "s"], ["s", "R"], ["R", "S", {"label": "u", "hot": true}], ["S", "p"], ["p", "y"], ["p", "s", {"via": [[480, 150], [110, 150]], "sign": "−", "hot": true}]]}'></div>
+<p><i>w</i> je žádaná hodnota, <i>u</i> vstup a <i>y</i> výstup soustavy. Chceš zjistit, co <i>u</i> dělá s <i>y</i>. Jenže zvýrazněná cesta vede opačně: <b>nejdřív výstup určí vstup</b>.</p>
+<h3 id="smycka-ukazka">Topení je jen přepočítaná teplota</h3>
+<p>Příklad: vychladlý pokoj má mít 20 °C. Termostat topí podle pravidla „základ 400&nbsp;W a k tomu 80&nbsp;W za každý chybějící stupeň“.</p>
 <div id="w-smycka"></div>
-<ul>
-<li>Stáhni velikost změn <i>w</i> k nule. Tečky se roztáhnou podél červené přímky, až zbude jen ona.</li>
-<li>Rozházené tečky <b>nejsou vychýlení</b>. Leží kolem správné hodnoty a s delším měřením se k ní stahují. Šum je tu bílý v rovnici, jinak by se nejmenší čtverce <a href="#vychyleni">vychýlily</a> i ve smyčce.</li>
-</ul>
-<div class="scroll"><table class="stack"><thead><tr><th>Co udělat</th><th>Kdy se hodí</th></tr></thead><tbody>
-<tr><td data-l="Co udělat"><b>Měnit žádanou hodnotu \( w \)</b></td><td data-l="Kdy">Nejběžnější cesta. Regulátor zůstane, jak je, stačí k \( w \) přidat malý PRBS.</td></tr>
-<tr><td data-l="Co udělat"><b>Přepínat dvě zesílení</b></td><td data-l="Kdy">Když se \( w \) měnit nesmí, ale regulátor přenastavit jde.</td></tr>
-<tr><td data-l="Co udělat"><b>Regulátor se starším výstupem</b></td><td data-l="Kdy">Když takový regulátor ve smyčce už je. Pomůže, jen když víš, že soustava sama na \( y(k-2) \) nezávisí.</td></tr>
+<p>Dokud termostat pracuje sám, znáš z teploty i topení a jeho záznam je zbytečný. Po zvýšení žádané teploty udělá topení něco, co z teploty spočítat nejde, a teplota na to odpoví. Teprve tady vidíš, <b>co topení umí</b>.</p>
+<h3 id="smycka-nezname">Jedna rovnice, dvě neznámé</h3>
+<p>Vrať se k prvnímu grafu teploty. Na začátku chybí 4 °C, za hodinu 1,6 °C, pak 0,64 °C. <b>Každou hodinu zbude 40 % toho, co chybělo.</b> To je všechno, co se z něj dá vyčíst.</p>
+<p>Ty ale hledáš dvě věci: kolik by zbylo, kdyby termostat nic nepřidal, a kolik ubere přidané topení. Ke 40 % vede spousta dvojic. Zkus proto druhý termostat, který přidává dvakrát tolik, a tak i ubere dvakrát tolik:</p>
+<div class="scroll"><table><thead><tr><th>Model pokoje</th><th>Pokoj sám nechá</th><th>První termostat</th><th>Dvakrát silnější</th></tr></thead><tbody>
+<tr><th>A</th><td>80 %</td><td>80 − 40 = <b class="nv siso-st ok" style="min-width:5ch">40 %</b></td><td>80 − 80 = <b class="nv siso-st ok" style="min-width:5ch">0 %</b></td></tr>
+<tr><th>B</th><td>60 %</td><td>60 − 20 = <b class="nv siso-st ok" style="min-width:5ch">40 %</b></td><td>60 − 40 = <b class="nv siso-st bad" style="min-width:5ch">20 %</b></td></tr>
+<tr><th>C</th><td>100 %</td><td>100 − 60 = <b class="nv siso-st ok" style="min-width:5ch">40 %</b></td><td>100 − 120 = <b class="nv siso-st bad" style="min-width:5ch">−20 %</b></td></tr>
+<tr><th>Naměřeno</th><td>?</td><td><b>40 %</b></td><td><b>0 %</b></td></tr>
 </tbody></table></div>
-<h3 id="prime-neprime">Přímý a nepřímý přístup</h3>
+<p>S prvním termostatem sedí všechny tři modely. Druhý přežije jen A. Zapsáno obecně, pro soustavu s parametry <i>a</i>, <i>b</i> a regulátor \( u=-f\,y \):</p>
+\[ y(k)=\bigl(\underbrace{-a}_{\text{pokoj sám}}\;\underbrace{-\,b\,f}_{\text{topení}}\bigr)\,y(k-1) \]
+<p>Změříš <b>jen součet \( a+bf \)</b>. Dvojice <i>a</i>, <i>b</i> se stejným součtem tvoří přímku. Druhé zesílení dá druhou přímku a oběma vyhoví jen průsečík:</p>
+<div id="w-primka"></div>
+<p><b>Nepomůže</b> delší měření ani to, že zesílení <i>f</i> přesně znáš. Pořád máš jen jednu přímku.</p>
+<h3 id="smycka-reseni">Jak informaci vrátit</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Co udělat</th><th>Proč to pomůže</th><th>Kdy se hodí</th></tr></thead><tbody>
+<tr><td data-l="Co udělat"><b>Měnit žádanou hodnotu \( w \)</b></td><td data-l="Proč">Vstup se změní i bez změny výstupu.</td><td data-l="Kdy">Nejběžnější cesta, stačí k \( w \) přidat malý PRBS.</td></tr>
+<tr><td data-l="Co udělat"><b>Přepínat dvě zesílení</b></td><td data-l="Proč">Každé zesílení dá jednu rovnici.</td><td data-l="Kdy">\( w \) se měnit nesmí, regulátor přenastavit jde.</td></tr>
+<tr><td data-l="Co udělat"><b>Regulátor se starším výstupem</b><br>\( u=-f_1y(k)-f_2y(k-1) \)</td><td data-l="Proč">Vstup už není násobek jediného výstupu, sloupce matice \( \Phi \) přestanou být závislé.</td><td data-l="Kdy">Takový regulátor ve smyčce už je a víš, že soustava sama na \( y(k-2) \) nezávisí.</td></tr>
+</tbody></table></div>
+<p>Čím menší změny uděláš, tím delší záznam potřebuješ, aby nezanikly v šumu.</p>
+<h3 id="prime-neprime">Jak potom model spočítat</h3>
 <div class="g2">
-<div class="card"><h4>Přímý</h4><p>Smyčky si nevšímáš a identifikuješ z <i>u</i> a <i>y</i>. Regulátor nemusíš znát.</p></div>
-<div class="card"><h4>Nepřímý</h4><p>Identifikuješ celou uzavřenou smyčku od <i>w</i> k <i>y</i> a soustavu dopočítáš. Regulátor musíš znát přesně a nesmí narážet na omezení akčního členu.</p></div>
+<div class="card"><h4>Přímý přístup</h4><p>Vezmeš naměřené <i>u</i> a <i>y</i> a smyčky si nevšímáš. Regulátor znát nemusíš. Šum na snímači ale odhad <a href="#vychyleni">vychýlí</a> stejně jako bez smyčky.</p></div>
+<div class="card"><h4>Nepřímý přístup</h4><p>Z <i>w</i> a <i>y</i> určíš model celé smyčky a soustavu z něj dopočítáš. Regulátor musíš znát přesně a nesmí narážet na omezení.</p></div>
 </div>
+<p>Nepřímo pro náš pokoj: celá smyčka vyjde \( y(k)=0{,}4\,y(k-1)+0{,}4\,w(k-1) \) a termostat má \( f=0{,}8 \).</p>
+<ul>
+<li>Před <i>w</i> stojí \( b\,f \), takže \( b=0{,}4/0{,}8=0{,}5 \).</li>
+<li>Před <i>y</i> stojí \( -(a+b\,f) \), takže \( a=-0{,}4-0{,}4=-0{,}8 \). To je model A.</li>
+</ul>
 <div class="box warning" data-t="na co nezapomenout"><p>Korelační a spektrální metody ve smyčce klamou: vstup souvisí se šumem přes regulátor. Když převládá šum, spektrální analýza místo soustavy vrátí <b>zápornou převrácenou hodnotu přenosu regulátoru</b>. Pomocné proměnné fungují, když \( \zeta \) odvodíš z žádané hodnoty <i>w</i>.</p></div>
 <details id="iv-smycka"><summary>Pomocné proměnné ve smyčce: simuluj celou smyčku</summary><div>
 <p>Bez regulátoru stačilo pustit změřený vstup do pomocného modelu. Ve smyčce to nestačí. Snímač se splete, regulátor na to zareaguje a chyba snímače je najednou <b>i ve vstupu</b>. Jediný signál, který o šumu nic neví, je žádaná hodnota <i>w</i>, protože tu si volíš sám.</p>
@@ -1032,8 +1044,8 @@
 <p>Změřený vstup opraví jen <i>a</i>, parametr <i>b</i> zůstane vedle. Teprve simulace celé smyčky spraví oba. Když <i>w</i> skoro stojí, je správná metoda pořád nevychýlená, ale rozkolísaná: chybí jí informace.</p>
 </div></details>
 <ul class="take">
-<li>S konstantním regulátorem a bez buzení jde určit jen \( a+bf \).</li>
-<li>Pomůže známé <i>w</i>, dvě nastavení nebo složitější regulátor.</li>
+<li>Regulátor počítá vstup z výstupu. S pevným regulátorem a bez jiné změny určíš jen součet \( a+bf \).</li>
+<li>Druhou rovnici získáš změnou žádané hodnoty, zesílení nebo složitějším regulátorem. Delším měřením ne.</li>
 </ul>
 </div>
 </section>
