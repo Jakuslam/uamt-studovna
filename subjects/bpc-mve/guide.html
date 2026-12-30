@@ -25,13 +25,13 @@
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní. Příručka je rozpracovaná, část obsahu zatím není zpracovaná.</p>
 </div>
 <div>
-<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a> a <a href="#trifazovy-vykon">Trojfázový výkon</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
+<div class="card"><h4>Stav příručky</h4><p>Hotové jsou kapitoly <a href="#zaklady">Základy měření</a>, <a href="#chyby">Chyby měření</a>, <a href="#nejistoty">Nejistoty měření</a>, <a href="#chyba-metody">Chyba metody</a>, <a href="#ad-prevod">A/D a D/A převod</a>, <a href="#napeti">Voltmetry a multimetry</a>, <a href="#osciloskop">Osciloskop</a>, <a href="#sonda">Osciloskopická sonda</a>, <a href="#urovne">Úrovně v dB</a>, <a href="#spektrum">Spektrum a zkreslení</a>, <a href="#kmitocet">Měření kmitočtu</a>, <a href="#faze">Fázový posuv</a>, <a href="#proud">Měření proudu</a>, <a href="#vykon">Výkon</a>, <a href="#trifazovy-vykon">Trojfázový výkon</a>, <a href="#odpor">Měření odporu</a>, <a href="#impedance">Impedance</a> a <a href="#vzajemna-indukcnost">Vzájemná indukčnost</a>. Další postupně přibývají: měřicí přístroje, měření jednotlivých veličin a magnetická měření.</p></div>
 </div>
 </div>
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#kviz">Kartičky</a>
+<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#odpor">Měření odporu</a><a href="#impedance">Impedance</a><a href="#vzajemna-indukcnost">Vzájemná indukčnost</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
@@ -1710,6 +1710,270 @@
 <li>Aronovo zapojení: tři vodiče, dva wattmetry, sdružená napětí, součet se znaménkem.</li>
 <li>Bez nulového vodiče se fázové napětí získá umělou nulou ze stejných odporů.</li>
 <li>Jalový výkon: k proudu \( I_1 \) se připojí napětí \( U_{23} \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 16. ODPOR ===================== -->
+<section id="odpor" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 10 (měření odporu, stejnosměrné můstky, číslicové měření). Příklady vlastní, doplněn výpočet krajní chyby můstku z tolerancí rezistorů.</span></div>
+<h2>Metoda měření odporu se volí podle jeho velikosti</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Odpor se vždy určuje z napětí a proudu. U malých odporů vadí odpor přívodů, u velkých spotřeba voltmetru.
+<dl><dt>Malý</dt><dd>Thomsonův můstek, čtyřvodičové připojení.</dd>
+<dt>Střední</dt><dd>Multimetr, Wheatstoneův můstek.</dd>
+<dt>Velký</dt><dd>Ohmova metoda s ampérmetrem u zátěže, paralelní srovnávací metoda.</dd></dl></div>
+
+<h3 id="odpor-prehled">Přehled metod</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Rozsah</th><th>Přesnost</th><th>Vlastnost</th></tr></thead><tbody>
+<tr><td><b>Ohmova</b></td><td>podle zapojení</td><td>podle přístrojů</td><td>jediná vhodná i pro nelineární odpory</td></tr>
+<tr><td><b>srovnávací</b></td><td>malé i velké odpory</td><td>až 0,1 %</td><td>porovnání s odporovým normálem</td></tr>
+<tr><td><b>Wheatstoneův můstek</b></td><td>0,1 Ω až 1 MΩ</td><td>0,01 % laboratorní, 1 % technický</td><td>nulová metoda</td></tr>
+<tr><td><b>Thomsonův můstek</b></td><td>1 µΩ až 1 Ω</td><td>až 0,1 %</td><td>potlačí odpor přívodů</td></tr>
+<tr><td><b>multimetr</b></td><td>podle přístroje</td><td>podle přístroje</td><td>přímý údaj, dva nebo čtyři vodiče</td></tr>
+</tbody></table></div>
+
+<h3 id="odpor-ohmova">Ohmova metoda: změř napětí a proud</h3>
+\[ R = \frac{U}{I} \]
+<p>\( U \) dosaď ve voltech, \( I \) v ampérech, \( R \) vyjde v ohmech. Podle zapojení se k výsledku přičte vliv jednoho z přístrojů. Zapojení i oprava jsou v kapitole <a href="#chyba-metody-odpor">Chyba metody</a>.</p>
+<p>U <b>nelineárního</b> odporu (dioda, žárovka) závisí hodnota na proudu. Proto se k ní vždy uvádí i pracovní bod, ve kterém se měřila.</p>
+
+<h3 id="odpor-srovnavaci">Srovnávací metoda porovnává se známým odporem</h3>
+<div class="g2">
+<div class="card"><h4>Sériová, malé odpory</h4><svg class="sch" viewBox="0 0 300 220" style="width:100%;max-width:360px" role="img" aria-label="Sériová srovnávací metoda"><path class="sch-w" d="M50 90V30H170V40M170 80V130M170 170V190H50V130M170 30H240V40M240 80V105H170M240 105V130M240 170V190H170"/><use href="#sch-vsrc" x="50" y="90"/><use href="#sch-res" x="170" y="40"/><use href="#sch-res" class="hot" x="170" y="130"/><use href="#sch-meter" x="240" y="40"/><text x="240" y="65" text-anchor="middle">V</text><use href="#sch-meter" x="240" y="130"/><text x="240" y="155" text-anchor="middle">V</text><text x="156" y="65" text-anchor="end">R<tspan dy="3" font-size="11">N</tspan></text><text x="156" y="155" text-anchor="end">R<tspan dy="3" font-size="11">X</tspan></text><g class="sch-n"><circle cx="170" cy="30" r="2.6"/><circle cx="170" cy="105" r="2.6"/><circle cx="240" cy="105" r="2.6"/><circle cx="170" cy="190" r="2.6"/></g></svg><p>Oběma rezistory teče stejný proud:</p>
+\[ R_X = R_N\cdot\frac{U_X}{U_N} \]</div>
+<div class="card"><h4>Paralelní, velké odpory</h4><svg class="sch" viewBox="0 0 300 220" style="width:100%;max-width:360px" role="img" aria-label="Paralelní srovnávací metoda"><path class="sch-w" d="M50 90V30H240V45M150 30V45M150 85V110M240 85V110M150 150V190M240 150V190H50V130"/><use href="#sch-vsrc" x="50" y="90"/><use href="#sch-meter" x="150" y="45"/><text x="150" y="70" text-anchor="middle">A</text><use href="#sch-meter" x="240" y="45"/><text x="240" y="70" text-anchor="middle">A</text><use href="#sch-res" x="150" y="110"/><use href="#sch-res" class="hot" x="240" y="110"/><text x="136" y="135" text-anchor="end">R<tspan dy="3" font-size="11">N</tspan></text><text x="254" y="135">R<tspan dy="3" font-size="11">X</tspan></text><g class="sch-n"><circle cx="150" cy="30" r="2.6"/><circle cx="150" cy="190" r="2.6"/></g></svg><p>Na obou rezistorech je stejné napětí:</p>
+\[ R_X = R_N\cdot\frac{I_N}{I_X} \]</div>
+</div>
+<p>\( R_N \) je <b>odporový normál</b>, rezistor s přesně známou hodnotou. Obě napětí (nebo oba proudy) dosaď ve stejné jednotce. U paralelní metody jsou poměry proudů opačné než poměry odporů.</p>
+<div class="box example"><p>Sériová metoda, \( R_N = 0{,}1\unit{Ω} \), \( U_N = 52{,}0\unit{mV} \), \( U_X = 36{,}4\unit{mV} \):</p>
+\[ R_X = 0{,}1\cdot\frac{36{,}4}{52{,}0} = 0{,}0700\unit{Ω} \]</div>
+<p>Měří-li se obě hodnoty jedním přístrojem na stejném rozsahu, jeho stálá relativní chyba se v podílu vykrátí. Při <b>substituční metodě</b> se místo \( R_X \) zapojí odporová dekáda a nastaví se na ní stejný údaj přístroje. <b>Odporová dekáda</b> je sada přepínatelných přesných rezistorů.</p>
+
+<h3 id="odpor-wheatstone">Wheatstoneův můstek se vyvažuje na nulu</h3>
+<svg class="sch" viewBox="0 0 360 250" style="width:100%;max-width:432px" role="img" aria-label="Wheatstoneův můstek"><path class="sch-w" d="M50 105V30H270V50M150 30V50M150 90V160M270 90V160M150 200V220M270 200V220H50V145M150 125H190M230 125H270"/><use href="#sch-vsrc" x="50" y="105"/><use href="#sch-res" class="hot" x="150" y="50"/><use href="#sch-res" x="270" y="50"/><use href="#sch-res" x="150" y="160"/><use href="#sch-res" x="270" y="160"/><use href="#sch-meter" x="190" y="125" transform="rotate(-90 190 125)"/><text x="210" y="130" text-anchor="middle">NI</text><text x="136" y="75" text-anchor="end">R<tspan dy="3" font-size="11">X</tspan></text><text x="284" y="75">R<tspan dy="3" font-size="11">2</tspan></text><text x="136" y="185" text-anchor="end">R<tspan dy="3" font-size="11">3</tspan></text><text x="284" y="185">R<tspan dy="3" font-size="11">4</tspan></text><g class="sch-n"><circle cx="150" cy="30" r="2.6"/><circle cx="150" cy="125" r="2.6"/><circle cx="270" cy="125" r="2.6"/><circle cx="150" cy="220" r="2.6"/></g></svg>
+<p>Dva děliče napětí mají společný stejnosměrný zdroj. Mezi jejich středy je <b>nulový indikátor</b> NI, například galvanometr (citlivý ručkový přístroj s nulou uprostřed). Změnou \( R_2 \) se nastaví nulová výchylka. Pak platí</p>
+\[ R_X\cdot R_4 = R_2\cdot R_3 \]
+\[ R_X = \frac{R_2\cdot R_3}{R_4} \]
+<p>Součiny odporů v <b>protilehlých</b> ramenech jsou stejné. Napětí zdroje ve vztahu není, výsledek na něm nezávisí.</p>
+<details><summary>Odvození podmínky rovnováhy</summary><div>
+<p>V rovnováze neteče indikátorem proud a oba středy mají stejné napětí. Levou větví teče \( I_1 \), pravou \( I_2 \):</p>
+\[ \begin{aligned} R_X I_1 &= R_2 I_2 \\[10pt] R_3 I_1 &= R_4 I_2 \end{aligned} \]
+<p>Vydělením rovnic se proudy vykrátí:</p>
+\[ \frac{R_X}{R_3} = \frac{R_2}{R_4} \]</div></details>
+<div class="card"><h4>Interaktivně: vyvážení můstku</h4>
+<p>\( R_3 = 100\unit{Ω} \), \( R_4 = 1000\unit{Ω} \), zdroj 5 V. Nastav dekádu \( R_2 \) tak, aby napětí na indikátoru bylo nulové.</p>
+<div id="wbCtl"></div><div id="wbPlot"></div><p class="out" id="wbOut" aria-live="polite"></p></div>
+<p>Vypočítaná hodnota platí jen v rovnováze.</p>
+<div class="box example"><p>Vyvážený můstek má \( R_2 = 453{,}0\unit{Ω} \) (±0,1 %), \( R_3 = 1\unit{kΩ} \) (±0,05 %) a \( R_4 = 100\unit{Ω} \) (±0,05 %).</p>
+<ol class="steps">
+<li>Měřený odpor:
+\[ R_X = \frac{453{,}0\cdot1000}{100} = 4530\unit{Ω} \]</li>
+<li>Největší relativní chyba, u součinu i podílu se sčítají:
+\[ \begin{aligned} \delta_{max} &= \delta_2 + \delta_3 + \delta_4 \\[10pt] &= 0{,}1 + 0{,}05 + 0{,}05 = 0{,}2\unit{\%} \end{aligned} \]</li>
+<li>Největší absolutní chyba:
+\[ \Delta_{max} = \frac{0{,}2}{100}\cdot4530 = 9{,}06\unit{Ω} \]</li>
+<li>Rozsah možných hodnot:
+\[ R_X = 4520{,}9\;\text{až}\;4539{,}1\unit{Ω} \]</li>
+</ol></div>
+<p>Přesnost závisí na přesnosti rezistorů, citlivosti můstku a stálosti nuly indikátoru. Dnes se můstek používá hlavně při měření neelektrických veličin, například s odporovými snímači teploty.</p>
+
+<h3 id="odpor-ctyrvodic">Čtyři vodiče odstraní vliv přívodů</h3>
+<p>Multimetr pustí do rezistoru známý proud a měří úbytek napětí.</p>
+<div class="g2">
+<div class="card"><h4>Dva vodiče</h4><svg class="sch" viewBox="0 0 360 200" style="width:100%;max-width:432px" role="img" aria-label="Dvouvodičové připojení"><path class="sch-w" d="M50 80V40H180M220 40H290V80M290 120V160H220M180 160H50V120M120 40V80M120 120V160"/><use href="#sch-isrc" x="50" y="80"/><use href="#sch-meter" x="120" y="80"/><text x="120" y="105" text-anchor="middle">V</text><use href="#sch-res" x="180" y="40" transform="rotate(-90 180 40)"/><use href="#sch-res" x="180" y="160" transform="rotate(-90 180 160)"/><use href="#sch-res" class="hot" x="290" y="80"/><text x="200" y="26" text-anchor="middle">R<tspan dy="3" font-size="11">p</tspan></text><text x="200" y="184" text-anchor="middle">R<tspan dy="3" font-size="11">p</tspan></text><text x="304" y="105">R<tspan dy="3" font-size="11">X</tspan></text><g class="sch-n"><circle cx="120" cy="40" r="2.6"/><circle cx="120" cy="160" r="2.6"/></g></svg><p>Voltmetr měří i úbytek na přívodech \( R_p \):</p>
+\[ R_{nam} = R_X + 2R_p \]</div>
+<div class="card"><h4>Čtyři vodiče</h4><svg class="sch" viewBox="0 0 360 210" style="width:100%;max-width:432px" role="img" aria-label="Čtyřvodičové připojení"><path class="sch-w" d="M50 85V30H180M220 30H290V85M290 125V180H220M180 180H50V125M290 65H220M180 65H120V85M120 125V145H180M220 145H290"/><use href="#sch-isrc" x="50" y="85"/><use href="#sch-meter" x="120" y="85"/><text x="120" y="110" text-anchor="middle">V</text><use href="#sch-res" x="180" y="30" transform="rotate(-90 180 30)"/><use href="#sch-res" x="180" y="65" transform="rotate(-90 180 65)"/><use href="#sch-res" x="180" y="145" transform="rotate(-90 180 145)"/><use href="#sch-res" x="180" y="180" transform="rotate(-90 180 180)"/><use href="#sch-res" class="hot" x="290" y="85"/><text x="200" y="17" text-anchor="middle">R<tspan dy="3" font-size="11">p</tspan></text><text x="200" y="202" text-anchor="middle">R<tspan dy="3" font-size="11">p</tspan></text><text x="304" y="110">R<tspan dy="3" font-size="11">X</tspan></text><g class="sch-n"><circle cx="290" cy="65" r="2.6"/><circle cx="290" cy="145" r="2.6"/></g></svg><p>Voltmetr je připojený přímo na rezistor. Jeho přívody téměř neteče proud, úbytek na nich je zanedbatelný:</p>
+\[ R_{nam} = R_X \]</div>
+</div>
+<div class="box example"><p>Rezistor \( 2{,}00\unit{Ω} \), každý přívod \( 0{,}08\unit{Ω} \), dva vodiče:</p>
+\[ \begin{aligned} R_{nam} &= 2{,}00 + 2\cdot0{,}08 = 2{,}16\unit{Ω} \\[10pt] \delta_M &= \frac{2{,}16 - 2{,}00}{2{,}00}\cdot100 = 8\unit{\%} \end{aligned} \]
+<p>U rezistoru 10 kΩ by stejné přívody způsobily chybu jen 0,0016 %.</p></div>
+<div class="box tip"><p>Funkce <b>NULL</b> zmenší chybu i při dvou vodičích. Měřicí hroty se zkratují, přístroj si zapamatuje odpor přívodů a dál ho odečítá.</p></div>
+
+<h3 id="odpor-thomson">Thomsonův můstek měří odpory pod 1 Ω</h3>
+<svg class="sch" viewBox="0 0 400 290" style="width:100%;max-width:480px" role="img" aria-label="Thomsonův můstek"><path class="sch-w" d="M60 170V40H110M150 40H250M290 40H350V170M130 170V110H145M185 110H215M255 110H270V170M200 40V55M200 95V110M75 170H60M115 170H285M325 170H350M60 170H30V200M30 240V260H375V170H350"/><use href="#sch-res" class="hot" x="75" y="170" transform="rotate(-90 75 170)"/><use href="#sch-res" x="285" y="170" transform="rotate(-90 285 170)"/><use href="#sch-res" x="110" y="40" transform="rotate(-90 110 40)"/><use href="#sch-res" x="250" y="40" transform="rotate(-90 250 40)"/><use href="#sch-res" x="145" y="110" transform="rotate(-90 145 110)"/><use href="#sch-res" x="215" y="110" transform="rotate(-90 215 110)"/><use href="#sch-meter" x="200" y="55"/><text x="200" y="80" text-anchor="middle">NI</text><use href="#sch-vsrc" x="30" y="200"/><text x="95" y="196" text-anchor="middle">R<tspan dy="3" font-size="11">X</tspan></text><text x="305" y="196" text-anchor="middle">R<tspan dy="3" font-size="11">N</tspan></text><text x="130" y="26" text-anchor="middle">R<tspan dy="3" font-size="11">1</tspan></text><text x="270" y="26" text-anchor="middle">R<tspan dy="3" font-size="11">2</tspan></text><text x="163" y="134" text-anchor="middle">R′<tspan dy="3" font-size="11">1</tspan></text><text x="238" y="134" text-anchor="middle">R′<tspan dy="3" font-size="11">2</tspan></text><g class="sch-n"><circle cx="60" cy="170" r="2.6"/><circle cx="130" cy="170" r="2.6"/><circle cx="270" cy="170" r="2.6"/><circle cx="350" cy="170" r="2.6"/><circle cx="200" cy="40" r="2.6"/><circle cx="200" cy="110" r="2.6"/></g></svg>
+<p>\( R_X \) i normál \( R_N \) jsou připojené <b>čtyřsvorkově</b>, zvlášť pro proud a zvlášť pro napětí. Druhá dvojice rezistorů \( R'_1 \), \( R'_2 \) potlačí vliv spojky mezi \( R_X \) a \( R_N \).</p>
+\[ R_X = R_N\cdot\frac{R_1}{R_2} \]
+<p>Platí v rovnováze a při splnění podmínky</p>
+\[ \frac{R_1}{R_2} = \frac{R'_1}{R'_2} \]
+<ul class="take">
+<li>Srovnávací metoda: sériově malé odpory, paralelně velké.</li>
+<li>Wheatstoneův můstek: \( R_X R_4 = R_2 R_3 \), součin protilehlých ramen.</li>
+<li>Tolerance rezistorů můstku se v nejhorším případě sčítají.</li>
+<li>Dva vodiče přidají \( 2R_p \), čtyři vodiče vliv přívodů odstraní.</li>
+<li>Thomsonův můstek: malé odpory, \( R_X = R_N R_1/R_2 \).</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 17. IMPEDANCE ===================== -->
+<section id="impedance" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 10 (impedance, náhradní schémata, střídavé můstky, rezonanční metoda, LCR metr). Příklady vlastní, doplněn kmitočtový průběh skutečného kondenzátoru, vztahy pro Maxwellův a de Sautyho můstek a kompenzace LCR metru.</span></div>
+<h2>Impedance má velikost a fázi, proto se měří dvě veličiny</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Impedance je poměr střídavého napětí a proudu včetně jejich fázového posuvu. Skutečná součástka má kromě hlavní vlastnosti i ztráty a parazitní složky.
+<dl><dt>Přímo</dt><dd>LCR metr.</dd>
+<dt>Vyvážením</dt><dd>Střídavý můstek, rezonanční metoda.</dd>
+<dt>Výpočtem</dt><dd>Voltmetr, ampérmetr a wattmetr.</dd></dl></div>
+
+<h3 id="impedance-pojmy">Impedance je komplexní číslo</h3>
+\[ \begin{aligned} Z &= R + \mathrm{j}X \\[10pt] |Z| &= \frac{U}{I} = \sqrt{R^2 + X^2} \\[10pt] \tan\varphi &= \frac{X}{R} \end{aligned} \]
+<p>\( R \) je <b>rezistance</b> (činná složka), \( X \) <b>reaktance</b> (jalová složka), vše v ohmech. \( U \) a \( I \) jsou efektivní hodnoty. \( \varphi \) je posuv napětí před proudem: kladný u <b>induktivní</b>, záporný u <b>kapacitní</b> impedance.</p>
+<p><b>Admitance</b> \( Y = 1/Z \) se udává v siemensech [S]. Společný název pro impedanci a admitanci je <b>imitance</b>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Součástka</th><th>Velikost reaktance</th><th>S rostoucím kmitočtem</th><th>Fáze ideální součástky</th></tr></thead><tbody>
+<tr><td><b>cívka</b></td><td>\( X_L = 2\pi f L \)</td><td>roste</td><td>+90°</td></tr>
+<tr><td><b>kondenzátor</b></td><td>\( X_C = \dfrac{1}{2\pi f C} \)</td><td>klesá</td><td>−90°</td></tr>
+</tbody></table></div>
+<p>\( f \) dosaď v hertzech, \( L \) v henry, \( C \) ve faradech.</p>
+<div class="box example"><p>Kondenzátor 100 nF na kmitočtu 1 kHz:</p>
+\[ X_C = \frac{1}{2\pi\cdot10^3\cdot100\cdot10^{-9}} = 1592\unit{Ω} \]</div>
+
+<h3 id="impedance-schemata">Ztráty popisuje náhradní schéma</h3>
+<p><b>Náhradní schéma</b> nahradí skutečnou součástku ideální cívkou nebo kondenzátorem a ztrátovým odporem. Platí pro jeden kmitočet.</p>
+<div class="g2">
+<div class="card"><h4>Sériové</h4><svg class="sch" viewBox="0 0 230 75" style="width:100%;max-width:276px" role="img" aria-label="Sériové náhradní schéma kondenzátoru"><path class="sch-w" d="M25 35H55M95 35H130M170 35H205"/><use href="#sch-term" x="25" y="35"/><use href="#sch-term" x="205" y="35"/><use href="#sch-cap" x="55" y="35" transform="rotate(-90 55 35)"/><use href="#sch-res" x="130" y="35" transform="rotate(-90 130 35)"/><text x="75" y="64" text-anchor="middle">C<tspan dy="3" font-size="11">S</tspan></text><text x="150" y="64" text-anchor="middle">R<tspan dy="3" font-size="11">S</tspan></text></svg><svg class="sch" viewBox="0 0 230 75" style="width:100%;max-width:276px" role="img" aria-label="Sériové náhradní schéma cívky"><path class="sch-w" d="M25 35H55M95 35H130M170 35H205"/><use href="#sch-term" x="25" y="35"/><use href="#sch-term" x="205" y="35"/><use href="#sch-ind" x="55" y="35" transform="rotate(-90 55 35)"/><use href="#sch-res" x="130" y="35" transform="rotate(-90 130 35)"/><text x="75" y="64" text-anchor="middle">L<tspan dy="3" font-size="11">S</tspan></text><text x="150" y="64" text-anchor="middle">R<tspan dy="3" font-size="11">S</tspan></text></svg><p>Malý odpor \( R_S \) znamená malé ztráty.</p></div>
+<div class="card"><h4>Paralelní</h4><svg class="sch" viewBox="0 0 230 130" style="width:100%;max-width:276px" role="img" aria-label="Paralelní náhradní schéma kondenzátoru"><path class="sch-w" d="M25 65H60M60 65V35H95M135 35H170V65H205M60 65V95H95M135 95H170V65"/><use href="#sch-term" x="25" y="65"/><use href="#sch-term" x="205" y="65"/><use href="#sch-cap" x="95" y="35" transform="rotate(-90 95 35)"/><use href="#sch-res" x="95" y="95" transform="rotate(-90 95 95)"/><text x="115" y="16" text-anchor="middle">C<tspan dy="3" font-size="11">P</tspan></text><text x="115" y="122" text-anchor="middle">R<tspan dy="3" font-size="11">P</tspan></text><g class="sch-n"><circle cx="60" cy="65" r="2.6"/><circle cx="170" cy="65" r="2.6"/></g></svg><p>Velký odpor \( R_P \) znamená malé ztráty. Pro cívku je na místě \( C_P \) indukčnost \( L_P \).</p></div>
+</div>
+<p><b>Ztrátový činitel</b> \( D = \tan\delta \) popisuje obvykle kondenzátor, <b>činitel jakosti</b> \( Q \) cívku. Oba jsou bez jednotky a platí</p>
+\[ Q = \frac{1}{D} \]
+<div class="scroll"><table class="stack"><thead><tr><th>Součástka</th><th>Sériové schéma</th><th>Paralelní schéma</th><th>Typické hodnoty</th></tr></thead><tbody>
+<tr><td><b>kondenzátor, D</b></td><td>\( \omega R_S C_S \)</td><td>\( \dfrac{1}{\omega R_P C_P} \)</td><td>0,00001 (kvalitní) až 0,3</td></tr>
+<tr><td><b>cívka, Q</b></td><td>\( \dfrac{\omega L_S}{R_S} \)</td><td>\( \dfrac{R_P}{\omega L_P} \)</td><td>5 až 1000</td></tr>
+</tbody></table></div>
+<p>\( \omega = 2\pi f \) [rad/s], odpory dosaď v ohmech, kapacitu ve faradech, indukčnost v henry.</p>
+<div class="box example"><p>Cívka \( L_S = 10\unit{mH} \), \( R_S = 4\unit{Ω} \), kmitočet 1 kHz:</p>
+\[ \begin{aligned} X_L &= 2\pi\cdot10^3\cdot10\cdot10^{-3} = 62{,}8\unit{Ω} \\[10pt] Q &= \frac{X_L}{R_S} = \frac{62{,}8}{4} = 15{,}7 \\[10pt] D &= \frac{1}{Q} = 0{,}064 \end{aligned} \]</div>
+<details><summary>Přepočet sériového schématu na paralelní</summary><div>
+<p>Obě schémata mají na daném kmitočtu stejnou impedanci. Pro kondenzátor:</p>
+\[ \begin{aligned} C_P &= \frac{C_S}{1 + D^2} \\[10pt] R_P &= R_S\cdot\left(1 + \frac{1}{D^2}\right) \end{aligned} \]
+<p>Pro malé \( D \) jsou obě kapacity téměř stejné.</p></div></details>
+
+<h3 id="impedance-vlivy">Výsledek závisí na podmínkách měření</h3>
+<div class="card"><h4>Skutečný kondenzátor 1 µF</h4>
+<p>Má navíc sériový odpor 0,02 Ω a parazitní indukčnost přívodů 20 nH. Čárkovaně je ideální kondenzátor.</p>
+<div id="zfPlot"></div></div>
+<p>Na nízkých kmitočtech se oba průběhy shodují. Nad kmitočtem s nejmenší impedancí (asi 1,1 MHz) převládne indukčnost přívodů a součástka se chová jako <b>cívka</b>.</p>
+<p>Spolu s výsledkem se proto uvádí:</p>
+<ul>
+<li>kmitočet a amplituda měřicího signálu,</li>
+<li>použité náhradní schéma,</li>
+<li>teplota a vlhkost okolí, případně stáří součástky.</li>
+</ul>
+<p>Naměřená hodnota obsahuje i vliv přívodů a chybu přístroje. <b>Nominální</b> hodnota vytištěná na součástce platí za podmínek výrobce a skutečná hodnota se od ní liší v rámci tolerance.</p>
+
+<h3 id="impedance-mustky">Střídavý můstek má dvě podmínky rovnováhy</h3>
+<svg class="sch" viewBox="0 0 360 250" style="width:100%;max-width:432px" role="img" aria-label="Střídavý můstek"><path class="sch-w" d="M50 105V30H270V50M150 30V50M150 90V160M270 90V160M150 200V220M270 200V220H50V145M150 125H190M230 125H270"/><use href="#sch-acsrc" x="50" y="105"/><use href="#sch-res" class="hot" x="150" y="50"/><use href="#sch-res" x="270" y="50"/><use href="#sch-res" x="150" y="160"/><use href="#sch-res" x="270" y="160"/><use href="#sch-meter" x="190" y="125" transform="rotate(-90 190 125)"/><text x="210" y="130" text-anchor="middle">NI</text><text x="136" y="75" text-anchor="end">Z<tspan dy="3" font-size="11">1</tspan></text><text x="284" y="75">Z<tspan dy="3" font-size="11">2</tspan></text><text x="136" y="185" text-anchor="end">Z<tspan dy="3" font-size="11">3</tspan></text><text x="284" y="185">Z<tspan dy="3" font-size="11">4</tspan></text><g class="sch-n"><circle cx="150" cy="30" r="2.6"/><circle cx="150" cy="125" r="2.6"/><circle cx="270" cy="125" r="2.6"/><circle cx="150" cy="220" r="2.6"/></g></svg>
+<p>Zdroj je střídavý a indikátor musí reagovat na střídavé napětí. V rovnováze platí</p>
+\[ Z_1\cdot Z_4 = Z_2\cdot Z_3 \]
+<p>Pro velikosti a fáze zvlášť:</p>
+\[ \begin{aligned} |Z_1|\cdot|Z_4| &= |Z_2|\cdot|Z_3| \\[10pt] \varphi_1 + \varphi_4 &= \varphi_2 + \varphi_3 \end{aligned} \]
+<p>Musí být splněné obě podmínky, proto jsou potřeba nejméně <b>dva</b> vyvažovací prvky.</p>
+<div class="box example"><p>Vyvážený můstek: \( Z_1 = 200\unit{Ω}\,\angle\,0^\circ \), \( Z_2 = 150\unit{Ω}\,\angle\,30^\circ \), \( Z_3 = 400\unit{Ω}\,\angle\,{-50^\circ} \), kmitočet 1 kHz. Urči \( Z_4 \).</p>
+<ol class="steps">
+<li>Velikost:
+\[ |Z_4| = \frac{|Z_2|\cdot|Z_3|}{|Z_1|} = \frac{150\cdot400}{200} = 300\unit{Ω} \]</li>
+<li>Fáze:
+\[ \begin{aligned} \varphi_4 &= \varphi_2 + \varphi_3 - \varphi_1 \\[10pt] &= 30 + (-50) - 0 = -20^\circ \end{aligned} \]</li>
+<li>Záporná fáze znamená <b>kapacitní</b> impedanci. Složky:
+\[ \begin{aligned} R &= |Z_4|\cos\varphi_4 = 300\cdot0{,}940 = 282\unit{Ω} \\[10pt] X &= |Z_4|\sin\varphi_4 = 300\cdot(-0{,}342) \\[10pt] &= -103\unit{Ω} \end{aligned} \]</li>
+<li>Kapacita sériového schématu:
+\[ \begin{aligned} C_S &= \frac{1}{2\pi f\,|X|} \\[10pt] &= \frac{1}{2\pi\cdot10^3\cdot103} = 1{,}55\unit{\mu F} \end{aligned} \]</li>
+</ol></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Měří</th><th>Můstky</th></tr></thead><tbody>
+<tr><td><b>kapacitu</b></td><td>de Sautyho (jen orientačně), Scheringův, Wienův</td></tr>
+<tr><td><b>indukčnost</b></td><td>Maxwellův, Owenův (široký rozsah), Hayův (velké Q), Andersonův (malé Q)</td></tr>
+</tbody></table></div>
+<details><summary>Příklad: Maxwellův a de Sautyho můstek</summary><div>
+<p><b>Maxwellův můstek</b> měří cívku pomocí kondenzátoru. V rameni 1 je cívka (\( L_X \), \( R_X \)), v ramenech 2 a 3 rezistory, v rameni 4 paralelně \( R_4 \) a \( C_4 \):</p>
+\[ \begin{aligned} L_X &= R_2 R_3 C_4 \\[10pt] R_X &= \frac{R_2 R_3}{R_4} \end{aligned} \]
+<p><b>De Sautyho můstek</b> má v rameni 1 měřený kondenzátor \( C_X \), v rameni 2 známý \( C_2 \) a v ramenech 3 a 4 rezistory:</p>
+\[ C_X = C_2\cdot\frac{R_4}{R_3} \]
+<p>Se ztrátami kondenzátoru nepočítá, proto je jen orientační.</p></div></details>
+<p>Můstky měří do 100 MHz s přesností kolem 1 %. Vyvažování je pomalé, proto se dnes používají málo.</p>
+
+<h3 id="impedance-rezonance">Rezonanční metoda určí L nebo C z kmitočtu</h3>
+<p>Neznámá součástka tvoří se známou rezonanční obvod. Mění se kmitočet, dokud nenastane <b>rezonance</b>, kdy jsou obě reaktance stejně velké. V sériovém obvodu je pak proud největší, v paralelním je největší napětí.</p>
+\[ \begin{aligned} f_0 &= \frac{1}{2\pi\sqrt{LC}} \\[10pt] C &= \frac{1}{4\pi^2 f_0^2 L} \\[10pt] L &= \frac{1}{4\pi^2 f_0^2 C} \end{aligned} \]
+<div class="box example"><p>Se známou cívkou 1 mH nastala rezonance na 50 kHz:</p>
+\[ \begin{aligned} C_X &= \frac{1}{4\pi^2\cdot(50\cdot10^3)^2\cdot10^{-3}} \\[10pt] &= 10{,}1\unit{nF} \end{aligned} \]</div>
+
+<h3 id="impedance-wattmetr">Impedanci lze vypočítat z U, I a P</h3>
+\[ \begin{aligned} |Z| &= \frac{U}{I} \\[10pt] \cos\varphi &= \frac{P}{U\cdot I} \\[10pt] R &= \frac{P}{I^2} \\[10pt] |X| &= \sqrt{|Z|^2 - R^2} \end{aligned} \]
+<div class="box example"><p>Cívka na síti 50 Hz: 24 V, 0,4 A, 3,2 W.</p>
+\[ \begin{aligned} |Z| &= \frac{24}{0{,}4} = 60\unit{Ω} \\[10pt] R &= \frac{3{,}2}{0{,}4^2} = 20\unit{Ω} \\[10pt] X_L &= \sqrt{60^2 - 20^2} = 56{,}6\unit{Ω} \\[10pt] L &= \frac{X_L}{2\pi f} = \frac{56{,}6}{2\pi\cdot50} = 0{,}180\unit{H} \end{aligned} \]</div>
+<p>Zapojení se volí stejně jako v kapitole <a href="#vykon-zapojeni">Výkon</a>: napěťová část u zátěže pro malou impedanci, u zdroje pro velkou.</p>
+
+<h3 id="impedance-lcr">LCR metr změří napětí, proud a fázi</h3>
+<div class="dg-wide" data-blocks='{"w":1175,"h":220,"alt":"Blokové schéma LCR metru","nodes":{"g":{"x":110,"y":60,"label":"generátor sinus"},"z":{"x":110,"y":165,"label":"měřená impedance","hot":true},"u":{"x":350,"y":60,"label":"zesilovač napětí"},"i":{"x":350,"y":165,"label":"převodník I / U"},"d":{"x":590,"y":60,"label":"fázový detektor"},"a":{"x":830,"y":60,"label":"A/D převodník"},"p":{"x":830,"y":165,"label":"procesor"},"s":{"x":1070,"y":165,"label":"displej"}},"edges":[["g","z"],["z","u",{"via":[[230,165],[230,60]]}],["z","i"],["u","d"],["i","d",{"via":[[590,165]]}],["d","a"],["a","p"],["p","s"]]}'></div>
+<ol>
+<li>Generátor přivede na součástku sinusové napětí (100 Hz až 20 kHz, 50 mV až 1 V).</li>
+<li>Zesilovač změří napětí na součástce, převodník I / U proud, který jí teče.</li>
+<li>Fázově citlivý detektor rozdělí obě veličiny na složku ve fázi a složku posunutou o 90°.</li>
+<li>Procesor vypočítá \( Z = U/I \) a z ní L, C, R, Q a D pro zvolené náhradní schéma.</li>
+</ol>
+<p>Pro malé impedance se používá <a href="#odpor-ctyrvodic">čtyřvodičové připojení</a>. Vliv přívodů se odstraní <b>kompenzací</b>: přístroj změří samotné přívody nejdřív rozpojené (naprázdno), pak zkratované (nakrátko) a výsledek opraví.</p>
+<ul class="take">
+<li>\( |Z| = U/I \), kladná fáze je induktivní, záporná kapacitní.</li>
+<li>\( D = 1/Q \), oba bez jednotky. D popisuje kondenzátor, Q cívku.</li>
+<li>Střídavý můstek: velikosti se násobí, fáze sčítají, dva vyvažovací prvky.</li>
+<li>Rezonance: \( f_0 = 1/(2\pi\sqrt{LC}) \).</li>
+<li>K výsledku patří kmitočet, úroveň signálu a náhradní schéma.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== 18. VZÁJEMNÁ INDUKČNOST ===================== -->
+<section id="vzajemna-indukcnost" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 10 (měření vzájemné indukčnosti). Příklady vlastní, doplněn činitel vazby a odvození metody naprázdno a nakrátko.</span></div>
+<h2>Vzájemná indukčnost udává, jak silně jsou dvě cívky svázané</h2>
+<div class="big idea"><b class="k">Hlavní myšlenka.</b> Proud v první cívce vyvolá napětí ve druhé. Velikost této vazby popisuje vzájemná indukčnost M [H].
+<dl><dt>Přímo</dt><dd>Z proudu první a napětí druhé cívky.</dd>
+<dt>Diferenčně</dt><dd>Ze dvou sériových zapojení.</dd>
+<dt>Naprázdno a nakrátko</dt><dd>Ze tří měření vlastní indukčnosti.</dd></dl></div>
+<p>Všechny příklady používají stejnou dvojici cívek: \( L_1 = 12\unit{mH} \), \( L_2 = 8\unit{mH} \).</p>
+
+<h3 id="vzajemna-indukcnost-prima">Přímá metoda: ampérmetr a voltmetr</h3>
+<svg class="sch" viewBox="0 0 360 170" style="width:100%;max-width:432px" role="img" aria-label="Přímé měření vzájemné indukčnosti"><path class="sch-w" d="M50 70V35H95M135 35H190V60M190 100V135H50V110M220 60V35H290V60M290 100V135H220V100"/><use href="#sch-acsrc" x="50" y="70"/><use href="#sch-meter" x="95" y="35" transform="rotate(-90 95 35)"/><text x="115" y="40" text-anchor="middle">A</text><use href="#sch-xfmr" class="hot" x="190" y="60"/><use href="#sch-meter" x="290" y="60"/><text x="290" y="85" text-anchor="middle">V</text><text x="178" y="85" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><text x="232" y="85">L<tspan dy="3" font-size="11">2</tspan></text><text x="205" y="24" text-anchor="middle">M</text></svg>
+\[ M = \frac{U_2}{\omega\cdot I_1} = \frac{U_2}{2\pi f\cdot I_1} \]
+<p>\( U_2 \) je efektivní napětí na druhé cívce [V], \( I_1 \) efektivní proud první cívkou [A], \( f \) kmitočet [Hz]. \( M \) vyjde v henry. Voltmetr má mít velký vnitřní odpor, aby druhou cívkou netekl proud. Na tomto principu měří LCR metry.</p>
+<div class="box example"><p>\( f = 1\unit{kHz} \), \( I_1 = 50\unit{mA} \), \( U_2 = 1{,}885\unit{V} \):</p>
+\[ \begin{aligned} M &= \frac{1{,}885}{2\pi\cdot10^3\cdot0{,}05} \\[10pt] &= 0{,}006\unit{H} = 6\unit{mH} \end{aligned} \]</div>
+
+<h3 id="vzajemna-indukcnost-diferencni">Diferenční metoda: součet a rozdíl polí</h3>
+<p>Cívky se zapojí do série dvakrát. Poprvé se jejich magnetické toky sčítají, podruhé se jedna cívka otočí a toky se odečítají:</p>
+\[ \begin{aligned} L_a &= L_1 + L_2 + 2M \\[10pt] L_b &= L_1 + L_2 - 2M \end{aligned} \]
+<p>Odečtením vlastní indukčnosti vypadnou:</p>
+\[ M = \frac{L_a - L_b}{4} \]
+<div class="box example"><p>LCR metr ukázal \( L_a = 32\unit{mH} \) a \( L_b = 8\unit{mH} \):</p>
+\[ M = \frac{32 - 8}{4} = 6\unit{mH} \]</div>
+<div class="card"><h4>Interaktivně: vliv vazby na obě zapojení</h4>
+<p><b>Činitel vazby</b> \( k \) je bez jednotky, od 0 (cívky se neovlivňují) do 1 (úplná vazba). Platí \( M = k\sqrt{L_1 L_2} \). Sleduj, jak se s vazbou zvětšuje rozdíl obou indukčností.</p>
+<div id="viCtl"></div><div id="viPlot"></div><p class="out" id="viOut" aria-live="polite"></p></div>
+
+<h3 id="vzajemna-indukcnost-nakratko">Metoda naprázdno a nakrátko</h3>
+<p>Měří se třikrát vlastní indukčnost:</p>
+<ol>
+<li>\( L_1 \) první cívky při rozpojené druhé,</li>
+<li>\( L_2 \) druhé cívky při rozpojené první,</li>
+<li>\( L_{1k} \) první cívky při <b>zkratované</b> druhé.</li>
+</ol>
+\[ M = \sqrt{L_2\cdot(L_1 - L_{1k})} \]
+<p>Všechny indukčnosti dosaď ve stejné jednotce, \( M \) vyjde ve stejné. Odpor vinutí musí být proti jejich reaktanci malý.</p>
+<div class="box example"><p>\( L_{1k} = 7{,}5\unit{mH} \):</p>
+\[ \begin{aligned} M &= \sqrt{8\cdot(12 - 7{,}5)} \\[10pt] &= \sqrt{36} = 6\unit{mH} \end{aligned} \]</div>
+<details><summary>Odvození</summary><div>
+<p>Zkratovaná druhá cívka má nulové napětí:</p>
+\[ \begin{aligned} 0 &= \omega L_2 I_2 + \omega M I_1 \\[10pt] I_2 &= -\frac{M}{L_2}\,I_1 \end{aligned} \]
+<p>Dosazením do napětí první cívky:</p>
+\[ \begin{aligned} U_1 &= \omega L_1 I_1 + \omega M I_2 \\[10pt] &= \omega\left( L_1 - \frac{M^2}{L_2} \right) I_1 \end{aligned} \]
+<p>Závorka je měřená indukčnost \( L_{1k} \).</p></div></details>
+<ul class="take">
+<li>Přímo: \( M = U_2/(2\pi f I_1) \).</li>
+<li>Diferenčně: \( M = (L_a - L_b)/4 \).</li>
+<li>Naprázdno a nakrátko: \( M^2 = L_2(L_1 - L_{1k}) \).</li>
+<li>Kontrola výsledku: \( M \) nesmí být větší než \( \sqrt{L_1 L_2} \).</li>
 </ul>
 </div>
 </section>

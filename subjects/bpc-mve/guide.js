@@ -3,7 +3,7 @@
 Studovna.guide = {
   required: [],
   exam: [],
-  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon' },
+  cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost' },
   /* [topic, required 0/1, question, answer] */
   cards: [
     ['zaklady', 0, "Jaký je rozdíl mezi přímým a nepřímým měřením?", "Přímé: výsledek se odečte z přístroje. Nepřímé: vypočítá se z jiných naměřených veličin."],
@@ -99,7 +99,21 @@ Studovna.guide = {
     ['trojfaz', 0, "Jak se vypočítá výkon souměrné trojfázové zátěže?", "\\( P = \\sqrt{3}\\,U_s I\\cos\\varphi = 3\\,U_f I_f\\cos\\varphi \\)."],
     ['trojfaz', 0, "Jak je zapojené Aronovo zapojení?", "Dva wattmetry s proudovými částmi ve dvou vodičích, napěťové části na sdružená napětí proti třetímu vodiči."],
     ['trojfaz', 0, "Kdy je jeden údaj v Aronově zapojení záporný?", "Při souměrné zátěži pro \\( |\\varphi| > 60^\\circ \\), tedy \\( \\cos\\varphi < 0{,}5 \\). Údaj se odečte."],
-    ['trojfaz', 0, "Jaké napětí patří k proudu první fáze při měření jalového výkonu?", "Sdružené napětí \\( U_{23} \\), je zpožděné o 90° za \\( U_1 \\)."]
+    ['trojfaz', 0, "Jaké napětí patří k proudu první fáze při měření jalového výkonu?", "Sdružené napětí \\( U_{23} \\), je zpožděné o 90° za \\( U_1 \\)."],
+    ['odpor', 0, "Jaká je podmínka rovnováhy Wheatstoneova můstku?", "Součiny protilehlých ramen jsou stejné: \\( R_X R_4 = R_2 R_3 \\)."],
+    ['odpor', 0, "Kdy použít Thomsonův můstek?", "Pro odpory pod 1 Ω. Potlačí odpor přívodů a svorek."],
+    ['odpor', 0, "Jak se liší sériová a paralelní srovnávací metoda?", "Sériová: stejný proud, malé odpory, \\( R_X = R_N U_X/U_N \\). Paralelní: stejné napětí, velké odpory, \\( R_X = R_N I_N/I_X \\)."],
+    ['odpor', 0, "Proč se používá čtyřvodičové připojení?", "Přívody voltmetru téměř neteče proud, odpor přívodů se neprojeví."],
+    ['odpor', 0, "Jak se určí největší chyba můstku z tolerancí?", "Relativní tolerance tří známých rezistorů se sečtou."],
+    ['impedance', 0, "Co znamená znaménko fáze impedance?", "Kladná fáze: induktivní. Záporná fáze: kapacitní."],
+    ['impedance', 0, "Jaký je vztah ztrátového činitele a činitele jakosti?", "\\( D = 1/Q \\), oba jsou bez jednotky."],
+    ['impedance', 0, "Jaké jsou podmínky rovnováhy střídavého můstku?", "\\( |Z_1||Z_4| = |Z_2||Z_3| \\) a \\( \\varphi_1 + \\varphi_4 = \\varphi_2 + \\varphi_3 \\)."],
+    ['impedance', 0, "Jak rezonanční metoda určí kapacitu?", "Ze známé indukčnosti a rezonančního kmitočtu, \\( C = 1/(4\\pi^2 f_0^2 L) \\)."],
+    ['impedance', 0, "Co se musí uvést k naměřené kapacitě?", "Kmitočet a úroveň signálu, použité náhradní schéma, případně teplota."],
+    ['impedance', 0, "Jak pracuje LCR metr?", "Budí součástku sinusovým signálem, změří napětí, proud a fázi a z nich vypočítá L, C, R, Q a D."],
+    ['vzajemna', 0, "Jak se vzájemná indukčnost změří přímo?", "\\( M = U_2/(2\\pi f I_1) \\), proud první cívkou a napětí na druhé."],
+    ['vzajemna', 0, "Jak pracuje diferenční metoda?", "Dvě sériová zapojení, toky se sčítají a odečítají: \\( M = (L_a - L_b)/4 \\)."],
+    ['vzajemna', 0, "Která tři měření potřebuje metoda naprázdno a nakrátko?", "\\( L_1 \\) a \\( L_2 \\) při rozpojené druhé cívce, \\( L_{1k} \\) při zkratované. \\( M^2 = L_2(L_1 - L_{1k}) \\)."]
   ]
 };
 
@@ -549,4 +563,42 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
     draw();
   }
 }
+
+/* Wheatstone bridge: indicator voltage over the decade box; the unknown resistor is 68.2 Ω */
+{ const c = $('#wbCtl');
+  if (c) {
+    const ud = r => 5000 * (100 / 168.2 - 1000 / (r + 1000)), X = S.linspace(600, 760, 81);
+    const draw = () => {
+      const y = ud(v.r);
+      S.plot($('#wbPlot'), { h: 260, left: 62, tip: false, x: { label: 'R_2 [Ω]', min: 600, max: 760, step: 20 }, y: { label: 'napětí [mV]', min: -200, max: 200, step: 100 }, series: [{ data: X.map(r => [r, ud(r)]), c: 1 }], marks: [{ x: v.r, y, shape: 'dot', c: 2 }] });
+      $('#wbOut').innerHTML = `Napětí na indikátoru ${nv(y, 1, { sign: true, w: 6 })} mV, R<sub>2</sub>·R<sub>3</sub>/R<sub>4</sub> = ${nv(v.r / 10, 1)} Ω, můstek je ${S.verdict(Math.abs(y) < 0.05, Math.abs(y) < 0.05 ? 'vyvážený' : 'nevyvážený')}`;
+    };
+    const v = S.ui.controls(c, [{ id: 'r', label: 'Odpor dekády', min: 600, max: 760, step: 1, value: 640, unit: 'Ω', int: true }], draw);
+    draw();
+  }
+}
+
+/* impedance of a real capacitor: 1 µF, 20 mΩ, 20 nH */
+{ const el = $('#zfPlot');
+  if (el) {
+    const F = S.logspace(4, 8, 401), xc = f => 1 / (2 * Math.PI * f * 1e-6), z = f => Math.hypot(0.02, 2 * Math.PI * f * 20e-9 - xc(f));
+    S.plot(el, { h: 300, legend: true, x: { label: 'f [Hz]', log: true, min: 1e4, max: 1e8 }, y: { label: '|Z| [Ω]', log: true, min: 0.001, max: 100 }, series: [{ data: F.map(f => [f, z(f)]), c: 1, label: 'skutečný kondenzátor' }, { data: F.map(f => [f, xc(f)]).filter(p => p[1] >= 0.001), c: 2, dash: 'dash', label: 'ideální kondenzátor' }] });
+  }
+}
+
+/* mutual inductance: aiding and opposing series connection */
+{ const c = $('#viCtl');
+  if (c) {
+    const g = Math.sqrt(96), X = S.linspace(0, 1, 51);
+    const draw = () => {
+      const M = v.k * g, a = 20 + 2 * M, b = 20 - 2 * M;
+      S.plot($('#viPlot'), { h: 260, left: 62, legend: true, tip: false, x: { label: 'k [-]', min: 0, max: 1, step: 0.2 }, y: { label: 'L [mH]', min: 0, max: 40, step: 10 }, series: [{ data: X.map(k => [k, 20 + 2 * k * g]), c: 1, label: 'součet toků L_a' }, { data: X.map(k => [k, 20 - 2 * k * g]), c: 2, label: 'rozdíl toků L_b' }], lines: [{ x: v.k, c: 4 }], marks: [{ x: v.k, y: a, shape: 'dot', c: 1 }, { x: v.k, y: b, shape: 'dot', c: 2 }] });
+      $('#viOut').innerHTML = `L<sub>a</sub> = ${nv(a, 1, { w: 4 })} mH, L<sub>b</sub> = ${nv(b, 1, { w: 4 })} mH, M = (L<sub>a</sub> − L<sub>b</sub>)/4 = ${nv(M, 1, { w: 4 })} mH`;
+    };
+    const v = S.ui.controls(c, [{ id: 'k', label: 'Činitel vazby k', min: 0, max: 1, step: 0.01, value: 0.61 }], draw);
+    draw();
+  }
+}
+
+
 }
