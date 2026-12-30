@@ -571,7 +571,7 @@ for (const [id, a, b, p] of [['li1', 1, 1, 0.9], ['li2', 1, 2, 0.6], ['li3', 2, 
 /* three-phase power: readings of the two wattmeters in the Aron circuit */
 { const c = $('#arCtl');
   if (c) {
-    const cos = x => 2000 * Math.cos(x * Math.PI / 180), n1 = f => cos(f + 30), n2 = f => cos(f - 30), X = S.linspace(-90, 90, 181), ln = (fn, c, label) => ({ data: X.map(f => [f, fn(f)]), c, label });
+    const cos = x => 2000 * Math.cos(x * Math.PI / 180), n1 = f => cos(f - 30), n2 = f => cos(f + 30), X = S.linspace(-90, 90, 181), ln = (fn, c, label) => ({ data: X.map(f => [f, fn(f)]), c, label });
     const draw = () => {
       const f = v.f, a = n1(f), b = n2(f);
       S.plot($('#arPlot'), { h: 300, left: 62, legend: true, tip: false, x: { label: 'φ [°]', min: -90, max: 90, step: 30 }, y: { label: 'N, P [W]', min: -2000, max: 4000, step: 1000 },

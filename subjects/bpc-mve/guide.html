@@ -1651,15 +1651,15 @@
 <p>V <b>třívodičové</b> síti se konce tří napěťových částí spojí do jednoho bodu a vznikne umělá nula. Jejich odpory musí být stejné.</p>
 
 <h3 id="trifazovy-vykon-aron">Aronovo zapojení: dva wattmetry pro tři vodiče</h3>
-<svg class="sch" viewBox="0 0 480 260" style="width:100%;max-width:576px" role="img" aria-label="Aronovo zapojení dvou wattmetrů"><path class="sch-w" d="M40 50H75M115 50H150M190 50H390M40 130H390M40 210H75M115 210H255M295 210H390M170 30V18H202V50M170 70V130M275 190V178H307V210M275 230V242H235V130M345 50V70M345 110V150M345 190V210"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="130"/><text x="30" y="135" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="210"/><text x="30" y="215" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-meter" x="75" y="210" transform="rotate(-90 75 210)"/><text x="95" y="215" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="150" y="50"/><text x="170" y="55" text-anchor="middle">W<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-watt" class="hot" x="255" y="210"/><text x="275" y="215" text-anchor="middle">W<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-meter" x="345" y="70"/><text x="345" y="95" text-anchor="middle">V</text><use href="#sch-meter" x="345" y="150"/><text x="345" y="175" text-anchor="middle">V</text><rect class="sch-w" x="390" y="32" width="70" height="196" fill="none"/><text x="425" y="135" text-anchor="middle">zátěž</text><g class="sch-n"><circle cx="202" cy="50" r="2.6"/><circle cx="170" cy="130" r="2.6"/><circle cx="307" cy="210" r="2.6"/><circle cx="235" cy="130" r="2.6"/><circle cx="345" cy="50" r="2.6"/><circle cx="345" cy="130" r="2.6"/><circle cx="345" cy="210" r="2.6"/></g></svg>
+<svg class="sch" viewBox="0 0 480 260" style="width:100%;max-width:576px" role="img" aria-label="Aronovo zapojení dvou wattmetrů"><path class="sch-w" d="M40 50H75M115 50H150M190 50H390M40 130H75M115 130H255M295 130H390M40 210H390M170 30V18H202V50M170 70V210M275 110V98H307V130M275 150V210M228 50V70M228 110V210M345 130V150M345 190V210"/><use href="#sch-term" x="40" y="50"/><text x="30" y="55" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-term" x="40" y="130"/><text x="30" y="135" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-term" x="40" y="210"/><text x="30" y="215" text-anchor="end">L<tspan dy="3" font-size="11">3</tspan></text><use href="#sch-meter" x="75" y="50" transform="rotate(-90 75 50)"/><text x="95" y="55" text-anchor="middle">A</text><use href="#sch-meter" x="75" y="130" transform="rotate(-90 75 130)"/><text x="95" y="135" text-anchor="middle">A</text><use href="#sch-watt" class="hot" x="150" y="50"/><text x="170" y="55" text-anchor="middle">W<tspan dy="3" font-size="11">1</tspan></text><use href="#sch-watt" class="hot" x="255" y="130"/><text x="275" y="135" text-anchor="middle">W<tspan dy="3" font-size="11">2</tspan></text><use href="#sch-meter" x="228" y="70"/><text x="228" y="95" text-anchor="middle">V</text><use href="#sch-meter" x="345" y="150"/><text x="345" y="175" text-anchor="middle">V</text><rect class="sch-w" x="390" y="32" width="70" height="196" fill="none"/><text x="425" y="135" text-anchor="middle">zátěž</text><g class="sch-n"><circle cx="202" cy="50" r="2.6"/><circle cx="170" cy="210" r="2.6"/><circle cx="307" cy="130" r="2.6"/><circle cx="275" cy="210" r="2.6"/><circle cx="228" cy="50" r="2.6"/><circle cx="228" cy="210" r="2.6"/><circle cx="345" cy="130" r="2.6"/><circle cx="345" cy="210" r="2.6"/></g></svg>
 \[ P = N_1 + N_2 \]
-<p>Proudové části jsou ve dvou vodičích. Napěťové části jsou připojené na <b>sdružená napětí</b>, obě proti třetímu vodiči. Zapojení platí pro souměrnou i nesouměrnou síť a zátěž. Podmínkou je, že chybí nulový vodič.</p>
+<p>Proudové části jsou ve vodičích L1 a L2. Napěťové části jsou připojené na <b>sdružená napětí</b>, obě proti třetímu vodiči L3. Zapojení platí pro souměrnou i nesouměrnou síť a zátěž. Podmínkou je, že chybí nulový vodič.</p>
 <details><summary>Proč stačí dva wattmetry</summary><div>
-<p>Bez nulového vodiče je součet proudů nulový, proto \( i_2 = -i_1 - i_3 \). Dosazením do součtu okamžitých výkonů:</p>
-\[ \begin{aligned} p &= u_1 i_1 + u_2 i_2 + u_3 i_3 \\[10pt] &= (u_1 - u_2)\,i_1 + (u_3 - u_2)\,i_3 \\[10pt] &= u_{12}\,i_1 + u_{32}\,i_3 \end{aligned} \]
+<p>Bez nulového vodiče je součet proudů nulový, proto \( i_3 = -i_1 - i_2 \). Dosazením do součtu okamžitých výkonů:</p>
+\[ \begin{aligned} p &= u_1 i_1 + u_2 i_2 + u_3 i_3 \\[10pt] &= (u_1 - u_3)\,i_1 + (u_2 - u_3)\,i_2 \\[10pt] &= u_{13}\,i_1 + u_{23}\,i_2 \end{aligned} \]
 <p>První člen měří wattmetr W<sub>1</sub>, druhý W<sub>2</sub>. Jednotlivý údaj není výkonem žádné fáze, význam má jen součet.</p></div></details>
 <h4 id="trifazovy-vykon-aron-udaje">Údaje wattmetrů při souměrné zátěži</h4>
-\[ \begin{aligned} N_1 &= U_s I\cos(\varphi + 30^\circ) \\[10pt] N_2 &= U_s I\cos(\varphi - 30^\circ) \end{aligned} \]
+\[ \begin{aligned} N_1 &= U_s I\cos(\varphi - 30^\circ) \\[10pt] N_2 &= U_s I\cos(\varphi + 30^\circ) \end{aligned} \]
 <div class="card"><h4>Interaktivně: Aronovo zapojení</h4>
 <p>\( U_s = 400\unit{V} \), \( I = 5\unit{A} \), souměrná zátěž. Sleduj, kdy je jeden údaj záporný. Svislá čára označuje nastavený posuv.</p>
 <div id="arCtl"></div><div id="arPlot"></div><p class="out" id="arOut" aria-live="polite"></p></div>
@@ -1670,21 +1670,21 @@
 </ul>
 <div class="box warning"><p>Ručka analogového wattmetru se při záporném výkonu vychýlí pod nulu. Prohodí se proto svorky jeho napěťové části a odečtená hodnota se zapíše se znaménkem minus.</p></div>
 <p>Při souměrné zátěži jde z obou údajů určit i jalový výkon:</p>
-\[ \begin{aligned} Q &= \sqrt{3}\,(N_2 - N_1) \\[10pt] \tan\varphi &= \frac{Q}{P} \end{aligned} \]
+\[ \begin{aligned} Q &= \sqrt{3}\,(N_1 - N_2) \\[10pt] \tan\varphi &= \frac{Q}{P} \end{aligned} \]
 
 <h3 id="trifazovy-vykon-nejistota">Nejistoty wattmetrů se sčítají geometricky</h3>
-<div class="box example"><p>Aronovo zapojení, oba wattmetry na rozsazích 600 V a 5 A, chyba ±⁠(0,4 % z hodnoty + 0,1 % z rozsahu). Údaje \( N_1 = -310\unit{W} \) a \( N_2 = 1240\unit{W} \). Urči výkon a rozšířenou nejistotu pro 95 %.</p>
+<div class="box example"><p>Aronovo zapojení, oba wattmetry na rozsazích 600 V a 5 A, chyba ±⁠(0,4 % z hodnoty + 0,1 % z rozsahu). Údaje \( N_1 = 1240\unit{W} \) a \( N_2 = -310\unit{W} \). Urči výkon a rozšířenou nejistotu pro 95 %.</p>
 <ol class="steps">
 <li>Výkon, údaje se sčítají se znaménkem:
-\[ P = N_1 + N_2 = -310 + 1240 = 930\unit{W} \]</li>
+\[ P = N_1 + N_2 = 1240 - 310 = 930\unit{W} \]</li>
 <li>Rozsah wattmetru:
 \[ P_R = U_R\cdot I_R = 600\cdot5 = 3000\unit{W} \]</li>
 <li>Největší chyby, z údaje se bere absolutní hodnota:
-\[ \begin{aligned} \Delta_1 &= \frac{0{,}4}{100}\cdot310 + \frac{0{,}1}{100}\cdot3000 \\[10pt] &= 1{,}24 + 3 = 4{,}24\unit{W} \\[10pt] \Delta_2 &= \frac{0{,}4}{100}\cdot1240 + \frac{0{,}1}{100}\cdot3000 \\[10pt] &= 4{,}96 + 3 = 7{,}96\unit{W} \end{aligned} \]</li>
+\[ \begin{aligned} \Delta_1 &= \frac{0{,}4}{100}\cdot1240 + \frac{0{,}1}{100}\cdot3000 \\[10pt] &= 4{,}96 + 3 = 7{,}96\unit{W} \\[10pt] \Delta_2 &= \frac{0{,}4}{100}\cdot310 + \frac{0{,}1}{100}\cdot3000 \\[10pt] &= 1{,}24 + 3 = 4{,}24\unit{W} \end{aligned} \]</li>
 <li>Nejistoty typu B (rovnoměrné rozdělení):
-\[ \begin{aligned} u_B(N_1) &= \frac{\Delta_1}{\sqrt{3}} = \frac{4{,}24}{\sqrt{3}} = 2{,}448\unit{W} \\[10pt] u_B(N_2) &= \frac{\Delta_2}{\sqrt{3}} = \frac{7{,}96}{\sqrt{3}} = 4{,}596\unit{W} \end{aligned} \]</li>
+\[ \begin{aligned} u_B(N_1) &= \frac{\Delta_1}{\sqrt{3}} = \frac{7{,}96}{\sqrt{3}} = 4{,}596\unit{W} \\[10pt] u_B(N_2) &= \frac{\Delta_2}{\sqrt{3}} = \frac{4{,}24}{\sqrt{3}} = 2{,}448\unit{W} \end{aligned} \]</li>
 <li>Kombinovaná nejistota. Každý údaj se měřil jednou, nejistota typu A se proto neurčuje. Derivace \( P \) podle obou údajů jsou 1:
-\[ \begin{aligned} u_C(P) &= \sqrt{u_B(N_1)^2 + u_B(N_2)^2} \\[10pt] &= \sqrt{2{,}448^2 + 4{,}596^2} = 5{,}207\unit{W} \end{aligned} \]</li>
+\[ \begin{aligned} u_C(P) &= \sqrt{u_B(N_1)^2 + u_B(N_2)^2} \\[10pt] &= \sqrt{4{,}596^2 + 2{,}448^2} = 5{,}207\unit{W} \end{aligned} \]</li>
 <li>Rozšířená nejistota, \( k_r = 2 \), zaokrouhlená nahoru:
 \[ U(P) = 2\cdot5{,}207 = 10{,}4 \rightarrow 11\unit{W} \]</li>
 <li>Výsledek:

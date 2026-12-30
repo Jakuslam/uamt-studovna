@@ -1123,7 +1123,7 @@ add('vykon', 0, 2, 'vykon-jalovy', () => tfPool([
 /* ================= three-phase power ================= */
 const SQ3 = Math.sqrt(3), rad = Math.PI / 180, r10 = x => Math.round(x / 10) * 10;
 /* symmetrical load on 400 V: readings of the two wattmeters, never zero */
-const aron = fs => { const f = pick(fs), I = pick([2, 2.5, 3, 4]); return [r10(400 * I * Math.cos((f + 30) * rad)), r10(400 * I * Math.cos((f - 30) * rad))] };
+const aron = fs => { const f = pick(fs), I = pick([2, 2.5, 3, 4]); return [r10(400 * I * Math.cos((f - 30) * rad)), r10(400 * I * Math.cos((f + 30) * rad))] };
 /* limits and type B uncertainty of wattmeters read once; extra rows for the solution */
 const wUnc = (Ns, a, b, PR) => {
   const D = Ns.map(n => (a * Math.abs(n) + b * PR) / 100), u = D.map(d => d / SQ3), uc = Math.hypot(...u), [U, d] = roundU(2 * uc);
@@ -1153,14 +1153,14 @@ add('trojfaz', 0, 2, 'trifazovy-vykon-jeden', () => { const N = 150 + 10 * R(100
   return TB(`Souměrná třívodičová síť se souměrnou zátěží. Jeden wattmetr s umělou nulou ukazuje ${N} W, jeho napěťová část má ${Rw} kΩ a proudová 0,05 Ω.`, ['Veličina', 'Hodnota'], [['odpor každého rezistoru umělé nuly [kΩ]', { v: Rw, tol: 0.1 }], ['výkon zátěže [W], bez opravy', { v: 3 * N, tol: 0.5 }]], al(`R &= R_{WU} = ${Rw}\\unit{kΩ}`, `P &= 3\\cdot N_1 = 3\\cdot${N} = ${3 * N}\\unit{W}`)) });
 add('trojfaz', 0, 2, 'trifazovy-vykon-jeden', () => S('Proč se v třívodičové síti vytváří umělá nula?', ['aby napěťová část wattmetru měla fázové napětí', 'chybí nulový vodič, ke kterému by se připojila napěťová část'], ['aby se vyrovnaly proudy fází', 'aby se snížila spotřeba wattmetru', 'aby stačil wattmetr s menším proudovým rozsahem', 'aby zátěž byla souměrná'], 'Tři stejné odpory zapojené do hvězdy vytvoří bod, který má při souměrné síti stejné napětí jako nulový vodič.'));
 add('trojfaz', 0, 4, 'trifazovy-vykon-aron', () => {
-  const [a, b] = aron([20, 35, 45, 53, 66, 70, 75]), P = a + b, Q = SQ3 * (b - a);
-  return TB(`Aronovo zapojení, souměrná induktivní zátěž. Wattmetry ukazují N<sub>1</sub> = ${sgn(a, 0)} W a N<sub>2</sub> = ${sgn(b, 0)} W, platí Q = √3·(N<sub>2</sub> − N<sub>1</sub>).`, ['Veličina', 'Hodnota'], [['činný výkon [W]', { v: P, tol: 0.5 }], ['jalový výkon [var]', { v: Q, tol: Q * 0.01 }], ['účiník [-]', { v: P / Math.hypot(P, Q), tol: 0.01 }]],
-    al(`P &= N_1 + N_2 = ${a} + ${b} = ${P}\\unit{W}`, `Q &= \\sqrt{3}\\cdot(${b} - ${neg(a, 0)}) = ${tx(Q, 0)}\\unit{var}`, `\\lambda &= \\frac{P}{\\sqrt{P^2 + Q^2}} = ${tx(P / Math.hypot(P, Q), 2)}`));
+  const [a, b] = aron([20, 35, 45, 53, 66, 70, 75]), P = a + b, Q = SQ3 * (a - b);
+  return TB(`Aronovo zapojení, souměrná induktivní zátěž. Wattmetry ukazují N<sub>1</sub> = ${sgn(a, 0)} W a N<sub>2</sub> = ${sgn(b, 0)} W, platí Q = √3·(N<sub>1</sub> − N<sub>2</sub>).`, ['Veličina', 'Hodnota'], [['činný výkon [W]', { v: P, tol: 0.5 }], ['jalový výkon [var]', { v: Q, tol: Q * 0.01 }], ['účiník [-]', { v: P / Math.hypot(P, Q), tol: 0.01 }]],
+    al(`P &= N_1 + N_2 = ${a} + ${neg(b, 0)} = ${P}\\unit{W}`, `Q &= \\sqrt{3}\\cdot(${a} - ${neg(b, 0)}) = ${tx(Q, 0)}\\unit{var}`, `\\lambda &= \\frac{P}{\\sqrt{P^2 + Q^2}} = ${tx(P / Math.hypot(P, Q), 2)}`));
 });
 add('trojfaz', 0, 3, 'trifazovy-vykon-aron-udaje', () => {
-  const f = pick([-75, -45, -30, 0, 20, 30, 45, 75]), I = pick([2, 3, 5]), a = 400 * I * Math.cos((f + 30) * rad), b = 400 * I * Math.cos((f - 30) * rad);
-  return TB(`Aronovo zapojení na síti se sdruženým napětím 400 V, proud ${I} A, souměrná zátěž, φ = ${sgn(f, 0)}°. Proud prvního wattmetru teče vodičem L1, druhého L3. Oba mají napětí proti L2, sled fází je L1, L2, L3. Urči jejich údaje.`, ['Wattmetr', 'Údaj'], [['první [W]', { v: a, tol: 8 }], ['druhý [W]', { v: b, tol: 8 }]],
-    al(`N_1 &= U_s I\\cos(\\varphi + 30^\\circ) = ${400 * I}\\cdot\\cos(${f + 30}^\\circ) = ${tx(a, 0)}\\unit{W}`, `N_2 &= U_s I\\cos(\\varphi - 30^\\circ) = ${400 * I}\\cdot\\cos(${f - 30}^\\circ) = ${tx(b, 0)}\\unit{W}`));
+  const f = pick([-75, -45, -30, 0, 20, 30, 45, 75]), I = pick([2, 3, 5]), a = 400 * I * Math.cos((f - 30) * rad), b = 400 * I * Math.cos((f + 30) * rad);
+  return TB(`Aronovo zapojení na síti se sdruženým napětím 400 V, proud ${I} A, souměrná zátěž, φ = ${sgn(f, 0)}°. Proud prvního wattmetru teče vodičem L1, druhého L2. Oba mají napětí proti L3, sled fází je L1, L2, L3. Urči jejich údaje.`, ['Wattmetr', 'Údaj'], [['první [W]', { v: a, tol: 8 }], ['druhý [W]', { v: b, tol: 8 }]],
+    al(`N_1 &= U_s I\\cos(\\varphi - 30^\\circ) = ${400 * I}\\cdot\\cos(${f - 30}^\\circ) = ${tx(a, 0)}\\unit{W}`, `N_2 &= U_s I\\cos(\\varphi + 30^\\circ) = ${400 * I}\\cdot\\cos(${f + 30}^\\circ) = ${tx(b, 0)}\\unit{W}`));
 });
 add('trojfaz', 0, 3, 'trifazovy-vykon-aron-udaje', () => cls([['cos φ = 1', 'oba kladné'], ['cos φ = 0,9', 'oba kladné'], ['cos φ = 0,7', 'oba kladné'], ['cos φ = 0,5', 'jeden nulový'], ['posuv −60°', 'jeden nulový'], ['cos φ = 0,3', 'jeden záporný'], ['cos φ = 0,1', 'jeden záporný'], ['posuv 75°', 'jeden záporný']],
   ['oba kladné', 'jeden nulový', 'jeden záporný'], x => `Aronovo zapojení se souměrnou zátěží, <i>${x}</i>. Jaké jsou údaje wattmetrů?`, p => `${p[0]} → ${p[1]}. Hranice je |φ| = 60°, tedy cos φ = 0,5.`, { keep: true, mq: 'Aronovo zapojení, souměrná zátěž: přiřaď údaje wattmetrů.' }));
@@ -1171,7 +1171,7 @@ add('trojfaz', 0, 3, 'trifazovy-vykon-aron', () => {
 add('trojfaz', 0, 4, 'trifazovy-vykon-nejistota', () => {
   const N = aron([45, 53, 66, 70, 75]), a = pick([0.2, 0.4, 0.5]), b = pick([0.1, 0.2]), Ir = pick([5, 10]), PR = 600 * Ir, w = wUnc(N, a, b, PR), P = N[0] + N[1];
   return TB(`Aronovo zapojení, wattmetry na rozsazích 600 V a ${Ir} A s chybou ±(${fmt(a, 1)} % z hodnoty + ${fmt(b, 1)} % z rozsahu). Údaje jsou ${sgn(N[0], 0)} W a ${sgn(N[1], 0)} W, každý odečtený jednou. Rozšířenou nejistotu (k<sub>r</sub> = 2) zaokrouhli nahoru na dvě platné číslice.`, ['Veličina', 'Hodnota'], [['výkon [W]', { v: P, tol: 0.5 }], ['kombinovaná nejistota [W]', { v: w.uc, tol: w.uc * 0.01 }], ['rozšířená nejistota [W]', { v: w.U, tol: 0.1 * 10 ** -w.d }]],
-    al(`P &= ${N[0]} + ${N[1]} = ${P}\\unit{W}`, `P_R &= 600\\cdot${Ir} = ${PR}\\unit{W}`, ...w.rows) + 'Do chyby se dosazuje absolutní hodnota údaje.');
+    al(`P &= ${N[0]} + ${neg(N[1], 0)} = ${P}\\unit{W}`, `P_R &= 600\\cdot${Ir} = ${PR}\\unit{W}`, ...w.rows) + 'Do chyby se dosazuje absolutní hodnota údaje.');
 });
 add('trojfaz', 0, 3, 'trifazovy-vykon-nejistota', () => {
   const N = [0, 0, 0].map(() => 250 + 10 * R(90)), a = pick([0.2, 0.5, 1]), b = pick([0.1, 0.2, 0.5]), Ir = pick([5, 10]), PR = 300 * Ir, w = wUnc(N, a, b, PR), P = N[0] + N[1] + N[2];
@@ -1460,7 +1460,7 @@ add('magneticka', 0, 2, 'magneticka-smycka', () => {
   return NU(`Měřicí vinutí s N<sub>2</sub> = ${N} je na jádře s průřezem ${Sq} cm², budicí vinutí má 300 závitů. Kmitočet je 50 Hz, indukce sinusová. Jaké efektivní napětí na měřicím vinutí odpovídá amplitudě indukce ${raw(B)} T?`, U, U * 0.01, 'V', al(`U_2 &= 4{,}44\\cdot f\\cdot N_2\\cdot S\\cdot B_m`, `&= 4{,}44\\cdot50\\cdot${N}\\cdot${Sq}\\cdot10^{-4}\\cdot${txr(B)}`, `&= ${tx(U, 2)}\\unit{V}`) + 'Závity budicího vinutí se nepoužijí.');
 });
 add('magneticka', 0, 4, 'magneticka-ztraty', () => {
-  const [N1, N2] = pick([[200, 100], [100, 200], [300, 200], [150, 100], [400, 100]]), P = pick([1.5, 2, 2.4, 3, 4]), U = pick([20, 30, 40, 50]), RV = pick([10, 20, 50]), RW = pick([5, 10, 20]), a = N1 / N2 * P, b = U * U / RV / 1000, c = U * U / RW / 1000, F = a - b - c;
+  const [N1, N2] = pick([[200, 100], [100, 200], [300, 200], [150, 100], [400, 100]]), P = pick([1.5, 2, 2.4, 3, 4]), U = pick([20, 30, 40]), RV = pick([10, 20, 50]), RW = pick([5, 10, 20]), a = N1 / N2 * P, b = U * U / RV / 1000, c = U * U / RW / 1000, F = a - b - c;
   return NU(`Ztráty v jádře se měří wattmetrem. Proudová část je v budicím vinutí s ${N1} závity, napěťová na měřicím vinutí s ${N2} závity. Wattmetr ukazuje ${raw(P)} W, voltmetr na měřicím vinutí ${U} V. Voltmetr má odpor ${RV} kΩ, napěťová část wattmetru ${RW} kΩ. Jaké jsou ztráty v jádře?`, F, F * 0.01, 'W', al(`\\frac{N_1}{N_2}\\cdot P^* &= \\frac{${N1}}{${N2}}\\cdot${txr(P)} = ${txr(+a.toFixed(3))}\\unit{W}`, `\\frac{U_2^2}{R_V} &= \\frac{${U}^2}{${RV}\\cdot10^3} = ${tx(b, 3)}\\unit{W}`, `\\frac{U_2^2}{R_W} &= \\frac{${U}^2}{${RW}\\cdot10^3} = ${tx(c, 3)}\\unit{W}`, `P_{Fe} &= ${tx(a, 3)} - ${tx(b, 3)} - ${tx(c, 3)}`, `&= ${tx(F, 2)}\\unit{W}`));
 });
 add('magneticka', 0, 3, 'magneticka-ztraty', () => S('Proč se napěťová část wattmetru při měření ztrát v jádře připojuje na měřicí vinutí, a ne na budicí?', 'údaj pak neobsahuje ztráty v odporu budicího vinutí', ['wattmetr pak nemá žádnou vlastní spotřebu', 'údaj není potřeba násobit poměrem závitů', 'jádro se nemůže přesytit', 'wattmetr pak měří jen vířivé proudy', 'na měřicím vinutí je vždy menší napětí'], 'Na měřicím vinutí je jen indukované napětí. Přepočet závitů a oprava o spotřebu přístrojů zůstávají.'));
