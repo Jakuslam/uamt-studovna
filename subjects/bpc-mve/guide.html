@@ -20,7 +20,7 @@
 <h1>Naměřené číslo má cenu až tehdy, když víš, jak moc se mu dá věřit</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Jak stránku používat: každá kapitola začíná <b>hlavní myšlenkou</b>, za ní je postup s příkladem. Odvození a doplňky jsou v rozbalovacích blocích <b>+</b>.</p>
+<p style="font-size:18px">Jak stránku používat: každá kapitola začíná <b>hlavní myšlenkou</b>, za ní je postup s příkladem. Odvození a doplňky jsou v rozbalovacích blocích <b>+</b>. Tečka u kapitoly v menu znamená, že patří do <a href="#okruhy">státnicových okruhů</a>.</p>
 <div class="warn"><b>Zakončení:</b> zápočet a zkouška: laboratoře až 40 b (min. 15 b), písemná zkouška až 60 b (min. 20 b, 90 minut). Laboratorní výuka je povinná.</div>
 <p class="src">Zdroje: přednášky BPC-MVE 2026/2027 (Ing. S. Šedivá, Ph.D., ÚAMT FEKT VUT). Příklady a čísla v příručce jsou vlastní.</p>
 </div>
@@ -31,13 +31,23 @@
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#zaklady">Základy měření</a><a href="#chyby">Chyby měření</a><a href="#nejistoty">Nejistoty měření</a><a href="#chyba-metody">Chyba metody</a><a href="#ad-prevod">A/D a D/A převod</a><a href="#napeti">Voltmetry a multimetry</a><a href="#osciloskop">Osciloskop</a><a href="#sonda">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet">Měření kmitočtu</a><a href="#faze">Fázový posuv</a><a href="#proud">Měření proudu</a><a href="#vykon">Výkon</a><a href="#trifazovy-vykon">Trojfázový výkon</a><a href="#odpor">Měření odporu</a><a href="#impedance">Impedance</a><a href="#vzajemna-indukcnost">Vzájemná indukčnost</a><a href="#generatory">Zdroje a generátory</a><a href="#magneticka">Magnetická měření</a><a href="#otazky">Ke zkoušce</a><a href="#kviz">Kartičky</a>
+<a href="#okruhy" class="reql">Okruhy</a><a href="#zaklady">Základy měření</a><a href="#chyby" class="reql">Chyby měření</a><a href="#nejistoty" class="reql">Nejistoty měření</a><a href="#chyba-metody" class="reql">Chyba metody</a><a href="#ad-prevod" class="reql">A/D a D/A převod</a><a href="#napeti" class="reql">Voltmetry a multimetry</a><a href="#osciloskop" class="reql">Osciloskop</a><a href="#sonda" class="reql">Osciloskopická sonda</a><a href="#urovne">Úrovně v dB</a><a href="#spektrum">Spektrum a zkreslení</a><a href="#kmitocet" class="reql">Měření kmitočtu</a><a href="#faze" class="reql">Fázový posuv</a><a href="#proud" class="reql">Měření proudu</a><a href="#vykon" class="reql">Výkon</a><a href="#trifazovy-vykon" class="reql">Trojfázový výkon</a><a href="#odpor" class="reql">Měření odporu</a><a href="#impedance" class="reql">Impedance</a><a href="#vzajemna-indukcnost" class="reql">Vzájemná indukčnost</a><a href="#generatory">Zdroje a generátory</a><a href="#magneticka" class="reql">Magnetická měření</a><a href="#otazky">Ke zkoušce</a><a href="#kviz">Kartičky</a>
 </nav>
+
+<!-- STATE EXAM TOPICS: rendered from guide.js (Studovna.guide.required) -->
+<section id="okruhy" class="band">
+<div class="in">
+<h2>Státnicové okruhy: co musíš umět vysvětlit</h2>
+<p>Rozepsáno vlastními slovy podle osmi okruhů, jak je pro rok 2025/26 uvádí studentský repozitář <a href="https://github.com/BeziCZ/BPC-AMT-SZZ" target="_blank" rel="noopener">BPC-AMT-SZZ</a>. Před státnicemi si je porovnej s aktuálním oficiálním seznamem. Odškrtávej, co umíš vysvětlit nahlas bez taháku (stav se pamatuje jen v tomto prohlížeči).</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
 
 <!-- ===================== 1. ZÁKLADY MĚŘENÍ ===================== -->
 <section id="zaklady" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 1 (měřicí metody, měřicí přístroj, parametry signálu). Příklady vlastní, tvary signálů doplněny.</span></div>
+<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednáška 1 (měřicí metody, měřicí přístroj, parametry signálu). Příklady vlastní, tvary signálů doplněny.</span></div>
 <h2>Měření porovnává veličinu s její jednotkou, výsledek závisí na metodě i přístroji</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Výsledkem měření je číslo a jednotka. Než se začne měřit, musí být jasné tři věci:
 <dl><dt>Metoda</dt><dd>Odečte se hodnota přímo, nebo se porovná se známou hodnotou?</dd>
@@ -129,9 +139,9 @@
 </section>
 
 <!-- ===================== 2. CHYBY MĚŘENÍ ===================== -->
-<section id="chyby" class="band" data-req="0">
+<section id="chyby" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 1 (chyby měření, chyba přístroje, zápis výsledku), přednáška 2 (značení nejistot). Příklady vlastní.</span></div>
+<div class="sh"><span class="req">Okruh 1</span><span class="src">Zdroje: přednáška 1 (chyby měření, chyba přístroje, zápis výsledku), přednáška 2 (značení nejistot). Příklady vlastní.</span></div>
 <h2>Chyba říká, jak daleko může být údaj přístroje od pravé hodnoty</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Žádný přístroj neukáže přesně pravou hodnotu, proto se k výsledku vždy uvádí chyba.
 <dl><dt>Problém</dt><dd>Pravou hodnotu při běžném měření neznáš, takže skutečnou odchylku nespočítáš.</dd>
@@ -309,9 +319,9 @@
 </section>
 
 <!-- ===================== 3. NEJISTOTY MĚŘENÍ ===================== -->
-<section id="nejistoty" class="band" data-req="0">
+<section id="nejistoty" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednášky 2 a 3 (nejistoty přímého a nepřímého měření, kompatibilita). Příklady vlastní, vliv počtu měření a relativní tvar doplněny.</span></div>
+<div class="sh"><span class="req">Okruh 1</span><span class="src">Zdroje: přednášky 2 a 3 (nejistoty přímého a nepřímého měření, kompatibilita). Příklady vlastní, vliv počtu měření a relativní tvar doplněny.</span></div>
 <h2>Nejistota udává interval, ve kterém hodnota leží s danou pravděpodobností</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Chyba přístroje je nejhorší možný případ. Nejistota místo toho pracuje s pravděpodobností.
 <dl><dt>Typ A</dt><dd>Zjistí se z rozptylu opakovaných měření.</dd>
@@ -464,9 +474,9 @@
 </section>
 
 <!-- ===================== 4. CHYBA METODY ===================== -->
-<section id="chyba-metody" class="band" data-req="0">
+<section id="chyba-metody" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 8 (výkon stejnosměrného proudu), přednáška 10 (Ohmova metoda). Příklady vlastní, doplněno zatížení zdroje voltmetrem a hranice mezi zapojeními.</span></div>
+<div class="sh"><span class="req">Okruh 1</span><span class="src">Zdroje: přednáška 8 (výkon stejnosměrného proudu), přednáška 10 (Ohmova metoda). Příklady vlastní, doplněno zatížení zdroje voltmetrem a hranice mezi zapojeními.</span></div>
 <h2>Přístroj svým vnitřním odporem mění obvod, chybu metody jde spočítat a odečíst</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> I dokonale přesný voltmetr a ampérmetr dají při měření odporu nebo výkonu špatný výsledek, protože samy odebírají proud nebo na nich vzniká úbytek napětí.
 <dl><dt>Problém</dt><dd>Jeden z přístrojů vždy měří i to, co patří druhému přístroji.</dd>
@@ -574,9 +584,9 @@
 </section>
 
 <!-- ===================== 5. A/D A D/A PŘEVOD ===================== -->
-<section id="ad-prevod" class="band" data-req="0">
+<section id="ad-prevod" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 4 a doplněk k parametrům A/D převodníků. Příklady vlastní, doplněn výpočet zdánlivého kmitočtu a podílu jedniček u sigma-delta.</span></div>
+<div class="sh"><span class="req">Okruh 2</span><span class="src">Zdroje: přednáška 4 a doplněk k parametrům A/D převodníků. Příklady vlastní, doplněn výpočet zdánlivého kmitočtu a podílu jedniček u sigma-delta.</span></div>
 <h2>A/D převodník vzorkuje v čase a zaokrouhluje na konečný počet úrovní</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Číslicový přístroj pracuje s čísly, proto musí napětí převést na binární kód. Při tom se ztratí část informace.
 <dl><dt>Vzorkování</dt><dd>Mezi vzorky se neměří. Příliš pomalé vzorkování vytvoří falešný kmitočet.</dd>
@@ -733,9 +743,9 @@
 </section>
 
 <!-- ===================== 6. VOLTMETRY A MULTIMETRY ===================== -->
-<section id="napeti" class="band" data-req="0">
+<section id="napeti" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 4 (voltmetry, změna rozsahu, rušení, multimetry). Příklady vlastní, doplněn výpočet údaje levného přístroje pro nesinusové průběhy a zbytku rušení podle integrační doby.</span></div>
+<div class="sh"><span class="req">Okruh 3</span><span class="src">Zdroje: přednáška 4 (voltmetry, změna rozsahu, rušení, multimetry). Příklady vlastní, doplněn výpočet údaje levného přístroje pro nesinusové průběhy a zbytku rušení podle integrační doby.</span></div>
 <h2>Číslicový voltmetr měří stejnosměrné napětí, vše ostatní se na něj převádí</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Základem multimetru je A/D převodník pro stejnosměrné napětí. Ostatní veličiny se na stejnosměrné napětí nejdřív převedou.
 <dl><dt>Velké napětí</dt><dd>Zmenší ho předřadný odpor, dělič nebo měřicí transformátor.</dd>
@@ -856,9 +866,9 @@
 </section>
 
 <!-- ===================== 7. OSCILOSKOP ===================== -->
-<section id="osciloskop" class="band" data-req="0">
+<section id="osciloskop" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 5 (číslicové osciloskopy). Příklady a ukázky vlastní, doplněn vztah mezi dobou náběhu a šířkou pásma.</span></div>
+<div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednáška 5 (číslicové osciloskopy). Příklady a ukázky vlastní, doplněn vztah mezi dobou náběhu a šířkou pásma.</span></div>
 <h2>Osciloskop kreslí průběh napětí v čase, správný obraz závisí na nastavení</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Číslicový osciloskop napětí vzorkuje, ukládá do paměti a zobrazí jako graf \( u(t) \).
 <dl><dt>Velikost</dt><dd>Počet dílků na výšku krát citlivost [V/dílek].</dd>
@@ -967,9 +977,9 @@
 </section>
 
 <!-- ===================== 8. SONDA ===================== -->
-<section id="sonda" class="band" data-req="0">
+<section id="sonda" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 5 (sondy a jejich kompenzace). Příklady vlastní, doplněn výpočet vstupní kapacity sondy.</span></div>
+<div class="sh"><span class="req">Okruh 5</span><span class="src">Zdroje: přednáška 5 (sondy a jejich kompenzace). Příklady vlastní, doplněn výpočet vstupní kapacity sondy.</span></div>
 <h2>Sonda 1 : 10 zmenší zatížení obvodu, musí ale být kompenzovaná</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Vstup osciloskopu s kabelem zatěžuje měřený obvod hlavně kapacitou. Pasivní sonda je dělič, který zátěž zmenší desetkrát.
 <dl><dt>Dělicí poměr</dt><dd>Na vstupu osciloskopu je desetina napětí, údaj se násobí deseti.</dd>
@@ -1036,7 +1046,7 @@
 <!-- ===================== 9. ÚROVNĚ ===================== -->
 <section id="urovne" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 6 (decibel, absolutní úrovně). Příklady vlastní, doplněn převod z úrovně zpět na napětí.</span></div>
+<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednáška 6 (decibel, absolutní úrovně). Příklady vlastní, doplněn převod z úrovně zpět na napětí.</span></div>
 <h2>Decibel vyjadřuje poměr, teprve vztažná hodnota z něj udělá napětí nebo výkon</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Decibel je logaritmus poměru dvou veličin. Velmi rozdílné hodnoty se tak vejdou do jednoho grafu.
 <dl><dt>dB</dt><dd>Poměr dvou hodnot, například zesílení.</dd>
@@ -1105,7 +1115,7 @@
 <!-- ===================== 10. SPEKTRUM ===================== -->
 <section id="spektrum" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 6 (spektrum, spektrální analyzátory, modulace, zkreslení). Příklady a ukázky vlastní, doplněn výpočet hloubky modulace z obálky a vztah mezi činiteli zkreslení.</span></div>
+<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednáška 6 (spektrum, spektrální analyzátory, modulace, zkreslení). Příklady a ukázky vlastní, doplněn výpočet hloubky modulace z obálky a vztah mezi činiteli zkreslení.</span></div>
 <h2>Spektrum ukazuje, z jakých kmitočtů se signál skládá</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Každý periodický signál je součtem sinusových složek. Spektrální analyzátor ukáže velikost každé z nich.
 <dl><dt>Heterodynní</dt><dd>Přeladí každý kmitočet na jeden pevný filtr. Rozsah do desítek GHz, neměří fázi.</dd>
@@ -1227,9 +1237,9 @@
 </section>
 
 <!-- ===================== 11. KMITOČET ===================== -->
-<section id="kmitocet" class="band" data-req="0">
+<section id="kmitocet" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 7 (univerzální čítač, metody měření kmitočtu). Příklady vlastní, doplněn výpočet kvantovací chyby, hraniční kmitočet a určení poměru z Lissajousova obrazce.</span></div>
+<div class="sh"><span class="req">Okruh 6</span><span class="src">Zdroje: přednáška 7 (univerzální čítač, metody měření kmitočtu). Příklady vlastní, doplněn výpočet kvantovací chyby, hraniční kmitočet a určení poměru z Lissajousova obrazce.</span></div>
 <h2>Čítač určí kmitočet i periodu počítáním impulzů</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Čítač počítá impulzy po dobu, kdy je otevřené hradlo. Záleží na tom, co hradlo otevírá a co se počítá.
 <dl><dt>Kmitočet</dt><dd>Známá doba, počítají se periody měřeného signálu. Vhodné pro vysoké kmitočty.</dd>
@@ -1325,9 +1335,9 @@
 </section>
 
 <!-- ===================== 12. FÁZE ===================== -->
-<section id="faze" class="band" data-req="0">
+<section id="faze" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 7 (fázový posuv). Příklady vlastní, doplněno určení kvadrantu podle sklonu elipsy a rozlišení číslicové metody.</span></div>
+<div class="sh"><span class="req">Okruh 6</span><span class="src">Zdroje: přednáška 7 (fázový posuv). Příklady vlastní, doplněno určení kvadrantu podle sklonu elipsy a rozlišení číslicové metody.</span></div>
 <h2>Fázový posuv je časový posun vyjádřený jako část periody</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Fázový posuv se určuje jen mezi signály <b>stejného kmitočtu</b>. Celá perioda odpovídá 360°.
 <dl><dt>Z času</dt><dd>Změří se posun a perioda, osciloskopem nebo čítačem.</dd>
@@ -1388,9 +1398,9 @@
 </section>
 
 <!-- ===================== 13. PROUD ===================== -->
-<section id="proud" class="band" data-req="0">
+<section id="proud" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 8 (měření proudu, bočník, měřicí transformátor proudu). Příklady vlastní, doplněn bočník se jmenovitým napětím, provlékání vodiče kleštěmi a Rogowského cívka.</span></div>
+<div class="sh"><span class="req">Okruh 3</span><span class="src">Zdroje: přednáška 8 (měření proudu, bočník, měřicí transformátor proudu). Příklady vlastní, doplněn bočník se jmenovitým napětím, provlékání vodiče kleštěmi a Rogowského cívka.</span></div>
 <h2>Proud se nejčastěji měří jako úbytek napětí na známém odporu</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Ampérmetr se zapojuje do série a má mít co nejmenší odpor. Metoda se volí podle velikosti proudu.
 <dl><dt>Malý</dt><dd>Převodník proudu na napětí s operačním zesilovačem.</dd>
@@ -1480,9 +1490,9 @@
 </section>
 
 <!-- ===================== 14. VÝKON ===================== -->
-<section id="vykon" class="band" data-req="0">
+<section id="vykon" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 8 (výkon, wattmetry, jednofázová síť). Příklady vlastní, doplněny vztahy pro metodu tří voltmetrů a tří ampérmetrů a konstanta analogového wattmetru.</span></div>
+<div class="sh"><span class="req">Okruh 4</span><span class="src">Zdroje: přednáška 8 (výkon, wattmetry, jednofázová síť). Příklady vlastní, doplněny vztahy pro metodu tří voltmetrů a tří ampérmetrů a konstanta analogového wattmetru.</span></div>
 <h2>Činný výkon je střední hodnota součinu napětí a proudu</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> U stejnosměrného proudu stačí vynásobit napětí a proud. U střídavého záleží i na fázovém posuvu, proto se používá wattmetr.
 <dl><dt>Činný P</dt><dd>Výkon, který se skutečně spotřebuje [W].</dd>
@@ -1592,9 +1602,9 @@
 </section>
 
 <!-- ===================== 15. TROJFÁZOVÝ VÝKON ===================== -->
-<section id="trifazovy-vykon" class="band" data-req="0">
+<section id="trifazovy-vykon" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 9 (výkon v trojfázové síti, výpočet nejistoty). Příklady vlastní, doplněny vztahy pro údaje wattmetrů v Aronově zapojení při souměrné zátěži.</span></div>
+<div class="sh"><span class="req">Okruh 4</span><span class="src">Zdroje: přednáška 9 (výkon v trojfázové síti, výpočet nejistoty). Příklady vlastní, doplněny vztahy pro údaje wattmetrů v Aronově zapojení při souměrné zátěži.</span></div>
 <h2>Trojfázový výkon je součet výkonů všech fází</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Počet wattmetrů závisí na počtu vodičů a na tom, jestli je zátěž souměrná.
 <dl><dt>1 wattmetr</dt><dd>Souměrná síť i zátěž, údaj se násobí třemi.</dd>
@@ -1715,9 +1725,9 @@
 </section>
 
 <!-- ===================== 16. ODPOR ===================== -->
-<section id="odpor" class="band" data-req="0">
+<section id="odpor" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 10 (měření odporu, stejnosměrné můstky, číslicové měření). Příklady vlastní, doplněn výpočet krajní chyby můstku z tolerancí rezistorů.</span></div>
+<div class="sh"><span class="req">Okruh 7</span><span class="src">Zdroje: přednáška 10 (měření odporu, stejnosměrné můstky, číslicové měření). Příklady vlastní, doplněn výpočet krajní chyby můstku z tolerancí rezistorů.</span></div>
 <h2>Metoda měření odporu se volí podle jeho velikosti</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Odpor se vždy určuje z napětí a proudu. U malých odporů vadí odpor přívodů, u velkých spotřeba voltmetru.
 <dl><dt>Malý</dt><dd>Thomsonův můstek, čtyřvodičové připojení.</dd>
@@ -1808,9 +1818,9 @@
 </section>
 
 <!-- ===================== 17. IMPEDANCE ===================== -->
-<section id="impedance" class="band" data-req="0">
+<section id="impedance" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 10 (impedance, náhradní schémata, střídavé můstky, rezonanční metoda, LCR metr). Příklady vlastní, doplněn kmitočtový průběh skutečného kondenzátoru, vztahy pro Maxwellův a de Sautyho můstek a kompenzace LCR metru.</span></div>
+<div class="sh"><span class="req">Okruh 7</span><span class="src">Zdroje: přednáška 10 (impedance, náhradní schémata, střídavé můstky, rezonanční metoda, LCR metr). Příklady vlastní, doplněn kmitočtový průběh skutečného kondenzátoru, vztahy pro Maxwellův a de Sautyho můstek a kompenzace LCR metru.</span></div>
 <h2>Impedance má velikost a fázi, proto se měří dvě veličiny</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Impedance je poměr střídavého napětí a proudu včetně jejich fázového posuvu. Skutečná součástka má kromě hlavní vlastnosti i ztráty a parazitní složky.
 <dl><dt>Přímo</dt><dd>LCR metr.</dd>
@@ -1924,9 +1934,9 @@
 </section>
 
 <!-- ===================== 18. VZÁJEMNÁ INDUKČNOST ===================== -->
-<section id="vzajemna-indukcnost" class="band" data-req="0">
+<section id="vzajemna-indukcnost" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 10 (měření vzájemné indukčnosti). Příklady vlastní, doplněn činitel vazby a odvození metody naprázdno a nakrátko.</span></div>
+<div class="sh"><span class="req">Okruh 7</span><span class="src">Zdroje: přednáška 10 (měření vzájemné indukčnosti). Příklady vlastní, doplněn činitel vazby a odvození metody naprázdno a nakrátko.</span></div>
 <h2>Vzájemná indukčnost udává, jak silně jsou dvě cívky svázané</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Proud v první cívce vyvolá napětí ve druhé. Velikost této vazby popisuje vzájemná indukčnost M [H].
 <dl><dt>Přímo</dt><dd>Z proudu první a napětí druhé cívky.</dd>
@@ -1982,7 +1992,7 @@
 <!-- ===================== 19. GENERÁTORY ===================== -->
 <section id="generatory" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 11 (zdroje stejnosměrného napětí, generátory signálů). Příklady a ukázky vlastní, doplněn vztah pro kmitočet funkčního generátoru, výpočet napětí na jiné zátěži a posloupnost čtyřbitového registru.</span></div>
+<div class="sh"><span class="noreq">Mimo okruhy</span><span class="src">Zdroje: přednáška 11 (zdroje stejnosměrného napětí, generátory signálů). Příklady a ukázky vlastní, doplněn vztah pro kmitočet funkčního generátoru, výpočet napětí na jiné zátěži a posloupnost čtyřbitového registru.</span></div>
 <h2>Generátor dodá signál, jehož tvar, velikost a kmitočet přesně známe</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Obvod se zkouší tak, že se na vstup přivede známý signál a měří se odezva. Současné generátory odvozují kmitočet od jednoho přesného krystalového oscilátoru, a to dvěma způsoby.
 <dl><dt>DDS</dt><dd>Čte vzorky průběhu z paměti a převádí je na napětí. Libovolný tvar, okamžité přeladění.</dd>
@@ -2192,9 +2202,9 @@
 
 
 <!-- ===================== 20. MAGNETICKÁ MĚŘENÍ ===================== -->
-<section id="magneticka" class="band" data-req="0">
+<section id="magneticka" class="band" data-req="1">
 <div class="in">
-<div class="sh"><span class="src">Zdroje: přednáška 12 (magnetická měření). Příklady a ukázky vlastní, doplněn výpočet B z napětí integračního článku a řádová hodnota koercitivní síly tvrdých materiálů.</span></div>
+<div class="sh"><span class="req">Okruh 8</span><span class="src">Zdroje: přednáška 12 (magnetická měření). Příklady a ukázky vlastní, doplněn výpočet B z napětí integračního článku a řádová hodnota koercitivní síly tvrdých materiálů.</span></div>
 <h2>Magnetické pole se měří převodem na napětí nebo odpor</h2>
 <div class="big idea"><b class="k">Hlavní myšlenka.</b> Magnetická indukce se neměří přímo. Převodník z ní vytvoří elektrickou veličinu, a tu změří voltmetr nebo osciloskop.
 <dl><dt>Pole</dt><dd>Měřicí cívka, fluxgate, Hallova sonda, magnetorezistor.</dd>

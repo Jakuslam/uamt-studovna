@@ -10,7 +10,7 @@ Studovna.defineSubject({
     format: 'zápočet a zkouška: laboratoře až 40 b (min. 15 b), písemná zkouška až 60 b (min. 20 b, 90 min)',
     note: 'Laboratorní výuka je povinná.'
   },
-  required: false,
+  required: { name: 'Státnicové okruhy', tag: 'státnice', dotTitle: 'téma ze státnicových okruhů' },
   group: 'measurement',
   study: { level: 'bc', year: 2, semester: 'winter', kind: 'required', state: true },
   tags: ['měření', 'nejistoty', 'osciloskopy', 'multimetry'],
