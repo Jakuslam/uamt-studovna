@@ -3,8 +3,8 @@ Studovna.defineSubject({
   id: 'bpc-mve',
   code: 'BPC-MVE',
   name: 'Měření v elektrotechnice',
-  status: 'wip',
-  description: 'Chyby a nejistoty měření, A/D převodníky, analogové a digitální voltmetry, osciloskopy, spektrální analyzátory a měření proudu, výkonu, frekvence, fáze i pasivních veličin. (rozpracováno)',
+  status: 'done',
+  description: 'Chyby a nejistoty měření, A/D převodníky, analogové a digitální voltmetry, osciloskopy, spektrální analyzátory a měření proudu, výkonu, frekvence, fáze i pasivních veličin.',
   exam: {
     scope: 'summary',                // 'required' | 'topics' | 'summary'
     format: 'zápočet a zkouška: laboratoře až 40 b (min. 15 b), písemná zkouška až 60 b (min. 20 b, 90 min)',
