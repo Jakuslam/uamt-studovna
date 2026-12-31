@@ -158,6 +158,8 @@ const mk=(p,c,t='div')=>{const e=D.createElement(t);if(c)e.className=c;p.appendC
 /* result line; rows = room kept for the longest text, so the page below does not move */
 /* phones: reserve the height of the tallest state, so that nothing below jumps */
 const keep=(e,px)=>{if(innerWidth<620)e.style.minHeight=px+'px'};
+/* look of an on/off button */
+const pill=(b,on)=>{b.type='button';b.setAttribute('aria-pressed',on?'true':'false');b.style.cssText=`display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:9px;font:600 15px Inter,sans-serif;cursor:pointer;border:2px solid var(--${on?'acc2':'line'});background:${on?'color-mix(in srgb,var(--acc2) 18%,var(--bg))':'var(--bg)'};color:var(--${on?'ink':'mut'})`};
 const line=(host,rows=0)=>{const p=mk(host,'ph-out','p');p.setAttribute('aria-live','polite');if(rows)p.style.minHeight=rows*1.6+'em';return h=>{if(p._h!==h){p.innerHTML=h;p._h=h;S.typeset&&S.typeset(p)}}};
 const xy=(y,k0=0,dt=1)=>y.map((v,k)=>[(k+k0)*dt,v]);
 /* rounded axis limits from the data */
@@ -346,7 +348,7 @@ hot('w-pruzina',host=>{const nar=innerWidth<620,sw=mk(host),anim=mk(host),tab=mk
  sw.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:.4em 0 .8em';
  [['pomalý sinus','M1,9C6,-3 11,-3 16,9S26,21 31,9'],['rychlý sinus','M1,9C3.5,-3 6,-3 8.5,9S13.5,21 16,9S21,-3 23.5,9S28.5,21 31,9']].forEach(([n,d],i)=>{const b=mk(sw,'','button');b.type='button';
   b.innerHTML=`<svg viewBox="0 0 32 18" width="32" height="18" aria-hidden="true" style="flex:none"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>${n}</span>`;
-  const look=()=>{b.setAttribute('aria-pressed',on[i]?'true':'false');b.style.cssText=`display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:9px;font:600 15px Inter,sans-serif;cursor:pointer;border:2px solid var(--${on[i]?'acc2':'line'});background:${on[i]?'color-mix(in srgb,var(--acc2) 18%,var(--bg))':'var(--bg)'};color:var(--${on[i]?'ink':'mut'})`};
+  const look=()=>{pill(b,on[i])};
   b.onclick=()=>{on[i]=1-on[i];look();api.start();api.paint()};look()})});
 
 /* ================= cart F = m·a + b·v, three inputs of different pace: input with response, convergence of the estimates below ================= */
@@ -608,18 +610,20 @@ hot('w-vyp',host=>{const box=mk(host),a=mk(host),b=mk(host),out=line(host,3);con
   const e=m=>nv(Math.hypot(m[1][0].a[1]+.8,m[1][0].b[1]-.5),3);out(`Chyba parametrů: nechat ${e(M[0])}, jen chybějící y(k) ${e(M[1])}, chytré škrtání ${e(M[2])}. Zbylo ${nv(M[2][1][1],0,{w:3})} rovnic z ${N-1}.`)}draw()});
 
 /* ================= closed loop ================= */
-/* closed loop: left the measured pairs [y(k−1), u(k−1)], right the models that fit them; 60 repeated experiments show the scatter */
-hot('w-smycka',host=>{const box=mk(host),two=mk(host);two.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 18px';const h1=mk(two),h2=mk(two),txt=mk(host),out=line(txt,4),A0=-.8,B0=.5,N=300,RUNS=60;keep(txt,176);
- const v=S.ui.controls(box,[{id:'m',label:'co se ve smyčce děje navíc',value:'0',options:[['0','nic, regulátor je pořád stejný'],['w','měním žádanou hodnotu w'],['2','přepínám dvě zesílení regulátoru'],['d','regulátor používá i předminulý výstup']]},sgl('f','zesílení regulátoru \\(f\\)',.2,1.4,.8,2),sgl('w','velikost změn \\(w\\)',0,1,.5,2,{when:q=>q.m==='w'}),sgl('g','druhé zesílení \\(f_2\\)',.2,1.4,1.4,2,{when:q=>q.m==='2'}),sgl('h','váha předminulého výstupu \\(h\\)',0,.6,.3,2,{when:q=>q.m==='d'})],()=>draw());
- const run=s=>{const r=rng(500+s),y=[0],u=[],G=[];let w=1;for(let k=0;k<N;k++){if(k)y[k]=-A0*y[k-1]+B0*u[k-1]+.3*r.g();if(r.u()<.15)w=-w;G[k]=v.m==='2'&&(k/30|0)%2;const f=G[k]?v.g:v.f;u[k]=f*((v.m==='w'?v.w*w:0)-y[k])-(v.m==='d'?v.h*at(y,k-1):0)}return {y,u,G}};
- const est=({y,u})=>{const F=[],Y=[];for(let k=2;k<N;k++){F.push(row(y,u,k,1,1));Y.push(y[k])}return lsq(F,Y)};
- function draw(){const flat=v.m==='0'||(v.m==='w'&&v.w<1e-6)||(v.m==='2'&&Math.abs(v.g-v.f)<1e-6)||(v.m==='d'&&v.h<1e-6),d=run(0),two2=v.m==='2'&&!flat;
-  pl(h1,{h:300,title:'Naměřená data',x:{label:'předchozí výstup y(k−1)',min:-2,max:2,step:1},y:{label:'předchozí vstup u(k−1)',min:-2,max:2,step:1},series:[{data:[[-2,2*v.f],[2,-2*v.f]],c:2,label:'u = −f·y'},...(two2?[{data:[[-2,2*v.g],[2,-2*v.g]],c:6,label:'u = −f₂·y'}]:[])],marks:d.y.slice(0,200).map((y,k)=>({x:y,y:d.u[k],shape:'dot',c:4,size:3})),legend:true,tip:false});
-  const q=flat?[]:lin(0,RUNS-1,RUNS).map(s=>est(run(R0(s)))).filter(Boolean),x0=-1.6,x1=0,L=f=>[[A0+(B0+.5)*f,-.5],[A0+(B0-1.5)*f,1.5]],inn=q.filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=-.5&&p[1]<=1.5);
-  pl(h2,{h:300,title:'Modely, které datům odpovídají',x:{label:'parametr a',min:x0,max:x1,step:.4},y:{label:'parametr b',min:-.5,max:1.5,step:.5},series:[{data:L(v.f),c:2,label:'vyhoví při zesílení f'},...(two2?[{data:L(v.g),c:6,label:'při f₂'}]:[])],marks:[...inn.map(p=>({x:p[0],y:p[1],shape:'dot',c:1,size:3})),{x:A0,y:B0,shape:'x',c:3,size:9,label:'skutečnost'},...(flat?[1,0].map(b=>({x:A0+(B0-b)*v.f,y:b,shape:'dot',c:2,size:5})):[])],notes:flat?[{x:A0-.5*v.f,y:1,text:'vstup má 2× větší vliv',c:2,dx:9,dy:-5},{x:A0+.5*v.f,y:0,text:'vstup nedělá nic',c:2,dx:-8,dy:17,anchor:'end'}]:[],legend:true,tip:false});
-  const sb=q.length?Math.sqrt(q.reduce((s,p)=>s+(p[1]-B0)**2,0)/q.length):0,bad=sb>.15;
-  const W={0:'Všechny body leží na jedné přímce. Vstup a výstup se mění vždycky spolu, takže nejde poznat, co způsobil který z nich.',w:'Změny <i>w</i> posouvají vstup, i když je výstup stejný. Body vystoupí z přímky a vliv vstupu je vidět zvlášť.',2:'Ke stejnému výstupu teď patří dva různé vstupy. Vpravo má každé zesílení svou přímku a oběma vyhoví jen průsečík.',d:'Vstup závisí i na <i>y</i>(<i>k</i>−2), které v rovnici soustavy není. Pro stejné <i>y</i>(<i>k</i>−1) proto vychází různý.'}[flat?0:v.m];
-  out(`${W}<br>${flat?vd(false,'parametry nejde určit'):bad?vd(null,'jde určit, ale jen hrubě'):vd(true,'parametry jde určit')} ${flat?'Správně může být kterýkoli bod červené přímky.':`Modré tečky jsou výsledky ${RUNS} opakovaných měření, <i>b</i> se liší typicky o ${nv(sb,2)}.${inn.length<q.length?` Mimo graf jich leží ${q.length-inn.length}.`:''}`}`)}draw()});
+/* a cold room warms up, one sample per hour: y(k) = 0.8 y(k−1) + 0.5 u(k−1), y = temperature − 20 °C, u = heating over 400 W in hundreds of W,
+   thermostat u = 0.8 (w − y), i.e. 80 W per missing °C. Dashed = the same rule computed from the temperature alone: left it covers the
+   real heating exactly, right the set point raised by 3 °C at k = 6 adds a part the temperature cannot explain. */
+hot('w-smycka',host=>{const nar=innerWidth<620,N=12,C=6;legend(host,[[4,'skutečné topení'],[1,'topení spočítané jen z teploty',true]]);const g=mk(host);g.style.cssText=nar?'display:grid;gap:18px':'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px';
+ [[0,'Termostat pracuje sám',false,'topení je jen kopie teploty'],[3,'Po 6 hodinách zvýšíš žádanou teplotu',true,'topení udělalo něco navíc']].forEach(([w,title,ok,say])=>{const c=mk(g),h=mk(c),a=mk(c),b=mk(c),o=mk(c),y=[-4],u=[],own=[];for(let k=0;k<=N;k++){if(k)y[k]=.8*y[k-1]+.5*u[k-1];own[k]=-.8*y[k];u[k]=own[k]+(k>=C?.8*w:0)}h.style.cssText='font-weight:700;margin-bottom:6px';h.textContent=title;
+  const W=x=>400+100*x,dr=(el,o)=>pl(el,{h:o.h,left:46,title:o.t,x:{label:o.xl,min:0,max:N,step:3},y:{label:'',min:o.y0,max:o.y1,step:o.st},areas:o.a||[],series:o.s,notes:o.n||[],legend:false,tip:false});
+  dr(a,{h:180,t:'teplota [°C]',y0:14,y1:24,st:2,xl:'',s:[{data:xy(y.map(x=>20+x)),step:true,c:1}]});
+  dr(b,{h:210,t:'topení [W]',y0:0,y1:1000,st:200,xl:'čas [h]',a:w?[1,2].flatMap(()=>lin(C,N-1,N-C).map(k=>({x0:k,x1:k+1,y0:W(own[k]),y1:W(u[k]),c:4}))):[],s:[{data:xy(u.map(W)),step:true,c:4},{data:xy(own.map(W)),step:true,c:1,dash:'dash'}],n:w?[{x:9.5,y:345,text:'navíc 240 W',c:4,anchor:'middle'}]:[]});
+  o.style.cssText='text-align:center;margin-top:2px';o.innerHTML=vd(ok,say)});
+ /* as a rule, so that it survives a redraw on resize */
+ mk(host,'','style').textContent='#w-smycka path.c4{stroke-width:6px}#w-smycka .pl-note{font-size:16px;font-weight:700}#w-smycka rect.pl-area{shape-rendering:crispEdges}'});
+/* the picture from the lecture: every gain allows one straight line of models; A, B, C are the rows of the table above it */
+hot('w-primka',host=>{const L=f=>[[-1.2,.5+.4/f],[-.4,.5-.4/f]],M=[[-.8,.5,'A'],[-.6,.25,'B'],[-1,.75,'C']];
+ panels(host,{cols:[['1'],['2']],h:290,note:.5,cell:(c,_,r,m)=>{pl(c,{h:290,title:m==='1'?'Jeden termostat: vyhoví celá přímka':'Dva termostaty: vyhoví jen průsečík',x:{label:'parametr a',min:-1.2,max:-.4,ticks:[-1,-.8,-.6]},y:{label:'parametr b',min:0,max:1,step:.25},series:[{data:L(.8),c:2,label:'první termostat, f = 0,8'},...(m==='2'?[{data:L(1.6),c:1,label:'druhý, f = 1,6'}]:[])],marks:M.map(([x,y,n])=>({x,y,shape:'dot',c:n==='A'?3:0,size:6,label:n})),legend:true,tip:false})}})});
 
 /* ================= instrumental variables in closed loop, sensor noise, u = f·(w − y) ================= */
 hot('w-ivsm',host=>{const box=mk(host),c=mk(host),txt=mk(host),out=line(txt,3),f=.8;keep(txt,150);const v=S.ui.controls(box,[sgl('z','šum / signál',0,1.4,.8,2),sgl('w','velikost změn \\(w\\)',.2,2,1,1),{id:'N',label:'počet vzorků \\(N\\)',min:100,max:1500,value:300,step:50,int:true}],()=>draw());
