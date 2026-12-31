@@ -2,7 +2,82 @@
    Chapters are added one at a time. */
 Studovna.guide = {
   required: [],
-  exam: [],
+  exam: [
+    ['Chyby a volba přístroje', [
+      ['Z údaje a specifikace číslicového nebo analogového přístroje spočítej absolutní a relativní chybu', 'chyby-cislicovy'],
+      ['Porovnej několik rozsahů nebo přístrojů a vyber nejvhodnější pro danou hodnotu', 'chyby-rozsah'],
+      ['Z kalibračních údajů spočítej chyby a korekce a nakresli korekční křivku', 'chyby-korekce'],
+      ['Z největší chyby na stupnici urči třídu přesnosti analogového přístroje', 'chyby-analog'],
+      ['Spočítej chybu metody pro obě zapojení voltmetru a ampérmetru, uveď i znaménko a zapojení vyber', 'chyba-metody-volba']
+    ]],
+    ['Nejistoty', [
+      ['Z opakovaného měření urči průměr, nejistoty typu A a B, kombinovanou a rozšířenou nejistotu a výsledek zapiš', 'nejistoty-priklad'],
+      ['Rozhodni, kdy se nejistota typu A násobí koeficientem pro malý počet měření', 'nejistoty-a'],
+      ['Spočítej nejistotu výkonu nebo odporu z údajů dvou přístrojů pomocí koeficientů citlivosti', 'nejistoty-neprime'],
+      ['Posuď, jestli jsou dva výsledky měření kompatibilní', 'nejistoty-kompatibilita']
+    ]],
+    ['A/D převodníky a voltmetry', [
+      ['Nakresli a vysvětli převodník: paralelní, s postupnou aproximací, s dvojí integrací nebo sigma-delta. Uveď vlastnosti a použití', 'ad-prevod-typy'],
+      ['Spočítej kvantizační krok a největší kvantizační chybu', 'ad-prevod-kvantovani'],
+      ['Vysvětli vzorkovací teorém a co se stane při jeho porušení', 'ad-prevod-vzorkovani'],
+      ['Porovnej, co ukáže pro nesinusový průběh True RMS voltmetr a levný multimetr', 'napeti-ac'],
+      ['Spočítej činitel potlačení sériového rušení z kolísání údaje', 'napeti-ruseni'],
+      ['Zdůvodni volbu integrační doby při rušení 50 Hz', 'napeti-integrace'],
+      ['Nakresli zapojení měřicího transformátoru napětí a řekni, který stav sekundáru je zakázaný', 'napeti-mtn']
+    ]],
+    ['Osciloskop a sonda', [
+      ['Doplň chybějící blok ve schématu číslicového osciloskopu', 'osciloskop-schema'],
+      ['Porovnej vzorkování v reálném a ekvivalentním čase (SRS, RRS)', 'osciloskop-typy-vzorkovani'],
+      ['Popiš režimy sběru dat a ke každému najdi vhodný signál', 'osciloskop-sber'],
+      ['Navrhni odpor a kapacitu sondy 1 : 10 a nakresli její zapojení', 'sonda-vypocet'],
+      ['Nakresli obdélník zobrazený správně kompenzovanou, překompenzovanou a podkompenzovanou sondou', 'sonda-kompenzace']
+    ]],
+    ['Úrovně, spektrum a modulace', [
+      ['Převeď napětí na úroveň v dBm, dBµ, dBV nebo dBmV', 'urovne-napeti'],
+      ['Z úrovně v dBm vypočítej efektivní hodnotu napětí', 'urovne-zpet'],
+      ['Z úrovní harmonických složek spočítej THD', 'spektrum-zkresleni'],
+      ['Urči hloubku AM z průběhu nebo z lichoběžníku a nakresli spektrum', 'spektrum-am'],
+      ['Poznej heterodynní analyzátor podle blokového schématu a doplň chybějící blok', 'spektrum-heterodyn'],
+      ['Vysvětli, jak pracuje zkresloměr', 'spektrum-zkreslomer']
+    ]],
+    ['Kmitočet a fáze', [
+      ['Nakresli blokové schéma čítače při měření kmitočtu a vysvětli funkci hradla', 'kmitocet-schema'],
+      ['Vyjmenuj chyby čítače a rozhodni, kdy je lepší měřit periodu', 'kmitocet-kvantovani'],
+      ['Urči fázový posuv z posunu dvou průběhů', 'faze-cas'],
+      ['Urči fázový posuv z Lissajousova obrazce', 'faze-lissajous'],
+      ['Vysvětli měření fázového posuvu čítačem', 'faze-citac']
+    ]],
+    ['Proud a výkon', [
+      ['Vyber způsob měření velkého stejnosměrného nebo střídavého proudu', 'proud-prehled'],
+      ['Nakresli zapojení měřicího transformátoru proudu a vysvětli, proč se sekundár nesmí rozpojit', 'proud-mtp'],
+      ['Spočítej trojfázový výkon z údajů dvou wattmetrů včetně nejistoty a zápisu', 'trifazovy-vykon-nejistota'],
+      ['Nakresli Aronovo zapojení s ampérmetry a voltmetry a vysvětli záporný údaj', 'trifazovy-vykon-aron'],
+      ['Podle počtu vodičů a souměrnosti zátěže urči, kolik wattmetrů je potřeba', 'trifazovy-vykon-blondel'],
+      ['Nakresli zapojení tří wattmetrů v síti s nulovým vodičem', 'trifazovy-vykon-tri'],
+      ['Navrhni zapojení wattmetru pro měření jalového výkonu trojfázové zátěže', 'trifazovy-vykon-jalovy']
+    ]],
+    ['Odpor, impedance a indukčnost', [
+      ['Vypočítej neznámý odpor z vyváženého Wheatstoneova můstku a jeho meze z tolerancí rezistorů', 'odpor-wheatstone'],
+      ['Z rovnováhy střídavého můstku urči modul, fázi a charakter neznámé impedance', 'impedance-mustky'],
+      ['Přepočítej ztrátový činitel a činitel jakosti na prvky náhradního schématu', 'impedance-schemata'],
+      ['Doplň chybějící blok ve schématu LCR metru', 'impedance-lcr'],
+      ['Vypočítej vzájemnou indukčnost ze dvou sériových zapojení cívek', 'vzajemna-indukcnost-diferencni'],
+      ['Vypočítej vzájemnou indukčnost z měření naprázdno a nakrátko', 'vzajemna-indukcnost-nakratko']
+    ]],
+    ['Generátory', [
+      ['Nakresli blokové schéma generátoru DDS a vysvětli fázový akumulátor', 'generatory-dds'],
+      ['Vysvětli, jak fázový závěs (PLL) násobí kmitočet', 'generatory-pll'],
+      ['Popiš analogový funkční generátor', 'generatory-funkcni'],
+      ['Vysvětli, čím se arbitrary generátor liší od DDS', 'generatory-arbitrary']
+    ]],
+    ['Magnetická měření', [
+      ['Vypočítej indukci z napětí rotující cívky, nebo naopak napětí ze známé indukce', 'magneticka-rotujici'],
+      ['Vypočítej indukci střídavého pole z napětí měřicí cívky', 'magneticka-civka'],
+      ['Vypočítej Hallovo napětí nebo indukci a popiš princip sondy', 'magneticka-hall'],
+      ['Vyjmenuj převodníky magnetického pole a přiřaď jim rozsah a kmitočet', 'magneticka-prevodniky'],
+      ['Popiš měření ztrát ve feromagnetiku wattmetrem', 'magneticka-ztraty']
+    ]]
+  ],
   cardTopics: { zaklady: 'Základy měření', chyby: 'Chyby měření', nejistoty: 'Nejistoty měření', chybaMetody: 'Chyba metody', adPrevod: 'A/D a D/A převod', napeti: 'Voltmetry a multimetry', osciloskop: 'Osciloskop', sonda: 'Osciloskopická sonda', urovne: 'Úrovně v dB', spektrum: 'Spektrum a zkreslení', kmitocet: 'Měření kmitočtu', faze: 'Fázový posuv', proud: 'Měření proudu', vykon: 'Výkon', trojfaz: 'Trojfázový výkon', odpor: 'Měření odporu', impedance: 'Impedance', vzajemna: 'Vzájemná indukčnost', generatory: 'Zdroje a generátory', magneticka: 'Magnetická měření' },
   /* [topic, required 0/1, question, answer] */
   cards: [
@@ -20,12 +95,15 @@ Studovna.guide = {
     ['chyby', 0, 'Jak se sčítají chyby u součtu a u součinu?', 'U součtu a rozdílu absolutní chyby, u součinu a podílu relativní chyby.'],
     ['chyby', 0, 'V jakých jednotkách jsou \\( \\Delta_X \\), \\( \\delta_X \\) a \\( u_A(x) \\)?', '\\( \\Delta_X \\) a všechny nejistoty mají jednotku měřené veličiny \\( X \\), \\( \\delta_X \\) je v procentech.'],
     ['chyby', 0, 'Jak se zaokrouhlí chyba výsledku?', 'Nahoru na 1 platnou číslici; začíná-li 1 nebo 2, na 2 platné číslice. Hodnota pak na stejný řád.'],
+    ['chyby', 0, 'Jak se spočítá absolutní a relativní chyba?', '\\( \\Delta_X = X_M - X_P \\) v jednotkách veličiny, \\( \\delta_X = \\Delta_X/X_P\\cdot100 \\) v procentech.'],
+    ['chyby', 0, 'Jak se z třídy přesnosti spočítá chyba údaje?', '\\( \\Delta_X = \\pm\\delta_{TP}\\cdot X_R/100 \\), kde \\( X_R \\) je rozsah. Relativní chyba vznikne dělením údajem.'],
     ['nejistoty', 0, "Z čeho se určí nejistota typu A a typu B?", "Typ A z rozptylu opakovaných měření, typ B z jiných údajů, hlavně z chyby přístroje."],
     ['nejistoty', 0, "Jak se z chyby běžného přístroje spočítá nejistota typu B?", "\\( u_B(x) = \\Delta_{max}/\\sqrt3 \\), předpokládá se rovnoměrné rozdělení."],
     ['nejistoty', 0, "Kdy se používá koeficient \\( k_s \\)?", "Při méně než 10 měřeních: \\( u_A(x) = k_s\\cdot s_{\\bar{x}} \\)."],
     ['nejistoty', 0, "Jak se spočítá kombinovaná a rozšířená nejistota?", "\\( u_C = \\sqrt{u_A^2 + u_B^2} \\), \\( U = k_r\\cdot u_C \\), pro 95 % je \\( k_r = 2 \\)."],
     ['nejistoty', 0, "Jak se počítá nejistota nepřímého měření?", "\\( u_C(y) = \\sqrt{\\sum A_i^2 u_C^2(x_i)} \\), kde \\( A_i = \\partial f/\\partial x_i \\) je koeficient citlivosti."],
     ['nejistoty', 0, "Kdy jsou dvě měření kompatibilní?", "Když se intervaly \\( x \\pm U(x) \\) překrývají nebo dotýkají aspoň v jednom bodě."],
+    ['nejistoty', 0, 'Jak se zapíše výsledek s nejistotou?', 'Rozšířená nejistota nahoru na 2 platné číslice, hodnota na stejný počet desetinných míst, jednotka a \\( k_r \\).'],
     ['chybaMetody', 0, "Co je příčinou chyby metody při měření voltmetrem a ampérmetrem?", "Vnitřní odpory přístrojů: voltmetr odebírá proud, na ampérmetru vzniká úbytek napětí."],
     ['chybaMetody', 0, "Které zapojení je vhodné pro malé odpory?", "Voltmetr přímo u zátěže. Ampérmetr měří navíc proud voltmetru \\( U/R_V \\), ten je proti proudu zátěže malý."],
     ['chybaMetody', 0, "Které zapojení je vhodné pro velké odpory?", "Ampérmetr přímo u zátěže. Voltmetr měří navíc úbytek \\( R_A I \\), ten je proti napětí zátěže malý."],
@@ -40,6 +118,7 @@ Studovna.guide = {
     ['adPrevod', 0, "Jak pracuje dvojí integrace?", "Pevnou dobu integruje měřené napětí, pak referenční do nuly: \\( U_X = U_{ref}\\,T_2/T_1 \\). Přesná, pomalá, potlačí 50 Hz."],
     ['adPrevod', 0, "Jak pracuje sigma-delta?", "Rychlá smyčka dává jednobitový signál, hustota jedniček odpovídá napětí. Decimační filtr odstraní šum. Až 24 bitů."],
     ['adPrevod', 0, "Jaký je rozdíl mezi SNR a SINAD?", "SNR počítá jen šum, SINAD šum i zkreslení. Ze SINAD se počítá ENOB."],
+    ['adPrevod', 0, 'Jak se spočítá efektivní počet bitů?', '\\( \\mathrm{ENOB} = (\\mathrm{SINAD} - 1{,}76)/6{,}02 \\), SINAD se dosadí v decibelech.'],
     ['napeti', 0, "Jak se vypočítá předřadný odpor?", "\\( R_P = R_V(n - 1) \\), kde \\( n = U_N/U_V \\) je zvětšení rozsahu."],
     ['napeti', 0, "V jakém režimu pracuje měřicí transformátor napětí?", "Téměř naprázdno. Sekundární vinutí se nesmí zkratovat. Přenáší jen střídavé napětí."],
     ['napeti', 0, "Proč levný multimetr měří správně jen sinus?", "Měří střední hodnotu usměrněného napětí a násobí ji konstantou 1,111, která platí jen pro sinus."],
@@ -59,6 +138,7 @@ Studovna.guide = {
     ['sonda', 0, "Jaký odpor má sonda 1 : 10?", "\\( R_1 = 9R_i \\), pro vstup 1 MΩ tedy 9 MΩ."],
     ['sonda', 0, "Jak se pozná překompenzovaná a podkompenzovaná sonda?", "Na obdélníku 1 kHz: překmit znamená velkou kapacitu (překompenzovaná), zaoblená hrana malou (podkompenzovaná)."],
     ['sonda', 0, "Která proudová sonda měří stejnosměrný proud?", "Aktivní s Hallovou sondou, nebo kombinovaná. Pasivní s transformátorem proudu ne."],
+    ['sonda', 0, 'Čím je dán dělicí poměr sondy na nízkých a na vysokých kmitočtech?', 'Na nízkých odpory: \\( R_i/(R_1 + R_i) \\). Na vysokých kapacitami: \\( C_1/(C_1 + C_i + C_K) \\).'],
     ['urovne', 0, "Kdy je v decibelech 10 log a kdy 20 log?", "10 log pro poměr výkonů, 20 log pro poměr napětí nebo proudů."],
     ['urovne', 0, "Kolik je +3 dB a +6 dB?", "+3 dB je dvojnásobný výkon, +6 dB dvojnásobné napětí."],
     ['urovne', 0, "Jaká je vztažná hodnota dBm, dBµ, dBV a dBmV?", "1 mW, 1 µW, 1 V a 1 mV. První dvě jsou výkonové, druhé dvě napěťové úrovně."],
@@ -94,6 +174,7 @@ Studovna.guide = {
     ['vykon', 0, "Jak se určí rozsah wattmetru?", "\\( P_R = U_R\\cdot I_R \\), u analogového krát jmenovitý \\( \\cos\\varphi_R \\)."],
     ['vykon', 0, "Jak měří jalový výkon wattmetr?", "Napěťová část dostane napětí posunuté o 90°."],
     ['vykon', 0, "Kdy použít tři voltmetry a kdy tři ampérmetry?", "Tři voltmetry pro malou, tři ampérmetry pro velkou impedanci zátěže, vždy pro malé výkony."],
+    ['vykon', 0, 'Jak se výchylka analogového wattmetru přepočítá na výkon?', '\\( P = C_W\\cdot\\alpha \\), konstanta \\( C_W = U_R I_R\\cos\\varphi_R/\\alpha_{max} \\) je ve W/dílek.'],
     ['trojfaz', 0, "Co říká Blondelův teorém?", "V síti s \\( n \\) vodiči změří činný výkon správně nejméně \\( n - 1 \\) wattmetrů."],
     ['trojfaz', 0, "Kdy stačí jeden wattmetr?", "Při souměrné síti i zátěži, \\( P = 3N_1 \\). Bez nulového vodiče je potřeba umělá nula."],
     ['trojfaz', 0, "Jak se vypočítá výkon souměrné trojfázové zátěže?", "\\( P = \\sqrt{3}\\,U_s I\\cos\\varphi = 3\\,U_f I_f\\cos\\varphi \\)."],
@@ -133,7 +214,8 @@ Studovna.guide = {
     ['magneticka', 0, "Co jsou remanentní indukce a koercitivní síla?", "Remanentní indukce zůstane při nulové intenzitě. Koercitivní síla je opačná intenzita, při které je indukce nulová."],
     ['magneticka', 0, "Jak se na osciloskopu zobrazí hysterezní smyčka?", "Na X napětí na rezistoru v magnetizačním obvodu (úměrné H), na Y integrované napětí měřicího vinutí (úměrné B)."],
     ['magneticka', 0, "Jak se měří ztráty ve feromagnetiku?", "Wattmetrem s napěťovou částí na měřicím vinutí: \\( P_{Fe} = P^*\\cdot N_1/N_2 \\) minus spotřeba voltmetru a wattmetru. Pro plechy slouží Epsteinův přístroj."],
-    ['magneticka', 0, "Z čeho se skládají ztráty v jádře?", "Ze ztrát hysterezních, ztrát vířivými proudy a zbytkových."]
+    ['magneticka', 0, "Z čeho se skládají ztráty v jádře?", "Ze ztrát hysterezních, ztrát vířivými proudy a zbytkových."],
+    ['magneticka', 0, 'Jaké napětí dává rotující cívka?', 'Amplitudu \\( U_{max} = N\\cdot2\\pi f\\cdot S\\cdot B \\), kde \\( f = n/60 \\) pro otáčky \\( n \\) v ot/min. Změří i stejnosměrné pole.']
   ]
 };
 
